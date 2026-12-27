@@ -33,6 +33,8 @@ var vida := 0.0
 ## Puntos por los que pasa un enemigo antes de ir a por las tropas.
 var ruta: Array[Vector2] = []
 var activa := false
+## Sitio que defiende una tropa: vuelve a el cuando no ve enemigos.
+var puesto := Vector2.ZERO
 
 ## Los dibujos se preparan una sola vez por tipo y se comparten.
 static var _dibujos_listos := {}
@@ -50,6 +52,7 @@ static func crear(nuevo_tipo: String, donde: Vector2) -> Unidad:
 	u.datos = TIPOS[nuevo_tipo]
 	u.vida = u.datos.vida
 	u.position = donde
+	u.puesto = donde
 	return u
 
 
@@ -152,7 +155,7 @@ func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
 		if rival and position.distance_to(rival.position) < VISTA_ALIADO:
 			return rival.position
-		return Vector2.INF
+		return puesto if position.distance_to(puesto) > 12.0 else Vector2.INF
 	if not ruta.is_empty():
 		if position.distance_to(ruta[0]) < CERCA_DEL_PUNTO:
 			ruta.pop_front()

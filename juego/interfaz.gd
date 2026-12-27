@@ -14,6 +14,9 @@ signal elegido(indice: int)
 signal iniciar
 var dinero := 800
 var ronda := 1
+var rondas := 10
+## La partida ha acabado: el boton de iniciar sirve para jugar otra vez.
+var fin := false
 var activa := false
 var seleccion := -1
 var noche := false
@@ -140,15 +143,15 @@ func _cambiar_ritmo() -> void:
 func actualizar(mensaje: String) -> void:
 	aviso.text = mensaje
 	saldo.text = "%d monedas" % dinero
-	contador.text = "Oleada %02d" % ronda
+	contador.text = "Oleada %d de %d" % [ronda, rondas]
 	inicio.disabled = activa or seleccion >= 0
-	inicio.text = "En combate" if activa else "Iniciar oleada"
-	estampida.disabled = inicio.disabled
+	inicio.text = "Jugar otra vez" if fin else "En combate" if activa else "Iniciar oleada"
+	estampida.disabled = inicio.disabled or fin
 	luz.disabled = activa
 	ritmo.disabled = activa
 	for i in tarjetas.size():
 		var b := tarjetas[i]
-		b.disabled = activa or dinero < COSTES[i]
+		b.disabled = activa or fin or dinero < COSTES[i]
 		b.modulate.a = 0.58 if b.disabled else 1.0
 		b.add_theme_stylebox_override("normal",_estilo(Color("65452f") if seleccion == i else Color("44312b"),ORO if seleccion == i else Color("98684b")))
 

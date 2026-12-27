@@ -1,6 +1,6 @@
 # Tower defense del Paleolítico: instrucciones para la IA
 
-Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con **Godot**, hecho en una jam familiar. Lo decidido y lo pendiente está en `Spec.md`: no des por hecho lo pendiente; pregúntalo. De momento solo hay una primera prueba de combate en `juego/`.
+Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con **Godot**, hecho en una jam familiar. Lo decidido y lo pendiente está en `Spec.md`: no des por hecho lo pendiente; pregúntalo. El juego por oleadas (construir, desplegar y aguantar) está en `juego/prueba.tscn`.
 
 Quien te habla probablemente **no sabe programar ni usar git**. Habla en español sencillo, explica qué va a notar en el juego y encárgate tú de los comandos.
 

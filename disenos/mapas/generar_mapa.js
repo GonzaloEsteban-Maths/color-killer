@@ -31,7 +31,7 @@ const vado = y => Math.min(...VADOS.map(v => Math.abs(y - v)));
 const distRio = (x, y) => Math.abs(x - rioX(y)) + (ruido(x, y, 9, 40) - .5) * 5;
 const claroCentral = (x, y) => Math.hypot((x - CX) / 1.25, y - CY) + (nube(x, y, 40, 50) - .5) * 50;
 // Zonas de construccion ademas del claro central: [x, y, radio]. Para anadir o mover una, cambia esta lista.
-const ZONAS = [[235, 110, 42], [590, 95, 42], [205, 415, 42], [565, 430, 40], [845, 285, 44]];
+const ZONAS = [[235, 110, 49], [590, 95, 50], [205, 415, 44], [565, 430, 50], [845, 285, 44]];
 const claroZona = (x, y, [zx, zy, r]) => Math.hypot((x - zx) / 1.25, y - zy) + (nube(x, y, 30, 55) - .5) * 26 + CLARO - r;
 // Menos de CLARO es estar dentro de alguna zona de construccion.
 const claroNuevo = (x, y) => Math.min(...ZONAS.map(z => claroZona(x, y, z)));

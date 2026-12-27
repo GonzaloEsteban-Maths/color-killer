@@ -1,12 +1,6 @@
 extends Node2D
-## Primera prueba: unas tropas defienden el claro de un ataque de dinosaurios.
+## Una partida por oleadas: construir campamentos, desplegar tropas y proteger la gran hoguera.
 
-const ALIADOS := [
-	["guerrero_maza_1", Vector2(535, 228)],
-	["guerrero_maza_1", Vector2(515, 276)],
-	["guerrero_maza_1", Vector2(535, 324)],
-	["jinete_mamut_1", Vector2(565, 276)],
-]
 ## Los dos cruces del rio por donde llegan los enemigos.
 const RUTA_NORTE: Array[Vector2] = [Vector2(860, 160), Vector2(758, 150), Vector2(620, 218)]
 const RUTA_SUR: Array[Vector2] = [Vector2(860, 405), Vector2(719, 410), Vector2(620, 340)]
@@ -22,14 +16,30 @@ const ENTRADAS := [
 ]
 
 const ZONAS := preload("res://juego/claros.gd").ZONAS
-var campamentos := {}
+## [velocirraptores, triceratops, entradas]. Provisional: solo usa los dos dinosaurios ya dibujados.
+const OLEADAS := [
+	[4, 0, [0]], [7, 0, [1]], [10, 0, [0, 1]], [10, 1, [2]], [15, 1, [0, 3]],
+	[18, 2, [1, 4]], [24, 2, [0, 1, 2]], [26, 4, [2, 3, 4]], [34, 5, [0, 1, 3, 4]], [45, 8, [0, 1, 2, 3, 4]],
+]
+## Provisional: premio por superar una oleada, ademas de lo que da cada dinosaurio.
+const PREMIO_OLEADA := 150
+const SEGUNDOS_REAPARECER := 10.0
+
 var parcela := Vector2.INF
-var defensores := ALIADOS.duplicate()
+## Campamento ya construido cuyas tropas se estan cambiando de sitio.
+var moviendo: Edificio
+var hoguera: Edificio
+## Durante la estampida de prueba no se gana dinero ni se atacan los edificios.
+var es_estampida := false
+## Tropas caidas: [segundos que faltan, id del campamento, hueco dentro del grupo].
+## Se guarda el id porque el campamento puede caer antes de que la tropa vuelva.
+var por_volver := []
 
 @onready var ui = $Interfaz
 @onready var _unidades: Node2D = $Unidades
 @onready var _vidas: Node2D = $Vidas
 @onready var suelo: Node2D = $Parcelas
+@onready var edificios: Node2D = $Edificios
 
 func _ready() -> void:
 	_vidas.draw.connect(_dibujar_vidas)
@@ -37,7 +47,11 @@ func _ready() -> void:
 	ui.iniciar.connect(empezar)
 	ui.estampida.pressed.connect(empezar_estampida)
 	ui.elegido.connect(_elegir)
-	_colocar_aliados()
+	ui.rondas = OLEADAS.size()
+	hoguera = Edificio.levantar("hoguera", CENTRO)
+	hoguera.caida.connect(_perder.unbind(1))
+	edificios.add_child(hoguera)
+	ui.actualizar("Construye y prepárate")
 
 func _process(_delta: float) -> void:
 	_vidas.queue_redraw()
@@ -55,29 +69,72 @@ func _process(_delta: float) -> void:
 	var quedan := get_tree().get_node_count_in_group("enemigos")
 	ui.aviso.text = "Enemigos restantes   ·   %d" % quedan
 	if quedan == 0:
+		_ganar_oleada()
+	elif es_estampida and not get_tree().has_group("aliados"):
+		_terminar("Han caído todas tus tropas")
+
+## A ritmo fijo: las tropas caidas vuelven si su campamento sigue en pie.
+func _physics_process(delta: float) -> void:
+	if not ui.activa or es_estampida:
+		return
+	for vuelta: Array in por_volver.duplicate():
+		vuelta[0] -= delta
+		if vuelta[0] <= 0:
+			por_volver.erase(vuelta)
+			var campamento := instance_from_id(vuelta[1]) as Edificio
+			if campamento and campamento.vida > 0:
+				_sacar_tropa(campamento, vuelta[2], true)
+
+func _ganar_oleada() -> void:
+	if es_estampida:
+		_terminar("¡Estampida superada!")
+	elif ui.ronda == OLEADAS.size():
+		ui.fin = true
+		_terminar("¡Victoria! El poblado se salva")
+	else:
 		ui.ronda += 1
-		_terminar("¡Victoria! Prepara la siguiente")
-	elif not get_tree().has_group("aliados"):
-		_terminar("Derrota · Vuelve a intentarlo")
+		ui.dinero += PREMIO_OLEADA
+		_terminar("¡Superada! Prepara la siguiente")
+
+func _perder() -> void:
+	ui.fin = true
+	_terminar("Derrota: se apagó la hoguera")
 
 func _elegir(i: int) -> void:
-	if ui.activa:
+	if ui.activa or ui.fin:
 		return
 	parcela = Vector2.INF
+	moviendo = null
 	ui.seleccion = -1 if i == ui.seleccion else i
 	ui.actualizar("Construye en el claro · Esc cancela" if ui.seleccion >= 0 else "Prepara tus defensas")
 	suelo.queue_redraw()
 
 func _unhandled_input(evento: InputEvent) -> void:
 	if ui.seleccion < 0:
+		if evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
+			_mover_tropas(_en_mapa(evento))
 		return
 	if evento.is_action_pressed("ui_cancel"):
 		_elegir(-1)
 	elif evento is InputEventMouseButton and evento.pressed:
 		if evento.button_index == MOUSE_BUTTON_LEFT:
-			_colocar(get_global_mouse_position())
+			_colocar(_en_mapa(evento))
 		elif evento.button_index == MOUSE_BUTTON_RIGHT:
 			_elegir(-1)
+
+func _en_mapa(evento: InputEventMouse) -> Vector2:
+	return get_canvas_transform().affine_inverse() * evento.position
+
+## Un clic en un campamento permite cambiar de sitio a sus tropas.
+func _mover_tropas(p: Vector2) -> void:
+	if ui.activa or ui.fin:
+		return
+	for e: Edificio in edificios.get_children():
+		if e != hoguera and e.vida > 0 and _huella(e.position).has_point(p):
+			_elegir(e.indice)
+			moviendo = e
+			parcela = e.position
+			ui.actualizar("Elige otro sitio · Esc cancela")
 
 func _huella(p: Vector2) -> Rect2:
 	return Rect2(p - Vector2(12, 14), Vector2(24, 25))
@@ -92,8 +149,11 @@ func _puede_construir(p: Vector2) -> bool:
 			break
 	if not cabe:
 		return false
-	for centro in campamentos:
-		if espacio.intersects(_huella(centro)):
+	for e: Edificio in edificios.get_children():
+		if e == hoguera:
+			if p.distance_to(CENTRO) < e.datos.radio + 14:
+				return false
+		elif espacio.intersects(_huella(e.position)):
 			return false
 	return true
 
@@ -117,24 +177,30 @@ func _colocar(p: Vector2) -> void:
 		parcela = p
 		ui.actualizar("Despliega el grupo · Esc cancela")
 		return
-	var grupo := []
 	for j in ui.CANTIDADES[i]:
-		var punto := p + Vector2(0, (j - (ui.CANTIDADES[i]-1)*0.5)*28)
+		var punto := _hueco(p, i, j)
 		var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
 		if _en_claro(punto, radio) or not Rect2(0,0,960,540).grow(-radio).has_point(punto):
 			ui.actualizar("Busca espacio fuera del claro")
 			return
 		for u: Unidad in _unidades.get_children():
-			if u.position.distance_to(punto) < radio + u.datos.radio:
+			if (not moviendo or u.get_meta("campamento") != moviendo.get_instance_id()) and u.position.distance_to(punto) < radio + u.datos.radio:
 				ui.actualizar("Busca espacio libre para el grupo")
 				return
-		grupo.append([ui.TIPOS[i],punto])
-	campamentos[parcela] = i
-	ui.dinero -= ui.COSTES[i]
-	defensores.append_array(grupo)
+	if moviendo:
+		moviendo.puesto = p
+	else:
+		var nuevo := Edificio.levantar("campamento", parcela, i)
+		nuevo.puesto = p
+		edificios.add_child(nuevo)
+		ui.dinero -= ui.COSTES[i]
 	_colocar_aliados()
 	_elegir(-1)
 	ui.actualizar("Grupo desplegado")
+
+## Sitio de cada tropa de un grupo: en fila, alrededor del punto elegido.
+func _hueco(p: Vector2, i: int, j: int) -> Vector2:
+	return p + Vector2(0, (j - (ui.CANTIDADES[i] - 1) * 0.5) * 28)
 
 func _dibujar_zona() -> void:
 	if ui.seleccion >= 0:
@@ -145,42 +211,52 @@ func _dibujar_zona() -> void:
 			suelo.draw_polyline(borde, Color("ffdc82"), 1)
 		var punto := get_global_mouse_position()
 		if parcela != Vector2.INF:
-			ui.dibujar_tienda(suelo,parcela,ui.seleccion)
+			if not moviendo:
+				ui.dibujar_tienda(suelo,parcela,ui.seleccion)
 			for j in ui.CANTIDADES[ui.seleccion]:
-				var centro := punto + Vector2(0,(j-(ui.CANTIDADES[ui.seleccion]-1)*0.5)*28)
-				suelo.draw_circle(centro,11,Color("fff1cf"),false,2)
+				suelo.draw_circle(_hueco(punto, ui.seleccion, j),11,Color("fff1cf"),false,2)
 		elif not get_viewport().gui_get_hovered_control():
 			var color := Color("87ff94") if _puede_construir(punto) else Color("ff6060")
 			ui.dibujar_tienda(suelo, punto, ui.seleccion)
 			suelo.draw_rect(_huella(punto), Color(color, 0.3))
 			suelo.draw_rect(_huella(punto), color, false, 2)
-	for p in campamentos:
-		ui.dibujar_tienda(suelo,p,campamentos[p])
 
 func empezar() -> void:
+	if ui.fin:
+		get_tree().reload_current_scene()
+		return
 	if ui.activa or ui.seleccion >= 0:
 		return
-	for i in 3:
-		_enemigo("velocirraptor", Vector2(975 + i * 34, 130 + (i % 2) * 14), RUTA_NORTE)
-		_enemigo("velocirraptor", Vector2(975 + i * 34, 430 + (i % 2) * 14), RUTA_SUR)
-	_enemigo("triceratops", Vector2(930, 140), RUTA_NORTE)
+	es_estampida = false
+	var oleada: Array = OLEADAS[ui.ronda - 1]
+	for i: int in oleada[0] + oleada[1]:
+		# Los triceratops van detras.
+		_llegar("triceratops" if i >= oleada[0] else "velocirraptor", i, oleada[2])
 	_lanzar()
 
 func empezar_estampida() -> void:
-	if ui.activa or ui.seleccion >= 0:
+	if ui.activa or ui.fin or ui.seleccion >= 0:
 		return
-	# Los refuerzos solo duran esta prueba. Conservamos las compras del jugador.
+	# Es solo una prueba: los refuerzos se van al acabar y los edificios no corren peligro.
+	es_estampida = true
+	for e in edificios.get_children():
+		e.remove_from_group("aliados")
 	for i in 24:
 		_unidades.add_child(Unidad.crear("guerrero_maza_1", _en_corro(i, 24, 120)))
 	for i in 8:
 		_unidades.add_child(Unidad.crear("jinete_mamut_1", _en_corro(i, 8, 62)))
 	for i in 60:
-		var entrada: Array = ENTRADAS[i % 5]
-		var fuera: Vector2 = CENTRO.direction_to(entrada[0])
-		var fila := i / 5
-		var donde: Vector2 = entrada[0] + fuera * fila * 22 + fuera.orthogonal() * (fila % 3 - 1) * 26
-		_enemigo("triceratops" if i % 15 >= 13 else "velocirraptor", donde, Array(entrada[1], TYPE_VECTOR2, "", null))
+		_llegar("triceratops" if i % 15 >= 13 else "velocirraptor", i, [0, 1, 2, 3, 4])
 	_lanzar()
+
+
+## El dinosaurio numero i de una oleada, repartido en filas entre los caminos por los que llega.
+func _llegar(tipo: String, i: int, caminos: Array) -> void:
+	var entrada: Array = ENTRADAS[caminos[i % caminos.size()]]
+	var fuera: Vector2 = CENTRO.direction_to(entrada[0])
+	var fila: int = i / caminos.size()
+	var donde: Vector2 = entrada[0] + fuera * fila * 22 + fuera.orthogonal() * (fila % 3 - 1) * 26
+	_enemigo(tipo, donde, Array(entrada[1], TYPE_VECTOR2, "", null))
 
 
 func _en_corro(i: int, total: int, radio: float) -> Vector2:
@@ -201,24 +277,45 @@ func _lanzar() -> void:
 func _terminar(texto: String) -> void:
 	Engine.time_scale = 1.0
 	ui.activa = false
-	_colocar_aliados()
+	if hoguera.vida > 0:
+		for e in edificios.get_children():
+			e.add_to_group("aliados")
+	es_estampida = false
+	_colocar_aliados.call_deferred()
 	ui.actualizar(texto)
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
+## Entre oleadas las tropas vuelven a su puesto, curadas, y los campamentos se reparan. La hoguera no.
 func _colocar_aliados() -> void:
+	por_volver.clear()
 	for u in _unidades.get_children():
 		_unidades.remove_child(u)
 		u.queue_free()
-	for a in defensores:
-		_unidades.add_child(Unidad.crear(a[0], a[1]))
+	for e: Edificio in edificios.get_children():
+		if e != hoguera and e.vida > 0:
+			e.vida = e.datos.vida
+			for j: int in ui.CANTIDADES[e.indice]:
+				_sacar_tropa(e, j, false)
+
+
+func _sacar_tropa(campamento: Edificio, j: int, en_combate: bool) -> void:
+	var id := campamento.get_instance_id()
+	var sitio := _hueco(campamento.puesto, campamento.indice, j)
+	var u := Unidad.crear(ui.TIPOS[campamento.indice], campamento.position if en_combate else sitio)
+	u.puesto = sitio
+	u.activa = en_combate
+	u.set_meta("campamento", id)
+	u.caida.connect(func(_tipo: String) -> void: por_volver.append([SEGUNDOS_REAPARECER, id, j]))
+	_unidades.add_child(u)
 
 
 func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> void:
 	var u := Unidad.crear(tipo, donde)
 	u.ruta = ruta.duplicate()
-	u.caida.connect(_cobrar)
+	if not es_estampida:
+		u.caida.connect(_cobrar)
 	_unidades.add_child(u)
 
 
@@ -227,10 +324,19 @@ func _cobrar(tipo: String) -> void:
 	ui.saldo.text = "%d monedas" % ui.dinero
 
 func _dibujar_vidas() -> void:
-	for u: Unidad in _unidades.get_children():
-		if u.vida <= 0 or u.vida >= u.datos.vida:
+	for u: Unidad in _unidades.get_children() + edificios.get_children():
+		# La vida de la hoguera se ve siempre: si se apaga, se pierde.
+		if u != hoguera and (u.vida <= 0 or u.vida >= u.datos.vida):
 			continue
 		var ancho: float = u.datos.radio * 1.4
 		var esquina := u.position + Vector2(-ancho / 2, -u.datos.radio - 8)
 		_vidas.draw_rect(Rect2(esquina - Vector2.ONE, Vector2(ancho + 2, 4)), Color("1d1520"))
-		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * u.vida / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
+		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * maxf(0, u.vida) / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
+	if ui.activa or ui.fin:
+		return
+	# Flechas rojas: por donde llegara la siguiente oleada.
+	for i: int in OLEADAS[ui.ronda - 1][2]:
+		var borde: Vector2 = ENTRADAS[i][0].clamp(Vector2(24, 24), Vector2(936, 516))
+		var hacia: Vector2 = borde.direction_to(ENTRADAS[i][1][0])
+		var lado := hacia.orthogonal() * 8
+		_vidas.draw_colored_polygon([borde + hacia * 32, borde + lado, borde - lado], Color("e0533d"))

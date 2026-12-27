@@ -1,0 +1,67 @@
+class_name Edificio
+extends Unidad
+## La gran hoguera o un campamento. Los enemigos lo atacan como a una tropa, pero ni se mueve ni pelea.
+
+## La vida de los edificios es provisional.
+const EDIFICIOS := {
+	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0},
+	"campamento": {"aliado": true, "vida": 300, "radio": 12.0},
+}
+const LADO_HOGUERA := 88
+const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes"]
+
+## Que campamento es, en el mismo orden que las tarjetas de la interfaz.
+var indice := -1
+
+
+static func levantar(nuevo_tipo: String, donde: Vector2, cual := -1) -> Edificio:
+	var e := Edificio.new()
+	e.tipo = nuevo_tipo
+	e.indice = cual
+	e.datos = EDIFICIOS[nuevo_tipo]
+	e.vida = e.datos.vida
+	e.position = donde
+	return e
+
+
+func _ready() -> void:
+	add_to_group("aliados")
+	sprite_frames = SpriteFrames.new()
+	if tipo == "campamento":
+		sprite_frames.add_frame("default", load("res://disenos/edificios/campamento_%s.png" % CAMPAMENTOS[indice]))
+		# Ocupa 2 x 2 casillas, como al colocarlo.
+		scale = Vector2.ONE * 24 / 64
+		return
+	var hoja: Texture2D = load("res://disenos/edificios/central_hoguera_fuego.png")
+	var fila := 0
+	for nombre: String in ["fuerte", "debil", "apagada"]:
+		sprite_frames.add_animation(nombre)
+		sprite_frames.set_animation_speed(nombre, 8.0)
+		for columna in 6:
+			var trozo := AtlasTexture.new()
+			trozo.atlas = hoja
+			trozo.region = Rect2(columna * LADO_HOGUERA, fila * LADO_HOGUERA, LADO_HOGUERA, LADO_HOGUERA)
+			sprite_frames.add_frame(nombre, trozo)
+		fila += 1
+	play("fuerte")
+
+
+func _process(_delta: float) -> void:
+	pass
+
+
+func _physics_process(_delta: float) -> void:
+	pass
+
+
+func recibir_dano(cantidad: float) -> void:
+	if vida <= 0:
+		return
+	vida -= cantidad
+	if tipo == "hoguera":
+		play("apagada" if vida <= 0 else "debil" if vida < datos.vida / 2.0 else "fuerte")
+	if vida <= 0:
+		remove_from_group("aliados")
+		caida.emit(tipo)
+		if tipo != "hoguera":
+			queue_free()
