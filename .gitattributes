@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+# Los index.js de contenido son listas de una linea por elemento:
+# si dos personas anaden una linea a la vez, git conserva las dos.
+src/modos/*/*/index.js merge=union
