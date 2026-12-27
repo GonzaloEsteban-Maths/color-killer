@@ -136,8 +136,9 @@ func _mover_tropas(p: Vector2) -> void:
 			parcela = e.position
 			ui.actualizar("Elige otro sitio · Esc cancela")
 
+## Lo que ocupa un campamento: 3 x 3 casillas.
 func _huella(p: Vector2) -> Rect2:
-	return Rect2(p - Vector2(12, 14), Vector2(24, 25))
+	return Rect2(p - Vector2(18, 18), Vector2(36, 36))
 
 func _puede_construir(p: Vector2) -> bool:
 	var espacio := _huella(p)
@@ -151,7 +152,7 @@ func _puede_construir(p: Vector2) -> bool:
 		return false
 	for e: Edificio in edificios.get_children():
 		if e == hoguera:
-			if p.distance_to(CENTRO) < e.datos.radio + 14:
+			if p.distance_to(CENTRO) < e.datos.radio + 18:
 				return false
 		elif espacio.intersects(_huella(e.position)):
 			return false
@@ -200,7 +201,7 @@ func _colocar(p: Vector2) -> void:
 
 ## Sitio de cada tropa de un grupo: en fila, alrededor del punto elegido.
 func _hueco(p: Vector2, i: int, j: int) -> Vector2:
-	return p + Vector2(0, (j - (ui.CANTIDADES[i] - 1) * 0.5) * 28)
+	return p + Vector2(0, (j - (ui.CANTIDADES[i] - 1) * 0.5) * 22)
 
 func _dibujar_zona() -> void:
 	if ui.seleccion >= 0:
@@ -214,7 +215,7 @@ func _dibujar_zona() -> void:
 			if not moviendo:
 				ui.dibujar_tienda(suelo,parcela,ui.seleccion)
 			for j in ui.CANTIDADES[ui.seleccion]:
-				suelo.draw_circle(_hueco(punto, ui.seleccion, j),11,Color("fff1cf"),false,2)
+				suelo.draw_circle(_hueco(punto, ui.seleccion, j),Unidad.TIPOS[ui.TIPOS[ui.seleccion]].radio,Color("fff1cf"),false,2)
 		elif not get_viewport().gui_get_hovered_control():
 			var color := Color("87ff94") if _puede_construir(punto) else Color("ff6060")
 			ui.dibujar_tienda(suelo, punto, ui.seleccion)

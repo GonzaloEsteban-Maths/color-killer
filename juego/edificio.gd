@@ -5,7 +5,7 @@ extends Unidad
 ## La vida de los edificios es provisional.
 const EDIFICIOS := {
 	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0},
-	"campamento": {"aliado": true, "vida": 300, "radio": 12.0},
+	"campamento": {"aliado": true, "vida": 300, "radio": 18.0},
 }
 const LADO_HOGUERA := 88
 const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes"]
@@ -29,8 +29,8 @@ func _ready() -> void:
 	sprite_frames = SpriteFrames.new()
 	if tipo == "campamento":
 		sprite_frames.add_frame("default", load("res://disenos/edificios/campamento_%s.png" % CAMPAMENTOS[indice]))
-		# Ocupa 2 x 2 casillas, como al colocarlo.
-		scale = Vector2.ONE * 24 / 64
+		# Ocupa 3 x 3 casillas, como al colocarlo.
+		scale = Vector2.ONE * 0.75
 		return
 	var hoja: Texture2D = load("res://disenos/edificios/central_hoguera_fuego.png")
 	var fila := 0

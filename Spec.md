@@ -73,7 +73,7 @@ Queda por decidir si la primera versión pasa de tres defensas y tres animales a
 
 ### Campamentos y tropas
 
-Cada campamento ocupa 2 × 2 casillas en la zona de construcción y permite desplegar un grupo de un solo tipo de tropa. Los cinco tipos de campamento están disponibles para comprar desde el principio. Cada unidad caída reaparece a los 10 segundos.
+Cada campamento ocupa 3 × 3 casillas en la zona de construcción y permite desplegar un grupo de un solo tipo de tropa. Los cinco tipos de campamento están disponibles para comprar desde el principio. Cada unidad caída reaparece a los 10 segundos.
 
 | Tropa | Coste | Unidades | Vida por unidad | Ataque | Papel |
 |---|---:|---:|---:|---|---|
@@ -161,7 +161,6 @@ Se deja para después: varios niveles.
 
 - [ ] Qué 3 animales salen y qué hace cada uno.
 - [ ] Qué 3 defensas hay y en qué se diferencian.
-- [ ] Cuánto ocupan los edificios. La propuesta dice 2 × 2 casillas por campamento, pero los bocetos ocupan unas 4 × 4 para que no sean más pequeños que un guerrero.
 - [ ] Quién es el primer héroe y qué mejora al subir de nivel.
 - [ ] Cómo ganan experiencia las tropas, cuánta necesitan para subir de rango y qué mejora en cada uno.
 - [ ] Si la experiencia es de cada unidad o de todo el grupo, y si se pierde al caer.

@@ -10,6 +10,7 @@ const MADERA = pal('4a2f1f 6b4529 8d6038 ad7f4e'), MARFIL = pal('9c8b6c cbbb94 e
 const MAMUT = pal('3a2420 573629 774b35 966545'), PIEDRA = pal('4b4a4c 6b6966 8f8c85 b7b3a7');
 const RAPTOR = pal('5c1f2e 8c2f38 b9473f d96f4e'), TRICE = pal('38344f 504d70 6e6c91 9291b0'), GOLA = pal('8a3d2a bb5a30 de8240 f2ad5c');
 const CLARA = pal('9c5a3c cc8558 eaae7c f9cfa0'), CASTANO = pal('3a2018 6b3d26 935a35 b97a48'), LOBO = pal('55565e 7b7d84 a3a5a8 c9cac8'), OSO = pal('2e2024 4a3434 664a42 836254');
+const CIERVO = pal('6e3f22 98592d bd7c42 dda868'), LEON = pal('8a5a24 b98234 dda94c f4d07c'), GAMUZA = pal('7f7350 a89a6c cbbd8c e6dcb2');
 const BORDE = rgb('1d1520'), OJO = rgb('ffe27a');
 
 class Lienzo {
@@ -52,8 +53,7 @@ const pelaje = (x, y) => { const h = Math.sin(Math.floor(x / 2) * 12.9 + Math.ro
 
 // Aliados con 3 versiones segun su experiencia (n): 1 novato, 2 veterano, 3 leyenda
 // Persona caida boca arriba, con la cabeza hacia atras
-function tumbado(z, n, maza) {
-  const capa = [CUERO, LOBO, OSO][n - 1];
+function tumbado(z, n, maza, capa = [CUERO, LOBO, OSO][n - 1]) {
   if (maza) z.con({ ang: .5, px: 10, py: 14, dx: -2, dy: 1 }, () => { z.tubo(4, 14, 1.3, 13, 14, 1.5, MADERA); if (n < 3) z.tubo(13, 14, 2.3, 16.5, 14, n === 1 ? 2.9 : 3.5, MADERA); else z.tubo(15, 11, 3.2, 15, 17, 3.2, PIEDRA); if (n === 2) for (const [x, y] of [[15, 10], [19, 12], [19, 16], [15, 18]]) z.tubo(x, y, .8, x, y, .8, MARFIL); });
   if (n > 1) for (const a of n === 3 ? [-1, -.5, 0, .5, 1] : [-.4, .4]) z.tubo(-12, 0, 1.2, -12 - Math.cos(a) * 8, Math.sin(a) * 9, 1.1, Math.abs(a) === .5 || a === .4 ? ROJO : MARFIL);
   z.tubo(-5, -6, 4.6, -5, 6, 4.6, capa, pelaje);
@@ -90,6 +90,41 @@ const guerrero = n => [64, (z, p, q) => { // p: paso, de -1 a 1
   if (n === 1) z.tubo(-3.5, 0, 1.6, -5.5, 0, 1.1, CASTANO);
   if (n > 1) z.tubo(1.8, -3.2, .9, 1.8, 3.2, .9, n === 2 ? ROJO : MARFIL); // cinta
 }, z => tumbado(z, n, true)];
+// Lancero: mas delgado que el guerrero, con carcaj a la espalda y una jabalina que lanza por encima del hombro
+const PIEL_LANCERO = [GAMUZA, CIERVO, LEON];
+const motas = (x, y) => (Math.round(x) + Math.round(y) * 2) % 5 === 0 ? 2 : 0;
+function jabalina(z, n, x1, x2, y) {
+  z.tubo(x1, y, 1, x2 - 4, y, 1, MADERA);
+  z.tubo(x2 - 4.5, y, 1.7 + n * .25, x2, y, .6, n === 2 ? MARFIL : PIEDRA);
+  z.tubo(x2 - 6, y, 1.3, x2 - 5.4, y, 1.3, n === 1 ? CUERO : ROJO);
+  if (n === 3) for (const s of LADOS) z.tubo(x1 + 1, y, .8, x1 - 2, y + s * 2.2, .8, s < 0 ? ROJO : MARFIL); // plumas de la cola
+}
+const asta = (z, s) => { z.tubo(-1, s * 3, 1.1, -6, s * 7.5, 1, MARFIL); z.tubo(-6, s * 7.5, 1, -5, s * 13, .8, MARFIL); z.tubo(-6, s * 7.5, .9, -11.5, s * 9, .7, MARFIL); };
+const lancero = n => [64, (z, p, q) => {
+  const capa = PIEL_LANCERO[n - 1], m = -p * 1.2, l = q.lanza;
+  for (const s of LADOS) z.tubo(-1, s * 3, 2, 2.5 + p * s * 4.8, s * 3, 1.9, CLARA);
+  z.tubo(0, -6.8, 2.5, 4.5 - l * .3, -6.8 - m, 1.9, CLARA);             // brazo que apunta
+  z.tubo(-.5, -6.2, 3.6, -.5, 6.2, 3.6, CLARA);                      // hombros
+  z.tubo(-3.4, -5, 3.8, -3.4, 5, 3.8, capa, n === 2 ? motas : pelaje);   // piel
+  if (n === 3) { z.tubo(-4, 0, 5, -8, 0, 3.2, capa, pelaje); z.tubo(-8, 0, 1.2, -13, p * 1.5, 1, LEON); z.tubo(-13, p * 1.5, 1.6, -14, p * 1.5, 1.4, PELO); }
+  for (const [x, y] of [[-9, -9], [-11.5, -8], [-7, -9.5]].slice(0, n === 1 ? 2 : 3)) z.tubo(-8, -4, .8, x, y, 1, n === 2 ? MARFIL : PIEDRA); // puntas de repuesto
+  z.tubo(-8.4, -4.5, 2, -7.4, 4, 1.7, n === 3 ? ROJO : CUERO, (x, y) => Math.abs(y + 3) < .8 ? 2 : 0); // carcaj
+  if (n > 1) for (const s of LADOS) z.tubo(1.5, s * 6, .7, 1.5, s * 9, .7, ROJO);   // pintura
+  if (!q.suelta) jabalina(z, n, -14 + l, 21 + l, 8.6 + m * .5);
+  z.tubo(-1, 6.8, 2.6, q.suelta ? 8 : 2 + l, q.suelta ? 5.5 : 8.4 + m * .5, 2.1, CLARA); // brazo que lanza
+  z.tubo(.4, 0, 4.4, .8, 0, 4.4, CASTANO.map(() => CASTANO[0]));
+  z.tubo(3, 0, 2.5, 4.2, 0, 1.8, CLARA);                             // cara
+  z.tubo(0, 0, 3.8, .5, 0, 3.6, CASTANO);                            // pelo
+  z.tubo(-3.6, 0, 1.4, -5.4, p * .6, 1, CASTANO); // coleta
+  if (n === 2) for (const s of LADOS) z.tubo(-2, s * 2.4, .9, -8.5, s * 6, .9, s < 0 ? MARFIL : ROJO); // plumas
+  if (n === 3) for (const s of LADOS) asta(z, s);                    // astas de ciervo
+  z.tubo(1.8, -2.9, .8, 1.8, 2.9, .8, [GAMUZA, ROJO, MARFIL][n - 1]); // cinta
+}, z => {
+  z.con({ ang: .35, dx: 0, dy: 2 }, () => jabalina(z, n, -14, 21, 15));
+  tumbado(z, 1, false, PIEL_LANCERO[n - 1]);
+  if (n === 3) z.con({ dx: -11 }, () => LADOS.forEach(s => asta(z, s)));
+  if (n === 2) z.tubo(-13, -3, .8, -13, 3, .8, ROJO);
+}];
 const jinete = n => [80, (z, p, q) => {
   const cabeza = { ang: q.cab, px: 8, py: 0, dx: q.emb };
   z.tubo(-17, 0, 1.6, -22, p * 2, .9, MAMUT);
@@ -144,6 +179,7 @@ const jinete = n => [80, (z, p, q) => {
 }];
 const UNIDADES = {
   guerrero_maza_1: guerrero(1), guerrero_maza_2: guerrero(2), guerrero_maza_3: guerrero(3),
+  lancero_1: lancero(1), lancero_2: lancero(2), lancero_3: lancero(3),
   jinete_mamut_1: jinete(1), jinete_mamut_2: jinete(2), jinete_mamut_3: jinete(3),
   velocirraptor: [72, (z, p, q) => {
     const raya = (x) => Math.abs(((x + 40) % 4) - 2) < .7 ? -2 : 0;
@@ -201,6 +237,8 @@ const UNIDADES = {
 // Animaciones. Cada fotograma: paso, giro del arma (g), cabeza, empuje, lanza, garras y movimiento del cuerpo.
 const LUCHA = {
   guerrero: [[0, .4, 0, 0], [-.3, 1, -1, .12], [-.5, 1.5, -2, .22], [.6, -.1, 3, -.12], [1, -1, 4, -.25], [.4, -.5, 1, -.08]].map(([p, g, dx, ang], i) => ({ p, q: { g }, T: { dx, ang }, estela: i === 3 ? [1.3, .15] : i === 4 ? [.5, -.85] : null })),
+  // Apunta, echa el brazo atras, suelta la jabalina en el cuarto fotograma y coge otra
+  lancero: [[0, -1, 0, 0, 0], [-.3, -5, 0, -1, .12], [-.6, -8, 0, -3, .24], [.7, 0, 1, 3, -.22], [1, 0, 1, 4, -.28], [.3, -6, 0, 1, -.05]].map(([p, lanza, suelta, dx, ang]) => ({ p, q: { lanza, suelta }, T: { dx, ang } })),
   jinete: [[0, 0, 0, 0, 0], [-.4, -2, .12, -1, -3], [-.8, -4, .25, -2, -5], [.6, 3, -.05, 2, 4], [1, 5, -.3, 2, 6], [.4, 2, -.12, 0, 2]].map(([p, dx, cab, emb, lanza]) => ({ p, q: { cab, emb, lanza }, T: { dx } })),
   velocirraptor: [[0, 0, 0, 0, 0, 1], [-.5, -3, 0, -1, 0, .96], [-.8, -6, .1, -2, 0, .92], [.9, 5, -.1, 1, 1, 1.12], [1, 9, .22, 2, 1, 1.08], [.4, 4, 0, 0, .4, 1]].map(([p, dx, cab, emb, garras, e]) => ({ p, q: { cab, emb, garras }, T: { dx, e } })),
   triceratops: [[0, 0, 0, 0], [-.5, -3, .1, -1], [-1, -6, .2, -2], [.8, 4, 0, 2], [1, 8, -.28, 2], [.4, 4, -.1, 0]].map(([p, dx, cab, emb]) => ({ p, q: { cab, emb }, T: { dx } })),
@@ -225,7 +263,7 @@ for (const [nombre, [tam, dibuja, caido]] of Object.entries(UNIDADES)) {
   const hoja = new Lienzo(tam * 6, tam * 4); ANIM[nombre] = {};
   Object.entries(animaciones(nombre)).forEach(([anim, fotos], fila) => {
     ANIM[nombre][anim] = fotos.map((k, i) => {
-      const z = new Lienzo(tam, tam), gira = k.caido && !nombre.startsWith('guerrero'); z.volteado = gira; const q = { g: 0, cab: 0, emb: 0, lanza: 0, garras: 0, ...k.q };
+      const z = new Lienzo(tam, tam), gira = k.caido && !/^(guerrero|lancero)/.test(nombre); z.volteado = gira; const q = { g: 0, cab: 0, emb: 0, lanza: 0, garras: 0, ...k.q };
       z.con(gira ? { ang: -.22, dy: -2 } : k.T ?? {}, () => k.caido ? caido(z) : dibuja(z, k.p, q));
       if (k.tinte) z.tinte(...k.tinte);
       z.contorno();
@@ -237,6 +275,8 @@ for (const [nombre, [tam, dibuja, caido]] of Object.entries(UNIDADES)) {
   FOT[nombre] = ANIM[nombre].caminar;
   guarda(nombre + '.png', hoja);
 }
+// La jabalina en el aire, que el juego mueve del lancero al enemigo
+const vuela = new Lienzo(40, 40); jabalina(vuela, 1, -17, 17, 0); vuela.contorno(); guarda('jabalina.png', vuela);
 // Laminas: cada unidad en grande y sus fotogramas
 function lamina(archivo, filas) {
   const col = filas[0].length, lam = new Lienzo(600 * col, 500 * filas.length);
@@ -249,7 +289,7 @@ function lamina(archivo, filas) {
   guarda(archivo, lam);
 }
 lamina('lamina_unidades.png', [['guerrero_maza_1', 'jinete_mamut_1'], ['velocirraptor', 'triceratops']]);
-lamina('lamina_experiencia.png', [['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3']]);
+lamina('lamina_experiencia.png', [['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], ['lancero_1', 'lancero_2', 'lancero_3'], ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3']]);
 // Escena: las unidades a su tamano real sobre la parte central del mapa, ampliada x4
 const m = fs.readFileSync(new URL('../mapas/mapa_01.png', import.meta.url));
 let q = 8; const idat = []; while (q < m.length) { const l = m.readUInt32BE(q); if (m.toString('latin1', q + 4, q + 8) === 'IDAT') idat.push(m.subarray(q + 8, q + 8 + l)); q += l + 12; }
@@ -294,5 +334,6 @@ function gif(archivo, nombres, e) {
   fs.writeFileSync(new URL(archivo, import.meta.url), Buffer.concat([Buffer.from('GIF89a'), Buffer.from([W & 255, W >> 8, H & 255, H >> 8, 0xF7, 0, 0]), paleta, Buffer.from([0x21, 0xFF, 11]), Buffer.from('NETSCAPE2.0'), Buffer.from([3, 1, 0, 0, 0]), ...bloques, Buffer.from([0x3B])]));
 }
 gif('animaciones_guerrero.gif', ['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], 4);
+gif('animaciones_lancero.gif', ['lancero_1', 'lancero_2', 'lancero_3'], 4);
 gif('animaciones_jinete.gif', ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3'], 4);
 gif('animaciones_enemigos.gif', ['velocirraptor', 'triceratops'], 4);

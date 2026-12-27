@@ -11,15 +11,16 @@ const FOTOGRAMA_GOLPE := 3
 
 ## Numeros sacados del Spec. "pausa" son los segundos entre golpes, "radio" lo que ocupa.
 ## La velocidad de los aliados no esta en el Spec: es provisional.
+## "escala" encoge el dibujo para que una persona se vea pequena al lado de un mamut.
 signal caida(tipo_caido: String)
 
 const TIPOS := {
-	"lancero": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 13.0, "alcance": 5, "tinte": "83d8c0"},
-	"lanzapiedras": {"aliado": true, "vida": 70, "dano": 35, "pausa": 3.0, "velocidad": 2.0, "radio": 13.0, "alcance": 8, "tinte": "adc3dc", "area": 1.0},
-	"hechicero": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 13.0, "alcance": 5, "tinte": "cd96fe", "area": 1.5},
-	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 13.0},
+	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "jabalina"},
+	"lanzapiedras": {"aliado": true, "vida": 70, "dano": 35, "pausa": 3.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 8, "tinte": "adc3dc", "area": 1.0},
+	"hechicero": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "tinte": "cd96fe", "area": 1.5},
+	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},
 	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
-	"velocirraptor": {"aliado": false, "vida": 70, "dano": 10, "pausa": 1.0, "velocidad": 2.5, "radio": 16.0},
+	"velocirraptor": {"aliado": false, "vida": 70, "dano": 10, "pausa": 1.0, "velocidad": 2.5, "radio": 12.0, "escala": 0.75},
 	"triceratops": {"aliado": false, "vida": 400, "dano": 25, "pausa": 1.0, "velocidad": 1.2, "radio": 22.0, "embiste": true},
 }
 ## Distancia a la que un aliado sale al encuentro de un enemigo.
@@ -58,6 +59,7 @@ static func crear(nuevo_tipo: String, donde: Vector2) -> Unidad:
 
 func _ready() -> void:
 	sprite_frames = _cargar_dibujos()
+	scale = Vector2.ONE * datos.get("escala", 1.0)
 	if datos.has("tinte"):
 		self_modulate = Color(datos.tinte)
 		queue_redraw()
@@ -133,6 +135,8 @@ func _al_cambiar_fotograma() -> void:
 		return
 	_golpe_dado = true
 	if is_instance_valid(_objetivo) and _objetivo.vida > 0:
+		if datos.has("proyectil"):
+			_lanzar_proyectil(_objetivo.position)
 		if datos.has("area"):
 			for enemigo: Unidad in get_tree().get_nodes_in_group("enemigos"):
 				if enemigo.position.distance_to(_objetivo.position) <= datos.area * CASILLA + enemigo.datos.radio:
@@ -141,6 +145,20 @@ func _al_cambiar_fotograma() -> void:
 		var doble: bool = datos.get("embiste", false) and _primer_golpe
 		_primer_golpe = false
 		_objetivo.recibir_dano(datos.dano * (2 if doble else 1))
+
+
+## Solo es el dibujo volando: el dano ya se ha hecho al soltarlo.
+func _lanzar_proyectil(hasta: Vector2) -> void:
+	var dibujo := Sprite2D.new()
+	dibujo.texture = load("res://disenos/unidades/%s.png" % datos.proyectil)
+	dibujo.scale = scale
+	dibujo.position = position + position.direction_to(hasta) * datos.radio
+	dibujo.rotation = position.angle_to_point(hasta)
+	# Fuera del grupo de unidades, para que nadie lo confunda con una.
+	get_parent().get_parent().add_child(dibujo)
+	var vuelo := dibujo.create_tween()
+	vuelo.tween_property(dibujo, "position", hasta, position.distance_to(hasta) / 350.0)
+	vuelo.tween_callback(dibujo.queue_free)
 
 
 func _al_acabar_animacion() -> void:

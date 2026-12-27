@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const TIPOS := ["guerrero_maza_1", "lancero", "lanzapiedras", "hechicero", "jinete_mamut_1"]
+const TIPOS := ["guerrero_maza_1", "lancero_1", "lanzapiedras", "hechicero", "jinete_mamut_1"]
 const NOMBRES := ["Guerreros", "Lanceros", "Lanzapiedras", "Hechiceros", "Mamuts"]
 const COSTES := [100, 120, 150, 180, 250]
 const CANTIDADES := [3, 3, 2, 2, 1]
@@ -127,7 +127,7 @@ func _boton(rect: Rect2, texto: String, fondo := Color("44312b")) -> Button:
 	return b
 
 func dibujar_tienda(lienzo: CanvasItem, centro: Vector2, i: int) -> void:
-	var lado := 36 if lienzo is Button else 24
+	var lado := 36 if lienzo is Button else 48
 	var tam := Vector2.ONE * lado
 	lienzo.draw_texture_rect(tiendas[i], Rect2(centro - tam / 2, tam), false)
 
