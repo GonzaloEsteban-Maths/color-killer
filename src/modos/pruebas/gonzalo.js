@@ -8,7 +8,7 @@ import { boton, circulo, dentro, texto, vidas } from '../../nucleo/pintar.js';
 import { explotar, moverParticulas, pintarParticulas } from '../../nucleo/particulas.js';
 import { crearJugador, golpear } from '../../nucleo/jugador.js';
 import * as sonido from '../../nucleo/sonido.js';
-import { azar, azarEntero, chocan, conservar, elegir, VUELTA } from '../../nucleo/utiles.js';
+import { azarEntero, chocan, conservar, elegir, VUELTA } from '../../nucleo/utiles.js';
 
 // --- Diseno: empieza jugando con estos valores ---
 const FONDO = '#0b0b14';
@@ -26,11 +26,11 @@ const VARIACIONES = [
   () => 1,
   (t) => 0.75 + t * 0.55, // acelera
   (t) => 1.3 - t * 0.55, // frena
-  (t) => 1 + 0.3 * Math.sin(t * VUELTA * 2), // a oleadas
 ];
 const DURACION_ESTELA = 0.7; // segundos
 const GIRO_MINIMO_ESTELA = 0.2; // por debajo de este giro no deja estela
 const ALCANCE = 500; // distancia al centro a la que desaparecen las balas
+const ALCANCE_VUELTA = 400; // hasta donde llegan las balas que regresan
 
 // --- Niveles: cada patron superado es un nivel ---
 const NEGATIVO_CADA = 5; // llega en los niveles 5, 10, 15...
@@ -57,35 +57,82 @@ const MELODIA = [220, 0, 262, 0, 330, 0, 262, 0];
 const WOBBLE = [[55, 2], [55, 4], [55, 1], [65, 6], [49, 3], [49, 3], [55, 8], [73, 4]];
 
 // --- Patrones ---
-// alPulso(n, lab): n va de 0 a PULSOS_PATRON - 1. lab.bala(angulo, color, factor) lanza desde el centro;
-// factor 1 es la velocidad del momento, 2 el doble.
+// Cada pulso se divide en "pasos" iguales y en cada uno se llama a alPaso(n, lab), con n = 0, 1, 2...
+//   lab.bala(angulo, color, factor)           sale recta; factor 1 es la velocidad del momento
+//   lab.vuelve(angulo, color, factor, curva)  va, frena y regresa al centro; curva = radianes por segundo
+//   lab.inicio, lab.sentido                   angulo de la bola y giro (1 o -1) al empezar el patron
+// "fija: true" impide que la velocidad cambie a mitad de patron.
 const PULSOS_PATRON = 32; // unos 8 segundos
+const PULSOS_ACTIVOS = 28; // los ultimos no disparan, para que no se mezcle con el siguiente
 const PATRONES = {
-  // Seis brazos que giran, dos de cada color.
-  espiral: (n, lab) => {
-    for (let brazo = 0; brazo < 6; brazo++) lab.bala(n * 0.2 + (brazo * VUELTA) / 6, brazo);
+  // Tres brazos que barren la orbita a la velocidad exacta de la bola: deja pulsado un lado y
+  // viajas en el hueco. A mitad de patron cambia el sentido.
+  espiral: {
+    pasos: 4,
+    fija: true,
+    alPaso(n, lab) {
+      const mitad = (PULSOS_ACTIVOS * this.pasos) / 2;
+      const avance = n < mitad ? n : 2 * mitad - n;
+      const porPaso = (VELOCIDAD_GIRO * lab.duracionPulso) / this.pasos;
+      const angulo = lab.inicio + VUELTA / 6 + lab.sentido * avance * porPaso;
+      for (let brazo = 0; brazo < 3; brazo++) lab.bala(angulo + (brazo * VUELTA) / 3, brazo);
+    },
   },
-  // Anillos ondulados, divididos en tres zonas de color que van rotando.
-  ondas: (n, lab) => {
-    if (n % 4 !== 0) return;
-    const balas = lab.negativo ? 15 : 24; // sin balas seguras hacen falta huecos mayores
-    for (let i = 0; i < balas; i++) {
-      const angulo = (i * VUELTA) / balas + n * 0.05;
-      lab.bala(angulo, Math.floor((i * 3) / balas) + n / 4, 1 + 0.16 * Math.sin(angulo * 4 + n));
-    }
+  // Treboles: tres ondas iguales, cada una de un color, que giran un poco en cada anillo.
+  ondas: {
+    pasos: 1,
+    alPaso(n, lab) {
+      if (n % 4 !== 0) return;
+      const balas = lab.negativo ? 15 : 24; // sin balas seguras hacen falta huecos mayores
+      for (let i = 0; i < balas; i++) {
+        const vuelta = i / balas;
+        const angulo = lab.inicio + vuelta * VUELTA + lab.sentido * n * 0.06;
+        lab.bala(angulo, Math.floor(vuelta * 3), 1 + 0.15 * Math.sin(vuelta * VUELTA * 3));
+      }
+    },
   },
-  // Sin orden: cada bala con su direccion, color y velocidad.
-  aleatorio: (n, lab) => {
-    for (let i = 0; i < 4; i++) lab.bala(azar(0, VUELTA), azarEntero(3), azar(0.6, 1.4));
-    if (n % 4 === 0) lab.bala(lab.angulo, azarEntero(3)); // una va siempre a por ti
+  // Rafagas en fila: tres lineas repartidas por igual que saltan a otra posicion.
+  rafagas: {
+    pasos: 2,
+    alPaso(n, lab) {
+      if (n % 8 > 4) return; // cinco balas y pausa
+      const rafaga = Math.floor(n / 8);
+      const angulo = lab.inicio + (lab.sentido * rafaga * VUELTA) / 12;
+      for (let i = 0; i < 6; i++) lab.bala(angulo + (i * VUELTA) / 6, i + rafaga);
+    },
   },
-  // Dos espirales que giran en sentidos contrarios y se cruzan.
-  cruce: (n, lab) => {
-    for (let brazo = 0; brazo < 3; brazo++) {
-      const base = (brazo * VUELTA) / 3;
-      lab.bala(base + n * 0.17, brazo);
-      lab.bala(base - n * 0.17, brazo + 1);
-    }
+  // Dos espirales simetricas que giran en sentidos contrarios y se cruzan.
+  cruce: {
+    pasos: 1,
+    fija: true,
+    alPaso(n, lab) {
+      for (let brazo = 0; brazo < 3; brazo++) {
+        const base = lab.inicio + VUELTA / 6 + (brazo * VUELTA) / 3;
+        lab.bala(base + n * 0.2, brazo);
+        lab.bala(base - n * 0.2, brazo);
+      }
+    },
+  },
+  // Anillos con una puerta que van y vuelven: la puerta es la misma a la ida y a la vuelta.
+  bumeran: {
+    pasos: 1,
+    fija: true,
+    alPaso(n, lab) {
+      if (n % 7 !== 0) return;
+      const anillo = n / 7;
+      const puerta = lab.inicio + lab.sentido * anillo * 0.6;
+      for (let i = 2; i <= 18; i++) lab.vuelve(puerta + (i * VUELTA) / 20, anillo, 2);
+    },
+  },
+  // Seis petalos: las balas salen por un lado del petalo y regresan por el otro.
+  flor: {
+    pasos: 1,
+    fija: true,
+    alPaso(n, lab) {
+      for (let i = 0; i < 6; i++) {
+        lab.vuelve(lab.inicio + (i * VUELTA) / 6 + lab.sentido * n * 0.03, i, 2, lab.sentido * 0.15);
+      }
+    },
   },
 };
 
@@ -112,6 +159,8 @@ export default class Laboratorio {
     this.destello = 0;
     this.cartel = 0; // segundos que queda en pantalla el nombre grande
     this.hastaPulso = 1;
+    this.paso = Infinity; // hasta el primer pulso no se dispara
+    this.retraso = 0;
     this.latido = 0;
     this.puntos = 0;
     this.patronFijo = PATRONES[patron];
@@ -133,7 +182,9 @@ export default class Laboratorio {
     this.patron = this.patronFijo || elegir(Object.values(PATRONES).filter((p) => p !== this.patron));
     this.pulso = 0;
     this.base = elegir(RITMOS.filter((r) => r !== this.base));
-    this.variacion = elegir(VARIACIONES);
+    this.variacion = this.patron.fija ? VARIACIONES[0] : elegir(VARIACIONES);
+    this.inicio = this.angulo;
+    this.sentido = elegir([1, -1]);
     this.cartel = 1;
     if (this.negativo !== esNegativo(this.nivel)) this.alternarNegativo();
     // A veces el instrumento que manda cambia tambien a mitad de patron.
@@ -148,14 +199,46 @@ export default class Laboratorio {
     this.balas = [];
   }
 
-  bala(angulo, color, factor = 1) {
+  get velocidad() {
     // En negativo nunca va a la velocidad mas alta: ya no hay balas seguras.
     const base = this.negativo ? Math.min(this.base, 1) : this.base;
-    const velocidad = VELOCIDAD_BALAS * base * this.variacion(this.pulso / PULSOS_PATRON) * factor;
-    this.balas.push({
-      x: 0, y: 0, r: TAMANO_BALA, color: color % 3,
-      vx: Math.cos(angulo) * velocidad, vy: Math.sin(angulo) * velocidad,
-    });
+    return VELOCIDAD_BALAS * base * this.variacion(this.pulso / PULSOS_PATRON);
+  }
+
+  bala(angulo, color, factor = 1) {
+    this.lanzar({ angulo, color, velocidad: this.velocidad * factor });
+  }
+
+  vuelve(angulo, color, factor = 1, curva = 0) {
+    const duracion = (Math.PI * ALCANCE_VUELTA) / (this.velocidad * factor);
+    this.lanzar({ angulo, color, curva, duracion });
+  }
+
+  lanzar(datos) {
+    const b = { r: TAMANO_BALA, curva: 0, edad: 0, ...datos, color: datos.color % 3 };
+    this.moverBala(b, this.retraso);
+    this.balas.push(b);
+  }
+
+  // La posicion se calcula a partir de la edad, asi las figuras salen exactas.
+  moverBala(b, dt) {
+    b.edad += dt;
+    b.distancia = b.duracion ? ALCANCE_VUELTA * Math.sin((Math.PI * b.edad) / b.duracion) : b.velocidad * b.edad;
+    const angulo = b.angulo + b.curva * b.edad;
+    b.x = Math.cos(angulo) * b.distancia;
+    b.y = Math.sin(angulo) * b.distancia;
+  }
+
+  // Dispara los pasos que tocan. "retraso" compensa que un paso caiga entre dos fotogramas.
+  darPasos() {
+    const { pasos } = this.patron;
+    const transcurrido = this.duracionPulso - this.hastaPulso;
+    const pulso = this.pulso - 1; // darPulso ya ha avanzado la cuenta
+    while (this.paso < pasos && transcurrido >= (this.paso * this.duracionPulso) / pasos) {
+      this.retraso = transcurrido - (this.paso * this.duracionPulso) / pasos;
+      if (pulso < PULSOS_ACTIVOS) this.patron.alPaso(pulso * pasos + this.paso, this);
+      this.paso++;
+    }
   }
 
   darPulso() {
@@ -170,7 +253,7 @@ export default class Laboratorio {
     }
     if (this.negativo) this.sonarDubstep();
     else this.sonarCancion();
-    this.patron(this.pulso, this);
+    this.paso = 0;
     this.pulso++;
     this.pulsoTotal++;
   }
@@ -236,10 +319,8 @@ export default class Laboratorio {
     for (const e of this.estela) e.edad += dt;
     conservar(this.estela, (e) => e.edad < DURACION_ESTELA);
 
-    for (const b of this.balas) {
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-    }
+    for (const b of this.balas) this.moverBala(b, dt);
+    this.darPasos();
     conservar(this.balas, (b) => this.sigueViva(b));
     moverParticulas(this.particulas, dt);
 
@@ -262,7 +343,7 @@ export default class Laboratorio {
         return false;
       }
     }
-    return Math.hypot(b.x, b.y) < ALCANCE;
+    return b.duracion ? b.edad < b.duracion : b.distancia < ALCANCE;
   }
 
   pintar(ctx) {
