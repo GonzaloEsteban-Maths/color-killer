@@ -12,8 +12,15 @@ const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "ji
 
 ## Que campamento es, en el mismo orden que las tarjetas de la interfaz.
 var indice := -1
+## Cada nivel da un escuadron mas.
+const NIVEL_MAX := 3
+## Precios provisionales de los niveles 2 y 3.
+const COSTES_NIVEL := [120, 180]
+const MEJORA_MAX := 3
 var nivel := 1
-var puestos: Array[Vector2] = []
+## Niveles de armas, resistencia e instinto: valen para todos sus escuadrones.
+var mejoras := [0, 0, 0]
+var escuadrones: Array[Escuadron] = []
 
 
 static func levantar(nuevo_tipo: String, donde: Vector2, cual := -1) -> Edificio:
@@ -23,7 +30,28 @@ static func levantar(nuevo_tipo: String, donde: Vector2, cual := -1) -> Edificio
 	e.datos = EDIFICIOS[nuevo_tipo]
 	e.vida = e.datos.vida
 	e.position = donde
+	if nuevo_tipo == "campamento":
+		e.escuadrones.append(Escuadron.new(e))
 	return e
+
+
+## Lo que cuesta el siguiente nivel, o -1 si ya no hay mas.
+func coste_nivel() -> int:
+	return COSTES_NIVEL[nivel - 1] if nivel < NIVEL_MAX else -1
+
+
+func subir_nivel() -> void:
+	nivel += 1
+	escuadrones.append(Escuadron.new(self))
+
+
+## Aplica a una tropa las mejoras compradas, con los porcentajes del Spec.
+func mejorar_tropa(u: Unidad) -> void:
+	u.datos = u.datos.duplicate()
+	u.datos.dano = roundi(u.datos.dano * (1 + 0.25 * mejoras[0]))
+	u.datos.vida = roundi(u.datos.vida * (1 + 0.3 * mejoras[1]))
+	u.datos.pausa = snappedf(u.datos.pausa / (1 + 0.15 * mejoras[2]), 0.01)
+	u.vida = u.datos.vida
 
 
 func _ready() -> void:

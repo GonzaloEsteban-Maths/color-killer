@@ -33,15 +33,19 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - El poblado tiene una única zona de construcción en el claro de la hoguera. Cada tipo de campamento tiene un sitio marcado y reservado. Si cae, se puede reconstruir en ese mismo sitio.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
-### Construcción y despliegue de tropas
+### Poblado y escuadrones
 
-1. El jugador selecciona un campamento disponible y pulsa su sitio marcado en el claro de la hoguera.
-2. El campamento se paga y se construye en ese momento. Puede quedarse vacío, incluso al iniciar una oleada.
-3. Durante la preparación, al pulsar el edificio se abre un menú con su nivel, los escuadrones desplegados, la capacidad y el coste de la siguiente mejora. Cada escuadrón se despliega o mueve por separado.
+La interfaz tiene dos menús separados:
 
-Un campamento de nivel 1 admite un escuadrón. Cada escuadrón de guerreros con maza tiene cinco integrantes.
+- **Poblado:** construir cada campamento en su sitio marcado del claro de la hoguera y mejorarlo. Al pulsar un campamento del mapa se abren sus mejoras.
+- **Unidades:** ver los escuadrones, desplegarlos en el mapa abierto, moverlos y reponer los que han caído.
 
-En la prueba, el nivel 2 cuesta 120 monedas y permite dos escuadrones. El nivel 3 cuesta 180 monedas y permite tres. El despliegue está incluido. Estos precios y capacidades superiores son provisionales.
+Reglas:
+
+1. Construir un campamento da un escuadrón de su tipo. Cada nivel que sube el campamento da otro más. El nivel 2 cuesta 120 monedas y el nivel 3, 180.
+2. Cada escuadrón es de un solo tipo de tropa. Empieza en reserva: no lucha hasta que el jugador lo despliega. Se puede empezar una oleada con escuadrones en reserva.
+3. Las bajas no vuelven durante la oleada.
+4. Si al acabar la oleada sobrevive al menos una tropa, el escuadrón se repone entero y gratis. Si cae entero, hay que volver a comprarlo.
 
 ### Experiencia de las tropas
 
@@ -76,7 +80,7 @@ Queda por decidir si la primera versión pasa de tres defensas y tres animales a
 
 ### Campamentos y tropas
 
-Cada campamento ocupa 3 × 3 casillas y permite desplegar escuadrones de un solo tipo de tropa. Los cinco tipos de campamento están disponibles para comprar desde el principio. Cada unidad caída reaparece a los 10 segundos. La tabla indica las unidades por escuadrón.
+Cada campamento ocupa 3 × 3 casillas en la zona de construcción y da escuadrones de un solo tipo de tropa. Los cinco tipos de campamento están disponibles para comprar desde el principio. La columna "Unidades" es el tamaño de cada escuadrón.
 
 | Tropa | Coste | Unidades | Vida por unidad | Ataque | Papel |
 |---|---:|---:|---:|---|---|
@@ -88,7 +92,7 @@ Cada campamento ocupa 3 × 3 casillas y permite desplegar escuadrones de un solo
 
 ### Mejoras
 
-Se compran por campamento. Cada mejora tiene 3 niveles. El primero cuesta 60, el segundo 120 y el tercero 180.
+Se compran por campamento y valen para todos sus escuadrones. Cada mejora tiene 3 niveles. El primero cuesta 60, el segundo 120 y el tercero 180.
 
 | Mejora | Efecto por nivel |
 |---|---|
@@ -172,6 +176,9 @@ Se deja para después: varios niveles.
 - [ ] Si se puede encerrar del todo el poblado con defensas.
 - [ ] Si la primera versión incluye otros edificios además del central.
 - [ ] Si la primera versión incluye alguna ronda de noche.
+- [ ] Precios provisionales: subir un campamento al nivel 2 cuesta 120 y al nivel 3, 180. Reponer un escuadrón caído cuesta la mitad que construir su campamento.
+- [ ] Nivel máximo de un campamento. Provisional: 3, es decir, 3 escuadrones.
+- [ ] Qué pasa con los escuadrones si destruyen su campamento. Provisional: se pierden con él al acabar la oleada.
 
 ### Puede esperar
 

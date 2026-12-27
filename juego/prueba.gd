@@ -1,5 +1,5 @@
 extends Node2D
-## Una partida por oleadas: construir campamentos, desplegar tropas y proteger la gran hoguera.
+## Una partida por oleadas: levantar el poblado, desplegar escuadrones y proteger la gran hoguera.
 
 const MAPA := preload("res://juego/claros.gd")
 const CENTRO := MAPA.CENTRO
@@ -13,25 +13,16 @@ const OLEADAS := [
 ]
 ## Provisional: premio por superar una oleada, ademas de lo que da cada dinosaurio.
 const PREMIO_OLEADA := 150
-const SEGUNDOS_REAPARECER := 10.0
-
-# En el mismo orden que las tarjetas de construccion.
+## Sitio reservado para cada campamento, en el mismo orden que las tarjetas de construccion.
 const SITIOS := [
 	CENTRO + Vector2(-60, -53), CENTRO + Vector2(26, -59),
 	CENTRO + Vector2(79, 3), CENTRO + Vector2(10, 61),
 	CENTRO + Vector2(-70, 26),
 ]
 
-# Precios provisionales de los niveles 2 y 3.
-const COSTES_NIVEL := [120, 180]
-var campamento_abierto: Edificio
-var escuadron := -1
 var hoguera: Edificio
 ## Durante la estampida de prueba no se gana dinero ni se atacan los edificios.
 var es_estampida := false
-## Tropas caidas: [segundos que faltan, id del campamento, escuadron, hueco dentro del grupo].
-## Se guarda el id porque el campamento puede caer antes de que la tropa vuelva.
-var por_volver := []
 
 @onready var ui = $Interfaz
 @onready var _unidades: Node2D = $Unidades
@@ -45,8 +36,10 @@ func _ready() -> void:
 	ui.iniciar.connect(empezar)
 	ui.estampida.pressed.connect(empezar_estampida)
 	ui.elegido.connect(_elegir)
-	ui.mejorar.connect(_mejorar)
-	ui.desplegar.connect(_preparar_despliegue)
+	ui.escuadron_elegido.connect(_elegir_escuadron)
+	ui.nivel_pedido.connect(_subir_nivel)
+	ui.mejora_pedida.connect(_mejorar)
+	ui.pestana_elegida.connect(_abrir_pestana)
 	ui.rondas = OLEADAS.size()
 	hoguera = Edificio.levantar("hoguera", CENTRO)
 	hoguera.caida.connect(_perder.unbind(1))
@@ -62,9 +55,8 @@ func _process(_delta: float) -> void:
 			if u.vida > 0 and raton.distance_to(u.position) <= u.datos.radio:
 				cercana = u
 	ui.inspeccionar(cercana)
-	if ui.seleccion >= 0:
-		suelo.queue_redraw()
 	if not ui.activa:
+		suelo.queue_redraw()
 		return
 	var quedan := get_tree().get_node_count_in_group("enemigos")
 	ui.aviso.text = "Enemigos restantes   ·   %d" % quedan
@@ -72,18 +64,6 @@ func _process(_delta: float) -> void:
 		_ganar_oleada()
 	elif es_estampida and not get_tree().has_group("aliados"):
 		_terminar("Han caído todas tus tropas")
-
-## A ritmo fijo: las tropas caidas vuelven si su campamento sigue en pie.
-func _physics_process(delta: float) -> void:
-	if not ui.activa or es_estampida:
-		return
-	for vuelta: Array in por_volver.duplicate():
-		vuelta[0] -= delta
-		if vuelta[0] <= 0:
-			por_volver.erase(vuelta)
-			var campamento := instance_from_id(vuelta[1]) as Edificio
-			if campamento and campamento.vida > 0:
-				_sacar_tropa(campamento, vuelta[2], vuelta[3], true)
 
 func _ganar_oleada() -> void:
 	if es_estampida:
@@ -100,79 +80,102 @@ func _perder() -> void:
 	ui.fin = true
 	_terminar("Derrota: se apagó la hoguera")
 
+func _cancelar() -> void:
+	ui.seleccion = -1
+	ui.escuadron = null
+	ui.edificio = null
+	ui.actualizar("Prepara tus defensas")
+
+func _abrir_pestana(cual: int) -> void:
+	_cancelar()
+	ui.pestana = cual
+	ui.actualizar("Elige un escuadrón" if cual == 1 else "Construye o mejora un edificio")
+
 func _elegir(i: int) -> void:
 	if ui.activa or ui.fin:
 		return
-	ui.menu.hide()
-	campamento_abierto = null
-	escuadron = -1
-	ui.seleccion = -1 if i == ui.seleccion else i
-	ui.actualizar("Pulsa el punto dorado · Esc cancela" if ui.seleccion >= 0 else "Prepara tus defensas")
-	suelo.queue_redraw()
+	var quitar: bool = i == ui.seleccion
+	_cancelar()
+	if not quitar:
+		ui.seleccion = i
+		ui.actualizar("Pulsa el punto dorado · Esc cancela")
+
+func _elegir_escuadron(e: Escuadron) -> void:
+	if ui.activa or ui.fin:
+		return
+	if e.caido:
+		var precio: int = ui.precio_reponer(e.campamento.indice)
+		if ui.dinero >= precio:
+			ui.dinero -= precio
+			e.caido = false
+			_colocar_aliados()
+			ui.actualizar("Escuadrón recuperado")
+		return
+	var quitar: bool = e == ui.escuadron
+	_cancelar()
+	ui.pestana = 1
+	if not quitar:
+		ui.escuadron = e
+		ui.actualizar("Elige su sitio · Esc cancela")
+
+func _subir_nivel() -> void:
+	var e: Edificio = ui.edificio
+	var precio := e.coste_nivel()
+	if precio < 0 or ui.dinero < precio:
+		return
+	ui.dinero -= precio
+	e.subir_nivel()
+	_actualizar_poblado()
+	ui.actualizar("Nuevo escuadrón en Unidades")
+
+func _mejorar(cual: int) -> void:
+	var e: Edificio = ui.edificio
+	var precio: int = ui.precio_mejora(e.mejoras[cual])
+	if e.mejoras[cual] >= Edificio.MEJORA_MAX or ui.dinero < precio:
+		return
+	ui.dinero -= precio
+	e.mejoras[cual] += 1
+	_colocar_aliados()
+	ui.actualizar("Tropas mejoradas")
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if ui.seleccion < 0:
-		if evento.is_action_pressed("ui_cancel"):
-			ui.menu.hide()
-		if evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
-			_abrir_menu(_en_mapa(evento))
+	if ui.activa or ui.fin:
 		return
 	if evento.is_action_pressed("ui_cancel"):
-		_elegir(-1)
+		_cancelar()
 	elif evento is InputEventMouseButton and evento.pressed:
 		if evento.button_index == MOUSE_BUTTON_LEFT:
-			_colocar(_en_mapa(evento))
+			var p := _en_mapa(evento)
+			if ui.seleccion >= 0:
+				_construir(p)
+			elif ui.escuadron:
+				_desplegar(p)
+			else:
+				_pinchar(p)
 		elif evento.button_index == MOUSE_BUTTON_RIGHT:
-			_elegir(-1)
+			_cancelar()
 
 func _en_mapa(evento: InputEventMouse) -> Vector2:
 	return get_canvas_transform().affine_inverse() * evento.position
 
-func _abrir_menu(p: Vector2) -> void:
-	if ui.activa or ui.fin:
-		return
-	ui.menu.hide()
+## Un clic en un campamento abre sus mejoras; en una tropa, permite mover su escuadron.
+func _pinchar(p: Vector2) -> void:
 	for e: Edificio in edificios.get_children():
 		if e != hoguera and e.vida > 0 and _huella(e.position).has_point(p):
-			campamento_abierto = e
-			ui.mostrar_campamento(e, _coste_nivel())
+			ui.pestana = 0
+			ui.edificio = e
+			ui.actualizar("Mejora el campamento")
 			return
-
-func _coste_nivel() -> int:
-	var nivel := campamento_abierto.nivel
-	return COSTES_NIVEL[nivel-1] if nivel <= COSTES_NIVEL.size() else -1
-
-func _mejorar() -> void:
-	if ui.activa or ui.fin or not ui.menu.visible:
-		return
-	var coste := _coste_nivel()
-	if coste < 0 or ui.dinero < coste:
-		return
-	ui.dinero -= coste
-	campamento_abierto.nivel += 1
-	ui.actualizar("Puedes desplegar otro escuadrón")
-	ui.mostrar_campamento(campamento_abierto, _coste_nivel())
-
-func _preparar_despliegue(numero: int) -> void:
-	if ui.activa or ui.fin or not ui.menu.visible:
-		return
-	if numero < 0 or numero >= campamento_abierto.nivel or numero > campamento_abierto.puestos.size():
-		return
-	ui.menu.hide()
-	escuadron = numero
-	ui.seleccion = campamento_abierto.indice
-	ui.actualizar("Elige posición · Esc cancela")
+	for u: Unidad in _unidades.get_children():
+		if u.position.distance_to(p) <= u.datos.radio:
+			_elegir_escuadron(u.get_meta("escuadron"))
+			return
+	if ui.edificio:
+		_cancelar()
 
 ## Lo que ocupa un campamento: 3 x 3 casillas.
 func _huella(p: Vector2) -> Rect2:
 	return Rect2(p - Vector2(18, 18), Vector2(36, 36))
-
-func _actualizar_sitios() -> void:
-	ui.construidos.clear()
-	for e: Edificio in edificios.get_children():
-		if e != hoguera and e.vida > 0:
-			ui.construidos.append(e.indice)
-	suelo.queue_redraw()
 
 func _en_claro(p: Vector2, radio: float) -> bool:
 	for zona in ZONAS:
@@ -183,39 +186,41 @@ func _en_claro(p: Vector2, radio: float) -> bool:
 				return true
 	return false
 
-func _colocar(p: Vector2) -> void:
+func _construir(p: Vector2) -> void:
 	var i: int = ui.seleccion
-	if i < 0 or ui.activa or ui.fin:
+	if ui.dinero < ui.COSTES[i] or i in ui.construidos:
 		return
-	if escuadron < 0:
-		if ui.tarjetas[i].disabled or not _huella(SITIOS[i]).has_point(p):
-			ui.actualizar("Pulsa el punto dorado del campamento")
-			return
-		edificios.add_child(Edificio.levantar("campamento", SITIOS[i], i))
-		ui.dinero -= ui.COSTES[i]
-		_actualizar_sitios()
-		_elegir(-1)
-		ui.actualizar("Pulsa el edificio para desplegar")
+	if not _huella(SITIOS[i]).has_point(p):
+		ui.actualizar("Pulsa el punto dorado del campamento")
 		return
-	for j in ui.CANTIDADES[i]:
+	edificios.add_child(Edificio.levantar("campamento", SITIOS[i], i))
+	ui.dinero -= ui.COSTES[i]
+	_actualizar_poblado()
+	_cancelar()
+	ui.actualizar("Nuevo escuadrón en Unidades")
+
+## Devuelve por que no cabe ahi el escuadron, o "" si cabe.
+func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
+	var i := e.campamento.indice
+	var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
+	for j: int in ui.CANTIDADES[i]:
 		var punto := _hueco(p, i, j)
-		var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
 		if _en_claro(punto, radio) or not Rect2(0,0,960,540).grow(-radio).has_point(punto):
-			ui.actualizar("Busca espacio fuera del claro")
-			return
+			return "Busca espacio fuera del claro"
 		for u: Unidad in _unidades.get_children():
-			if u.get_meta("campamento") == campamento_abierto.get_instance_id() and u.get_meta("escuadron") == escuadron:
-				continue
-			if u.position.distance_to(punto) < radio + u.datos.radio:
-				ui.actualizar("Busca espacio libre para el grupo")
-				return
-	if escuadron == campamento_abierto.puestos.size():
-		campamento_abierto.puestos.append(p)
-	else:
-		campamento_abierto.puestos[escuadron] = p
+			if u.get_meta("escuadron") != e and u.position.distance_to(punto) < radio + u.datos.radio:
+				return "Busca espacio libre para el grupo"
+	return ""
+
+func _desplegar(p: Vector2) -> void:
+	var pega := _pega_desplegar(ui.escuadron, p)
+	if pega:
+		ui.actualizar(pega)
+		return
+	ui.escuadron.puesto = p
 	_colocar_aliados()
-	_elegir(-1)
-	ui.actualizar("Grupo desplegado")
+	_cancelar()
+	ui.actualizar("Escuadrón desplegado")
 
 ## Sitio de cada tropa de un grupo: en fila, alrededor del punto elegido.
 func _hueco(p: Vector2, i: int, j: int) -> Vector2:
@@ -224,11 +229,11 @@ func _hueco(p: Vector2, i: int, j: int) -> Vector2:
 func _dibujar_zona() -> void:
 	if ui.activa or ui.fin:
 		return
-	var punto := get_global_mouse_position()
-	if escuadron >= 0:
-		for j in ui.CANTIDADES[ui.seleccion]:
-			suelo.draw_circle(_hueco(punto, ui.seleccion, j), Unidad.TIPOS[ui.TIPOS[ui.seleccion]].radio, Color("fff1cf"), false, 2)
+	if ui.escuadron:
+		_dibujar_despliegue()
 		return
+	if ui.edificio:
+		suelo.draw_rect(_huella(ui.edificio.position).grow(3), Color("ffdc82"), false, 2)
 	for i in SITIOS.size():
 		if i in ui.construidos:
 			continue
@@ -245,11 +250,26 @@ func _dibujar_zona() -> void:
 			suelo.draw_line(centro - Vector2(6,0), centro + Vector2(6,0), color, 3)
 			suelo.draw_line(centro - Vector2(0,6), centro + Vector2(0,6), color, 3)
 
+## El claro, donde no se puede desplegar, y el escuadron en verde o rojo segun quepa.
+func _dibujar_despliegue() -> void:
+	for zona in ZONAS:
+		var borde := PackedVector2Array(zona)
+		suelo.draw_colored_polygon(borde, Color(0.18,0.12,0.08,0.25))
+		borde.append(borde[0])
+		suelo.draw_polyline(borde, Color("ffdc82"), 1)
+	if get_viewport().gui_get_hovered_control():
+		return
+	var punto := get_global_mouse_position()
+	var i: int = ui.escuadron.campamento.indice
+	var tono := Color("ff6060") if _pega_desplegar(ui.escuadron, punto) else Color("87ff94")
+	for j: int in ui.CANTIDADES[i]:
+		suelo.draw_circle(_hueco(punto, i, j),Unidad.TIPOS[ui.TIPOS[i]].radio,tono,false,2)
+
 func empezar() -> void:
 	if ui.fin:
 		get_tree().reload_current_scene()
 		return
-	if ui.activa or ui.seleccion >= 0:
+	if ui.activa or ui.ocupada():
 		return
 	es_estampida = false
 	var oleada: Array = OLEADAS[ui.ronda - 1]
@@ -259,7 +279,7 @@ func empezar() -> void:
 	_lanzar()
 
 func empezar_estampida() -> void:
-	if ui.activa or ui.fin or ui.seleccion >= 0:
+	if ui.activa or ui.fin or ui.ocupada():
 		return
 	# Es solo una prueba: los refuerzos se van al acabar y los edificios no corren peligro.
 	es_estampida = true
@@ -291,13 +311,12 @@ func _en_corro(i: int, total: int, radio: float) -> Vector2:
 
 
 func _lanzar() -> void:
-	ui.menu.hide()
-	campamento_abierto = null
 	for u: Unidad in _unidades.get_children():
 		u.activa = true
 		if u.datos.aliado:
 			u.rotation = CENTRO.angle_to_point(u.position)
 	ui.activa = true
+	ui.edificio = null
 	suelo.queue_redraw()
 	Engine.time_scale = ui.velocidad
 	ui.actualizar("¡Atacan los dinosaurios!")
@@ -305,41 +324,65 @@ func _lanzar() -> void:
 
 func _terminar(texto: String) -> void:
 	Engine.time_scale = 1.0
+	if ui.activa and not es_estampida:
+		_contar_bajas()
 	ui.activa = false
 	if hoguera.vida > 0:
 		for e in edificios.get_children():
 			e.add_to_group("aliados")
 	es_estampida = false
 	_colocar_aliados.call_deferred()
-	_actualizar_sitios()
-	ui.actualizar(texto)
+	ui.actualizar.call_deferred(texto)
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
+## Un escuadron que cae entero hay que volver a comprarlo; si queda alguien, se repone gratis.
+func _contar_bajas() -> void:
+	var vivos := {}
+	for u: Unidad in _unidades.get_children():
+		if u.vida > 0 and u.has_meta("escuadron"):
+			vivos[u.get_meta("escuadron")] = true
+	for e: Escuadron in _escuadrones():
+		if e.desplegado() and not vivos.has(e):
+			e.caido = true
+
+## Cuenta a la interfaz que campamentos siguen en pie y que escuadrones tienen.
+func _actualizar_poblado() -> void:
+	ui.escuadrones = _escuadrones()
+	ui.construidos.clear()
+	for e: Edificio in edificios.get_children():
+		if e != hoguera and e.vida > 0:
+			ui.construidos.append(e.indice)
+
+## Los escuadrones de todos los campamentos en pie.
+func _escuadrones() -> Array[Escuadron]:
+	var todos: Array[Escuadron] = []
+	for e: Edificio in edificios.get_children():
+		if e.vida > 0:
+			todos.append_array(e.escuadrones)
+	return todos
+
 ## Entre oleadas las tropas vuelven a su puesto, curadas, y los campamentos se reparan. La hoguera no.
 func _colocar_aliados() -> void:
-	por_volver.clear()
 	for u in _unidades.get_children():
 		_unidades.remove_child(u)
 		u.queue_free()
 	for e: Edificio in edificios.get_children():
 		if e != hoguera and e.vida > 0:
 			e.vida = e.datos.vida
-			for numero in e.puestos.size():
-				for j: int in ui.CANTIDADES[e.indice]:
-					_sacar_tropa(e, numero, j, false)
+	for e in _escuadrones():
+		if e.desplegado():
+			for j: int in ui.CANTIDADES[e.campamento.indice]:
+				_sacar_tropa(e, j)
+	_actualizar_poblado()
 
 
-func _sacar_tropa(campamento: Edificio, numero: int, j: int, en_combate: bool) -> void:
-	var id := campamento.get_instance_id()
-	var sitio := _hueco(campamento.puestos[numero], campamento.indice, j)
-	var u := Unidad.crear(ui.TIPOS[campamento.indice], campamento.position if en_combate else sitio)
-	u.puesto = sitio
-	u.activa = en_combate
-	u.set_meta("campamento", id)
-	u.set_meta("escuadron", numero)
-	u.caida.connect(func(_tipo: String) -> void: por_volver.append([SEGUNDOS_REAPARECER, id, numero, j]))
+func _sacar_tropa(e: Escuadron, j: int) -> void:
+	var i := e.campamento.indice
+	var u := Unidad.crear(ui.TIPOS[i], _hueco(e.puesto, i, j))
+	e.campamento.mejorar_tropa(u)
+	u.set_meta("escuadron", e)
 	_unidades.add_child(u)
 
 

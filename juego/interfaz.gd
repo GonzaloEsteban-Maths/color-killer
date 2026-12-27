@@ -10,21 +10,43 @@ const TINTA := Color("211c21")
 const ORO := Color("ffd574")
 const CREMA := Color("fff1cf")
 
+## Nombre y efecto por nivel de cada mejora, segun el Spec.
+const MEJORAS := [["Armas", "+25 % daño"], ["Resistencia", "+30 % vida"], ["Instinto", "+15 % ritmo"]]
+
 signal elegido(indice: int)
+signal escuadron_elegido(escuadron: Escuadron)
+signal nivel_pedido
+signal mejora_pedida(cual: int)
+signal pestana_elegida(cual: int)
 signal iniciar
-signal desplegar(numero: int)
-signal mejorar
-var menu: Panel
 var dinero := 800
 var ronda := 1
 var rondas := 10
 ## La partida ha acabado: el boton de iniciar sirve para jugar otra vez.
 var fin := false
 var activa := false
+## Campamento que se esta construyendo.
 var seleccion := -1
+## Escuadron que se esta desplegando.
+var escuadron: Escuadron
+## Campamento cuyas mejoras se ven.
+var edificio: Edificio
+var escuadrones: Array[Escuadron] = []
+## 0: poblado, 1: unidades.
+var pestana := 0
+var pestanas: Array[Button] = []
+var pagina_construir: Control
+var pagina_edificio: Control
+var pagina_unidades: ScrollContainer
+var fila_unidades: HBoxContainer
+var datos_edificio: Label
+var boton_nivel: Button
+var botones_mejora: Array[Button] = []
+var retratos: Array[Texture2D] = []
 var noche := false
 var velocidad := 1
 var tarjetas: Array[Button] = []
+## Tipos de campamento en pie: solo cabe uno de cada, en su sitio.
 var construidos: Array[int] = []
 var saldo: Label
 var contador: Label
@@ -58,9 +80,39 @@ func _ready() -> void:
 	ritmo = _boton(Rect2(824,22,122,46),"1×  ▶")
 	ritmo.pressed.connect(_cambiar_ritmo)
 	_panel(Rect2(14,630,932,90))
-	_texto(Rect2(24,637,111,76),14,ORO).text = "CONSTRUIR\nCampamentos"
+	for i in 2:
+		var p := _boton(Rect2(22,636+i*40,116,38),"")
+		p.pressed.connect(pestana_elegida.emit.bind(i))
+		pestanas.append(p)
+	pagina_construir = _pagina()
+	pagina_edificio = _pagina()
+	datos_edificio = _texto(Rect2(145,640,150,70),14)
+	datos_edificio.reparent(pagina_edificio)
+	boton_nivel = _boton(Rect2(301,640,132,70),"")
+	boton_nivel.add_theme_font_size_override("font_size",13)
+	boton_nivel.reparent(pagina_edificio)
+	boton_nivel.pressed.connect(nivel_pedido.emit)
+	for i in MEJORAS.size():
+		var m := _boton(Rect2(439+i*105,640,101,70),"")
+		m.add_theme_font_size_override("font_size",13)
+		m.reparent(pagina_edificio)
+		m.pressed.connect(mejora_pedida.emit.bind(i))
+		botones_mejora.append(m)
+	pagina_unidades = ScrollContainer.new()
+	pagina_unidades.position = Vector2(145,636)
+	pagina_unidades.size = Vector2(606,80)
+	pagina_unidades.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(pagina_unidades)
+	fila_unidades = HBoxContainer.new()
+	fila_unidades.add_theme_constant_override("separation",6)
+	pagina_unidades.add_child(fila_unidades)
+	for tipo in TIPOS:
+		var u := Unidad.crear(tipo, Vector2.ZERO)
+		retratos.append(u._cargar_dibujos().get_frame_texture("caminar",0))
+		u.free()
 	for i in TIPOS.size():
 		var b := _boton(Rect2(145+i*122,640,116,70),"")
+		b.reparent(pagina_construir)
 		tarjetas.append(b)
 		b.pressed.connect(elegido.emit.bind(i))
 		var titulo := _texto(Rect2(0,3,116,25),14)
@@ -76,9 +128,74 @@ func _ready() -> void:
 	ficha = _texto(Rect2(16,544,332,76),14)
 	ficha.add_theme_stylebox_override("normal",_estilo(TINTA,ORO))
 	ficha.hide()
-	menu = _panel(Rect2(612,110,332,300))
-	menu.hide()
 	actualizar("Prepara tus defensas")
+
+func _pagina() -> Control:
+	var p := Control.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(p)
+	return p
+
+## Hay algo a medio colocar en el mapa.
+func ocupada() -> bool:
+	return seleccion >= 0 or escuadron != null
+
+## Provisional: recuperar un escuadron caido cuesta la mitad que su campamento.
+func precio_reponer(i: int) -> int:
+	return COSTES[i] / 2
+
+func precio_mejora(nivel_actual: int) -> int:
+	return 60 * (nivel_actual + 1)
+
+func _pintar(b: Button, elegido_ya: bool) -> void:
+	b.modulate.a = 0.58 if b.disabled else 1.0
+	b.add_theme_stylebox_override("normal",_estilo(Color("65452f") if elegido_ya else Color("44312b"),ORO if elegido_ya else Color("98684b")))
+
+func _actualizar_edificio(cerrado: bool) -> void:
+	var i := edificio.indice
+	datos_edificio.text = "%s\nNivel %d de %d\n%d %s" % [NOMBRES[i],edificio.nivel,Edificio.NIVEL_MAX,edificio.escuadrones.size(),"escuadrón" if edificio.escuadrones.size() == 1 else "escuadrones"]
+	var coste := edificio.coste_nivel()
+	var tope := coste < 0
+	boton_nivel.text = "Nivel máximo" if tope else "Subir a nivel %d\n+1 escuadrón\n%d monedas" % [edificio.nivel+1,coste]
+	boton_nivel.disabled = cerrado or tope or dinero < coste
+	_pintar(boton_nivel,false)
+	for k in MEJORAS.size():
+		var n: int = edificio.mejoras[k]
+		var b := botones_mejora[k]
+		tope = n >= Edificio.MEJORA_MAX
+		b.text = "%s %d/%d\n%s\n%s" % [MEJORAS[k][0],n,Edificio.MEJORA_MAX,MEJORAS[k][1],"Al máximo" if tope else "%d mon." % precio_mejora(n)]
+		b.disabled = cerrado or tope or dinero < precio_mejora(n)
+		_pintar(b,false)
+
+func _actualizar_unidades(cerrado: bool) -> void:
+	for c in fila_unidades.get_children():
+		fila_unidades.remove_child(c)
+		c.queue_free()
+	if escuadrones.is_empty():
+		var vacio := _texto(Rect2(0,0,600,70),15)
+		vacio.custom_minimum_size = Vector2(600,70)
+		vacio.text = "Aún no tienes escuadrones.\nConstruye un campamento en Poblado."
+		vacio.reparent(fila_unidades,false)
+	for e in escuadrones:
+		var i := e.campamento.indice
+		var b := _boton(Rect2(0,0,146,66),"")
+		b.custom_minimum_size = Vector2(146,66)
+		b.add_theme_font_size_override("font_size",13)
+		b.icon = retratos[i]
+		b.add_theme_constant_override("icon_max_width",40)
+		if Unidad.TIPOS[TIPOS[i]].has("tinte"):
+			b.add_theme_color_override("icon_normal_color",Color(Unidad.TIPOS[TIPOS[i]].tinte))
+		var estado := "En reserva\nDesplegar"
+		if e.caido:
+			estado = "Caído\nReponer: %d" % precio_reponer(i)
+			b.add_theme_color_override("font_color",Color("ff8f7a"))
+		elif e.desplegado():
+			estado = "En el mapa\nMover"
+		b.text = "%s\n%s" % [NOMBRES[i],estado]
+		b.disabled = cerrado or e.caido and dinero < precio_reponer(i)
+		_pintar(b,e == escuadron)
+		b.pressed.connect(escuadron_elegido.emit.bind(e))
+		b.reparent(fila_unidades,false)
 
 func _panel_fondo(y: int) -> void:
 	var fondo := ColorRect.new()
@@ -97,13 +214,12 @@ func _estilo(fondo: Color, borde: Color) -> StyleBoxFlat:
 	e.shadow_offset = Vector2(0,2)
 	return e
 
-func _panel(rect: Rect2) -> Panel:
+func _panel(rect: Rect2) -> void:
 	var p := Panel.new()
 	p.position = rect.position
 	p.size = rect.size
 	p.add_theme_stylebox_override("panel",_estilo(TINTA,Color("ac7851")))
 	add_child(p)
-	return p
 
 func _texto(rect: Rect2, tam: int, color := CREMA) -> Label:
 	var t := Label.new()
@@ -138,37 +254,6 @@ func dibujar_tienda(lienzo: CanvasItem, centro: Vector2, i: int) -> void:
 	var tam := Vector2.ONE * lado
 	lienzo.draw_texture_rect(tiendas[i], Rect2(centro - tam / 2, tam), false)
 
-func mostrar_campamento(e: Edificio, coste: int) -> void:
-	for hijo in menu.get_children():
-		menu.remove_child(hijo)
-		hijo.queue_free()
-	menu.show()
-	var titulo := _texto(Rect2(10,12,270,30),19,ORO)
-	titulo.text = "%s  ·  Nivel %d" % [NOMBRES[e.indice], e.nivel]
-	titulo.reparent(menu,false)
-	var cerrar := _boton(Rect2(280,10,40,34),"×")
-	cerrar.pressed.connect(menu.hide)
-	cerrar.reparent(menu,false)
-	var resumen := _texto(Rect2(10,50,312,48),15)
-	resumen.text = "Escuadrones desplegados   %d / %d\n%d por escuadrón" % [e.puestos.size(), e.nivel, CANTIDADES[e.indice]]
-	resumen.reparent(menu,false)
-	var y := 110
-	for numero in e.nivel:
-		var ocupado := numero < e.puestos.size()
-		if numero > e.puestos.size():
-			break
-		var accion := "Mover" if ocupado else "Desplegar"
-		var boton := _boton(Rect2(16,y,300,38),"%s escuadrón %d" % [accion, numero+1],Color("33714c"))
-		boton.pressed.connect(desplegar.emit.bind(numero))
-		boton.reparent(menu,false)
-		y += 46
-	var texto := "Nivel máximo" if coste < 0 else "Subir a nivel %d · %d monedas" % [e.nivel+1, coste]
-	var subir := _boton(Rect2(16,y+6,300,42),texto)
-	subir.disabled = coste < 0 or dinero < coste
-	subir.pressed.connect(mejorar.emit)
-	subir.reparent(menu,false)
-	menu.size.y = y + 64
-
 func _cambiar_luz() -> void:
 	noche = not noche
 	filtro.visible = noche
@@ -184,28 +269,40 @@ func actualizar(mensaje: String) -> void:
 	aviso.text = mensaje
 	saldo.text = "%d monedas" % dinero
 	contador.text = "Oleada %d de %d" % [ronda, rondas]
-	inicio.disabled = activa or seleccion >= 0
+	if edificio and not is_instance_valid(edificio):
+		edificio = null
+	var cerrado := activa or fin
+	var pendientes := escuadrones.filter(func(e: Escuadron) -> bool: return not e.desplegado()).size()
+	pestanas[0].text = "Poblado"
+	pestanas[1].text = "Unidades (%d)" % pendientes if pendientes else "Unidades"
+	for i in 2:
+		pestanas[i].disabled = cerrado
+		_pintar(pestanas[i],i == pestana)
+	pagina_construir.visible = pestana == 0 and not edificio
+	pagina_edificio.visible = pestana == 0 and edificio
+	pagina_unidades.visible = pestana == 1
+	if edificio:
+		_actualizar_edificio(cerrado)
+	_actualizar_unidades(cerrado)
+	inicio.disabled = activa or ocupada()
 	inicio.text = "Jugar otra vez" if fin else "En combate" if activa else "Iniciar oleada"
 	estampida.disabled = inicio.disabled or fin
 	luz.disabled = activa
 	for i in tarjetas.size():
 		var b := tarjetas[i]
 		b.disabled = activa or fin or dinero < COSTES[i] or i in construidos
-		b.modulate.a = 0.58 if b.disabled else 1.0
-		b.add_theme_stylebox_override("normal",_estilo(Color("65452f") if seleccion == i else Color("44312b"),ORO if seleccion == i else Color("98684b")))
+		_pintar(b,seleccion == i)
 
 func inspeccionar(unidad: Unidad) -> void:
 	ficha.hide()
-	if menu.visible:
-		return
 	ficha.position.x = 612 if get_viewport().get_mouse_position().x < 480 else 16
 	for i in tarjetas.size():
 		if tarjetas[i].is_hovered():
 			var d: Dictionary = Unidad.TIPOS[TIPOS[i]]
 			var ayuda := "Saldo insuficiente" if dinero < COSTES[i] else "Selecciona para construir"
 			if i in construidos:
-				ayuda = "Pulsa el edificio para abrir su menú"
-			ficha.text = "%s  ·  %d unidades\n%d vida  ·  %d daño cada %s s\n%s" % [NOMBRES[i],CANTIDADES[i],d.vida,d.dano,d.pausa,"Construcción cerrada" if activa else ayuda]
+				ayuda = "Pulsa el edificio para mejorarlo"
+			ficha.text = "%s  ·  escuadrón de %d\n%d vida  ·  %d daño cada %s s\n%s" % [NOMBRES[i],CANTIDADES[i],d.vida,d.dano,d.pausa,"Construcción cerrada" if activa else ayuda]
 			ficha.show()
 			return
 	if unidad:
