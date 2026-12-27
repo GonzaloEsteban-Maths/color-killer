@@ -52,7 +52,6 @@ var saldo: Label
 var contador: Label
 var aviso: Label
 var ficha: Label
-var estampida: Button
 var inicio: Button
 var luz: Button
 var ritmo: Button
@@ -108,7 +107,9 @@ func _ready() -> void:
 	pagina_unidades.add_child(fila_unidades)
 	for tipo in TIPOS:
 		var u := Unidad.crear(tipo, Vector2.ZERO)
-		retratos.append(u._cargar_dibujos().get_frame_texture("caminar",0))
+		for rango in Escuadron.RANGOS.size():
+			u.rango = rango
+			retratos.append(u._cargar_dibujos().get_frame_texture("caminar",0))
 		u.free()
 	for i in TIPOS.size():
 		var b := _boton(Rect2(145+i*122,640,116,70),"")
@@ -122,9 +123,8 @@ func _ready() -> void:
 		precio.reparent(b,false)
 		precio.text = "%d" % COSTES[i]
 		b.draw.connect(dibujar_tienda.bind(b,Vector2(29,46),i))
-	inicio = _boton(Rect2(761,636,175,37),"Iniciar oleada",Color("33714c"))
+	inicio = _boton(Rect2(761,640,175,70),"Iniciar oleada",Color("33714c"))
 	inicio.pressed.connect(iniciar.emit)
-	estampida = _boton(Rect2(761,676,175,38),"Estampida (60)")
 	ficha = _texto(Rect2(16,544,332,76),14)
 	ficha.add_theme_stylebox_override("normal",_estilo(TINTA,ORO))
 	ficha.hide()
@@ -181,7 +181,6 @@ func _actualizar_unidades(cerrado: bool) -> void:
 		var b := _boton(Rect2(0,0,146,66),"")
 		b.custom_minimum_size = Vector2(146,66)
 		b.add_theme_font_size_override("font_size",13)
-		b.icon = retratos[i]
 		b.add_theme_constant_override("icon_max_width",40)
 		if Unidad.TIPOS[TIPOS[i]].has("tinte"):
 			b.add_theme_color_override("icon_normal_color",Color(Unidad.TIPOS[TIPOS[i]].tinte))
@@ -189,13 +188,22 @@ func _actualizar_unidades(cerrado: bool) -> void:
 		if e.caido:
 			estado = "Caído\nReponer: %d" % precio_reponer(i)
 			b.add_theme_color_override("font_color",Color("ff8f7a"))
-		elif e.desplegado():
-			estado = "En el mapa\nMover"
-		b.text = "%s\n%s" % [NOMBRES[i],estado]
+		_rotular_grupo(b,e,i,estado)
+		e.ascenso.connect(_rotular_grupo.bind(b,e,i,estado))
 		b.disabled = cerrado or e.caido and dinero < precio_reponer(i)
 		_pintar(b,e == escuadron)
 		b.pressed.connect(escuadron_elegido.emit.bind(e))
 		b.reparent(fila_unidades,false)
+		b.tree_exiting.connect(_desconectar_grupo.bind(b,e,i,estado), CONNECT_ONE_SHOT)
+
+func _desconectar_grupo(b: Button, e: Escuadron, i: int, estado: String) -> void:
+	e.ascenso.disconnect(_rotular_grupo.bind(b,e,i,estado))
+
+func _rotular_grupo(b: Button, e: Escuadron, i: int, estado: String) -> void:
+	b.icon = retratos[i * Escuadron.RANGOS.size() + e.rango()]
+	if e.desplegado():
+		estado = "%s\n%s" % [Escuadron.RANGOS[e.rango()], "En combate" if activa else "Mover"]
+	b.text = "%s\n%s" % [NOMBRES[i], estado]
 
 func _panel_fondo(y: int) -> void:
 	var fondo := ColorRect.new()
@@ -286,7 +294,6 @@ func actualizar(mensaje: String) -> void:
 	_actualizar_unidades(cerrado)
 	inicio.disabled = activa or ocupada()
 	inicio.text = "Jugar otra vez" if fin else "En combate" if activa else "Iniciar oleada"
-	estampida.disabled = inicio.disabled or fin
 	luz.disabled = activa
 	for i in tarjetas.size():
 		var b := tarjetas[i]
@@ -312,4 +319,7 @@ func inspeccionar(unidad: Unidad) -> void:
 		var nombre: String = ["Guerrero con maza","Lancero","Lanzapiedras","Hechicero","Jinete de mamut"][i] if i >= 0 else unidad.tipo.capitalize()
 		var d := unidad.datos
 		ficha.text = "%s  ·  %s\nVida %d / %d    Daño %d cada %s s\n%s" % [nombre,"Aliado" if d.aliado else "Enemigo",unidad.vida,d.vida,d.dano,d.pausa,"Alcance %d casillas" % d.alcance if d.has("alcance") else "Cuerpo a cuerpo"]
+		if unidad.has_meta("escuadron"):
+			var grupo: Escuadron = unidad.get_meta("escuadron")
+			ficha.text = ficha.text.replace("Aliado", grupo.progreso())
 		ficha.show()

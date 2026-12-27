@@ -21,8 +21,6 @@ const SITIOS := [
 ]
 
 var hoguera: Edificio
-## Durante la estampida de prueba no se gana dinero ni se atacan los edificios.
-var es_estampida := false
 
 @onready var ui = $Interfaz
 @onready var _unidades: Node2D = $Unidades
@@ -34,7 +32,6 @@ func _ready() -> void:
 	_vidas.draw.connect(_dibujar_vidas)
 	suelo.draw.connect(_dibujar_zona)
 	ui.iniciar.connect(empezar)
-	ui.estampida.pressed.connect(empezar_estampida)
 	ui.elegido.connect(_elegir)
 	ui.escuadron_elegido.connect(_elegir_escuadron)
 	ui.nivel_pedido.connect(_subir_nivel)
@@ -62,13 +59,9 @@ func _process(_delta: float) -> void:
 	ui.aviso.text = "Enemigos restantes   ·   %d" % quedan
 	if quedan == 0:
 		_ganar_oleada()
-	elif es_estampida and not get_tree().has_group("aliados"):
-		_terminar("Han caído todas tus tropas")
 
 func _ganar_oleada() -> void:
-	if es_estampida:
-		_terminar("¡Estampida superada!")
-	elif ui.ronda == OLEADAS.size():
+	if ui.ronda == OLEADAS.size():
 		ui.fin = true
 		_terminar("¡Victoria! El poblado se salva")
 	else:
@@ -277,28 +270,11 @@ func empezar() -> void:
 		return
 	if ui.activa or ui.ocupada():
 		return
-	es_estampida = false
 	var oleada: Array = OLEADAS[ui.ronda - 1]
 	for i: int in oleada[0] + oleada[1]:
 		# Los triceratops van detras.
 		_llegar("triceratops" if i >= oleada[0] else "velocirraptor", i, oleada[2])
 	_lanzar()
-
-func empezar_estampida() -> void:
-	if ui.activa or ui.fin or ui.ocupada():
-		return
-	# Es solo una prueba: los refuerzos se van al acabar y los edificios no corren peligro.
-	es_estampida = true
-	for e in edificios.get_children():
-		e.remove_from_group("aliados")
-	for i in 24:
-		_unidades.add_child(Unidad.crear("guerrero_maza_1", _en_corro(i, 24, 110)))
-	for i in 8:
-		_unidades.add_child(Unidad.crear("jinete_mamut_1", _en_corro(i, 8, 62)))
-	for i in 60:
-		_llegar("triceratops" if i % 15 >= 13 else "velocirraptor", i, [0, 1, 2])
-	_lanzar()
-
 
 ## El dinosaurio numero i de una oleada, repartido en filas entre los caminos por los que llega.
 func _llegar(tipo: String, i: int, caminos: Array) -> void:
@@ -309,11 +285,6 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var fila: int = i / caminos.size()
 	var donde := salida + fuera * fila * 28 + fuera.orthogonal() * (fila % 3 - 1) * 10
 	_enemigo(tipo, donde, ruta)
-
-
-func _en_corro(i: int, total: int, radio: float) -> Vector2:
-	var u := Vector2.from_angle(TAU * i / total) * radio
-	return CENTRO + Vector2(u.x * 1.15, u.y)
 
 
 func _lanzar() -> void:
@@ -330,13 +301,9 @@ func _lanzar() -> void:
 
 func _terminar(texto: String) -> void:
 	Engine.time_scale = 1.0
-	if ui.activa and not es_estampida:
+	if ui.activa:
 		_contar_bajas()
 	ui.activa = false
-	if hoguera.vida > 0:
-		for e in edificios.get_children():
-			e.add_to_group("aliados")
-	es_estampida = false
 	_colocar_aliados.call_deferred()
 	ui.actualizar.call_deferred(texto)
 
@@ -352,6 +319,7 @@ func _contar_bajas() -> void:
 	for e: Escuadron in _escuadrones():
 		if e.desplegado() and not vivos.has(e):
 			e.caido = true
+			e.experiencia = 0
 
 ## Cuenta a la interfaz que campamentos siguen en pie y que escuadrones tienen.
 func _actualizar_poblado() -> void:
@@ -389,14 +357,17 @@ func _sacar_tropa(e: Escuadron, j: int) -> void:
 	var u := Unidad.crear(ui.TIPOS[i], _hueco(e.puesto, i, j))
 	e.campamento.mejorar_tropa(u)
 	u.set_meta("escuadron", e)
+	u.datos.vida_base = u.datos.vida
+	u.datos.dano_base = u.datos.dano
+	e.ascenso.connect(u.aplicar_rango)
 	_unidades.add_child(u)
+	u.aplicar_rango()
 
 
 func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> void:
 	var u := Unidad.crear(tipo, donde)
 	u.ruta = ruta.duplicate()
-	if not es_estampida:
-		u.caida.connect(_cobrar)
+	u.caida.connect(_cobrar)
 	_unidades.add_child(u)
 
 

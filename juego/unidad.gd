@@ -29,6 +29,7 @@ const VISTA_ALIADO := 90.0
 const CERCA_DEL_PUNTO := 30.0
 
 var tipo := ""
+var rango := 0
 var datos := {}
 var vida := 0.0
 ## Puntos por los que pasa un enemigo antes de ir a por las tropas.
@@ -138,13 +139,27 @@ func _al_cambiar_fotograma() -> void:
 		if datos.has("proyectil"):
 			_lanzar_proyectil(_objetivo.position)
 		if datos.has("area"):
+			var total := 0
 			for enemigo: Unidad in get_tree().get_nodes_in_group("enemigos"):
 				if enemigo.position.distance_to(_objetivo.position) <= datos.area * CASILLA + enemigo.datos.radio:
-					enemigo.recibir_dano(datos.dano)
+					total += _golpear(enemigo, datos.dano)
+			_acreditar(total)
 			return
 		var doble: bool = datos.get("embiste", false) and _primer_golpe
 		_primer_golpe = false
-		_objetivo.recibir_dano(datos.dano * (2 if doble else 1))
+		_acreditar(_golpear(_objetivo, datos.dano * (2 if doble else 1)))
+
+
+func _golpear(rival: Unidad, cantidad: int) -> int:
+	var efectivo := mini(cantidad, maxi(0, int(rival.vida)))
+	rival.recibir_dano(cantidad)
+	return efectivo
+
+
+func _acreditar(puntos: int) -> void:
+	if activa and has_meta("escuadron"):
+		var grupo: Escuadron = get_meta("escuadron")
+		grupo.ganar_experiencia(puntos)
 
 
 ## Solo es el dibujo volando: el dano ya se ha hecho al soltarlo.
@@ -205,10 +220,34 @@ func _girar_hacia(punto: Vector2, delta: float) -> void:
 	rotation = lerp_angle(rotation, position.angle_to_point(punto), minf(1.0, delta * 8.0))
 
 
+func aplicar_rango() -> void:
+	if vida <= 0 or not is_inside_tree():
+		return
+	var grupo: Escuadron = get_meta("escuadron")
+	rango = grupo.rango()
+	var proporcion := vida / float(datos.vida)
+	datos.vida = roundi(datos.vida_base * grupo.factor())
+	datos.dano = roundi(datos.dano_base * grupo.factor())
+	vida = ceilf(datos.vida * proporcion)
+	var accion := animation
+	var fotograma := frame
+	var progreso := frame_progress
+	var animando := is_playing()
+	sprite_frames = _cargar_dibujos()
+	_sombra.sprite_frames = sprite_frames
+	animation = accion
+	if animando:
+		play(accion)
+	set_frame_and_progress(fotograma, progreso)
+
+
 func _cargar_dibujos() -> SpriteFrames:
-	if _dibujos_listos.has(tipo):
-		return _dibujos_listos[tipo]
-	var hoja: Texture2D = load("res://disenos/unidades/%s.png" % ("guerrero_maza_1" if datos.has("tinte") else tipo))
+	var nombre_hoja := "guerrero_maza_1" if datos.has("tinte") else tipo
+	if datos.aliado:
+		nombre_hoja = nombre_hoja.trim_suffix("_1") + "_" + str(rango + 1)
+	if _dibujos_listos.has(nombre_hoja):
+		return _dibujos_listos[nombre_hoja]
+	var hoja: Texture2D = load("res://disenos/unidades/%s.png" % nombre_hoja)
 	var lado := hoja.get_height() / 4.0
 	var dibujos := SpriteFrames.new()
 	var fila := 0
@@ -222,7 +261,7 @@ func _cargar_dibujos() -> SpriteFrames:
 			trozo.region = Rect2(columna * lado, fila * lado, lado, lado)
 			dibujos.add_frame(nombre, trozo)
 		fila += 1
-	_dibujos_listos[tipo] = dibujos
+	_dibujos_listos[nombre_hoja] = dibujos
 	return dibujos
 
 func _draw() -> void:

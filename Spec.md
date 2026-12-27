@@ -49,8 +49,9 @@ Reglas:
 
 ### Experiencia de las tropas
 
-- Las tropas ganan experiencia luchando.
-- Hay tres rangos: novato, veterano y leyenda. Cada rango cambia el aspecto de la tropa.
+- La experiencia se comparte entre los miembros de cada escuadrón. Si sobrevive al menos uno, en la siguiente oleada vuelve el grupo completo con su experiencia. Si caen todos, el escuadrón pierde la experiencia y al reponerlo vuelve al rango básico.
+- Los tres rangos son básico, intermedio y avanzado. Al ascender, las tropas cambian de aspecto y mejoran su vida y daño.
+- Valores de prueba. Cada punto de vida que se quita a un enemigo da un punto de experiencia. El rango intermedio se alcanza con 200 puntos y mejora la vida y el daño un 20 %. El avanzado se alcanza con 600 puntos y mejora ambos un 40 % en total.
 - Es independiente de las mejoras que se compran para el campamento.
 
 Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unidades/lamina_experiencia.png`.
