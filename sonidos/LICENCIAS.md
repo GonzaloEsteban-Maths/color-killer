@@ -1,6 +1,7 @@
 # Sonidos y licencias
 
-Todos son de dominio público (CC0): se pueden usar, cambiar y compartir libremente.
+Los efectos son de dominio público (CC0): se pueden usar, cambiar y compartir libremente.
+La música es CC-BY 4.0: también es libre, pero **hay que nombrar siempre a su autor** (está más abajo).
 
 | Archivo | Original | Autor |
 |---|---|---|
@@ -17,3 +18,10 @@ Todos son de dominio público (CC0): se pueden usar, cambiar y compartir libreme
 | `lobo_dolor_1.wav` y `lobo_dolor_2.wav` | [Dog sounds](https://opengameart.org/content/dog-sounds), más agudo | pauliuw |
 | `lobo_aullido.mp3` | [Wolf Monster Sound](https://opengameart.org/node/118896) | CaveboyTup |
 | `mordisco_1.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
+
+## Música
+
+«Green Forests» y «The Great Oasis», de [Tribal Music](https://opengameart.org/node/126120), por **Alexandr Zhelanov**
+(https://www.youtube.com/c/AlexandrZhelanovsMusic). Licencia [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
+Sin cambios, salvo el nombre de los archivos: `musica_bosques.ogg` y `musica_oasis.ogg`.
+El autor también aparece en el juego, en el menú que abre el botón «Música».

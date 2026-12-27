@@ -99,6 +99,12 @@ var aviso: Label
 var inicio: Button
 var luz: Button
 var ritmo: Button
+var musica: Musica
+var boton_musica: Button
+var menu_musica: Panel
+var barra_musica: HSlider
+var texto_musica: Label
+var callar_musica: Button
 var filtro: ColorRect
 var titulo: Label
 var rango: Label
@@ -133,6 +139,7 @@ func _ready() -> void:
 	inicio = _boton(Rect2(REJILLA.x + COLUMNAS * PASO + 2, REJILLA.y, 84, 3 * PASO - 2), "", Color("33714c"))
 	inicio.add_theme_font_size_override("font_size", 15)
 	inicio.pressed.connect(iniciar.emit)
+	_montar_menu_musica()
 	actualizar("Prepara tus defensas")
 
 
@@ -142,10 +149,43 @@ func _montar_arriba() -> void:
 	contador = _texto(Rect2(150, 4, 150, 36), 15)
 	_panel(Rect2(308, 4, 420, 36))
 	aviso = _texto(Rect2(308, 4, 420, 36), 15)
-	luz = _boton(Rect2(732, 4, 110, 36), "Día")
+	luz = _boton(Rect2(732, 4, 72, 36), "Día")
 	luz.pressed.connect(_cambiar_luz)
-	ritmo = _boton(Rect2(846, 4, 110, 36), "1×  ▶")
+	ritmo = _boton(Rect2(808, 4, 72, 36), "1×  ▶")
 	ritmo.pressed.connect(_cambiar_ritmo)
+	musica = Musica.new()
+	add_child(musica)
+	boton_musica = _boton(Rect2(884, 4, 72, 36), "")
+	boton_musica.add_theme_font_size_override("font_size", 14)
+	boton_musica.pressed.connect(_abrir_menu_musica)
+
+
+## Se monta al final para que quede por encima del mapa.
+func _montar_menu_musica() -> void:
+	menu_musica = Panel.new()
+	menu_musica.position = Vector2(716, MAPA_ARRIBA + 4)
+	menu_musica.size = Vector2(240, 132)
+	menu_musica.add_theme_stylebox_override("panel", _estilo(TINTA, ORO))
+	add_child(menu_musica)
+	texto_musica = _texto(Rect2(10, 6, 220, 24), 15, ORO)
+	barra_musica = HSlider.new()
+	barra_musica.position = Vector2(16, 34)
+	barra_musica.size = Vector2(208, 24)
+	barra_musica.step = 5
+	barra_musica.value = Musica.volumen
+	barra_musica.focus_mode = Control.FOCUS_NONE
+	barra_musica.value_changed.connect(_cambiar_volumen)
+	callar_musica = _boton(Rect2(16, 62, 208, 28), "")
+	callar_musica.add_theme_font_size_override("font_size", 14)
+	callar_musica.pressed.connect(_callar_musica)
+	# La licencia de la musica pide nombrar a su autor.
+	var autor := _texto(Rect2(6, 94, 228, 34), 11)
+	autor.text = "«Tribal Music», de Alexandr Zhelanov\nLicencia CC-BY 4.0"
+	for c: Control in [texto_musica, callar_musica, autor]:
+		c.reparent(menu_musica, false)
+	menu_musica.add_child(barra_musica)
+	menu_musica.hide()
+	_rotular_musica()
 
 
 func _montar_informacion() -> void:
@@ -647,6 +687,26 @@ func _cambiar_ritmo() -> void:
 	if activa:
 		Engine.time_scale = velocidad
 	ritmo.text = "%d×  ▶" % velocidad
+
+func _abrir_menu_musica() -> void:
+	menu_musica.visible = not menu_musica.visible
+	_marcar(boton_musica, menu_musica.visible)
+	if not menu_musica.visible:
+		musica.guardar()
+
+func _cambiar_volumen(cuanto: float) -> void:
+	musica.poner_volumen(cuanto)
+	_rotular_musica()
+
+func _callar_musica() -> void:
+	musica.alternar()
+	_rotular_musica()
+
+func _rotular_musica() -> void:
+	var muda := Musica.callada or Musica.volumen <= 0
+	boton_musica.text = "Silencio" if muda else "Música"
+	texto_musica.text = "Volumen de la música: %d %%" % Musica.volumen
+	callar_musica.text = "Poner la música" if Musica.callada else "Quitar la música"
 
 func contar_dinero() -> void:
 	saldo.text = "%d monedas" % dinero
