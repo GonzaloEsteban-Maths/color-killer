@@ -28,16 +28,18 @@ const VISTA_ALIADO := 90.0
 ## Basta con pasar cerca de un punto de la ruta: si no, un grupo grande se atasca en el.
 const CERCA_DEL_PUNTO := 30.0
 
-## Sonidos de dolor de las tropas, con el volumen que iguala unos con otros.
-const QUEJIDOS := {
-	"quejido_1.mp3": 0.43, "quejido_2.mp3": 2.5, "quejido_3.mp3": 1.0,
-	"quejido_4.mp3": 2.7, "quejido_5.mp3": 0.73, "quejido_6.mp3": 4.0,
+## Que suena cuando el arma de cada tropa hace dano.
+const SONIDO_ARMA := {
+	"guerrero_maza_1": "maza", "lancero_1": "jabalina", "lanzapiedras_1": "piedra",
+	"hechicero_1": "orbe", "jinete_mamut_1": "pisoton",
 }
-const QUEJIDO_MAMUT := {"mamut_dolor.wav": 0.4}
-## Milisegundos de silencio entre quejidos: los de una misma tropa y los de todas juntas.
-const PAUSA_QUEJIDO := 900
-const PAUSA_QUEJIDO_MAMUT := 3000
-const PAUSA_ENTRE_TROPAS := 120
+## Rugido al atacar y queja al recibir un golpe, con los milisegundos que cada uno descansa.
+const RUGIDOS := {"velocirraptor": ["raptor_ataque", 1500], "triceratops": ["triceratops_ataque", 3000]}
+const QUEJAS := {
+	"jinete_mamut_1": ["mamut_dolor", 3000],
+	"velocirraptor": ["raptor_dolor", 900], "triceratops": ["triceratops_dolor", 1500],
+}
+const QUEJA_HUMANA := ["quejido", 900]
 
 var tipo := ""
 var rango := 0
@@ -61,15 +63,14 @@ var puesto := Vector2.ZERO
 
 ## Los dibujos se preparan una sola vez por tipo y se comparten.
 static var _dibujos_listos := {}
-static var _ultimo_quejido := -PAUSA_ENTRE_TROPAS
 
 var _espera := 0.0
 var _objetivo: Unidad
 var _golpe_dado := false
 var _primer_golpe := true
 var _sombra: AnimatedSprite2D
-var _voz: AudioStreamPlayer
-var _proximo_quejido := 0
+var _proximo_rugido := 0
+var _proxima_queja := 0
 
 
 static func crear(nuevo_tipo: String, donde: Vector2) -> Unidad:
@@ -92,9 +93,6 @@ func _ready() -> void:
 	_sombra.modulate = Color(0.08, 0.06, 0.15, 0.35)
 	_sombra.show_behind_parent = true
 	add_child(_sombra)
-	if datos.aliado:
-		_voz = AudioStreamPlayer.new()
-		add_child(_voz)
 	animation_finished.connect(_al_acabar_animacion)
 	frame_changed.connect(_al_cambiar_fotograma)
 	animation = "caminar"
@@ -166,20 +164,17 @@ func recibir_dano(cantidad: float) -> void:
 		play("dano")
 
 
-## Solo suenan las tropas, y con pausas para que una pelea grande no sea un griterio.
 func _quejarse() -> void:
+	var queja: Array = QUEJAS.get(tipo, QUEJA_HUMANA)
 	var ahora := Time.get_ticks_msec()
-	if _voz == null or ahora < _proximo_quejido or ahora - _ultimo_quejido < PAUSA_ENTRE_TROPAS:
-		return
-	var es_mamut := tipo == "jinete_mamut_1"
-	var sonidos := QUEJIDO_MAMUT if es_mamut else QUEJIDOS
-	var nombre: String = sonidos.keys().pick_random()
-	_proximo_quejido = ahora + (PAUSA_QUEJIDO_MAMUT if es_mamut else PAUSA_QUEJIDO)
-	_ultimo_quejido = ahora
-	_voz.stream = load("res://sonidos/" + nombre)
-	_voz.volume_linear = sonidos[nombre]
-	_voz.pitch_scale = randf_range(0.9, 1.1)
-	_voz.play()
+	if ahora >= _proxima_queja and Sonidos.sonar(get_tree(), queja[0]):
+		_proxima_queja = ahora + queja[1]
+
+
+func _rugir() -> void:
+	var ahora := Time.get_ticks_msec()
+	if RUGIDOS.has(tipo) and ahora >= _proximo_rugido and Sonidos.sonar(get_tree(), RUGIDOS[tipo][0]):
+		_proximo_rugido = ahora + RUGIDOS[tipo][1]
 
 
 func _atacar(rival: Unidad) -> void:
@@ -187,6 +182,7 @@ func _atacar(rival: Unidad) -> void:
 	_golpe_dado = false
 	_espera = datos.pausa
 	play("atacar")
+	_rugir()
 
 
 func _al_cambiar_fotograma() -> void:
@@ -196,6 +192,8 @@ func _al_cambiar_fotograma() -> void:
 	if is_instance_valid(_objetivo) and _objetivo.vida > 0:
 		if datos.has("proyectil"):
 			_lanzar_proyectil(_objetivo.position)
+		elif SONIDO_ARMA.has(tipo):
+			Sonidos.sonar(get_tree(), SONIDO_ARMA[tipo])
 		if datos.has("area"):
 			var total := 0
 			for enemigo: Unidad in get_tree().get_nodes_in_group("enemigos"):
@@ -237,6 +235,7 @@ func _lanzar_proyectil(hasta: Vector2) -> void:
 	get_parent().get_parent().add_child(dibujo)
 	var vuelo := dibujo.create_tween()
 	vuelo.tween_property(dibujo, "position", hasta, position.distance_to(hasta) / 350.0)
+	vuelo.tween_callback(Sonidos.sonar.bind(get_tree(), SONIDO_ARMA[tipo]))
 	vuelo.tween_callback(dibujo.queue_free)
 
 

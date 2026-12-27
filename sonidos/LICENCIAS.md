@@ -6,3 +6,10 @@ Todos son de dominio público (CC0): se pueden usar, cambiar y compartir libreme
 |---|---|---|
 | `quejido_1.mp3` a `quejido_6.mp3` | [Hurt Sound Effects](https://opengameart.org/content/hurt-sound-effects) | EZduzziteh |
 | `mamut_dolor.wav` | [CC0 Deep Monster Roar](https://opengameart.org/content/cc0-deep-monster-roar), recortado a 1,1 segundos | trazzz123 |
+| `maza_1.wav` a `maza_3.wav` | Impact Sounds, de Kenney, dentro de [150 Combat Sound Effects](https://opengameart.org/node/195932) | Kenney |
+| `jabalina_1.wav` y `jabalina_2.wav` | RPG Audio, de Kenney, dentro de [150 Combat Sound Effects](https://opengameart.org/node/195932) | Kenney |
+| `orbe_1.wav` | Basic Spell Impacts, dentro de [150 Combat Sound Effects](https://opengameart.org/node/195932), recortado | lentikula |
+| `orbe_2.wav` | Healing Spell Impacts, dentro de [150 Combat Sound Effects](https://opengameart.org/node/195932), recortado | lentikula |
+| `piedra_1.ogg` | [Impact](https://opengameart.org/content/impact) | qubodup |
+| `raptor_ataque_2.ogg`, `raptor_dolor_1.ogg`, `raptor_dolor_2.ogg`, `triceratops_ataque_2.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
+| `pisoton_1.ogg`, `raptor_ataque_1.ogg`, `triceratops_ataque_1.ogg`, `triceratops_dolor_1.ogg`, `triceratops_dolor_2.ogg` | [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2) | rubberduck |
