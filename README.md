@@ -1,10 +1,11 @@
 # Tower defense del Paleolítico
 
-Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con Godot. En fase de diseño.
+Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con Godot. Las decisiones están en [Spec.md](Spec.md).
 
 ## Preparar tu ordenador (una sola vez)
 
 1. Instala [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org) (versión LTS). Todo "siguiente".
+   Instala también [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/), la versión normal (sin .NET).
 2. Crea una cuenta en [GitHub](https://github.com), dile tu usuario al arquitecto y acepta la invitación que te llegará por correo.
 3. Abre una terminal y ejecuta, con tu nombre y tu usuario de GitHub:
 
@@ -15,6 +16,8 @@ Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y
    ```
 
 4. Abre la carpeta `color-killer` con tu IA. Ella lee sola las normas del proyecto (`AGENTS.md`).
+
+Para probar el juego, abre Godot, pulsa "Importar", elige el archivo `project.godot` de la carpeta y dale a F5.
 
 La primera vez que compartas algo se abrirá el navegador para entrar en GitHub.
 

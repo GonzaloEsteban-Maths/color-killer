@@ -1,6 +1,6 @@
 # Tower defense del Paleolítico: instrucciones para la IA
 
-Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con **Godot**, hecho en una jam familiar. **Está en fase de diseño**: todavía no hay código del juego ni decisiones tomadas más allá del género, la ambientación y el motor. No des por hecho nada más; pregúntalo.
+Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con **Godot**, hecho en una jam familiar. Lo decidido y lo pendiente está en `Spec.md`: no des por hecho lo pendiente; pregúntalo. De momento solo hay una primera prueba de combate en `juego/`.
 
 Quien te habla probablemente **no sabe programar ni usar git**. Habla en español sencillo, explica qué va a notar en el juego y encárgate tú de los comandos.
 
@@ -15,6 +15,8 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 
 ## Reglas técnicas
 
-- Motor: Godot, en 2D. El proyecto de Godot aún no está creado y la versión está por decidir: todos deben usar la misma.
+- Motor: **Godot 4.8 estable, versión normal (sin C#)**, en 2D. Todos deben usar la misma. El proyecto se abre con `project.godot`, en la carpeta principal.
+- El código va en `juego/` y los dibujos en `disenos/`. Los PNG de `disenos/` los crean los programas `generar_*.js`: cambia el programa, no el PNG.
+- Guarda también los archivos `.import` y `.uid` que crea Godot.
 - Imágenes y sonidos solo propios o con licencia libre: el proyecto es público.
 - Nombres en español, sin tildes ni eñes en el código. Los textos que ve el jugador sí las llevan.

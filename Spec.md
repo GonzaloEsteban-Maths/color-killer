@@ -10,7 +10,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 ### General
 
-- Juego de ordenador en 2D, hecho con Godot.
+- Juego de ordenador en 2D, hecho con Godot 4.8 (versión normal, sin C#).
 - Píxel art, visto completamente desde arriba.
 - Sin fecha límite: se avanza por versiones pequeñas que se puedan jugar.
 
@@ -28,6 +28,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 ### Mapa y poblado
 
 - Campo abierto, sin camino fijo: lo que se construye influye en el recorrido de los animales.
+- El mapa es más grande que la pantalla: el jugador mueve la cámara y acerca o aleja la vista.
 - El poblado crece colocando edificios en el mapa.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
@@ -157,7 +158,6 @@ Se deja para después: varios niveles.
 
 ### Hace falta para la primera versión
 
-- [ ] Versión de Godot. Propuesta: 4.8. Todos deben usar la misma.
 - [ ] Qué 3 animales salen y qué hace cada uno.
 - [ ] Qué 3 defensas hay y en qué se diferencian.
 - [ ] Cuál es el edificio central.

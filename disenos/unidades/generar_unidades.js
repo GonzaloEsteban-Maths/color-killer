@@ -250,11 +250,11 @@ function lamina(archivo, filas) {
 }
 lamina('lamina_unidades.png', [['guerrero_maza_1', 'jinete_mamut_1'], ['velocirraptor', 'triceratops']]);
 lamina('lamina_experiencia.png', [['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3']]);
-// Escena: las unidades a su tamano real sobre el mapa, ampliada x4
+// Escena: las unidades a su tamano real sobre la parte central del mapa, ampliada x4
 const m = fs.readFileSync(new URL('../mapas/mapa_01.png', import.meta.url));
 let q = 8; const idat = []; while (q < m.length) { const l = m.readUInt32BE(q); if (m.toString('latin1', q + 4, q + 8) === 'IDAT') idat.push(m.subarray(q + 8, q + 8 + l)); q += l + 12; }
 const cr = zlib.inflateSync(Buffer.concat(idat)), mapa = new Lienzo(480, 270);
-for (let y = 0; y < 270; y++) for (let x = 0; x < 480; x++) { const p = y * 1441 + 1 + x * 3; mapa.pon(x, y, [cr[p], cr[p + 1], cr[p + 2]]); }
+for (let y = 0; y < 270; y++) for (let x = 0; x < 480; x++) { const p = (y + 138) * (960 * 3 + 1) + 1 + (x + 215) * 3; mapa.pon(x, y, [cr[p], cr[p + 1], cr[p + 2]]); }
 [['guerrero_maza_1', 250, 96, 0], ['guerrero_maza_2', 258, 126, 1], ['guerrero_maza_3', 250, 158, 3], ['jinete_mamut_1', 200, 95, 0], ['jinete_mamut_2', 196, 130, 1], ['jinete_mamut_3', 200, 165, 3],
  ['velocirraptor', 300, 100, 1, 1], ['velocirraptor', 318, 118, 3, 1], ['velocirraptor', 302, 136, 0, 1], ['triceratops', 304, 168, 1, 1]]
   .forEach(([n, x, y, f, esp]) => { const z = FOT[n][f]; mapa.sombra(z, x - z.w / 2, y - z.h / 2, esp); mapa.pega(z, x - z.w / 2, y - z.h / 2, 1, esp); });

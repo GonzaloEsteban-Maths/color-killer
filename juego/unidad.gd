@@ -1,0 +1,183 @@
+class_name Unidad
+extends AnimatedSprite2D
+## Una tropa o un enemigo: busca al rival mas cercano, se acerca y pelea sola.
+
+## Ancho en pixeles de una casilla del mapa.
+const CASILLA := 12.0
+## Las hojas de dibujos tienen 6 columnas y una fila por animacion.
+const FILAS := {"caminar": 6, "atacar": 6, "dano": 3, "morir": 6}
+## En este fotograma del ataque es cuando llega el golpe.
+const FOTOGRAMA_GOLPE := 3
+
+## Numeros sacados del Spec. "pausa" son los segundos entre golpes, "radio" lo que ocupa.
+## La velocidad de los aliados no esta en el Spec: es provisional.
+const TIPOS := {
+	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 13.0},
+	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
+	"velocirraptor": {"aliado": false, "vida": 70, "dano": 10, "pausa": 1.0, "velocidad": 2.5, "radio": 16.0},
+	"triceratops": {"aliado": false, "vida": 400, "dano": 25, "pausa": 1.0, "velocidad": 1.2, "radio": 22.0, "embiste": true},
+}
+## Distancia a la que un aliado sale al encuentro de un enemigo.
+const VISTA_ALIADO := 90.0
+
+var tipo := ""
+var datos := {}
+var vida := 0.0
+## Puntos por los que pasa un enemigo antes de ir a por las tropas.
+var ruta: Array[Vector2] = []
+var activa := false
+
+var _espera := 0.0
+var _objetivo: Unidad
+var _golpe_dado := false
+var _primer_golpe := true
+var _sombra: AnimatedSprite2D
+
+
+static func crear(nuevo_tipo: String, donde: Vector2) -> Unidad:
+	var u := Unidad.new()
+	u.tipo = nuevo_tipo
+	u.datos = TIPOS[nuevo_tipo]
+	u.vida = u.datos.vida
+	u.position = donde
+	return u
+
+
+func _ready() -> void:
+	sprite_frames = _cargar_dibujos()
+	add_to_group("aliados" if datos.aliado else "enemigos")
+	rotation = 0.0 if datos.aliado else PI
+	_sombra = AnimatedSprite2D.new()
+	_sombra.sprite_frames = sprite_frames
+	_sombra.modulate = Color(0.08, 0.06, 0.15, 0.35)
+	_sombra.show_behind_parent = true
+	add_child(_sombra)
+	animation_finished.connect(_al_acabar_animacion)
+	frame_changed.connect(_al_cambiar_fotograma)
+	animation = "caminar"
+
+
+func _process(_delta: float) -> void:
+	_sombra.animation = animation
+	_sombra.frame = frame
+	_sombra.global_position = global_position + Vector2(2, 3)
+
+
+## A ritmo fijo, para que la pelea salga igual en ordenadores rapidos y lentos.
+func _physics_process(delta: float) -> void:
+	if not activa or vida <= 0:
+		return
+	_espera -= delta
+	if animation == "atacar" and is_playing():
+		return
+	var rival := _rival_mas_cercano()
+	if rival and position.distance_to(rival.position) <= datos.radio + rival.datos.radio + 2.0:
+		position += _separacion() * datos.velocidad * CASILLA * delta * 0.5
+		_girar_hacia(rival.position, delta)
+		if _espera <= 0:
+			_atacar(rival)
+		elif animation == "caminar":
+			stop()
+		return
+	var destino := _destino(rival)
+	if destino == Vector2.INF:
+		if animation == "caminar":
+			stop()
+		return
+	var direccion := (position.direction_to(destino) + _separacion()).limit_length(1.0)
+	position += direccion * datos.velocidad * CASILLA * delta
+	_girar_hacia(position + direccion, delta)
+	if animation != "dano" or not is_playing():
+		play("caminar")
+
+
+func recibir_dano(cantidad: float) -> void:
+	if vida <= 0:
+		return
+	vida -= cantidad
+	if vida <= 0:
+		remove_from_group("aliados")
+		remove_from_group("enemigos")
+		z_index = -1
+		play("morir")
+	elif animation != "atacar" or not is_playing():
+		play("dano")
+
+
+func _atacar(rival: Unidad) -> void:
+	_objetivo = rival
+	_golpe_dado = false
+	_espera = datos.pausa
+	play("atacar")
+
+
+func _al_cambiar_fotograma() -> void:
+	if animation != "atacar" or frame < FOTOGRAMA_GOLPE or _golpe_dado:
+		return
+	_golpe_dado = true
+	if is_instance_valid(_objetivo):
+		var doble: bool = datos.get("embiste", false) and _primer_golpe
+		_primer_golpe = false
+		_objetivo.recibir_dano(datos.dano * (2 if doble else 1))
+
+
+func _al_acabar_animacion() -> void:
+	if animation == "morir":
+		queue_free()
+	else:
+		animation = "caminar"
+		frame = 0
+
+
+func _destino(rival: Unidad) -> Vector2:
+	if datos.aliado:
+		if rival and position.distance_to(rival.position) < VISTA_ALIADO:
+			return rival.position
+		return Vector2.INF
+	if not ruta.is_empty():
+		if position.distance_to(ruta[0]) < 10.0:
+			ruta.pop_front()
+		if not ruta.is_empty():
+			return ruta[0]
+	return rival.position if rival else Vector2.INF
+
+
+func _rival_mas_cercano() -> Unidad:
+	var mejor: Unidad = null
+	for u: Unidad in get_tree().get_nodes_in_group("enemigos" if datos.aliado else "aliados"):
+		if mejor == null or position.distance_squared_to(u.position) < position.distance_squared_to(mejor.position):
+			mejor = u
+	return mejor
+
+
+## Empujoncito para que los companeros no se pongan unos encima de otros.
+func _separacion() -> Vector2:
+	var empuje := Vector2.ZERO
+	for u: Unidad in get_tree().get_nodes_in_group("aliados" if datos.aliado else "enemigos"):
+		var hueco: float = datos.radio + u.datos.radio
+		var distancia := position.distance_to(u.position)
+		if u != self and distancia < hueco:
+			empuje += u.position.direction_to(position) * (1.0 - distancia / hueco) * 1.8
+	return empuje
+
+
+func _girar_hacia(punto: Vector2, delta: float) -> void:
+	rotation = lerp_angle(rotation, position.angle_to_point(punto), minf(1.0, delta * 8.0))
+
+
+func _cargar_dibujos() -> SpriteFrames:
+	var hoja: Texture2D = load("res://disenos/unidades/%s.png" % tipo)
+	var lado := hoja.get_height() / 4.0
+	var dibujos := SpriteFrames.new()
+	var fila := 0
+	for nombre: String in FILAS:
+		dibujos.add_animation(nombre)
+		dibujos.set_animation_loop(nombre, nombre == "caminar")
+		dibujos.set_animation_speed(nombre, 5.0 if nombre == "morir" else 10.0)
+		for columna: int in FILAS[nombre]:
+			var trozo := AtlasTexture.new()
+			trozo.atlas = hoja
+			trozo.region = Rect2(columna * lado, fila * lado, lado, lado)
+			dibujos.add_frame(nombre, trozo)
+		fila += 1
+	return dibujos
