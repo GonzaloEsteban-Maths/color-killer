@@ -3,9 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
-  "scripts": {
-    "jugar": "node tareas.js jugar",
-    "comprobar": "node tareas.js comprobar"
+  "engines": {
+    "node": ">=20"
   }
 }

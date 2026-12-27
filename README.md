@@ -25,8 +25,7 @@ Puedes pedírselo a tu IA con estas palabras o escribirlo tú en la terminal:
 | Dile a tu IA | Comando | Qué hace |
 |---|---|---|
 | "actualiza" | `node tareas actualizar` | Trae lo que han hecho los demás |
-| "abre el juego" | `node tareas jugar` | Lo abre en el PC y en el móvil (misma wifi) |
-| "guarda" | `node tareas guardar "enemigo nuevo"` | Comprueba que funciona y lo comparte |
+| "guarda" | `node tareas guardar "enemigo nuevo"` | Lo comparte con todos |
 
 **Tres normas:** actualiza antes de empezar, guarda cada vez que algo funcione y no toques los archivos de otra persona sin avisar.
 
