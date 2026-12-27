@@ -30,12 +30,12 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - Campo abierto, sin camino fijo: lo que se construye influye en el recorrido de los animales.
 - El mapa se ve entero en la pantalla, porque puede haber ataques de 50 o 60 dinosaurios a la vez. El jugador puede acercar la cámara para ver los detalles.
 - El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.
-- El poblado crece colocando edificios en el mapa.
+- El poblado crece colocando edificios en las zonas de construcción: claros de tierra rodeados de piedras. En el primer mapa hay seis: el claro central, que es el más grande, y cinco más pequeños repartidos alrededor.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
 ### Construcción y despliegue de tropas
 
-1. El jugador compra un campamento y lo coloca dentro de la zona de construcción delimitada.
+1. El jugador compra un campamento y lo coloca dentro de una de las zonas de construcción delimitadas.
 2. Una vez colocado el campamento, el jugador elige en qué punto del mapa abierto desplegar al grupo de tropas correspondiente.
 
 Por ejemplo, al construir un campamento de guerreros con maza, el jugador puede colocar al grupo de guerreros en el punto del mapa que quiera defender.
