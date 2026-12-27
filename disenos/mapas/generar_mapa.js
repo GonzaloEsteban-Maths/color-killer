@@ -29,7 +29,13 @@ const rioX = y => 735 + Math.sin(y / 78 + .6) * 48 + Math.sin(y / 27) * 7;
 const VADOS = [150, 410];
 const vado = y => Math.min(...VADOS.map(v => Math.abs(y - v)));
 const distRio = (x, y) => Math.abs(x - rioX(y)) + (ruido(x, y, 9, 40) - .5) * 5;
-const claro = (x, y) => Math.hypot((x - CX) / 1.25, y - CY) + (nube(x, y, 40, 50) - .5) * 50;
+const claroCentral = (x, y) => Math.hypot((x - CX) / 1.25, y - CY) + (nube(x, y, 40, 50) - .5) * 50;
+// Zonas de construccion ademas del claro central: [x, y, radio]. Para anadir o mover una, cambia esta lista.
+const ZONAS = [[235, 110, 42], [590, 95, 42], [205, 415, 42], [565, 430, 40], [845, 285, 44]];
+const claroZona = (x, y, [zx, zy, r]) => Math.hypot((x - zx) / 1.25, y - zy) + (nube(x, y, 30, 55) - .5) * 26 + CLARO - r;
+// Menos de CLARO es estar dentro de alguna zona de construccion.
+const claroNuevo = (x, y) => Math.min(...ZONAS.map(z => claroZona(x, y, z)));
+const claro = (x, y) => Math.min(claroCentral(x, y), claroNuevo(x, y));
 // Sendas de animales: del borde al claro.
 const SENDAS = [[-5, 235, 190, 330], [370, -5, 480, 120], [330, 545, 480, 430], [rioX(150), 150, 600, 235], [rioX(410), 410, 600, 320], [965, 130, 860, 180], [965, 440, 860, 385]]
   .map(([a, b, c, d], i) => { const fin = i > 4 ? [rioX(VADOS[i - 5]), VADOS[i - 5]] : [CX, CY]; const pts = []; for (let t = 0; t <= 1; t += .01) pts.push([(1 - t) ** 2 * a + 2 * t * (1 - t) * c + t * t * fin[0], (1 - t) ** 2 * b + 2 * t * (1 - t) * d + t * t * fin[1]]); return pts; }).flat();
@@ -71,7 +77,7 @@ function bulto(cx, cy, r, colores, borde, aplanado = 1) {
   }
 }
 const cosas = [];
-const cabe = (x, y, r, sep) => cosas.every(o => Math.hypot(o.x - x, o.y - y) > (o.r + r) * sep) && claro(x, y) > CLARO + 16 + r && distRio(x, y) > 25 + r && distSenda(x, y) > 9 + r;
+const cabe = (x, y, r, sep) => cosas.every(o => Math.hypot(o.x - x, o.y - y) > (o.r + r) * sep) && claroCentral(x, y) > CLARO + 16 + r && distRio(x, y) > 25 + r && distSenda(x, y) > 9 + r;
 // Rocas grandes
 for (let i = 0, n = 0; i < 9000 && n < 45; i++) { const x = azar() * W | 0, y = azar() * H | 0, r = 4 + azar() * 6; if (cabe(x, y, r, 1.6)) { cosas.push({ x, y, r, t: 'roca' }); n++; } }
 // Bosques: densos en los bordes, sueltos en el campo
@@ -85,12 +91,30 @@ for (let i = 0, n = 0; i < 9000 && n < 170; i++) { const x = azar() * W | 0, y =
 cosas.sort((a, b) => a.y - b.y);
 for (const o of cosas) {
   const g = azar() * 6.28;
+  if (claroNuevo(o.x, o.y) < CLARO + 8 + o.r) continue; // las zonas nuevas se despejan sin mover el resto del bosque
   if (o.t === 'roca') bulto(o.x, o.y, o.r, ROCA, a => .88 + .12 * Math.sin(a * 3 + g) + .06 * Math.sin(a * 5 + g), .8);
   else if (o.t === 'pino') { bulto(o.x, o.y, o.r, PINO, a => .84 + .2 * Math.cos(a * 8 + g)); bulto(o.x, o.y, o.r * .45, PINO.slice(1).concat([rgb('6d9670')]), a => .85 + .2 * Math.cos(a * 6 + g)); }
   else bulto(o.x, o.y, o.r, HOJA, a => .9 + .1 * Math.sin(a * 6 + g) + .05 * Math.sin(a * 3));
 }
 // Piedras de los vados
 for (const v of VADOS) for (let i = 0; i < 14; i++) { const y = v + (azar() - .5) * 17, x = rioX(y) + (azar() - .5) * 34; bulto(x | 0, y | 0, 1.6 + azar(), ROCA, () => 1); }
+// Piedrecitas de las zonas nuevas
+for (const [zx, zy, r] of ZONAS) for (let i = 0; i < 60; i++) { const x = zx + (azar() - .5) * r * 2.6 | 0, y = zy + (azar() - .5) * r * 2 | 0; if (claro(x, y) < CLARO - 3) { pon(x, y, TIERRA[2]); pon(x + 1, y + 1, rgb('8a673f')); } }
+const contornos = [];
+// Cerco de piedras que marca donde se puede construir, abierto donde entran las sendas
+for (const [zx, zy, dentro] of [[CX, CY, claroCentral], ...ZONAS.map(z => [z[0], z[1], (x, y) => claroZona(x, y, z)])]) {
+  const puntos = [];
+  contornos.push(puntos);
+  let ux = 1e9, uy = 1e9;
+  for (let a = 0; a < 6.28; a += .01) {
+    let d = 0, x = zx, y = zy;
+    while (dentro(x, y) < CLARO - 1) { d++; x = zx + Math.cos(a) * d; y = zy + Math.sin(a) * d; }
+    if (!puntos.length || Math.hypot(x - puntos.at(-1)[0], y - puntos.at(-1)[1]) >= 5) puntos.push([Math.round(x), Math.round(y)]);
+    if (Math.hypot(x - ux, y - uy) < 11 || distSenda(x, y) < 11) continue;
+    ux = x; uy = y;
+    bulto(Math.round(x), Math.round(y), 2.6 + azar() * 1.2, ROCA, () => 1, .85);
+  }
+}
 
 function png(archivo, e) {
   const w = W * e, h = H * e, fila = w * 3 + 1, d = Buffer.alloc(fila * h);
@@ -100,3 +124,8 @@ function png(archivo, e) {
   fs.writeFileSync(new URL(archivo, import.meta.url), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', zlib.deflateSync(d, { level: 9 })), trozo('IEND', Buffer.alloc(0))]));
 }
 png('mapa_01.png', 1); png('mapa_01_grande.png', 2);
+
+ // Comparte con Godot el limite real de cada claro, incluso en los accesos sin piedras.
+const zonas = contornos.map(puntos => '\t[' + puntos.map(([x, y]) => 'Vector2(' + x + ', ' + y + ')').join(', ') + '],');
+fs.writeFileSync(new URL('../../juego/claros.gd', import.meta.url),
+  '# Generado por disenos/mapas/generar_mapa.js\nextends RefCounted\n\nconst ZONAS := [\n' + zonas.join('\n') + '\n]\n');

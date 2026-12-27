@@ -24,6 +24,8 @@ const TIPOS := {
 }
 ## Distancia a la que un aliado sale al encuentro de un enemigo.
 const VISTA_ALIADO := 90.0
+## Basta con pasar cerca de un punto de la ruta: si no, un grupo grande se atasca en el.
+const CERCA_DEL_PUNTO := 30.0
 
 var tipo := ""
 var datos := {}
@@ -31,6 +33,9 @@ var vida := 0.0
 ## Puntos por los que pasa un enemigo antes de ir a por las tropas.
 var ruta: Array[Vector2] = []
 var activa := false
+
+## Los dibujos se preparan una sola vez por tipo y se comparten.
+static var _dibujos_listos := {}
 
 var _espera := 0.0
 var _objetivo: Unidad
@@ -149,7 +154,7 @@ func _destino(rival: Unidad) -> Vector2:
 			return rival.position
 		return Vector2.INF
 	if not ruta.is_empty():
-		if position.distance_to(ruta[0]) < 10.0:
+		if position.distance_to(ruta[0]) < CERCA_DEL_PUNTO:
 			ruta.pop_front()
 		if not ruta.is_empty():
 			return ruta[0]
@@ -180,6 +185,8 @@ func _girar_hacia(punto: Vector2, delta: float) -> void:
 
 
 func _cargar_dibujos() -> SpriteFrames:
+	if _dibujos_listos.has(tipo):
+		return _dibujos_listos[tipo]
 	var hoja: Texture2D = load("res://disenos/unidades/%s.png" % ("guerrero_maza_1" if datos.has("tinte") else tipo))
 	var lado := hoja.get_height() / 4.0
 	var dibujos := SpriteFrames.new()
@@ -194,6 +201,7 @@ func _cargar_dibujos() -> SpriteFrames:
 			trozo.region = Rect2(columna * lado, fila * lado, lado, lado)
 			dibujos.add_frame(nombre, trozo)
 		fila += 1
+	_dibujos_listos[tipo] = dibujos
 	return dibujos
 
 func _draw() -> void:

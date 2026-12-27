@@ -4,7 +4,8 @@ const TIPOS := ["guerrero_maza_1", "lancero", "lanzapiedras", "hechicero", "jine
 const NOMBRES := ["Guerreros", "Lanceros", "Lanzapiedras", "Hechiceros", "Mamuts"]
 const COSTES := [100, 120, 150, 180, 250]
 const CANTIDADES := [3, 3, 2, 2, 1]
-const COLORES := ["ed9957","83d8c0","adc3dc","cd96fe","f6cf70"]
+const EDIFICIOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes"]
+var tiendas: Array[Texture2D] = []
 const TINTA := Color("211c21")
 const ORO := Color("ffd574")
 const CREMA := Color("fff1cf")
@@ -22,32 +23,37 @@ var saldo: Label
 var contador: Label
 var aviso: Label
 var ficha: Label
+var estampida: Button
 var inicio: Button
 var luz: Button
 var ritmo: Button
 var filtro: ColorRect
 
 func _ready() -> void:
-	scale = Vector2.ONE * 0.5
+	for nombre in EDIFICIOS:
+		tiendas.append(load("res://disenos/edificios/campamento_%s.png" % nombre))
+	_panel_fondo(0)
+	_panel_fondo(630)
 	filtro = ColorRect.new()
+	filtro.position.y = 90
 	filtro.size = Vector2(960,540)
 	filtro.color = Color(0.06,0.07,0.32,0.45)
 	filtro.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	filtro.hide()
 	add_child(filtro)
-	_panel(Rect2(14,12,310,46))
-	saldo = _texto(Rect2(18,14,132,42),18,ORO)
-	contador = _texto(Rect2(152,14,166,42),16)
-	aviso = _texto(Rect2(330,15,300,40),15)
+	_panel(Rect2(14,22,310,46))
+	saldo = _texto(Rect2(18,24,132,42),18,ORO)
+	contador = _texto(Rect2(152,24,166,42),16)
+	aviso = _texto(Rect2(330,25,300,40),15)
 	aviso.add_theme_stylebox_override("normal",_estilo(TINTA,Color("71553c")))
-	luz = _boton(Rect2(718,12,120,46),"Día")
+	luz = _boton(Rect2(694,22,120,46),"Día")
 	luz.pressed.connect(_cambiar_luz)
-	ritmo = _boton(Rect2(846,12,100,46),"1×  ▶")
+	ritmo = _boton(Rect2(824,22,122,46),"1×  ▶")
 	ritmo.pressed.connect(_cambiar_ritmo)
-	_panel(Rect2(14,439,932,90))
-	_texto(Rect2(24,446,111,76),14,ORO).text = "CONSTRUIR\nCampamentos"
+	_panel(Rect2(14,630,932,90))
+	_texto(Rect2(24,637,111,76),14,ORO).text = "CONSTRUIR\nCampamentos"
 	for i in TIPOS.size():
-		var b := _boton(Rect2(145+i*122,449,116,70),"")
+		var b := _boton(Rect2(145+i*122,640,116,70),"")
 		tarjetas.append(b)
 		b.pressed.connect(elegido.emit.bind(i))
 		var titulo := _texto(Rect2(0,3,116,25),14)
@@ -57,12 +63,20 @@ func _ready() -> void:
 		precio.reparent(b,false)
 		precio.text = "%d" % COSTES[i]
 		b.draw.connect(dibujar_tienda.bind(b,Vector2(29,46),i))
-	inicio = _boton(Rect2(761,449,175,70),"Iniciar oleada",Color("33714c"))
+	inicio = _boton(Rect2(761,636,175,37),"Iniciar oleada",Color("33714c"))
 	inicio.pressed.connect(iniciar.emit)
-	ficha = _texto(Rect2(16,354,332,76),14)
+	estampida = _boton(Rect2(761,676,175,38),"Estampida (60)")
+	ficha = _texto(Rect2(16,544,332,76),14)
 	ficha.add_theme_stylebox_override("normal",_estilo(TINTA,ORO))
 	ficha.hide()
 	actualizar("Prepara tus defensas")
+
+func _panel_fondo(y: int) -> void:
+	var fondo := ColorRect.new()
+	fondo.position.y = y
+	fondo.size = Vector2(960,90)
+	fondo.color = TINTA
+	add_child(fondo)
 
 func _estilo(fondo: Color, borde: Color) -> StyleBoxFlat:
 	var e := StyleBoxFlat.new()
@@ -110,15 +124,9 @@ func _boton(rect: Rect2, texto: String, fondo := Color("44312b")) -> Button:
 	return b
 
 func dibujar_tienda(lienzo: CanvasItem, centro: Vector2, i: int) -> void:
-	var color := Color(COLORES[i])
-	for y in range(10):
-		var ancho := 2 + y
-		lienzo.draw_rect(Rect2(centro+Vector2(-ancho,-10+y*2),Vector2(ancho*2,2)),color.darkened(y*0.025))
-		lienzo.draw_rect(Rect2(centro+Vector2(0,-10+y*2),Vector2(ancho,2)),color.darkened(0.36))
-		if y >= 5:
-			lienzo.draw_rect(Rect2(centro+Vector2(4-y,-10+y*2),Vector2(2*(y-4),2)),TINTA)
-	lienzo.draw_line(centro+Vector2(-12,10),centro+Vector2(12,10),TINTA,2)
-	lienzo.draw_rect(Rect2(centro+Vector2(-1,-14),Vector2(3,6)),CREMA)
+	var lado := 36 if lienzo is Button else 24
+	var tam := Vector2.ONE * lado
+	lienzo.draw_texture_rect(tiendas[i], Rect2(centro - tam / 2, tam), false)
 
 func _cambiar_luz() -> void:
 	noche = not noche
@@ -135,6 +143,7 @@ func actualizar(mensaje: String) -> void:
 	contador.text = "Oleada %02d" % ronda
 	inicio.disabled = activa or seleccion >= 0
 	inicio.text = "En combate" if activa else "Iniciar oleada"
+	estampida.disabled = inicio.disabled
 	luz.disabled = activa
 	ritmo.disabled = activa
 	for i in tarjetas.size():
@@ -154,7 +163,7 @@ func inspeccionar(unidad: Unidad) -> void:
 			ficha.show()
 			return
 	if unidad:
-		if get_viewport().get_mouse_position().x < 180:
+		if get_viewport().get_mouse_position().x < 360:
 			ficha.position.x = 612
 		var i := TIPOS.find(unidad.tipo)
 		var nombre: String = ["Guerrero con maza","Lancero","Lanzapiedras","Hechicero","Jinete de mamut"][i] if i >= 0 else unidad.tipo.capitalize()

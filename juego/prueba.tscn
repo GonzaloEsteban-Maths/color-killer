@@ -20,7 +20,7 @@ centered = false
 [node name="Vidas" type="Node2D" parent="."]
 
 [node name="Camara" type="Camera2D" parent="."]
-position = Vector2(560, 276)
+position = Vector2(480, 270)
 script = ExtResource("3")
 
 [node name="Interfaz" type="CanvasLayer" parent="."]

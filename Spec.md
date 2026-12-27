@@ -22,19 +22,20 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 4. Al cazar animales se consiguen recursos para construir más.
 5. Cada varias rondas, las estrellas ofrecen bendiciones y el jugador elige una.
 
-- **Derrota:** se pierde si cae el edificio central. Los demás edificios se pueden perder y reconstruir.
+- **Derrota:** se pierde si cae el edificio central, la gran hoguera. Los demás edificios se pueden perder y reconstruir.
 - **Niveles:** el juego completo tiene varios niveles, con mapas distintos que se van desbloqueando.
 
 ### Mapa y poblado
 
 - Campo abierto, sin camino fijo: lo que se construye influye en el recorrido de los animales.
-- El mapa es más grande que la pantalla: el jugador mueve la cámara y acerca o aleja la vista.
-- El poblado crece colocando edificios en el mapa.
+- El mapa se ve entero en la pantalla, porque puede haber ataques de 50 o 60 dinosaurios a la vez. El jugador puede acercar la cámara para ver los detalles.
+- El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.
+- El poblado crece colocando edificios en las zonas de construcción: claros de tierra rodeados de piedras. En el primer mapa hay seis: el claro central, que es el más grande, y cinco más pequeños repartidos alrededor.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
 ### Construcción y despliegue de tropas
 
-1. El jugador compra un campamento y lo coloca dentro de la zona de construcción delimitada.
+1. El jugador compra un campamento y lo coloca dentro de una de las zonas de construcción delimitadas.
 2. Una vez colocado el campamento, el jugador elige en qué punto del mapa abierto desplegar al grupo de tropas correspondiente.
 
 Por ejemplo, al construir un campamento de guerreros con maza, el jugador puede colocar al grupo de guerreros en el punto del mapa que quiera defender.
@@ -160,7 +161,7 @@ Se deja para después: varios niveles.
 
 - [ ] Qué 3 animales salen y qué hace cada uno.
 - [ ] Qué 3 defensas hay y en qué se diferencian.
-- [ ] Cuál es el edificio central.
+- [ ] Cuánto ocupan los edificios. La propuesta dice 2 × 2 casillas por campamento, pero los bocetos ocupan unas 4 × 4 para que no sean más pequeños que un guerrero.
 - [ ] Quién es el primer héroe y qué mejora al subir de nivel.
 - [ ] Cómo ganan experiencia las tropas, cuánta necesitan para subir de rango y qué mejora en cada uno.
 - [ ] Si la experiencia es de cada unidad o de todo el grupo, y si se pierde al caer.
