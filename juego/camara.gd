@@ -11,7 +11,7 @@ const ZOOM_MAX := 2.0
 func _process(delta: float) -> void:
 	var x := float(_tecla(KEY_RIGHT, KEY_D)) - float(_tecla(KEY_LEFT, KEY_A))
 	var y := float(_tecla(KEY_DOWN, KEY_S)) - float(_tecla(KEY_UP, KEY_W))
-	mover(Vector2(x, y).limit_length() * VELOCIDAD * delta / zoom.x)
+	mover(Vector2(x, y).limit_length() * VELOCIDAD * delta / (zoom.x * Engine.time_scale))
 
 
 func _unhandled_input(evento: InputEvent) -> void:

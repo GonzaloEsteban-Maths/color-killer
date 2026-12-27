@@ -11,65 +11,155 @@ const ALIADOS := [
 const RUTA_NORTE: Array[Vector2] = [Vector2(860, 160), Vector2(758, 150), Vector2(620, 218)]
 const RUTA_SUR: Array[Vector2] = [Vector2(860, 405), Vector2(719, 410), Vector2(620, 340)]
 
-var _en_combate := false
+const ZONA := Rect2(360,216,120,120)
+var campamentos := {}
+var parcela := Vector2.INF
+var defensores := ALIADOS.duplicate()
 
+@onready var ui = $Interfaz
 @onready var _unidades: Node2D = $Unidades
 @onready var _vidas: Node2D = $Vidas
-@onready var _mensaje: Label = $Interfaz/Mensaje
-@onready var _boton: Button = $Interfaz/Boton
-
+@onready var suelo: Node2D = $Parcelas
 
 func _ready() -> void:
 	_vidas.draw.connect(_dibujar_vidas)
-	_boton.pressed.connect(empezar)
-	_boton.text = "¡Que vengan!"
-	_mensaje.text = "Tus tropas están listas"
+	suelo.draw.connect(_dibujar_zona)
+	ui.iniciar.connect(empezar)
+	ui.elegido.connect(_elegir)
 	_colocar_aliados()
-
 
 func _process(_delta: float) -> void:
 	_vidas.queue_redraw()
-	if not _en_combate:
+	var raton := get_global_mouse_position()
+	var cercana: Unidad
+	if not get_viewport().gui_get_hovered_control():
+		for u: Unidad in _unidades.get_children():
+			if u.vida > 0 and raton.distance_to(u.position) <= u.datos.radio:
+				cercana = u
+	ui.inspeccionar(cercana)
+	if ui.seleccion >= 0:
+		suelo.queue_redraw()
+	if not ui.activa:
 		return
-	if get_tree().get_nodes_in_group("enemigos").is_empty():
-		_terminar("¡Victoria! El poblado está a salvo")
-	elif get_tree().get_nodes_in_group("aliados").is_empty():
-		_terminar("Derrota: han caído todas tus tropas")
+	var quedan := get_tree().get_node_count_in_group("enemigos")
+	ui.aviso.text = "Enemigos restantes   ·   %d" % quedan
+	if quedan == 0:
+		ui.ronda += 1
+		_terminar("¡Victoria! Prepara la siguiente")
+	elif not get_tree().has_group("aliados"):
+		_terminar("Derrota · Vuelve a intentarlo")
 
+func _elegir(i: int) -> void:
+	if ui.activa:
+		return
+	parcela = Vector2.INF
+	ui.seleccion = -1 if i == ui.seleccion else i
+	ui.actualizar("Elige parcela · Esc cancela" if ui.seleccion >= 0 else "Prepara tus defensas")
+	suelo.queue_redraw()
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if ui.seleccion < 0:
+		return
+	if evento.is_action_pressed("ui_cancel"):
+		_elegir(-1)
+	elif evento is InputEventMouseButton and evento.pressed:
+		if evento.button_index == MOUSE_BUTTON_LEFT:
+			_colocar(get_global_mouse_position())
+		elif evento.button_index == MOUSE_BUTTON_RIGHT:
+			_elegir(-1)
+
+func _celda(p: Vector2) -> Vector2:
+	return (p / 24).floor() * 24 + Vector2(12,12)
+
+func _colocar(p: Vector2) -> void:
+	var i: int = ui.seleccion
+	if i < 0 or ui.activa:
+		return
+	if parcela == Vector2.INF:
+		if not ZONA.has_point(p) or campamentos.has(_celda(p)):
+			ui.actualizar("Elige una parcela libre del claro")
+			return
+		parcela = _celda(p)
+		ui.actualizar("Despliega el grupo · Esc cancela")
+		return
+	var grupo := []
+	for j in ui.CANTIDADES[i]:
+		var punto := p + Vector2(0, (j - (ui.CANTIDADES[i]-1)*0.5)*28)
+		var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
+		if ZONA.grow(radio).has_point(punto) or not Rect2(0,0,960,540).grow(-radio).has_point(punto):
+			ui.actualizar("Busca espacio fuera del claro")
+			return
+		for u: Unidad in _unidades.get_children():
+			if u.position.distance_to(punto) < radio + u.datos.radio:
+				ui.actualizar("Busca espacio libre para el grupo")
+				return
+		grupo.append([ui.TIPOS[i],punto])
+	campamentos[parcela] = i
+	ui.dinero -= ui.COSTES[i]
+	defensores.append_array(grupo)
+	_colocar_aliados()
+	_elegir(-1)
+	ui.actualizar("Grupo desplegado")
+
+func _dibujar_zona() -> void:
+	if ui.seleccion >= 0:
+		for x in 5:
+			for y in 5:
+				var p := ZONA.position + Vector2(x,y)*24
+				var rect := Rect2(p,Vector2(24,24))
+				suelo.draw_rect(rect,Color(0.18,0.12,0.08,0.38))
+				suelo.draw_rect(rect,Color("ffdc82"),false,1)
+		var punto := get_global_mouse_position()
+		if parcela != Vector2.INF:
+			ui.dibujar_tienda(suelo,parcela,ui.seleccion)
+			for j in ui.CANTIDADES[ui.seleccion]:
+				var centro := punto + Vector2(0,(j-(ui.CANTIDADES[ui.seleccion]-1)*0.5)*28)
+				suelo.draw_circle(centro,11,Color("fff1cf"),false,2)
+		elif ZONA.has_point(punto):
+			suelo.draw_rect(Rect2(_celda(punto)-Vector2(12,12),Vector2(24,24)),Color(1,1,1,0.35))
+	for p in campamentos:
+		ui.dibujar_tienda(suelo,p,campamentos[p])
 
 func empezar() -> void:
-	_colocar_aliados()
+	if ui.activa or ui.seleccion >= 0:
+		return
+	ui.activa = true
+	Engine.time_scale = ui.velocidad
+	ui.actualizar("¡Atacan los dinosaurios!")
 	for i in 3:
 		_enemigo("velocirraptor", Vector2(975 + i * 34, 130 + (i % 2) * 14), RUTA_NORTE)
 		_enemigo("velocirraptor", Vector2(975 + i * 34, 430 + (i % 2) * 14), RUTA_SUR)
 	_enemigo("triceratops", Vector2(930, 140), RUTA_NORTE)
 	for u: Unidad in _unidades.get_children():
 		u.activa = true
-	_boton.hide()
-	_mensaje.text = "¡Atacan los dinosaurios!"
-	_en_combate = true
-
 
 func _terminar(texto: String) -> void:
-	_en_combate = false
-	_mensaje.text = texto
-	_boton.text = "Otra vez"
-	_boton.show()
+	Engine.time_scale = 1.0
+	ui.activa = false
+	_colocar_aliados()
+	ui.actualizar(texto)
 
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 func _colocar_aliados() -> void:
 	for u in _unidades.get_children():
 		_unidades.remove_child(u)
 		u.queue_free()
-	for a in ALIADOS:
+	for a in defensores:
 		_unidades.add_child(Unidad.crear(a[0], a[1]))
 
 
 func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> void:
 	var u := Unidad.crear(tipo, donde)
 	u.ruta = ruta.duplicate()
+	u.caida.connect(_cobrar)
 	_unidades.add_child(u)
 
+
+func _cobrar(tipo: String) -> void:
+	ui.dinero += 20 if tipo == "triceratops" else 6
+	ui.saldo.text = "%d monedas" % ui.dinero
 
 func _dibujar_vidas() -> void:
 	for u: Unidad in _unidades.get_children():

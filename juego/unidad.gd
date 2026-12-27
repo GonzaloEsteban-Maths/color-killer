@@ -11,7 +11,12 @@ const FOTOGRAMA_GOLPE := 3
 
 ## Numeros sacados del Spec. "pausa" son los segundos entre golpes, "radio" lo que ocupa.
 ## La velocidad de los aliados no esta en el Spec: es provisional.
+signal caida(tipo_caido: String)
+
 const TIPOS := {
+	"lancero": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 13.0, "alcance": 5, "tinte": "83d8c0"},
+	"lanzapiedras": {"aliado": true, "vida": 70, "dano": 35, "pausa": 3.0, "velocidad": 2.0, "radio": 13.0, "alcance": 8, "tinte": "adc3dc", "area": 1.0},
+	"hechicero": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 13.0, "alcance": 5, "tinte": "cd96fe", "area": 1.5},
 	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 13.0},
 	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
 	"velocirraptor": {"aliado": false, "vida": 70, "dano": 10, "pausa": 1.0, "velocidad": 2.5, "radio": 16.0},
@@ -45,6 +50,9 @@ static func crear(nuevo_tipo: String, donde: Vector2) -> Unidad:
 
 func _ready() -> void:
 	sprite_frames = _cargar_dibujos()
+	if datos.has("tinte"):
+		self_modulate = Color(datos.tinte)
+		queue_redraw()
 	add_to_group("aliados" if datos.aliado else "enemigos")
 	rotation = 0.0 if datos.aliado else PI
 	_sombra = AnimatedSprite2D.new()
@@ -71,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	if animation == "atacar" and is_playing():
 		return
 	var rival := _rival_mas_cercano()
-	if rival and position.distance_to(rival.position) <= datos.radio + rival.datos.radio + 2.0:
+	if rival and position.distance_to(rival.position) <= maxf(datos.radio + rival.datos.radio + 2.0, datos.get("alcance",0) * CASILLA):
 		position += _separacion() * datos.velocidad * CASILLA * delta * 0.5
 		_girar_hacia(rival.position, delta)
 		if _espera <= 0:
@@ -96,6 +104,7 @@ func recibir_dano(cantidad: float) -> void:
 		return
 	vida -= cantidad
 	if vida <= 0:
+		caida.emit(tipo)
 		remove_from_group("aliados")
 		remove_from_group("enemigos")
 		z_index = -1
@@ -115,7 +124,12 @@ func _al_cambiar_fotograma() -> void:
 	if animation != "atacar" or frame < FOTOGRAMA_GOLPE or _golpe_dado:
 		return
 	_golpe_dado = true
-	if is_instance_valid(_objetivo):
+	if is_instance_valid(_objetivo) and _objetivo.vida > 0:
+		if datos.has("area"):
+			for enemigo: Unidad in get_tree().get_nodes_in_group("enemigos"):
+				if enemigo.position.distance_to(_objetivo.position) <= datos.area * CASILLA + enemigo.datos.radio:
+					enemigo.recibir_dano(datos.dano)
+			return
 		var doble: bool = datos.get("embiste", false) and _primer_golpe
 		_primer_golpe = false
 		_objetivo.recibir_dano(datos.dano * (2 if doble else 1))
@@ -166,7 +180,7 @@ func _girar_hacia(punto: Vector2, delta: float) -> void:
 
 
 func _cargar_dibujos() -> SpriteFrames:
-	var hoja: Texture2D = load("res://disenos/unidades/%s.png" % tipo)
+	var hoja: Texture2D = load("res://disenos/unidades/%s.png" % ("guerrero_maza_1" if datos.has("tinte") else tipo))
 	var lado := hoja.get_height() / 4.0
 	var dibujos := SpriteFrames.new()
 	var fila := 0
@@ -181,3 +195,7 @@ func _cargar_dibujos() -> SpriteFrames:
 			dibujos.add_frame(nombre, trozo)
 		fila += 1
 	return dibujos
+
+func _draw() -> void:
+	if datos.has("tinte"):
+		draw_arc(Vector2.ZERO,14,0,TAU,24,Color(datos.tinte),2)
