@@ -32,7 +32,8 @@ var escuadron: Escuadron
 ## Campamento cuyas mejoras se ven.
 var edificio: Edificio
 var escuadrones: Array[Escuadron] = []
-## 0: poblado, 1: unidades.
+var bendiciones
+## 0: poblado, 1: unidades, 2: bendiciones.
 var pestana := 0
 var pestanas: Array[Button] = []
 var pagina_construir: Control
@@ -79,8 +80,9 @@ func _ready() -> void:
 	ritmo = _boton(Rect2(824,22,122,46),"1×  ▶")
 	ritmo.pressed.connect(_cambiar_ritmo)
 	_panel(Rect2(14,630,932,90))
-	for i in 2:
-		var p := _boton(Rect2(22,636+i*40,116,38),"")
+	for i in 3:
+		var p := _boton(Rect2(22,633+i*28,116,26),"")
+		p.add_theme_font_size_override("font_size",14)
 		p.pressed.connect(pestana_elegida.emit.bind(i))
 		pestanas.append(p)
 	pagina_construir = _pagina()
@@ -171,12 +173,24 @@ func _actualizar_unidades(cerrado: bool) -> void:
 	for c in fila_unidades.get_children():
 		fila_unidades.remove_child(c)
 		c.queue_free()
-	if escuadrones.is_empty():
+	if bendiciones:
+		for id in bendiciones.adquiridas:
+			if id not in bendiciones.GRUPOS[2] or id in bendiciones.agotadas:
+				continue
+			var heroe := _boton(Rect2(0,0,146,66),bendiciones.CARTAS[id][0].split(",")[0] + "\nDesplegar")
+			heroe.custom_minimum_size = Vector2(146,66)
+			heroe.add_theme_color_override("font_color", ORO)
+			heroe.disabled = cerrado
+			heroe.pressed.connect(bendiciones.usar.bind(id))
+			heroe.reparent(fila_unidades,false)
+	if escuadrones.is_empty() and fila_unidades.get_child_count() == 0:
 		var vacio := _texto(Rect2(0,0,600,70),15)
 		vacio.custom_minimum_size = Vector2(600,70)
 		vacio.text = "Aún no tienes escuadrones.\nConstruye un campamento en Poblado."
 		vacio.reparent(fila_unidades,false)
 	for e in escuadrones:
+		if not is_instance_valid(e.campamento):
+			continue
 		var i := e.campamento.indice
 		var b := _boton(Rect2(0,0,146,66),"")
 		b.custom_minimum_size = Vector2(146,66)
@@ -281,10 +295,11 @@ func actualizar(mensaje: String) -> void:
 		edificio = null
 	var cerrado := activa or fin
 	var pendientes := escuadrones.filter(func(e: Escuadron) -> bool: return not e.desplegado()).size()
+	pestanas[2].text = "Bendiciones"
 	pestanas[0].text = "Poblado"
 	pestanas[1].text = "Unidades (%d)" % pendientes if pendientes else "Unidades"
-	for i in 2:
-		pestanas[i].disabled = cerrado
+	for i in 3:
+		pestanas[i].disabled = fin or (activa and i != 2)
 		_pintar(pestanas[i],i == pestana)
 	pagina_construir.visible = pestana == 0 and not edificio
 	pagina_edificio.visible = pestana == 0 and edificio
@@ -292,7 +307,9 @@ func actualizar(mensaje: String) -> void:
 	if edificio:
 		_actualizar_edificio(cerrado)
 	_actualizar_unidades(cerrado)
-	inicio.disabled = activa or ocupada()
+	if bendiciones:
+		bendiciones.refrescar()
+	inicio.disabled = activa or ocupada() or (bendiciones != null and bendiciones.apuntando != "")
 	inicio.text = "Jugar otra vez" if fin else "En combate" if activa else "Iniciar oleada"
 	luz.disabled = activa
 	for i in tarjetas.size():
@@ -317,8 +334,11 @@ func inspeccionar(unidad: Unidad) -> void:
 			ficha.position.x = 612
 		var i := TIPOS.find(unidad.tipo)
 		var nombre: String = ["Guerrero con maza","Lancero","Lanzapiedras","Hechicero","Jinete de mamut"][i] if i >= 0 else unidad.tipo.capitalize()
+		nombre = unidad.get_meta("nombre", nombre)
 		var d := unidad.datos
 		ficha.text = "%s  ·  %s\nVida %d / %d    Daño %d cada %s s\n%s" % [nombre,"Aliado" if d.aliado else "Enemigo",unidad.vida,d.vida,d.dano,d.pausa,"Alcance %d casillas" % d.alcance if d.has("alcance") else "Cuerpo a cuerpo"]
+		if unidad.has_meta("heroe"):
+			ficha.text = ficha.text.replace("Aliado", unidad.get_meta("heroe").progreso())
 		if unidad.has_meta("escuadron"):
 			var grupo: Escuadron = unidad.get_meta("escuadron")
 			ficha.text = ficha.text.replace("Aliado", grupo.progreso())

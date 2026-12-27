@@ -1,0 +1,321 @@
+extends Node2D
+## Las cartas elegidas quedan en el historial incluso cuando se han consumido.
+const HEROE := preload("res://juego/heroe.gd")
+const GRUPOS := [
+	["sangre","furia","sabiduria","caza","espiritu"],
+	["meteoritos","rayo","lluvia","invierno","estampida"],
+	["ruk","gorak","zara","uma","bruk"]
+]
+const TIPOS := ["TRIBU", "PODER", "HÉROE"]
+const COLORES := ["72daa5","cca1ff","ffc465"]
+const CARTAS := {
+	"sangre": ["Sangre de mamut","Tus tropas ganan un 25 % de vida máxima."],
+	"furia": ["Furia primitiva","Tus tropas infligen un 20 % más de daño."],
+	"sabiduria": ["Sabiduría de los ancianos","Tus tropas ganan un 50 % más de experiencia."],
+	"caza": ["Cazadores expertos","Gana un 30 % más de monedas por dinosaurio abatido."],
+	"espiritu": ["Espíritu indomable","Los escuadrones eliminados conservan la mitad de su experiencia."],
+	"meteoritos": ["Lluvia de meteoritos","Elige una zona. Tres meteoritos causan 100 de daño cada uno en un radio de 90."],
+	"rayo": ["Ira del cielo","Elige un enemigo. Recibe 450 de daño. El rayo salta a dos cercanos por 200 cada uno."],
+	"lluvia": ["Lluvia de vida","Cura a todas tus tropas y héroes un 50 % de su vida máxima."],
+	"invierno": ["Invierno eterno","Congela a todos los enemigos durante 4 segundos."],
+	"estampida": ["Estampida espiritual","Elige un sendero. Los mamuts recorren el camino e infligen 350 de daño por enemigo."],
+	"ruk": ["Ruk, domador de lobos","Cabalga sobre un lobo, invoca a tres lobos y acelera los ataques de aliados cercanos."],
+	"gorak": ["Gorak, rompehuesos","Guerrero de gran resistencia. Su golpe sísmico aturde a los enemigos cercanos."],
+	"zara": ["Zara, hija del fuego","Ataca a distancia. Incendia a sus víctimas y crea círculos de fuego."],
+	"uma": ["Uma, madre de la tribu","Cura aliados cercanos y recupera combatientes caídos. No resucita héroes."],
+	"bruk": ["Bruk, jinete de dinosaurios","Su triceratops embiste y empuja a los enemigos. Recibe menos daño frontal."]
+}
+const AYUDA := {"meteoritos":"Elige una zona","rayo":"Elige un enemigo","estampida":"Elige un camino"}
+var juego
+var ui
+var eleccion: ColorRect
+var pagina: Control
+var adquiridas: Array[String] = []
+var agotadas: Array[String] = []
+var opciones: Array[String] = []
+var heroes := {}
+var apuntando := ""
+var efectos := []
+var marchas := []
+
+func preparar(partida) -> void:
+	juego = partida
+	ui = juego.ui
+	z_index = 5
+	pagina = ui._pagina()
+	eleccion = ColorRect.new()
+	eleccion.size = Vector2(960,720)
+	eleccion.color = Color("110f1ce6")
+	ui.add_child(eleccion)
+	eleccion.hide()
+
+func tiene(id: String) -> bool:
+	return id in adquiridas
+
+func _vaciar(nodo: Node) -> void:
+	for hijo in nodo.get_children():
+		nodo.remove_child(hijo)
+		hijo.queue_free()
+
+func _rotulo(padre: Control, rect: Rect2, texto: String, tam: int, color: Color) -> void:
+	var rotulo: Label = ui._texto(rect,tam,color)
+	rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rotulo.text = texto
+	rotulo.reparent(padre,false)
+
+func ofrecer(ronda: int) -> void:
+	_vaciar(eleccion)
+	opciones.clear()
+	eleccion.show()
+	_rotulo(eleccion,Rect2(0,95,960,34),"OLEADA %d SUPERADA" % ronda,16,ui.ORO)
+	_rotulo(eleccion,Rect2(0,132,960,55),"Elige una bendición ancestral",31,ui.CREMA)
+	for i in 3:
+		var disponibles: Array = GRUPOS[i].duplicate()
+		for previa in adquiridas:
+			disponibles.erase(previa)
+		var id: String = disponibles.pick_random()
+		opciones.append(id)
+		var color := Color(COLORES[i])
+		var b: Button = ui._boton(Rect2(54+290*i,219,272,354),"",Color("30242b"))
+		b.add_theme_stylebox_override("normal",ui._estilo(Color("30242b"),color))
+		b.reparent(eleccion,false)
+		b.pressed.connect(elegir.bind(id))
+		b.draw.connect(_insignia.bind(b,i,color))
+		_rotulo(b,Rect2(24,19,256,26),TIPOS[i],15,color)
+		_rotulo(b,Rect2(12,46,248,77),CARTAS[id][0],21,ui.CREMA)
+		_rotulo(b,Rect2(20,120,232,114),CARTAS[id][1],16,ui.CREMA)
+		_rotulo(b,Rect2(12,236,248,42),["Toda la partida","Un uso en combate","Una vida · En reserva"][i],14,color)
+		_rotulo(b,Rect2(10,288,252,42),"ELEGIR",18,color)
+
+func _insignia(b: Button, tipo: int, color: Color) -> void:
+	b.draw_set_transform(Vector2(102,32))
+	match tipo:
+		0:
+			b.draw_colored_polygon([Vector2(-13,10),Vector2(0,-11),Vector2(13,10)],color)
+			b.draw_colored_polygon([Vector2(-5,10),Vector2(0,0),Vector2(5,10)],Color("30242b"))
+		1:
+			b.draw_colored_polygon([Vector2(2,-13),Vector2(-9,2),Vector2(-1,2),Vector2(-4,13),Vector2(10,-3),Vector2(3,-3),Vector2(7,-13)],color)
+		2:
+			b.draw_colored_polygon([Vector2(-10,-10),Vector2(10,-10),Vector2(9,4),Vector2(0,13),Vector2(-9,4)],color)
+			b.draw_line(Vector2(0,-6),Vector2(0,7),Color("30242b"),3)
+	b.draw_set_transform(Vector2.ZERO)
+	b.draw_line(Vector2(30,283),Vector2(242,283),Color(color,0.5),1)
+
+func elegir(id: String) -> void:
+	if not eleccion.visible or not id in opciones:
+		return
+	adquiridas.append(id)
+	eleccion.hide()
+	juego._colocar_aliados()
+	ui.pestana = 2
+	ui.actualizar(CARTAS[id][0])
+
+func refrescar() -> void:
+	pagina.visible = ui.pestana == 2
+	if not pagina.visible:
+		return
+	_vaciar(pagina)
+	if adquiridas.is_empty():
+		_rotulo(pagina,Rect2(145,636,600,76),"Elige una bendición al superar las oleadas 5 y 10.",16,ui.CREMA)
+	for i in adquiridas.size():
+		var id := adquiridas[i]
+		var poder := id in GRUPOS[1]
+		var heroe := id in GRUPOS[2]
+		var usado := id in agotadas
+		var estado := "Activa toda la partida"
+		var disponible := false
+		if poder:
+			estado = "Usar en combate" if not ui.activa else "Usar una vez"
+			disponible = ui.activa
+		if heroe:
+			estado = "Desplegar" if not ui.activa else "En reserva"
+			disponible = not ui.activa
+		if usado:
+			estado = "Consumida" if poder else ("En el mapa" if heroes.has(id) else "Ha caído")
+		if apuntando == id:
+			estado = "Cancelar"
+		var b: Button = ui._boton(Rect2(146+i*303,640,296,70),CARTAS[id][0]+"\n"+estado)
+		b.add_theme_font_size_override("font_size",15)
+		b.add_theme_color_override("font_disabled_color",Color(COLORES[2 if heroe else 1 if poder else 0]))
+		b.disabled = ui.fin or usado or not disponible
+		b.tooltip_text = CARTAS[id][1]
+		b.pressed.connect(usar.bind(id))
+		b.reparent(pagina,false)
+
+func usar(id: String) -> void:
+	if ui.fin or eleccion.visible or not tiene(id) or id in agotadas:
+		return
+	if apuntando == id:
+		juego._cancelar()
+		return
+	if id in GRUPOS[2] and not ui.activa:
+		ui.escuadron = null
+		apuntando = id
+		ui.actualizar("Coloca al héroe · Esc cancela")
+	elif id in GRUPOS[1] and ui.activa:
+		apuntando = id
+		if AYUDA.has(id):
+			ui.actualizar(AYUDA[id] + " · Esc cancela")
+		else:
+			aplicar(Vector2.ZERO)
+
+func aplicar(p: Vector2) -> void:
+	var id := apuntando
+	if id.is_empty() or not Rect2(0,0,960,540).has_point(p):
+		return
+	var enemigos := get_tree().get_nodes_in_group("enemigos")
+	if id in GRUPOS[2]:
+		var radio := 20.0
+		if juego._en_claro(p,radio) or not Rect2(20,20,920,500).has_point(p):
+			ui.aviso.text = "Busca espacio fuera del claro"
+			return
+		for u in juego._unidades.get_children():
+			if u.position.distance_to(p) < radio + u.datos.radio:
+				ui.aviso.text = "Elige un espacio libre"
+				return
+		var grupo := Escuadron.new(null)
+		grupo.puesto = p
+		heroes[id] = grupo
+		_crear_heroe(id)
+	elif not ui.activa:
+		return
+	elif id == "lluvia":
+		for u in get_tree().get_nodes_in_group("aliados"):
+			if not u is Edificio:
+				u.vida = minf(u.datos.vida,u.vida + u.datos.vida * 0.5)
+				destello(u.position,Color("66ffba"),28)
+	elif id == "invierno":
+		for u in enemigos:
+			u.congelar(4.0)
+	elif id == "rayo":
+		var blanco := _objetivo(p,enemigos)
+		if not blanco:
+			return
+		for i in 3:
+			efectos.append([blanco.position,Color("e1ccff"),32,0.55,"rayo"])
+			enemigos.erase(blanco)
+			blanco.recibir_dano(450 if i==0 else 200)
+			blanco = _objetivo(blanco.position,enemigos,140)
+			if not blanco:
+				break
+	elif id == "meteoritos":
+		for i in 3:
+			efectos.append([p,Color("ff942e"),90,0.7+i*0.32,"meteorito"])
+	elif id == "estampida":
+		var indice := _ruta(p)
+		if indice < 0:
+			return
+		var recorrido := Curve2D.new()
+		var puntos: Array = juego.RUTAS[indice].duplicate()
+		puntos.reverse()
+		for punto in puntos:
+			recorrido.add_point(punto)
+		marchas.append({"curva":recorrido,"avance":0.0,"golpeados":{},"ruta":indice})
+	agotadas.append(id)
+	apuntando = ""
+	ui.actualizar("Bendición utilizada")
+
+func _objetivo(p: Vector2, lista: Array, margen := 8.0) -> Unidad:
+	var mejor: Unidad
+	for u in lista:
+		if p.distance_to(u.position) <= u.datos.radio + margen and (not mejor or p.distance_to(u.position) < p.distance_to(mejor.position)):
+			mejor = u
+	return mejor
+
+func _ruta(p: Vector2) -> int:
+	var distancia := 24.0
+	var indice := -1
+	for i in juego.RUTAS.size():
+		var puntos: Array = juego.RUTAS[i]
+		for k in range(1,puntos.size()):
+			var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p,puntos[k-1],puntos[k]))
+			if d < distancia:
+				distancia = d
+				indice = i
+	return indice
+
+func bonificar(u: Unidad) -> void:
+	if tiene("sangre"):
+		u.datos.vida = roundi(u.datos.vida * 1.25)
+		u.vida = u.datos.vida
+	if tiene("furia"):
+		u.datos.dano = roundi(u.datos.dano * 1.2)
+	u.datos.sabiduria = tiene("sabiduria")
+
+func recrear_heroes() -> void:
+	for id in heroes:
+		_crear_heroe(id)
+
+func _crear_heroe(id: String) -> void:
+	var u := HEROE.new()
+	u.preparar(id,heroes[id],self)
+	u.set_meta("nombre",CARTAS[id][0].split(",")[0])
+	u.caida.connect(_caer.bind(id))
+	juego._unidades.add_child(u)
+	u.aplicar_rango()
+
+func _caer(_tipo: String,id: String) -> void:
+	heroes.erase(id)
+	refrescar()
+
+func finalizar() -> void:
+	apuntando = ""
+	efectos.clear()
+	marchas.clear()
+	queue_redraw()
+
+func destello(p: Vector2,color: Color,radio: float) -> void:
+	efectos.append([p,color,radio,0.5,"onda"])
+
+func _process(delta: float) -> void:
+	queue_redraw()
+	for efecto in efectos.duplicate():
+		efecto[3] -= delta
+		if efecto[4] == "meteorito" and efecto[3] <= 0.3:
+			efecto[4] = "onda"
+			for u in get_tree().get_nodes_in_group("enemigos"):
+				if u.position.distance_to(efecto[0]) <= 90:
+					u.recibir_dano(100)
+		if efecto[3] <= 0:
+			efectos.erase(efecto)
+	for m in marchas.duplicate():
+		m.avance += delta * 215
+		var p: Vector2 = m.curva.sample_baked(m.avance)
+		for u in get_tree().get_nodes_in_group("enemigos"):
+			var clave: int = u.get_instance_id()
+			if u.get_meta("ruta",-1) == m.ruta and not m.golpeados.has(clave) and u.position.distance_to(p) < 70:
+				m.golpeados[clave] = true
+				u.recibir_dano(350)
+		if m.avance >= m.curva.get_baked_length():
+			marchas.erase(m)
+
+func _draw() -> void:
+	var p := get_global_mouse_position()
+	if apuntando == "estampida":
+		var ruta := _ruta(p)
+		for i in juego.RUTAS.size():
+			draw_polyline(PackedVector2Array(juego.RUTAS[i]),Color("ffdf80cc") if i == ruta else Color("c29eff70"),7)
+	elif apuntando != "":
+		var radio := 90 if apuntando == "meteoritos" else 20
+		draw_circle(p,radio,Color("d9a5ff38"))
+		draw_circle(p,radio,Color("fff3a4"),false,2)
+	for e in efectos:
+		var centro: Vector2 = e[0]
+		var color: Color = e[1]
+		if e[4] == "rayo":
+			draw_polyline([centro + Vector2(30,-200),centro+Vector2(-15,-80),centro+Vector2(12,-96),centro],color,5)
+		elif e[4] == "meteorito":
+			var bola: Vector2 = centro + Vector2(130,-320) * (e[3]-0.3)
+			draw_line(bola,bola+Vector2(16,-40),color,10)
+			draw_circle(bola,11,Color("fff099"))
+		draw_circle(centro,e[2],Color(color,0.16))
+		draw_circle(centro,e[2],color,false,2)
+	for m in marchas:
+		var pos: Vector2 = m.curva.sample_baked(m.avance)
+		var giro := pos.angle_to_point(m.curva.sample_baked(m.avance+5))
+		var textura: Texture2D = preload("res://disenos/unidades/jinete_mamut_1.png")
+		var lado := textura.get_height()/4.0
+		for i in [-1,0,1]:
+			draw_set_transform(pos+Vector2(-abs(i)*26,i*36).rotated(giro),giro)
+			draw_texture_rect_region(textura,Rect2(-36,-36,72,72),Rect2((int(m.avance/12)%6)*lado,0,lado,lado),Color("c4aeffbd"))
+		draw_set_transform(Vector2.ZERO)

@@ -35,6 +35,16 @@ var vida := 0.0
 ## Puntos por los que pasa un enemigo antes de ir a por las tropas.
 var ruta: Array[Vector2] = []
 var activa := false
+var hielo := 0.0
+var ardiendo := 0.0
+var impulso := 0.0
+var bloqueado_por: Unidad
+var origen_fuego: Unidad
+
+func congelar(segundos: float) -> void:
+	hielo = maxf(hielo,segundos)
+	speed_scale = 0.0
+	modulate = Color("7cdfff")
 ## Sitio que defiende una tropa: vuelve a el cuando no ve enemigos.
 var puesto := Vector2.ZERO
 
@@ -86,7 +96,23 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not activa or vida <= 0:
 		return
-	_espera -= delta
+	if ardiendo > 0:
+		ardiendo -= delta
+		if ardiendo <= 0:
+			if is_instance_valid(origen_fuego) and origen_fuego.vida > 0:
+				origen_fuego._acreditar(origen_fuego._golpear(self,25))
+			else:
+				recibir_dano(25)
+			if vida <= 0:
+				return
+	if hielo > 0:
+		hielo -= delta
+		if hielo <= 0:
+			speed_scale = 1.0
+			modulate = Color.WHITE
+		return
+	impulso -= delta
+	_espera -= delta * (1.3 if impulso > 0 else 1.0)
 	if animation == "atacar" and is_playing():
 		return
 	var rival := _rival_mas_cercano()
@@ -115,6 +141,7 @@ func recibir_dano(cantidad: float) -> void:
 		return
 	vida -= cantidad
 	if vida <= 0:
+		speed_scale = 1.0
 		caida.emit(tipo)
 		remove_from_group("aliados")
 		remove_from_group("enemigos")
@@ -152,13 +179,19 @@ func _al_cambiar_fotograma() -> void:
 
 func _golpear(rival: Unidad, cantidad: int) -> int:
 	var efectivo := mini(cantidad, maxi(0, int(rival.vida)))
+	if rival.get_meta("id_heroe","") == "bruk" and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) > 0:
+		cantidad = ceili(cantidad * 0.5)
 	rival.recibir_dano(cantidad)
 	return efectivo
 
 
 func _acreditar(puntos: int) -> void:
-	if activa and has_meta("escuadron"):
-		var grupo: Escuadron = get_meta("escuadron")
+	if activa and (has_meta("escuadron") or has_meta("heroe")):
+		var grupo: Escuadron = get_meta("heroe") if has_meta("heroe") else get_meta("escuadron")
+		if datos.get("sabiduria",false):
+			var extra: int = puntos + datos.get("resto",0)
+			datos.resto = extra % 2
+			puntos += floori(extra / 2.0)
 		grupo.ganar_experiencia(puntos)
 
 
@@ -189,6 +222,8 @@ func _destino(rival: Unidad) -> Vector2:
 		if rival and position.distance_to(rival.position) < VISTA_ALIADO:
 			return rival.position
 		return puesto if position.distance_to(puesto) > 12.0 else Vector2.INF
+	if rival and rival == bloqueado_por:
+		return rival.position
 	if not ruta.is_empty():
 		if position.distance_to(ruta[0]) < CERCA_DEL_PUNTO:
 			ruta.pop_front()
@@ -198,6 +233,8 @@ func _destino(rival: Unidad) -> Vector2:
 
 
 func _rival_mas_cercano() -> Unidad:
+	if is_instance_valid(bloqueado_por) and bloqueado_por.vida > 0 and position.distance_to(bloqueado_por.position) < 60:
+		return bloqueado_por
 	var mejor: Unidad = null
 	for u: Unidad in get_tree().get_nodes_in_group("enemigos" if datos.aliado else "aliados"):
 		if mejor == null or position.distance_squared_to(u.position) < position.distance_squared_to(mejor.position):
@@ -223,7 +260,7 @@ func _girar_hacia(punto: Vector2, delta: float) -> void:
 func aplicar_rango() -> void:
 	if vida <= 0 or not is_inside_tree():
 		return
-	var grupo: Escuadron = get_meta("escuadron")
+	var grupo: Escuadron = get_meta("heroe") if has_meta("heroe") else get_meta("escuadron")
 	rango = grupo.rango()
 	var proporcion := vida / float(datos.vida)
 	datos.vida = roundi(datos.vida_base * grupo.factor())

@@ -20,7 +20,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 2. Pulsa un botón y empieza el ataque.
 3. Las defensas, tropas y héroes luchan automáticamente. El jugador puede cambiar la velocidad entre 1×, 2× y 3× en cualquier momento, incluso durante una oleada. Hasta que termine la oleada, no puede construir, comprar mejoras, desplegar ni mover tropas.
 4. Al cazar animales se consiguen recursos para construir más.
-5. Cada varias rondas, las estrellas ofrecen bendiciones y el jugador elige una.
+5. Tras las oleadas 5 y 10 se elige una bendición. Durante el combate solo se puede ajustar la velocidad y usar poderes sobrenaturales.
 
 - **Derrota:** se pierde si cae el edificio central, la gran hoguera. Los demás edificios se pueden perder y reconstruir.
 - **Niveles:** el juego completo tiene varios niveles, con mapas distintos que se van desbloqueando.
@@ -68,8 +68,13 @@ Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unida
 
 ### Bendiciones de las estrellas
 
-- Aparecen cada varias rondas: se ofrecen tres mejoras y se elige una.
-- Duran solo esa partida.
+Al superar las oleadas 5 y 10 se ofrece una carta aleatoria de cada categoría. Se elige una de las tres. Ninguna carta obtenida vuelve a ofrecerse en la misma partida. No hay elección inicial. Las cartas se consultan en Bendiciones y se pierden al reiniciar.
+
+- **Tribu.** Sangre de mamut (+25 % de vida), Furia primitiva (+20 % de daño), Sabiduría de los ancianos (+50 % de experiencia), Cazadores expertos (+30 % de recompensa, redondeada por enemigo) y Espíritu indomable (conserva la mitad de la experiencia al perder el escuadrón). Se aplican al elegirlas y duran toda la partida.
+- **Poderes.** Se reservan hasta usarlos durante una oleada. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar la carta. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
+- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se despliegan una sola vez, durante la preparación, desde Unidades o Bendiciones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
+
+La partida de prueba dura 15 rondas. La Matriarca raptor llega con la última oleada. Las cantidades de enemigos, el daño y la duración de los poderes son provisionales.
 
 ### Rondas de noche
 
@@ -152,16 +157,16 @@ La **Matriarca raptor** es la jefa del nivel. Tiene 2.000 de vida y llama a 3 ve
 
 Sirve para comprobar si el juego divierte. Incluye:
 
-- 1 mapa y 10 rondas, que empiezan con un botón
+- 1 mapa y 15 rondas, que empiezan con un botón
 - El edificio central
 - 3 defensas
 - 3 animales
-- 1 héroe que sube de nivel
+- 5 héroes que suben de nivel
 - Algunas bendiciones
 
 Se deja para después: varios niveles.
 
-**Estará lista cuando** se pueda jugar una partida entera, de la ronda 1 a la 10, y ganar o perder sin errores.
+**Estará lista cuando** se pueda jugar una partida entera, de la ronda 1 a la 15, y ganar o perder sin errores.
 
 ## Pendiente
 
@@ -169,11 +174,9 @@ Se deja para después: varios niveles.
 
 - [ ] Qué 3 animales salen y qué hace cada uno.
 - [ ] Qué 3 defensas hay y en qué se diferencian.
-- [ ] Quién es el primer héroe y qué mejora al subir de nivel.
 - [ ] Cómo ganan experiencia las tropas, cuánta necesitan para subir de rango y qué mejora en cada uno.
 - [ ] Si la experiencia es de cada unidad o de todo el grupo, y si se pierde al caer.
 - [ ] Qué recursos hay: uno solo o varios, como carne, pieles y huesos.
-- [ ] Qué bendiciones hay y cada cuántas rondas aparecen.
 - [ ] Si se puede encerrar del todo el poblado con defensas.
 - [ ] Si la primera versión incluye otros edificios además del central.
 - [ ] Si la primera versión incluye alguna ronda de noche.
@@ -186,7 +189,6 @@ Se deja para después: varios niveles.
 - [ ] Nombre del juego.
 - [ ] Ventajas e inconvenientes de la noche.
 - [ ] Cuántos niveles hay y en qué se diferencian.
-- [ ] Si hay jefes.
 - [ ] Si algo se conserva de una partida a otra.
 - [ ] Música y sonidos.
 - [ ] Quién hace qué en el equipo.

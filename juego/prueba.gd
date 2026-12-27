@@ -10,6 +10,7 @@ const RUTAS := MAPA.RUTAS
 const OLEADAS := [
 	[4, 0, [0]], [7, 0, [1]], [10, 0, [0, 1]], [10, 1, [2]], [15, 1, [0, 2]],
 	[18, 2, [1, 2]], [24, 2, [0, 1, 2]], [26, 4, [0, 1, 2]], [34, 5, [0, 1, 2]], [45, 8, [0, 1, 2]],
+	[48, 9, [0,1,2]], [52, 10, [0,1,2]], [56, 11, [0,1,2]], [60, 12, [0,1,2]], [42, 8, [0,1,2]],
 ]
 ## Provisional: premio por superar una oleada, ademas de lo que da cada dinosaurio.
 const PREMIO_OLEADA := 150
@@ -20,6 +21,9 @@ const SITIOS := [
 	CENTRO + Vector2(-70, 26),
 ]
 
+var cartas := preload("res://juego/bendiciones.gd").new()
+var jefa: Unidad
+var llamada := 0.0
 var hoguera: Edificio
 
 @onready var ui = $Interfaz
@@ -37,13 +41,16 @@ func _ready() -> void:
 	ui.nivel_pedido.connect(_subir_nivel)
 	ui.mejora_pedida.connect(_mejorar)
 	ui.pestana_elegida.connect(_abrir_pestana)
+	add_child(cartas)
+	ui.bendiciones = cartas
+	cartas.preparar(self)
 	ui.rondas = OLEADAS.size()
 	hoguera = Edificio.levantar("hoguera", CENTRO)
 	hoguera.caida.connect(_perder.unbind(1))
 	edificios.add_child(hoguera)
 	ui.actualizar("Construye y prepárate")
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_vidas.queue_redraw()
 	var raton := get_global_mouse_position()
 	var cercana: Unidad
@@ -56,7 +63,14 @@ func _process(_delta: float) -> void:
 		suelo.queue_redraw()
 		return
 	var quedan := get_tree().get_node_count_in_group("enemigos")
-	ui.aviso.text = "Enemigos restantes   ·   %d" % quedan
+	if cartas.apuntando == "":
+		ui.aviso.text = "Enemigos restantes   ·   %d" % quedan
+	if is_instance_valid(jefa) and jefa.vida > 0 and jefa.hielo <= 0:
+		llamada -= delta
+		if llamada <= 0:
+			llamada += 10.0
+			for i in 3:
+				_enemigo("velocirraptor", jefa.position + Vector2.from_angle(i * TAU / 3) * 24, jefa.ruta).set_meta("ruta",1)
 	if quedan == 0:
 		_ganar_oleada()
 
@@ -68,12 +82,15 @@ func _ganar_oleada() -> void:
 		ui.ronda += 1
 		ui.dinero += PREMIO_OLEADA
 		_terminar("¡Superada! Prepara la siguiente")
+		if ui.ronda in [6, 11]:
+			cartas.ofrecer(ui.ronda - 1)
 
 func _perder() -> void:
 	ui.fin = true
 	_terminar("Derrota: se apagó la hoguera")
 
 func _cancelar() -> void:
+	cartas.apuntando = ""
 	ui.seleccion = -1
 	ui.escuadron = null
 	ui.edificio = null
@@ -82,6 +99,9 @@ func _cancelar() -> void:
 func _abrir_pestana(cual: int) -> void:
 	_cancelar()
 	ui.pestana = cual
+	if cual == 2:
+		ui.actualizar("Bendiciones de la aldea")
+		return
 	ui.actualizar("Elige un escuadrón" if cual == 1 else "Construye o mejora un edificio")
 
 func _elegir(i: int) -> void:
@@ -132,7 +152,15 @@ func _mejorar(cual: int) -> void:
 	ui.actualizar("Tropas mejoradas")
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if ui.activa or ui.fin:
+	if cartas.eleccion.visible or ui.fin:
+		return
+	if cartas.apuntando != "":
+		if evento.is_action_pressed("ui_cancel") or (evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_RIGHT):
+			_cancelar()
+		elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
+			cartas.aplicar(_en_mapa(evento))
+		return
+	if ui.activa:
 		return
 	if evento.is_action_pressed("ui_cancel"):
 		_cancelar()
@@ -160,7 +188,7 @@ func _pinchar(p: Vector2) -> void:
 			ui.actualizar("Mejora el campamento")
 			return
 	for u: Unidad in _unidades.get_children():
-		if u.position.distance_to(p) <= u.datos.radio:
+		if u.has_meta("escuadron") and u.position.distance_to(p) <= u.datos.radio:
 			_elegir_escuadron(u.get_meta("escuadron"))
 			return
 	if ui.edificio:
@@ -201,7 +229,7 @@ func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
 		if _en_claro(punto, radio) or not Rect2(0,0,960,540).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
 		for u: Unidad in _unidades.get_children():
-			if u.get_meta("escuadron") != e and u.position.distance_to(punto) < radio + u.datos.radio:
+			if (not u.has_meta("escuadron") or u.get_meta("escuadron") != e) and u.position.distance_to(punto) < radio + u.datos.radio:
 				return "Busca espacio libre para el grupo"
 	return ""
 
@@ -265,6 +293,8 @@ func _dibujar_despliegue() -> void:
 		suelo.draw_circle(_hueco(punto, i, j),Unidad.TIPOS[ui.TIPOS[i]].radio,tono,false,2)
 
 func empezar() -> void:
+	if cartas.eleccion.visible or cartas.apuntando != "":
+		return
 	if ui.fin:
 		get_tree().reload_current_scene()
 		return
@@ -274,6 +304,19 @@ func empezar() -> void:
 	for i: int in oleada[0] + oleada[1]:
 		# Los triceratops van detras.
 		_llegar("triceratops" if i >= oleada[0] else "velocirraptor", i, oleada[2])
+	if ui.ronda == 15:
+		var ruta: Array[Vector2] = []
+		ruta.assign(RUTAS[1])
+		jefa = _enemigo("velocirraptor", ruta[0], ruta)
+		jefa.set_meta("ruta",1)
+		jefa.datos = jefa.datos.duplicate()
+		jefa.datos.vida = 2000
+		jefa.vida = 2000
+		jefa.datos.radio = 23.0
+		jefa.scale = Vector2.ONE * 1.5
+		jefa.self_modulate = Color("ff856b")
+		jefa.set_meta("nombre","Matriarca raptor")
+		llamada = 10.0
 	_lanzar()
 
 ## El dinosaurio numero i de una oleada, repartido en filas entre los caminos por los que llega.
@@ -284,7 +327,7 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var fuera := ruta[0].direction_to(salida)
 	var fila: int = i / caminos.size()
 	var donde := salida + fuera * fila * 28 + fuera.orthogonal() * (fila % 3 - 1) * 10
-	_enemigo(tipo, donde, ruta)
+	_enemigo(tipo, donde, ruta).set_meta("ruta", caminos[i % caminos.size()])
 
 
 func _lanzar() -> void:
@@ -293,6 +336,8 @@ func _lanzar() -> void:
 		if u.datos.aliado:
 			u.rotation = CENTRO.angle_to_point(u.position)
 	ui.activa = true
+	if cartas.adquiridas.size() > 0:
+		ui.pestana = 2
 	ui.edificio = null
 	suelo.queue_redraw()
 	Engine.time_scale = ui.velocidad
@@ -304,6 +349,7 @@ func _terminar(texto: String) -> void:
 	if ui.activa:
 		_contar_bajas()
 	ui.activa = false
+	cartas.finalizar()
 	_colocar_aliados.call_deferred()
 	ui.actualizar.call_deferred(texto)
 
@@ -319,7 +365,7 @@ func _contar_bajas() -> void:
 	for e: Escuadron in _escuadrones():
 		if e.desplegado() and not vivos.has(e):
 			e.caido = true
-			e.experiencia = 0
+			e.experiencia = floori(e.experiencia * 0.5) if cartas.tiene("espiritu") else 0
 
 ## Cuenta a la interfaz que campamentos siguen en pie y que escuadrones tienen.
 func _actualizar_poblado() -> void:
@@ -349,30 +395,39 @@ func _colocar_aliados() -> void:
 		if e.desplegado():
 			for j: int in ui.CANTIDADES[e.campamento.indice]:
 				_sacar_tropa(e, j)
+	cartas.recrear_heroes()
 	_actualizar_poblado()
 
 
 func _sacar_tropa(e: Escuadron, j: int) -> void:
 	var i := e.campamento.indice
-	var u := Unidad.crear(ui.TIPOS[i], _hueco(e.puesto, i, j))
+	_crear_tropa(e, _hueco(e.puesto, i, j))
+
+func _crear_tropa(e: Escuadron, punto: Vector2) -> Unidad:
+	var i := e.campamento.indice
+	var u := Unidad.crear(ui.TIPOS[i], punto)
 	e.campamento.mejorar_tropa(u)
+	cartas.bonificar(u)
 	u.set_meta("escuadron", e)
 	u.datos.vida_base = u.datos.vida
 	u.datos.dano_base = u.datos.dano
 	e.ascenso.connect(u.aplicar_rango)
 	_unidades.add_child(u)
 	u.aplicar_rango()
+	return u
 
 
-func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> void:
+func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> Unidad:
 	var u := Unidad.crear(tipo, donde)
 	u.ruta = ruta.duplicate()
 	u.caida.connect(_cobrar)
 	_unidades.add_child(u)
+	return u
 
 
 func _cobrar(tipo: String) -> void:
-	ui.dinero += 20 if tipo == "triceratops" else 6
+	var premio := 20 if tipo == "triceratops" else 6
+	ui.dinero += roundi(premio * 1.3) if cartas.tiene("caza") else premio
 	ui.saldo.text = "%d monedas" % ui.dinero
 
 func _dibujar_vidas() -> void:
