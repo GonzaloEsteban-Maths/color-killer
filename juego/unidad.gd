@@ -28,6 +28,17 @@ const VISTA_ALIADO := 90.0
 ## Basta con pasar cerca de un punto de la ruta: si no, un grupo grande se atasca en el.
 const CERCA_DEL_PUNTO := 30.0
 
+## Sonidos de dolor de las tropas, con el volumen que iguala unos con otros.
+const QUEJIDOS := {
+	"quejido_1.mp3": 0.43, "quejido_2.mp3": 2.5, "quejido_3.mp3": 1.0,
+	"quejido_4.mp3": 2.7, "quejido_5.mp3": 0.73, "quejido_6.mp3": 4.0,
+}
+const QUEJIDO_MAMUT := {"mamut_dolor.wav": 0.4}
+## Milisegundos de silencio entre quejidos: los de una misma tropa y los de todas juntas.
+const PAUSA_QUEJIDO := 900
+const PAUSA_QUEJIDO_MAMUT := 3000
+const PAUSA_ENTRE_TROPAS := 120
+
 var tipo := ""
 var rango := 0
 var datos := {}
@@ -50,12 +61,15 @@ var puesto := Vector2.ZERO
 
 ## Los dibujos se preparan una sola vez por tipo y se comparten.
 static var _dibujos_listos := {}
+static var _ultimo_quejido := -PAUSA_ENTRE_TROPAS
 
 var _espera := 0.0
 var _objetivo: Unidad
 var _golpe_dado := false
 var _primer_golpe := true
 var _sombra: AnimatedSprite2D
+var _voz: AudioStreamPlayer
+var _proximo_quejido := 0
 
 
 static func crear(nuevo_tipo: String, donde: Vector2) -> Unidad:
@@ -78,6 +92,9 @@ func _ready() -> void:
 	_sombra.modulate = Color(0.08, 0.06, 0.15, 0.35)
 	_sombra.show_behind_parent = true
 	add_child(_sombra)
+	if datos.aliado:
+		_voz = AudioStreamPlayer.new()
+		add_child(_voz)
 	animation_finished.connect(_al_acabar_animacion)
 	frame_changed.connect(_al_cambiar_fotograma)
 	animation = "caminar"
@@ -137,6 +154,7 @@ func recibir_dano(cantidad: float) -> void:
 	if vida <= 0:
 		return
 	vida -= cantidad
+	_quejarse()
 	if vida <= 0:
 		speed_scale = 1.0
 		caida.emit(tipo)
@@ -146,6 +164,22 @@ func recibir_dano(cantidad: float) -> void:
 		play("morir")
 	elif animation != "atacar" or not is_playing():
 		play("dano")
+
+
+## Solo suenan las tropas, y con pausas para que una pelea grande no sea un griterio.
+func _quejarse() -> void:
+	var ahora := Time.get_ticks_msec()
+	if _voz == null or ahora < _proximo_quejido or ahora - _ultimo_quejido < PAUSA_ENTRE_TROPAS:
+		return
+	var es_mamut := tipo == "jinete_mamut_1"
+	var sonidos := QUEJIDO_MAMUT if es_mamut else QUEJIDOS
+	var nombre: String = sonidos.keys().pick_random()
+	_proximo_quejido = ahora + (PAUSA_QUEJIDO_MAMUT if es_mamut else PAUSA_QUEJIDO)
+	_ultimo_quejido = ahora
+	_voz.stream = load("res://sonidos/" + nombre)
+	_voz.volume_linear = sonidos[nombre]
+	_voz.pitch_scale = randf_range(0.9, 1.1)
+	_voz.play()
 
 
 func _atacar(rival: Unidad) -> void:
