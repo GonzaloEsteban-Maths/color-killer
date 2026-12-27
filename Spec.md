@@ -38,6 +38,14 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 Por ejemplo, al construir un campamento de guerreros con maza, el jugador puede colocar al grupo de guerreros en el punto del mapa que quiera defender.
 
+### Experiencia de las tropas
+
+- Las tropas ganan experiencia luchando.
+- Hay tres rangos: novato, veterano y leyenda. Cada rango cambia el aspecto de la tropa.
+- Es independiente de las mejoras que se compran para el campamento.
+
+Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unidades/lamina_experiencia.png`.
+
 ### Enemigos
 
 - Son animales prehistóricos, cada uno con una mecánica diferente.
@@ -154,6 +162,8 @@ Se deja para después: varios niveles.
 - [ ] Qué 3 defensas hay y en qué se diferencian.
 - [ ] Cuál es el edificio central.
 - [ ] Quién es el primer héroe y qué mejora al subir de nivel.
+- [ ] Cómo ganan experiencia las tropas, cuánta necesitan para subir de rango y qué mejora en cada uno.
+- [ ] Si la experiencia es de cada unidad o de todo el grupo, y si se pierde al caer.
 - [ ] Qué recursos hay: uno solo o varios, como carne, pieles y huesos.
 - [ ] Qué bendiciones hay y cada cuántas rondas aparecen.
 - [ ] Si se puede encerrar del todo el poblado con defensas.
