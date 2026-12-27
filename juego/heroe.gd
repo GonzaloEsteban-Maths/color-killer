@@ -135,6 +135,7 @@ func _physics_process(delta: float) -> void:
 					lobo.activa = true
 					lobo.set_meta("nombre","Lobo de Ruk")
 					lobo.set_meta("invocado",true)
+					lobo.set_meta("retrato",cartas.ui.FILA_LOBO)
 					get_parent().add_child(lobo)
 					lobo.self_modulate.a = 0
 					var piel := Node2D.new()

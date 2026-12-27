@@ -41,8 +41,12 @@ const ICONO_NIVEL := 10
 const FILA_CAMPAMENTO := 5
 const FILA_HOGUERA := 10
 const FILA_ENEMIGO := {"velocirraptor": 11, "triceratops": 12}
-## Provisional: los heroes usan el retrato y el icono de la tropa que mas se les parece.
-const PARECIDO := {"ruk": 0, "gorak": 0, "zara": 1, "uma": 3, "bruk": 4}
+## Los heroes, en el orden de sus retratos y sus iconos.
+const HEROES := ["ruk", "gorak", "zara", "uma", "bruk"]
+const FILA_HEROE := 13
+const ICONO_HEROE := 14
+const FILA_MATRIARCA := 18
+const FILA_LOBO := 19
 
 signal elegido(indice: int)
 signal escuadron_elegido(escuadron: Escuadron)
@@ -264,6 +268,18 @@ func _marcar(b: Button, elegida: bool) -> void:
 func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE) -> void:
 	donde.draw_texture_rect_region(ICONOS, rect, Rect2(n * 32, 0, 32, 32), tono)
 
+func pintar_retrato(donde: CanvasItem, fila: int, rect: Rect2) -> void:
+	donde.draw_texture_rect_region(RETRATOS, rect, Rect2(_fotograma(fila) * 64, fila * 64, 64, 64))
+
+func fila_heroe(id: String) -> int:
+	return FILA_HEROE + HEROES.find(id)
+
+func icono_heroe(id: String) -> AtlasTexture:
+	var icono := AtlasTexture.new()
+	icono.atlas = ICONOS
+	icono.region = Rect2((ICONO_HEROE + HEROES.find(id)) * 32, 0, 32, 32)
+	return icono
+
 ## Un numerito con borde, abajo a la derecha de la casilla.
 func _rotulo(b: Button, texto: String, color: Color) -> void:
 	var letra := b.get_theme_font("font")
@@ -308,7 +324,7 @@ func _dibujar_heroe(b: Button, id: String) -> void:
 		return
 	var u := _unidad_heroe(id)
 	b.draw_rect(Rect2(1, 1, PASO - 4, PASO - 4), ORO if u and is_same(u, mirado) or bendiciones.apuntando == id else Color("c98a2e"), false, 2)
-	_pintar_icono(b, PARECIDO[id], Rect2(5, 2, 32, 32), Color(bendiciones.HEROE.FICHAS[id][6], 1.0 if u else 0.5))
+	_pintar_icono(b, ICONO_HEROE + HEROES.find(id), Rect2(5, 2, 32, 32), Color(1, 1, 1, 1.0 if u else 0.5))
 	if u:
 		_dibujar_estrellas(b, Vector2(6, 6), u.get_meta("heroe").rango(), 2.5)
 		_barra(b, Rect2(5, 35, 32, 3), u.vida / u.datos.vida)
@@ -376,6 +392,8 @@ func _que_ensenar() -> Variant:
 		for b: Button in bendiciones.pagina.find_children("*", "Button", false, false):
 			if b.is_hovered():
 				return "carta " + b.get_meta("carta")
+	if bendiciones and bendiciones.apuntando != "":
+		return "carta " + bendiciones.apuntando
 	if mirado != null:
 		return mirado
 	if is_instance_valid(bajo_raton):
@@ -402,7 +420,7 @@ func _informar(que: Variant) -> void:
 
 ## Un dinosaurio, un heroe o uno de los animales que invoca.
 func _informar_suelto(u: Unidad) -> void:
-	_fila_retrato = FILA_ENEMIGO.get(u.tipo, PARECIDO.get(u.get_meta("id_heroe", ""), 0))
+	_fila_retrato = u.get_meta("retrato", FILA_ENEMIGO.get(u.tipo, 0))
 	titulo.text = u.get_meta("nombre", u.tipo.capitalize())
 	rango.text = "Invocado" if u.datos.aliado else "Enemigo"
 	_vida = Vector2(u.vida, u.datos.vida)
@@ -418,7 +436,7 @@ func _informar_carta(id: String) -> void:
 	var clase := 0
 	while id not in bendiciones.GRUPOS[clase]:
 		clase += 1
-	_fila_retrato = PARECIDO.get(id, FILA_HOGUERA)
+	_fila_retrato = fila_heroe(id) if id in HEROES else FILA_HOGUERA
 	titulo.text = bendiciones.CARTAS[id][0]
 	rango.text = ["Toda la partida", "Un solo uso", "Héroe"][clase]
 	detalle.text = bendiciones.CARTAS[id][1]
@@ -518,7 +536,7 @@ func _vidas_de(e: Escuadron) -> Array[Vector2]:
 	return vidas
 
 func _dibujar_informacion() -> void:
-	lienzo.draw_texture_rect_region(RETRATOS, Rect2(4, 588, 128, 128), Rect2(_fotograma() * 64, _fila_retrato * 64, 64, 64))
+	pintar_retrato(lienzo, _fila_retrato, Rect2(4, 588, 128, 128))
 	_dibujar_estrellas(lienzo, Vector2(14, 598), _estrellas, 5)
 	if _vida.y > 0:
 		_barra(lienzo, Rect2(149, 614, 300, 9), _vida.x / _vida.y)
@@ -532,9 +550,9 @@ func _dibujar_informacion() -> void:
 		_barra(lienzo, Rect2(r.position + Vector2(4, 34), Vector2(30, 3)), v.x / v.y)
 
 ## Las personas y los animales respiran, parpadean y hablan un momento al seleccionarlos; el resto se mueve sin parar.
-func _fotograma() -> int:
+func _fotograma(fila: int) -> int:
 	var t := Time.get_ticks_msec()
-	if _fila_retrato >= FILA_CAMPAMENTO and _fila_retrato <= FILA_HOGUERA:
+	if fila >= FILA_CAMPAMENTO and fila <= FILA_HOGUERA:
 		return t / 130 % 8
 	if t < _habla_hasta:
 		return 5 + t / 110 % 3

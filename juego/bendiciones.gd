@@ -82,10 +82,21 @@ func ofrecer(ronda: int) -> void:
 		b.pressed.connect(elegir.bind(id))
 		b.draw.connect(_insignia.bind(b,i,color))
 		_rotulo(b,Rect2(24,19,256,26),TIPOS[i],15,color)
-		_rotulo(b,Rect2(12,46,248,77),CARTAS[id][0],21,ui.CREMA)
-		_rotulo(b,Rect2(20,120,232,114),CARTAS[id][1],16,ui.CREMA)
+		if i == 2:
+			# Los heroes ensenan la cara, asi que el texto baja un poco.
+			b.draw.connect(_cara.bind(b,id,color))
+			_rotulo(b,Rect2(8,120,256,28),CARTAS[id][0],18,ui.CREMA)
+			_rotulo(b,Rect2(16,148,240,90),CARTAS[id][1],15,ui.CREMA)
+		else:
+			_rotulo(b,Rect2(12,46,248,77),CARTAS[id][0],21,ui.CREMA)
+			_rotulo(b,Rect2(20,120,232,114),CARTAS[id][1],16,ui.CREMA)
 		_rotulo(b,Rect2(12,236,248,42),["Toda la partida","Un uso en combate","Una vida · En reserva"][i],14,color)
 		_rotulo(b,Rect2(10,288,252,42),"ELEGIR",18,color)
+
+func _cara(b: Button, id: String, color: Color) -> void:
+	var marco := Rect2(102,50,68,68)
+	ui.pintar_retrato(b,ui.fila_heroe(id),marco.grow(-2))
+	b.draw_rect(marco,color,false,2)
 
 func _insignia(b: Button, tipo: int, color: Color) -> void:
 	b.draw_set_transform(Vector2(102,32))
@@ -137,6 +148,8 @@ func refrescar() -> void:
 			estado = "Cancelar"
 		var b: Button = ui._boton(_fila(i),CARTAS[id][0]+"\n"+estado)
 		b.set_meta("carta",id)
+		if heroe:
+			b.icon = ui.icono_heroe(id)
 		b.add_theme_font_size_override("font_size",12)
 		b.add_theme_constant_override("line_spacing",-3)
 		b.add_theme_color_override("font_disabled_color",Color(COLORES[2 if heroe else 1 if poder else 0]))
@@ -259,6 +272,7 @@ func _crear_heroe(id: String) -> void:
 	var u := HEROE.new()
 	u.preparar(id,heroes[id],self)
 	u.set_meta("nombre",CARTAS[id][0].split(",")[0])
+	u.set_meta("retrato",ui.fila_heroe(id))
 	u.caida.connect(_caer.bind(id))
 	juego._unidades.add_child(u)
 	u.aplicar_rango()
@@ -278,6 +292,9 @@ func destello(p: Vector2,color: Color,radio: float) -> void:
 
 func _process(delta: float) -> void:
 	queue_redraw()
+	if eleccion.visible:
+		for b in eleccion.find_children("*","Button",false,false):
+			b.queue_redraw()
 	for efecto in efectos.duplicate():
 		efecto[3] -= delta
 		if efecto[4] == "meteorito" and efecto[3] <= 0.3:

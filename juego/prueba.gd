@@ -418,6 +418,7 @@ func empezar() -> void:
 		jefa.scale = Vector2.ONE * 1.5
 		jefa.self_modulate = Color("ff856b")
 		jefa.set_meta("nombre","Matriarca raptor")
+		jefa.set_meta("retrato",ui.FILA_MATRIARCA)
 		llamada = 10.0
 	_lanzar()
 

@@ -1,7 +1,8 @@
 // Dibuja los iconos y los retratos de la interfaz. Uso: node disenos/interfaz/generar_interfaz.js
-// iconos.png: una fila de dibujos de 32x32. En orden: 5 tropas, 5 campamentos, nivel, armas, resistencia e instinto.
+// iconos.png: una fila de dibujos de 32x32. En orden: 5 tropas, 5 campamentos, nivel, armas, resistencia, instinto
+// y 5 heroes (Ruk, Gorak, Zara, Uma y Bruk).
 // retratos.png: 64x64 por fotograma. 8 columnas: 4 respirando, 1 parpadeo y 3 hablando.
-// Filas: 5 tropas, 5 campamentos, hoguera, velocirraptor y triceratops.
+// Filas: 5 tropas, 5 campamentos, hoguera, velocirraptor, triceratops, 5 heroes, Matriarca y lobo.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 const rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -102,6 +103,31 @@ const armas = L => { for (const s of [-1, 1]) { L.tubo(s * -9, 12, 1.5, s * 6, -
 const resistencia = L => { L.poli([[-10, -10], [0, -13], [10, -10], [9, 4], [0, 13], [-9, 4]], CUERO); L.poli([[-6, -6], [0, -8], [6, -6], [5, 2], [0, 8], [-5, 2]], ROJO); L.bola(0, -1, 2.5, 2.5, MARFIL); };
 const instinto = L => { L.poli([[-14, 0], [-6, -8], [6, -8], [14, 0], [6, 8], [-6, 8]], MARFIL); L.bola(0, 0, 6.5, 7, ORO); L.bola(0, 0, 2, 5.5, OSCURO, { borde: false }); };
 
+const lobo = (L, ojosAbiertos = 1, abre = 0) => {
+  for (const s of [-1, 1]) { L.poli([[s * 3, -7], [s * 9, -14], [s * 11, -3]], LOBO); L.poli([[s * 6, -7], [s * 8.5, -11], [s * 9, -5]], PELO, { borde: false }); L.poli([[s * 8, -4], [s * 14, 4], [s * 7, 8]], LOBO); }
+  L.bola(0, -1, 10, 9, LOBO); if (abre) L.bola(0, 10 + abre, 3.5, 3, ROJO); L.tubo(0, 2, 5, 0, 8, 3.6, [LOBO[2], LOBO[3], LOBO[3], MARFIL[3]]); L.bola(0, 6, 2.4, 1.7, OSCURO, { borde: false });
+  L.tubo(0, -8, 1.5, 0, -2, 1.2, LOBO.slice(0, 1).concat(LOBO), { borde: false });
+  for (const s of [-1, 1]) if (ojosAbiertos) { L.bola(s * 5, -2, 1.9, 1.4, [OJO, OJO, OJO, OJO]); } else L.raya(s * 3.5, -2, s * 6.5, -2, BORDE, .6);
+};
+const martillo = L => {
+  L.tubo(-9, 13, 1.8, 3, -4, 2, MADERA); L.con(5, -6, 1, .62, () => { L.poli([[-10, -6], [9, -7], [11, 0], [9, 6], [-10, 6]], PIEDRA); L.raya(-3, -6, -1, -1, PIEDRA[0], .6); L.raya(-1, -1, -4, 3, PIEDRA[0], .6); L.tubo(-1, 6, 1.4, 4, 6, 1.4, CUERO); });
+  for (const [x, y] of [[-10, -9], [-7, -12], [-12, -5]]) L.raya(x, y, x - 1.5, y - 1.5, ORO[3], .8);
+};
+const fuego = L => {
+  const f = (w, h, c) => L.poli([[0, 13], [-w, 9], [-w * 1.1, 2], [-w * .5, 13 - h * .72], [-w * .25, 13 - h * .5], [w * .2, 13 - h], [w * .75, 13 - h * .55], [w * 1.1, 3], [w, 9]], [c, c, c, c], { borde: w > 9 });
+  f(10, 26, BRASA[1]); f(7, 18, BRASA[2]); f(4, 10, BRASA[3]);
+};
+const curacion = L => {
+  for (const s of [-1, 1]) L.con(0, 9, 1, s * .85, () => { L.poli([[0, 3], [5, -5], [3.5, -13], [0, -17], [-3.5, -13], [-5, -5]], VERDE); L.raya(0, 0, 0, -13, VERDE[0], .5); });
+  L.bola(-3.6, -5, 4.4, 4.2, ROJO); L.bola(3.6, -5, 4.4, 4.2, ROJO); L.poli([[-7.6, -4], [7.6, -4], [0, 6]], ROJO, { borde: false }); L.raya(-4.5, -7, -4, -7, BLANCO, .8);
+};
+const tricornio = L => {
+  for (let k = -3; k <= 3; k++) L.con(Math.sin(k * .42) * 12, 1 - Math.cos(k * .42) * 12, 1, k * .42, () => L.poli([[-2, 2], [2, 2], [0, -3]], MARFIL, { borde: false }));
+  L.bola(0, 0, 12.5, 12, GOLA); L.bola(0, 5, 7, 7.5, TRICE); L.poli([[-3, 10], [3, 10], [0, 14]], MARFIL);
+  for (const s of [-1, 1]) { L.tubo(s * 4, 1, 2, s * 8, -11, .6, MARFIL); L.raya(s * 4, 5, s * 4, 5, OJO, .9); }
+  L.poli([[-1.8, 8], [1.8, 8], [0, 2]], MARFIL);
+};
+
 // ---- Retratos: de frente, en 64x64. f = { r: respira, ojos: abiertos, boca: 0 a 2, t: fotograma } ----
 const ojos = (L, y, sep, f, iris, x0 = 32) => { for (const s of [-1, 1]) {
   const x = x0 + s * sep;
@@ -170,6 +196,53 @@ const jinete = (L, f) => {
     L.tubo(32 + s * 6, 34 - f.r, 1.2, 32 + s * 13, 35 - f.r, 1.2, MAMUT.slice(0, 1).concat(MAMUT), { borde: false });
   }
 };
+const collar = (L, f, col) => { for (const x of [23, 28, 36, 41]) L.bola(x, 56 - f.r - Math.abs(x - 32) * .3, 2.2, 2.4, col); };
+const melena = (L, f, col, largo) => { for (const s of [-1, 1]) L.tubo(32 + s * 12, 19 - f.r, 5.5, 32 + s * 16, largo - f.r, 4, col); };
+const ruk = (L, f) => {
+  melena(L, f, PELO, 42); persona(L, f, { ropa: LOBO, barba: PELO, pelo: PELO }); ojos(L, 28 - f.r, 6, f, AZUL[1]);
+  L.bola(32, 15 - f.r, 14, 6.5, PELO); L.poli([[21, 17], [26, 22], [30, 17], [35, 22], [40, 17]].map(([x, y]) => [x, y - f.r]), PELO, { borde: false });
+  for (const y of [33, 35.5]) L.raya(37, y - f.r, 43, y - 1 - f.r, AZUL[3], .6);
+  L.con(50, 50 - f.r * .5, 1.05, 0, () => lobo(L, f.ojos, f.boca));
+};
+const gorak = (L, f) => {
+  L.con(10, 24 - f.r, 1.3, -.95, () => martillo(L));
+  L.bola(32, 62 - f.r, 31, 21, CUERO);
+  persona(L, f, { ropa: CUERO, barba: GOLA, pelo: GOLA }); ojos(L, 28 - f.r, 6, f, PELO[1]);
+  L.bola(32, 18 - f.r, 11, 6, PIEL, { borde: false }); L.raya(27, 14 - f.r, 30, 13.5 - f.r, PIEL[3], .8);
+  L.raya(39, 17 - f.r, 42, 32 - f.r, ROJO[1], .7); for (const y of [20, 24, 30]) L.raya(38.5 + (y - 18) * .2, y - f.r, 42 + (y - 18) * .2, y - 1 - f.r, ROJO[1], .4);
+  for (const s of [-1, 1]) { L.bola(32 + s * 23, 52 - f.r, 8, 7, MARFIL); L.poli([[32 + s * 19, 47 - f.r], [32 + s * 26, 46 - f.r], [32 + s * 25, 37 - f.r]], MARFIL); L.bola(32 + s * 23, 53 - f.r, 2, 2, OSCURO, { borde: false }); }
+};
+const zara = (L, f) => {
+  const q = k => Math.sin(f.t / 8 * Math.PI * 2 + k) * 1.6;
+  for (const [x, h, k] of [[16, 5, 0], [23, -1, 1], [32, -4, 2], [41, 0, 3], [48, 6, 4]]) L.poli([[x - 6, 26], [x - 5, 14], [x + q(k), h], [x + 5, 14], [x + 6, 26]].map(([a, b]) => [a, b - f.r + 2]), ROJO);
+  melena(L, f, ROJO, 46); persona(L, f, { ropa: PELO, pelo: ROJO }); ojos(L, 28 - f.r, 6, f, BRASA[1]);
+  L.bola(32, 15 - f.r, 13.5, 6, ROJO); for (const [x, k] of [[23, 0], [32, 2], [41, 4]]) L.poli([[x - 3, 16], [x + q(k), 5], [x + 3, 16]].map(([a, b]) => [a, b - f.r]), BRASA.slice(1).concat([BRASA[3]]), { borde: false });
+  for (const s of [-1, 1]) L.raya(32 + s * 8, 33 - f.r, 32 + s * 10, 36 - f.r, BRASA[2], .7);
+  collar(L, f, BRASA);
+  L.tubo(56, 64, 2, 56, 40 - f.r, 2, MADERA); L.con(56, 30 - f.r, .75, q(1) * .06, () => fuego(L));
+};
+const uma = (L, f) => {
+  L.bola(32, 33 - f.r, 18.5, 24, LOBO); persona(L, f, { ropa: VERDE, pelo: LOBO }); ojos(L, 28 - f.r, 6, f, VERDE[0]);
+  L.bola(32, 15.5 - f.r, 14, 6, LOBO); L.raya(32, 11 - f.r, 32, 19 - f.r, LOBO[0], .5);
+  for (const s of [-1, 1]) { L.raya(32 + s * 9, 32 - f.r, 32 + s * 11, 33 - f.r, PIEL[0], .5); L.raya(32 + s * 5, 37 - f.r, 32 + s * 6, 39 - f.r, PIEL[0], .5); }
+  for (let k = -3; k <= 3; k++) L.con(32 + k * 4.4, 15.5 - f.r + k * k * .5, 1, k * .3, () => L.poli([[0, 3], [2.6, -1], [0, -7], [-2.6, -1]], VERDE));
+  L.bola(32, 11 - f.r, 2.4, 2.4, ROJO); collar(L, f, MARFIL); L.con(32, 58 - f.r, .5, 0, () => curacion(L));
+};
+const bruk = (L, f) => {
+  for (let k = -4; k <= 4; k++) { const g = k * .33 - Math.PI / 2; L.con(32 + Math.cos(g) * 25, 28 + Math.sin(g) * 25 - f.r, 1, g + Math.PI / 2, () => L.poli([[-3, 2], [3, 2], [0, -5]], MARFIL)); }
+  L.bola(32, 28 - f.r, 25, 25, GOLA);
+  persona(L, f, { ropa: TRICE, barba: ORO, pelo: ORO }); ojos(L, 28 - f.r, 6, f, TRICE[0]);
+  L.poli([[18, 22], [20, 11], [32, 7], [44, 11], [46, 22], [38, 20], [32, 25], [26, 20]].map(([x, y]) => [x, y - f.r]), TRICE);
+  for (const s of [-1, 1]) L.tubo(32 + s * 9, 14 - f.r, 3, 32 + s * 17, 1 - f.r, .8, MARFIL);
+  L.poli([[29, 19], [35, 19], [32, 9]].map(([x, y]) => [x, y - f.r]), MARFIL);
+  for (const s of [-1, 1]) L.tubo(32 + s * 5, 44 - f.r, 2.2, 32 + s * 6, 55 - f.r, 1.6, ORO);
+};
+const matriarca = (L, f) => {
+  for (const [x, y, a] of [[14, 24, -1.1], [18, 17, -.75], [24, 12, -.4], [31, 11, -.1]]) L.con(x, y - f.r, 1, a, () => L.poli([[-3, 3], [3, 3], [1.5, -11], [0, -14], [-1.5, -11]], x % 2 ? BRASA : GOLA));
+  raptor(L, f);
+  L.raya(36, 18 - f.r, 41, 32 - f.r, MARFIL[2], .8); for (const [x, y] of [[10, 56], [15, 49], [20, 42]]) L.bola(x, y, 2.4, 2.4, MARFIL);
+};
+const cabezaLobo = (L, f) => { L.bola(32, 66 - f.r, 24, 22, LOBO); L.con(32, 32 - f.r, 2, 0, () => lobo(L, f.ojos, f.boca)); };
 const raptor = (L, f) => {
   const a = f.boca * 2.2;
   L.tubo(6, 66, 14, 24, 32 - f.r, 9.5, RAPTOR); for (const [x, y] of [[8, 46], [13, 38], [18, 29]]) L.poli([[x, y], [x - 7, y - 5], [x + 4, y - 7]], GOLA);
@@ -206,6 +279,8 @@ const RETRATOS = [
   [hechicero, cielo('1f1a2c 2b233e 3a3052 4c4068')], [jinete, cielo('26303a 354650 4a6068 667d80')],
   ...[0, 1, 2, 3, 4].map(i => [campamento(i), cielo('23283a 34405a 4f5f78 74808e')]),
   [hoguera, cielo('1a1522 2a1c26 40242a 5a3029')], [raptor, cielo('1c2a22 27392b 354d35 48643f')], [triceratops, cielo('1c2a22 27392b 354d35 48643f')],
+  [ruk, cielo('1a2438 243450 35506e 4a6d8c')], [gorak, cielo('33201c 4a2d22 6b402a 8a5834')], [zara, cielo('22141c 351a20 4d2324 6b3129')],
+  [uma, cielo('1a2e2a 254238 365c48 4e7a5a')], [bruk, cielo('2e2a1c 453d24 625630 80723f')], [matriarca, cielo('2c1220 44182a 621f30 802c36')], [cabezaLobo, cielo('1a2438 243450 35506e 4a6d8c')],
 ];
 const FOTOGRAMAS = [{ r: 0, ojos: 1, boca: 0 }, { r: .5, ojos: 1, boca: 0 }, { r: 1, ojos: 1, boca: 0 }, { r: .5, ojos: 1, boca: 0 }, { r: 0, ojos: 0, boca: 0 }, { r: 0, ojos: 1, boca: 1 }, { r: 1, ojos: 1, boca: 2 }, { r: .5, ojos: 1, boca: 1 }];
 
@@ -216,7 +291,7 @@ function png(archivo, L) {
   const cab = Buffer.alloc(13); cab.writeUInt32BE(L.w); cab.writeUInt32BE(L.h, 4); cab[8] = 8; cab[9] = 6;
   fs.writeFileSync(new URL(archivo, import.meta.url), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', zlib.deflateSync(d, { level: 9 })), trozo('IEND', Buffer.alloc(0))]));
 }
-const DIBUJOS = [...SIMBOLOS, ...[0, 1, 2, 3, 4].map(i => L => tienda(L, i)), nivel, armas, resistencia, instinto];
+const DIBUJOS = [...SIMBOLOS, ...[0, 1, 2, 3, 4].map(i => L => tienda(L, i)), nivel, armas, resistencia, instinto, lobo, martillo, fuego, curacion, tricornio].map(fn => L => fn(L));
 const iconos = new Lienzo(32 * DIBUJOS.length, 32);
 DIBUJOS.forEach((fn, i) => { const L = new Lienzo(32); L.con(16, 16, 1, 0, () => fn(L)); iconos.pega(L, i * 32, 0); });
 png('iconos.png', iconos);
