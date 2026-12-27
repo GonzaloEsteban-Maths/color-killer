@@ -54,7 +54,7 @@ func _elegir(i: int) -> void:
 		return
 	parcela = Vector2.INF
 	ui.seleccion = -1 if i == ui.seleccion else i
-	ui.actualizar("Elige parcela · Esc cancela" if ui.seleccion >= 0 else "Prepara tus defensas")
+	ui.actualizar("Construye en el claro · Esc cancela" if ui.seleccion >= 0 else "Prepara tus defensas")
 	suelo.queue_redraw()
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -68,18 +68,27 @@ func _unhandled_input(evento: InputEvent) -> void:
 		elif evento.button_index == MOUSE_BUTTON_RIGHT:
 			_elegir(-1)
 
-func _celda(p: Vector2) -> Vector2:
-	return (p / 24).floor() * 24 + Vector2(12,12)
+func _huella(p: Vector2) -> Rect2:
+	return Rect2(p - Vector2(12, 14), Vector2(24, 25))
+
+func _puede_construir(p: Vector2) -> bool:
+	var espacio := _huella(p)
+	if not ZONA.encloses(espacio):
+		return false
+	for centro in campamentos:
+		if espacio.intersects(_huella(centro)):
+			return false
+	return true
 
 func _colocar(p: Vector2) -> void:
 	var i: int = ui.seleccion
 	if i < 0 or ui.activa:
 		return
 	if parcela == Vector2.INF:
-		if not ZONA.has_point(p) or campamentos.has(_celda(p)):
-			ui.actualizar("Elige una parcela libre del claro")
+		if not _puede_construir(p):
+			ui.actualizar("Busca sitio libre dentro del claro")
 			return
-		parcela = _celda(p)
+		parcela = p
 		ui.actualizar("Despliega el grupo · Esc cancela")
 		return
 	var grupo := []
@@ -103,20 +112,19 @@ func _colocar(p: Vector2) -> void:
 
 func _dibujar_zona() -> void:
 	if ui.seleccion >= 0:
-		for x in 5:
-			for y in 5:
-				var p := ZONA.position + Vector2(x,y)*24
-				var rect := Rect2(p,Vector2(24,24))
-				suelo.draw_rect(rect,Color(0.18,0.12,0.08,0.38))
-				suelo.draw_rect(rect,Color("ffdc82"),false,1)
+		suelo.draw_rect(ZONA, Color(0.18,0.12,0.08,0.25))
+		suelo.draw_rect(ZONA, Color("ffdc82"), false, 1)
 		var punto := get_global_mouse_position()
 		if parcela != Vector2.INF:
 			ui.dibujar_tienda(suelo,parcela,ui.seleccion)
 			for j in ui.CANTIDADES[ui.seleccion]:
 				var centro := punto + Vector2(0,(j-(ui.CANTIDADES[ui.seleccion]-1)*0.5)*28)
 				suelo.draw_circle(centro,11,Color("fff1cf"),false,2)
-		elif ZONA.has_point(punto):
-			suelo.draw_rect(Rect2(_celda(punto)-Vector2(12,12),Vector2(24,24)),Color(1,1,1,0.35))
+		elif not get_viewport().gui_get_hovered_control():
+			var color := Color("87ff94") if _puede_construir(punto) else Color("ff6060")
+			ui.dibujar_tienda(suelo, punto, ui.seleccion)
+			suelo.draw_rect(_huella(punto), Color(color, 0.3))
+			suelo.draw_rect(_huella(punto), color, false, 2)
 	for p in campamentos:
 		ui.dibujar_tienda(suelo,p,campamentos[p])
 
