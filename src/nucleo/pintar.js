@@ -42,14 +42,14 @@ export function vidas(ctx, j) {
   for (let i = 0; i < j.vidaMax; i++) circulo(ctx, 20 + i * 16, 24, 5, i < j.vida ? BLANCO : GRIS, i < j.vida ? 1 : 0.35);
 }
 
-/** Boton rectangular: { x, y, ancho, alto, titulo, detalle, hex } (x, y = esquina superior izquierda) */
+/** Boton rectangular: { x, y, ancho, alto, titulo, detalle, hex, tamano } (x, y = esquina superior izquierda) */
 export function boton(ctx, b) {
   ctx.fillStyle = '#1b1b2e';
   ctx.fillRect(b.x, b.y, b.ancho, b.alto);
   ctx.fillStyle = b.hex || BLANCO;
   ctx.fillRect(b.x, b.y, 5, b.alto);
   const centro = b.x + b.ancho / 2;
-  texto(ctx, b.titulo, centro, b.y + b.alto / 2 - (b.detalle ? 11 : 0), { tamano: 20, negrita: true });
+  texto(ctx, b.titulo, centro, b.y + b.alto / 2 - (b.detalle ? 11 : 0), { tamano: b.tamano || (b.alto < 50 ? 15 : 20), negrita: true });
   if (b.detalle) texto(ctx, b.detalle, centro, b.y + b.alto / 2 + 15, { tamano: 13, hex: GRIS });
 }
 

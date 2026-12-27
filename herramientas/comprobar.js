@@ -15,6 +15,7 @@ const CONTRATOS = {
   },
   'survivor/armas': { nombre: 'string', descripcion: 'string', espera: 'number', disparar: 'function' },
   'survivor/mejoras': { nombre: 'string', descripcion: 'string', aplicar: 'function' },
+  pruebas: { titulo: 'string' },
 };
 
 const importar = (ruta) => import(pathToFileURL(join(RAIZ, 'src', ruta)).href);
@@ -40,9 +41,10 @@ function jugar(Escena, opciones, segundos) {
     });
     if (i % 10) continue;
     partida.pintar(ctxFalso);
-    comprobarNumeros(partida.jugador, 'jugador');
+    comprobarNumeros(partida.jugador || {}, 'jugador');
     for (const lista of ['balas', 'enemigos', 'balasEnemigas']) {
-      for (const elemento of partida[lista] || []) comprobarNumeros(elemento, lista);
+      if (!Array.isArray(partida[lista])) continue; // los laboratorios se organizan como quieran
+      for (const elemento of partida[lista]) comprobarNumeros(elemento, lista);
     }
   }
   return destino;
@@ -94,6 +96,7 @@ export async function comprobar() {
     mejora.aplicar(jugador);
     comprobarNumeros(jugador, `mejora ${mejora.nombre}`);
   }
+  for (const laboratorio in contenido.pruebas) probar(laboratorio, {}, 30);
   probar('ritmo', { invencible: 1 }, 120);
   probar('survivor', { invencible: 1 }, 240);
   probar('ritmo', {}, 120);

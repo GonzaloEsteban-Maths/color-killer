@@ -23,10 +23,21 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 | Un enemigo | `src/modos/survivor/enemigos/` |
 | Un arma | `src/modos/survivor/armas/` |
 | Una mejora al subir de nivel | `src/modos/survivor/mejoras/` |
+| Una prueba libre (laboratorio) | `src/modos/pruebas/` |
 
 Para añadir algo: crea **un archivo nuevo** copiando la forma de uno que ya exista en la carpeta y añade **una línea** al `index.js` de esa carpeta: `export { default as nombre } from './nombre.js';`. No hace falta tocar nada más.
 
 **Zona del arquitecto**: `src/nucleo/`, `src/escenas/`, los dos `modo.js`, `src/config.js`, `src/main.js`, `herramientas/` y este archivo. Si la idea exige cambiarlos, párate, explica qué haría falta y pide que lo hable con el arquitecto. Si quien te habla es el arquitecto, adelante.
+
+## Laboratorios
+
+Cada persona tiene un archivo propio en `src/modos/pruebas/` (`nono.js`, `juanjose.js`, `gonzalo.js`) que sale en el menú. Pregunta de quién es el ordenador y toca **solo el suyo**. Dentro hay libertad total: forma del protagonista, colores, controles, reglas y dibujo.
+
+- Es una clase con `static titulo`, `constructor(juego)`, `actualizar(dt, entrada)` y `pintar(ctx)`. Mantén el botón de volver al menú.
+- `entrada`: `mover {x, y}` (-1 a 1), `arrastre {x, y}`, `cambiarColor`, `toques [{x, y}]`.
+- Puedes importar del núcleo, pero no cambiarlo: si necesitas otra versión de algo, escríbela en tu laboratorio.
+- Para tener otro laboratorio, copia el archivo con otro nombre, cambia `titulo` y añade su línea a `index.js`.
+- Para probarlo: `http://localhost:8080/?modo=nono`.
 
 ## Contenido: forma y opciones
 
