@@ -88,7 +88,7 @@ class Rejilla {
   }
 }
 
-export default class Prisma {
+class Prisma {
   static titulo='NONO';
   constructor(juego) {
     this.juego=juego;
@@ -725,6 +725,370 @@ export default class Prisma {
       aro(x,y,45,'#ffffff77',2);
       circulo(ctx,x+45*this.mover.x,y+45*this.mover.y,17,'white',0.46);
     }
+  }
+}
+
+
+// La plaga gris · Distrito de entrada
+import { PASO, ANCHO, ALTO } from '../../config.js';
+
+const reglas = {
+  dinero:200, precio:100, recompensa:2, nucleo:20, impacto:1,
+  lado:2, velocidad:2, entrada:20, costes:[50,100,150],
+  atributos:[
+    {nombre:'Daño', base:10, extra:5},
+    {nombre:'Cadencia', base:5, extra:2},
+    {nombre:'Alcance', base:6, extra:1}
+  ],
+  oleadas:[[60,30],[100,30],[150,40],[200,50],[300,60]]
+};
+const ancho=1280, alto=720, paso=24, izquierda=24, arriba=104;
+const menta='#62f5c2', oro='#ffcc69', rojo='#ff7868', humo='#a3b9c9', papel='#edf7ff';
+const ruta=(x,y)=>(x<34 && y>=3 && y<=6) ||
+  (x>=30 && x<34 && y>=3 && y<=18) || (x>=3 && x<34 && y>=15 && y<=18);
+const valor=(t,i)=>reglas.atributos[i].base+t.niveles[i]*reglas.atributos[i].extra;
+const tono=(f,d=.15)=>nota(f,d,'triangle',.11);
+
+export default class Plaga {
+  static titulo='NONO';
+  constructor(juego){
+    this.juego=juego;
+    this.botones=[];
+    this.reiniciar();
+  }
+
+  reiniciar(){
+    this.fase='preparar';
+    this.dinero=reglas.dinero;
+    this.vida=reglas.nucleo;
+    this.indice=this.emitidos=this.tiempo=this.ganado=0;
+    this.ritmo=1;
+    this.pausa=this.comprando=false;
+    this.elegida=null;
+    this.torres=[];
+    this.enemigos=[];
+  }
+
+  // Solo la vista adapta el lienzo compartido al formato de escritorio.
+  adaptar(lienzo){
+    if(!lienzo?.style || this.salir) return;
+    const eventos=new AbortController();
+    const opciones={signal:eventos.signal};
+    const ajustar=()=>{
+      const escala=Math.min(innerWidth/ancho,innerHeight/alto);
+      const densidad=Math.min(devicePixelRatio || 1,2);
+      lienzo.style.width=ancho*escala+'px';
+      lienzo.style.height=alto*escala+'px';
+      lienzo.width=Math.round(ancho*escala*densidad);
+      lienzo.height=Math.round(alto*escala*densidad);
+    };
+    ajustar();
+    addEventListener('resize',ajustar,opciones);
+    lienzo.addEventListener('pointermove',e=>{
+      const r=lienzo.getBoundingClientRect();
+      this.raton={x:(e.clientX-r.left)*ancho/r.width,y:(e.clientY-r.top)*alto/r.height};
+    },opciones);
+    lienzo.addEventListener('pointerleave',()=>this.raton=null,opciones);
+    this.salir=prisma=>{
+      eventos.abort();
+      dispatchEvent(new Event('resize'));
+      if(prisma) this.juego.escena=new Prisma(this.juego);
+      else this.juego.ir('menu');
+    };
+  }
+
+  casilla(x,y){
+    return {x:Math.floor((x-izquierda)/paso),y:Math.floor((y-arriba)/paso)};
+  }
+
+  torreEn(x,y){
+    return this.torres.find(t=>Math.abs(t.x-x-.5)<reglas.lado/2 && Math.abs(t.y-y-.5)<reglas.lado/2);
+  }
+
+  libre(x,y){
+    if(x<0 || y<0 || x+reglas.lado>40 || y+reglas.lado>22) return false;
+    for(let i=x;i<x+reglas.lado;i++)
+      for(let j=y;j<y+reglas.lado;j++)
+        if(ruta(i,j) || this.torreEn(i,j)) return false;
+    return true;
+  }
+
+  tablero(x,y){
+    if(this.fase!=='preparar') return;
+    if(!this.comprando){
+      this.elegida=this.torreEn(x,y);
+      return;
+    }
+    if(!this.libre(x,y) || this.dinero<reglas.precio) return;
+    this.dinero-=reglas.precio;
+    this.elegida={x:x+reglas.lado/2,y:y+reglas.lado/2,niveles:[0,0,0],angulo:0,espera:0};
+    this.torres.push(this.elegida);
+    this.comprando=false;
+    tono(480);
+  }
+
+  mejorar(i){
+    const t=this.elegida;
+    if(!t || this.fase!=='preparar') return;
+    const coste=reglas.costes[t.niveles[i]];
+    if(this.dinero>=coste){
+      this.dinero-=coste;
+      tono(520+110*++t.niveles[i]);
+    }
+  }
+
+  iniciar(){
+    if(this.fase!=='preparar') return;
+    this.fase='combate';
+    this.comprando=false;
+    this.elegida=null;
+    this.emitidos=this.tiempo=this.ganado=0;
+    this.proximoSonido=0;
+    for(const t of this.torres) t.espera=0;
+    tono(190,.45);
+  }
+
+  actualizar(dt,entrada){
+    for(const p of entrada.toques){
+      const x=p.x*ancho/ANCHO,y=p.y*alto/ALTO;
+      const b=this.botones.find(b=>x>=b.x && x<b.x+b.w && y>=b.y && y<b.y+b.h);
+      if(b){
+        this.botones=[];
+        b.accion();
+        return;
+      }
+      const c=this.casilla(x,y);
+      if(c.x>=0 && c.x<40 && c.y>=0 && c.y<22) this.tablero(c.x,c.y);
+    }
+    // El bucle comun llama una vez por PASO. A x4 hacemos cuatro pasos iguales.
+    if(!this.pausa)
+      for(let i=0;i<this.ritmo && this.fase==='combate';i++) this.avanzar(PASO);
+  }
+
+  avanzar(dt){
+    const [total,vida]=reglas.oleadas[this.indice];
+    while(this.emitidos<total && this.emitidos*reglas.entrada/total<=this.tiempo+1e-8){
+      // Cuatro carriles concentricos, con recorridos de distinta longitud.
+      const k=(this.emitidos++%4)-1.5;
+      this.enemigos.push({vida,k,d:0,resto:71+4*k});
+    }
+    this.tiempo+=dt;
+    for(const e of this.enemigos){
+      e.d+=reglas.velocidad*dt;
+      e.resto-=reglas.velocidad*dt;
+      if(e.resto<=1e-8){
+        e.vida=0;
+        this.vida=Math.max(0,this.vida-reglas.impacto);
+        tono(79,.22);
+        if(!this.vida){this.fase='derrota';return;}
+      }
+      const giro=32+e.k;
+      e.x=Math.min(e.d,giro,5+e.resto);
+      e.y=Math.min(17+e.k,5-e.k+Math.max(0,e.d-giro));
+    }
+    for(const t of this.torres){
+      t.destello=Math.max(0,(t.destello||0)-dt);
+      t.espera-=dt;
+      if(t.espera>1e-8) continue;
+      let objetivo;
+      const radio2=valor(t,2)**2;
+      for(const e of this.enemigos){
+        if(e.vida>0 && (!objetivo || e.resto<objetivo.resto) &&
+          (e.x-t.x)**2+(e.y-t.y)**2<=radio2) objetivo=e;
+      }
+      if(!objetivo){t.espera=0;continue;}
+      t.espera+=1/valor(t,1);
+      t.angulo=Math.atan2(objetivo.y-t.y,objetivo.x-t.x);
+      t.tiro={x:objetivo.x,y:objetivo.y};
+      t.destello=.085;
+      if(this.tiempo>=this.proximoSonido){
+        nota(138,.045,'sawtooth',.035);
+        this.proximoSonido=this.tiempo+.055*this.ritmo;
+      }
+      objetivo.vida-=valor(t,0);
+      if(objetivo.vida<=0){
+        this.dinero+=reglas.recompensa;
+        this.ganado+=reglas.recompensa;
+      }
+    }
+    this.enemigos=this.enemigos.filter(e=>e.vida>0);
+    if(this.emitidos===total && !this.enemigos.length){
+      for(const t of this.torres) t.destello=0;
+      if(this.indice===reglas.oleadas.length-1) this.fase='victoria';
+      else {this.indice++;this.fase='preparar';}
+      tono(660,.45);
+      tono(990,.32);
+    }
+  }
+
+  pintar(ctx){
+    this.adaptar(ctx.canvas);
+    ctx.save();
+    if(this.salir) ctx.setTransform(ctx.canvas.width/ancho,0,0,ctx.canvas.height/alto,0,0);
+    this.botones=[];
+    const caja=(x,y,w,h,c)=>{
+      ctx.fillStyle=c;
+      ctx.fillRect(x,y,w,h);
+    };
+    const letra=(s,x,y,t=16,c=papel,a='left')=>{
+      ctx.font='bold '+t+'px system-ui';
+      ctx.textBaseline='middle';
+      ctx.textAlign=a;
+      ctx.fillStyle=c;
+      ctx.fillText(s,x,y);
+    };
+    const disco=(x,y,r,c,borde)=>{
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,TAU);
+      ctx.fillStyle=c;
+      ctx.fill();
+      if(borde){ctx.strokeStyle=borde;ctx.lineWidth=1.5;ctx.stroke();}
+    };
+    const boton=(x,y,w,h,s,accion,c)=>{
+      const p=this.raton;
+      const sobre=accion && p && p.x>=x && p.x<x+w && p.y>=y && p.y<y+h;
+      caja(x,y,w,h,accion?c||'#263e51':'#182835');
+      if(sobre) caja(x,y,w,h,'#ffffff22');
+      letra(s,x+w/2,y+h/2,16,accion?c?'#09232a':papel:'#8196a6','center');
+      if(accion) this.botones.push({x,y,w,h,accion});
+    };
+    const preparar=this.fase==='preparar', combate=this.fase==='combate';
+    const [total,vida]=reglas.oleadas[this.indice];
+    caja(0,0,ancho,alto,'#09131f');
+    for(let i=0;i<3;i++) caja(24+i*10,24,6,40-i*7,menta);
+    letra('LA PLAGA GRIS',68,37,28);
+    letra('Distrito de entrada',69,66,16,humo);
+    const datos=[['OLEADA', (this.indice+1)+' / '+reglas.oleadas.length,papel],
+      ['NÚCLEO',this.vida+' / '+reglas.nucleo,this.vida<6?rojo:menta],
+      ['CRÉDITOS','◆ '+this.dinero,oro]];
+    datos.forEach(([s,n,c],i)=>{
+      const x=370+i*196;
+      letra(s,x,29,13,humo);
+      letra(n,x,60,24,c);
+      if(i===1) caja(x,80,120*this.vida/reglas.nucleo,3,c);
+    });
+    boton(1010,26,112,44,'Prisma',()=>this.salir?.(true));
+    boton(1134,26,122,44,'‹ Menú',()=>this.salir?.(false));
+    ctx.save();
+    ctx.translate(izquierda,arriba);
+    ctx.beginPath();
+    ctx.rect(0,0,960,528);
+    ctx.clip();
+    caja(0,0,960,528,'#293f51');
+    for(let i=0;i<40;i++) for(let j=0;j<22;j++){
+      const x=i*paso,y=j*paso;
+      if(ruta(i,j)){
+        caja(x,y,24,24,'#354658');
+        if(!ruta(i,j-1)) caja(x,y,24,2,'#7893a8');
+        if(!ruta(i,j+1)) caja(x,y+22,24,2,'#7893a8');
+        if(!ruta(i+1,j)) caja(x+22,y,2,24,'#7893a8');
+        if(!ruta(i-1,j)) caja(x,y,2,24,'#7893a8');
+      }else{
+        caja(x+1,y+1,23,23,(i*7+j*3)%11<3?'#182c3d':'#142637');
+        if((i+j*7)%13===0) caja(x+5,y+5,5,2,'#325065');
+      }
+    }
+    for(let i=1;i<30;i+=4){
+      letra('›',i*24,117,34,i===1?rojo:'#718499','center');
+      if(i>4) letra('‹',i*24,405,34,'#718499','center');
+    }
+    for(let i=8;i<15;i+=3) letra('⌄',768,i*24,28,'#718499','center');
+    caja(0,74,5,92,rojo);
+    caja(72,360,48,96,menta);
+    caja(75,363,42,90,'#0e4047');
+    for(let i=0;i<5;i++) caja(82,372+i*17,28,3,'#308279');
+    disco(96,408,20,'#10373f',menta);
+    disco(96,408,12,menta);
+    disco(96,408,6,papel);
+    const p=this.raton && this.casilla(this.raton.x,this.raton.y);
+    const foco=(p && this.torreEn(p.x,p.y)) || this.elegida;
+    if(foco) disco(foco.x*24,foco.y*24,valor(foco,2)*24,'#62f5c21c',menta);
+    if(this.comprando && p && p.x>=0 && p.y>=0 && p.x<40 && p.y<22){
+      const c=this.libre(p.x,p.y)?menta:rojo;
+      disco((p.x+1)*24,(p.y+1)*24,reglas.atributos[2].base*24,c+'13',c);
+      caja(p.x*24,p.y*24,48,48,c+'88');
+    }
+    for(const e of this.enemigos){
+      const x=e.x*24,y=e.y*24;
+      caja(x-7,y-4,14,8,'#111a25');
+      caja(x-5,y-6,10,12,'#bac5ce');
+      caja(x-4,y-3,8,7,'#485162');
+      caja(x-2,y-2,4,4,rojo);
+      if(e.vida<vida) caja(x-6,y-10,12*e.vida/vida,2,oro);
+    }
+    for(const t of this.torres){
+      ctx.save();
+      ctx.translate(t.x*24,t.y*24);
+      const c=t===foco?oro:menta;
+      caja(-22,-22,44,44,c);
+      caja(-20,-20,40,40,'#0a1c29');
+      for(let i=0;i<3;i++) caja(-15+i*11,15,3*t.niveles[i],3,oro);
+      if(t.destello){
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo((t.tiro.x-t.x)*24,(t.tiro.y-t.y)*24);
+        ctx.strokeStyle=oro;
+        ctx.lineWidth=2;
+        ctx.stroke();
+      }
+      ctx.rotate(t.angulo);
+      disco(0,0,15,'#2e5564',c);
+      caja(3,-6,25,12,'#071522');
+      for(const y of [-4,1]) caja(6,y,22,3,t.destello?oro:papel);
+      disco(0,0,7,c);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    caja(1008,104,248,528,'#112334');
+    letra(preparar?'PREPARACIÓN':this.pausa?'EN PAUSA':'EN DEFENSA',1024,133,18,menta);
+    letra(total+' máquinas  ·  '+vida+' de vida',1024,165,15,humo);
+    caja(1024,187,216,2,'#2d4458');
+    if(preparar){
+      boton(1024,208,216,50,this.comprando?'Cancelar': 'Ametralladora  ◆ '+reglas.precio,
+        this.dinero>=reglas.precio?()=>{this.comprando=!this.comprando;this.elegida=null;}:null,oro);
+      const t=this.elegida;
+      if(t){
+        letra('TORRE '+(this.torres.indexOf(t)+1)+'   /   MEJORAS',1024,292,15,humo);
+        reglas.atributos.forEach(({nombre,extra},i)=>{
+          const y=325+i*77, coste=reglas.costes[t.niveles[i]];
+          letra(nombre+'  '+valor(t,i),1024,y,16);
+          letra('Nv. '+t.niveles[i],1238,y,14,menta,'right');
+          boton(1024,y+16,216,36,coste?'+'+extra+'     ◆ '+coste:'Máximo',
+            this.dinero>=coste?()=>this.mejorar(i):null);
+        });
+      }else{
+        letra(this.comprando?'Elige un espacio libre':'Ficha de la torreta',1024,301,17);
+        ['Daño por disparo','Disparos por segundo','Alcance en casillas'].forEach((s,i)=>{
+          letra(s,1024,350+i*39,15,humo);
+          letra(reglas.atributos[i].base,1236,350+i*39,17,papel,'right');
+        });
+        letra('Ocupa 2 × 2 casillas',1024,476,15,humo);
+        if(this.indice) letra('Última oleada   +'+this.ganado,1024,526,16,oro);
+      }
+      boton(1024,562,216,52,'Iniciar oleada',()=>this.iniciar(),menta);
+    }else if(combate){
+      const resueltos=this.emitidos-this.enemigos.length;
+      letra('Quedan '+(total-resueltos),1024,244,24);
+      caja(1024,279,216,6,'#29465a');
+      caja(1024,279,216*resueltos/total,6,menta);
+      letra('Ganado   ◆ '+this.ganado,1024,324,17,oro);
+      letra('Fuego automático',1024,395,17);
+      letra('Tienda cerrada hasta',1024,432,15,humo);
+      letra('el fin de la oleada.',1024,456,15,humo);
+      boton(1024,562,216,52,this.pausa?'Continuar':'Ⅱ   Pausa',()=>this.pausa=!this.pausa,menta);
+    }else{
+      caja(24,104,960,528,'#06101aca');
+      letra(this.vida?'¡Distrito a salvo!':'Núcleo destruido',504,360,44,this.vida?menta:rojo,'center');
+      letra(this.vida?'Has superado las cinco oleadas.':'El enjambre ha tomado la ciudad.',504,411,19,papel,'center');
+      boton(1024,562,216,52,'Reintentar',()=>this.reiniciar(),menta);
+    }
+    letra(this.comprando?'Haz clic para colocar la torreta. El rojo indica una posición bloqueada.':
+      preparar?'Compra una torreta y colócala en la rejilla. Haz clic en una torreta para mejorarla.':
+      'Pasa el ratón por una torreta para ver su alcance.',24,673,17,humo);
+    letra('VELOCIDAD',904,673,14,humo);
+    if(preparar || combate) [1,2,4].forEach((v,i)=>boton(1008+i*85,652,78,42,'×'+v,()=>this.ritmo=v,this.ritmo===v?menta:null));
+    ctx.restore();
   }
 }
 
