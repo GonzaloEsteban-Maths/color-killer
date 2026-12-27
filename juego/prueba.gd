@@ -222,9 +222,15 @@ func _desplegar(p: Vector2) -> void:
 	_cancelar()
 	ui.actualizar("Escuadrón desplegado")
 
-## Sitio de cada tropa de un grupo: en fila, alrededor del punto elegido.
+## Los grupos grandes se reparten en filas de tres, con la ultima centrada.
 func _hueco(p: Vector2, i: int, j: int) -> Vector2:
-	return p + Vector2(0, (j - (ui.CANTIDADES[i] - 1) * 0.5) * 22)
+	var cantidad: int = ui.CANTIDADES[i]
+	if cantidad <= 3:
+		return p + Vector2(0, (j - (cantidad - 1) * 0.5) * 22)
+	var fila := floori(j / 3.0)
+	var filas := ceili(cantidad / 3.0)
+	var ancho := mini(3, cantidad - fila * 3)
+	return p + Vector2(j % 3 - (ancho - 1) * 0.5, fila - (filas - 1) * 0.5) * 22
 
 func _dibujar_zona() -> void:
 	if ui.activa or ui.fin:
