@@ -43,6 +43,8 @@ var _raton := Vector2.ZERO
 @onready var edificios: Node2D = $Edificios
 
 func _ready() -> void:
+	# Al jugar otra vez, que no siga sonando el final de la partida anterior.
+	Sonidos.callar_anuncio()
 	_vidas.draw.connect(_dibujar_vidas)
 	suelo.draw.connect(_dibujar_zona)
 	ui.iniciar.connect(empezar)
@@ -95,15 +97,21 @@ func _ganar_oleada() -> void:
 		_terminar("Prueba terminada")
 	elif ui.ronda == OLEADAS.size():
 		ui.fin = true
+		_anunciar("victoria")
 		_terminar("¡Victoria! El poblado se salva")
 	else:
 		ui.ronda += 1
 		ui.dinero += PREMIO_OLEADA
+		_anunciar("superada")
 		_terminar("¡Superada! Prepara la siguiente")
 		if ui.ronda in [6, 11]:
 			cartas.ofrecer(ui.ronda - 1)
 
+func _anunciar(momento: String) -> void:
+	ui.musica.apartarse(Sonidos.anunciar(get_tree(), momento))
+
 func _perder() -> void:
+	_anunciar("derrota")
 	ui.fin = true
 	_terminar("Derrota: se apagó la hoguera")
 
@@ -153,6 +161,7 @@ func _elegir_escuadron(e: Escuadron) -> void:
 		if ui.dinero >= precio:
 			ui.dinero -= precio
 			e.caido = false
+			Sonidos.sonar(get_tree(), "desplegar")
 			_colocar_aliados()
 			ui.actualizar("Escuadrón recuperado")
 		return
@@ -222,6 +231,7 @@ func _subir_nivel() -> void:
 		return
 	ui.dinero -= precio
 	e.subir_nivel()
+	Sonidos.sonar(get_tree(), "construir")
 	_actualizar_poblado()
 	ui.actualizar("Nuevo escuadrón en Unidades")
 
@@ -232,6 +242,7 @@ func _mejorar(cual: int) -> void:
 		return
 	ui.dinero -= precio
 	e.mejoras[cual] += 1
+	Sonidos.sonar(get_tree(), "mejorar")
 	_colocar_aliados()
 	ui.actualizar("Tropas mejoradas")
 
@@ -312,6 +323,7 @@ func _construir(i: int) -> void:
 	ui.dinero -= ui.COSTES[i]
 	_actualizar_poblado()
 	_elegir_edificio(nuevo)
+	Sonidos.sonar(get_tree(), "construir")
 	ui.actualizar("Nuevo escuadrón en Unidades")
 
 ## Devuelve por que no cabe ahi el escuadron, o "" si cabe.
@@ -334,6 +346,7 @@ func _desplegar(p: Vector2) -> void:
 		return
 	var e: Escuadron = ui.escuadron
 	e.puesto = p
+	Sonidos.sonar(get_tree(), "desplegar")
 	_colocar_aliados()
 	_cancelar()
 	ui.mirado = e
@@ -404,6 +417,7 @@ func empezar() -> void:
 	if ui.ronda == 15:
 		_llegar_jefa()
 	_lanzar()
+	_anunciar("inicio")
 
 func _llegar_jefa() -> void:
 	var ruta: Array[Vector2] = []

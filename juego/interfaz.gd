@@ -351,6 +351,7 @@ func _boton(rect: Rect2, texto: String, fondo := Color("44312b")) -> Button:
 	b.add_theme_stylebox_override("hover", _estilo(fondo.lightened(0.15), ORO))
 	b.add_theme_stylebox_override("pressed", _estilo(Color("755133"), ORO))
 	b.add_theme_stylebox_override("disabled", _estilo(Color("353135"), Color("5f5a60")))
+	b.pressed.connect(func() -> void: Sonidos.sonar(get_tree(), "clic"))
 	add_child(b)
 	return b
 

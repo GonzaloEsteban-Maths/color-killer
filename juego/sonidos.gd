@@ -5,7 +5,13 @@ class_name Sonidos
 ## Como mucho suenan estos a la vez.
 const MAXIMO := 8
 ## "pausa": milisegundos entre dos sonidos del grupo. El numero de cada archivo es su volumen.
+## "siempre": suena aunque ya haya demasiados a la vez.
 const GRUPOS := {
+	"clic": {"pausa": 40, "siempre": true, "archivos": {"clic_1.wav": 0.2}},
+	"construir": {"pausa": 300, "siempre": true, "archivos": {"construir_1.wav": 0.45}},
+	"mejorar": {"pausa": 150, "siempre": true, "archivos": {"mejorar_1.wav": 0.4}},
+	"desplegar": {"pausa": 200, "siempre": true, "archivos": {"desplegar_1.wav": 0.4}},
+	"destruido": {"pausa": 300, "siempre": true, "archivos": {"destruido_1.wav": 0.6}},
 	"quejido": {"pausa": 120, "archivos": {
 		"quejido_1.mp3": 0.43, "quejido_2.mp3": 2.5, "quejido_3.mp3": 1.0,
 		"quejido_4.mp3": 2.7, "quejido_5.mp3": 0.73, "quejido_6.mp3": 4.0}},
@@ -25,14 +31,24 @@ const GRUPOS := {
 	"triceratops_dolor": {"pausa": 350, "archivos": {"triceratops_dolor_1.ogg": 0.45, "triceratops_dolor_2.ogg": 0.38}},
 }
 
+## Los momentos importantes de la partida: archivo y volumen. Suenan siempre, de uno en uno.
+const ANUNCIOS := {
+	"inicio": ["inicio_oleada.wav", 0.55],
+	"superada": ["oleada_superada.ogg", 1.5],
+	"victoria": ["victoria.ogg", 0.45],
+	"derrota": ["derrota.ogg", 1.0],
+}
+
 static var _siguiente := {}
+static var _anuncio: AudioStreamPlayer
 static var _sonando := 0
 
 
 ## Devuelve si ha llegado a sonar.
 static func sonar(arbol: SceneTree, grupo: String) -> bool:
 	var ahora := Time.get_ticks_msec()
-	if _sonando >= MAXIMO or ahora < _siguiente.get(grupo, 0):
+	var lleno: bool = _sonando >= MAXIMO and not GRUPOS[grupo].get("siempre", false)
+	if lleno or ahora < _siguiente.get(grupo, 0):
 		return false
 	_siguiente[grupo] = ahora + GRUPOS[grupo].pausa
 	var archivos: Dictionary = GRUPOS[grupo].archivos
@@ -48,3 +64,21 @@ static func sonar(arbol: SceneTree, grupo: String) -> bool:
 	arbol.root.add_child(altavoz)
 	altavoz.play()
 	return true
+
+
+## Devuelve cuantos segundos dura, para que la musica se aparte mientras tanto.
+static func anunciar(arbol: SceneTree, momento: String) -> float:
+	callar_anuncio()
+	_anuncio = AudioStreamPlayer.new()
+	_anuncio.stream = load("res://sonidos/" + ANUNCIOS[momento][0])
+	_anuncio.volume_linear = ANUNCIOS[momento][1]
+	_anuncio.finished.connect(_anuncio.queue_free)
+	arbol.root.add_child(_anuncio)
+	_anuncio.play()
+	return _anuncio.stream.get_length()
+
+
+static func callar_anuncio() -> void:
+	if is_instance_valid(_anuncio):
+		_anuncio.queue_free()
+	_anuncio = null

@@ -110,4 +110,5 @@ func recibir_dano(cantidad: float) -> void:
 		caida.emit(tipo)
 		# Las ruinas se quitan al acabar la oleada: hasta entonces sus escuadrones siguen luchando.
 		if tipo != "hoguera":
+			Sonidos.sonar(get_tree(), "destruido")
 			hide()

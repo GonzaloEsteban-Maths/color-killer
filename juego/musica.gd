@@ -51,6 +51,16 @@ func poner_volumen(cuanto: float) -> void:
 		alternar()
 
 
+## Baja casi del todo mientras suena un anuncio y luego vuelve sola.
+func apartarse(segundos: float) -> void:
+	if _entrada:
+		_entrada.kill()
+	_entrada = create_tween().set_ignore_time_scale()
+	_entrada.tween_property(self, "volume_linear", _fuerza() * 0.1, 0.4)
+	_entrada.tween_interval(maxf(0.0, segundos - 1.0))
+	_entrada.tween_property(self, "volume_linear", _fuerza(), SEGUNDOS_ENTRADA)
+
+
 ## Al cuadrado, para que el oido note la barra pareja. Al 50 % queda bajita, por debajo de los golpes.
 func _fuerza() -> float:
 	return 0.8 * pow(volumen / 100.0, 2)
@@ -67,7 +77,7 @@ func _tocar() -> void:
 	volume_linear = 0.0
 	if _entrada:
 		_entrada.kill()
-	_entrada = create_tween()
+	_entrada = create_tween().set_ignore_time_scale()
 	_entrada.tween_property(self, "volume_linear", _fuerza(), SEGUNDOS_ENTRADA)
 	play(_segundo)
 	stream_paused = callada
