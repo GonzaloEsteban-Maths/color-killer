@@ -16,11 +16,18 @@ export function bala(ctx, b) {
   circulo(ctx, b.x, b.y, b.r, COLORES[b.color]);
 }
 
+function cuadrado(ctx, x, y, mitad, color, alfa) {
+  ctx.globalAlpha = alfa;
+  ctx.fillStyle = color;
+  ctx.fillRect(x - mitad, y - mitad, mitad * 2, mitad * 2);
+  ctx.globalAlpha = 1;
+}
+
 export function jugador(ctx, j) {
   const parpadeo = j.invulnerable > 0 && Math.floor(j.invulnerable * 12) % 2 ? 0.3 : 1;
-  circulo(ctx, j.x, j.y, j.r + 9, COLORES[j.color], 0.3 * parpadeo);
-  circulo(ctx, j.x, j.y, j.r + 4, COLORES[j.color], parpadeo);
-  circulo(ctx, j.x, j.y, j.r, BLANCO, parpadeo);
+  cuadrado(ctx, j.x, j.y, j.r + 9, COLORES[j.color], 0.3 * parpadeo);
+  cuadrado(ctx, j.x, j.y, j.r + 4, COLORES[j.color], parpadeo);
+  cuadrado(ctx, j.x, j.y, j.r, BLANCO, parpadeo);
 }
 
 export function texto(ctx, contenido, x, y, { tamano = 16, hex = BLANCO, alinear = 'center', negrita = false } = {}) {
