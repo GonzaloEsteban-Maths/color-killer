@@ -100,7 +100,7 @@ func _physics_process(delta: float) -> void:
 
 
 func recibir_dano(cantidad: float) -> void:
-	if vida <= 0:
+	if vida <= 0 or inmortales:
 		return
 	vida -= cantidad
 	if tipo == "hoguera":

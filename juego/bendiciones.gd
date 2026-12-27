@@ -66,6 +66,9 @@ func _rotulo(padre: Control, rect: Rect2, texto: String, tam: int, color: Color)
 func ofrecer(ronda: int) -> void:
 	_vaciar(eleccion)
 	opciones.clear()
+	# Con el modo desarrollador se pueden tener ya todas.
+	if GRUPOS.any(func(grupo: Array) -> bool: return grupo.all(tiene)):
+		return
 	eleccion.show()
 	_rotulo(eleccion,Rect2(0,95,960,34),"OLEADA %d SUPERADA" % ronda,16,ui.ORO)
 	_rotulo(eleccion,Rect2(0,132,960,55),"Elige una bendición ancestral",31,ui.CREMA)
@@ -141,7 +144,13 @@ func refrescar() -> void:
 			estado = "Consumida" if poder else ("En el mapa" if heroes.has(id) else "Ha caído")
 		if apuntando == id:
 			estado = "Cancelar"
-		var b: Button = ui._boton(_fila(i),CARTAS[id][0]+"\n"+estado)
+		# Con muchas cartas, cada una pasa a ocupar una sola casilla.
+		var muchas: bool = adquiridas.size() > ui.FILAS
+		var sitio: Rect2 = ui._casilla(i % ui.COLUMNAS,i / ui.COLUMNAS) if muchas else _fila(i)
+		var b: Button = ui._boton(sitio,"" if muchas else CARTAS[id][0]+"\n"+estado)
+		if muchas:
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			ui._marcar(b,apuntando == id)
 		b.set_meta("carta",id)
 		b.icon = ui.icono_carta(id)
 		b.add_theme_color_override("icon_disabled_color",Color(1,1,1,0.35 if usado else 1.0))

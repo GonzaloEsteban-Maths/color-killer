@@ -44,6 +44,9 @@ const QUEJAS := {
 }
 const QUEJA_HUMANA := ["quejido", 900]
 
+## Truco del modo desarrollador: ni las tropas ni los edificios pierden vida.
+static var inmortales := false
+
 var tipo := ""
 var rango := 0
 var datos := {}
@@ -152,7 +155,7 @@ func _physics_process(delta: float) -> void:
 
 
 func recibir_dano(cantidad: float) -> void:
-	if vida <= 0:
+	if vida <= 0 or inmortales and datos.aliado:
 		return
 	vida -= cantidad
 	_quejarse()

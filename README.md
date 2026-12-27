@@ -19,6 +19,8 @@ Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y
 
 Para probar el juego, abre Godot, pulsa "Importar", elige el archivo `project.godot` de la carpeta y dale a F5.
 
+**Modo desarrollador:** con el juego abierto, pulsa F1 para probar tropas, cartas, oleadas y enemigos sin jugar la partida entera. Solo sale al jugar desde Godot.
+
 La primera vez que compartas algo se abrirá el navegador para entrar en GitHub.
 
 ## El día a día

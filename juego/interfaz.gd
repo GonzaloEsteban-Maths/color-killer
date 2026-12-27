@@ -77,6 +77,8 @@ var mirado: Variant:
 var bajo_raton: Unidad
 var escuadrones: Array[Escuadron] = []
 var bendiciones
+## Trozo del mapa que tapa el panel del modo desarrollador.
+var tapado := Rect2()
 ## 0: poblado, 1: unidades, 2: bendiciones.
 var pestana := 0
 var noche := false
@@ -621,7 +623,7 @@ func _fotograma(fila: int) -> int:
 # ---- Estado ----
 
 func en_mapa(p: Vector2) -> bool:
-	return p.y >= MAPA_ARRIBA and p.y < MAPA_ABAJO
+	return p.y >= MAPA_ARRIBA and p.y < MAPA_ABAJO and not tapado.has_point(p)
 
 func dejar_de_mirar() -> void:
 	mirado = null
