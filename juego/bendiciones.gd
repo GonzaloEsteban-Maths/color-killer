@@ -82,20 +82,15 @@ func ofrecer(ronda: int) -> void:
 		b.pressed.connect(elegir.bind(id))
 		b.draw.connect(_insignia.bind(b,i,color))
 		_rotulo(b,Rect2(24,19,256,26),TIPOS[i],15,color)
-		if i == 2:
-			# Los heroes ensenan la cara, asi que el texto baja un poco.
-			b.draw.connect(_cara.bind(b,id,color))
-			_rotulo(b,Rect2(8,120,256,28),CARTAS[id][0],18,ui.CREMA)
-			_rotulo(b,Rect2(16,148,240,90),CARTAS[id][1],15,ui.CREMA)
-		else:
-			_rotulo(b,Rect2(12,46,248,77),CARTAS[id][0],21,ui.CREMA)
-			_rotulo(b,Rect2(20,120,232,114),CARTAS[id][1],16,ui.CREMA)
+		b.draw.connect(_dibujo.bind(b,id,color))
+		_rotulo(b,Rect2(8,120,256,28),CARTAS[id][0],18,ui.CREMA)
+		_rotulo(b,Rect2(16,148,240,90),CARTAS[id][1],15,ui.CREMA)
 		_rotulo(b,Rect2(12,236,248,42),["Toda la partida","Un uso en combate","Una vida · En reserva"][i],14,color)
 		_rotulo(b,Rect2(10,288,252,42),"ELEGIR",18,color)
 
-func _cara(b: Button, id: String, color: Color) -> void:
+func _dibujo(b: Button, id: String, color: Color) -> void:
 	var marco := Rect2(102,50,68,68)
-	ui.pintar_retrato(b,ui.fila_heroe(id),marco.grow(-2))
+	ui.pintar_carta(b,id,marco.grow(-2))
 	b.draw_rect(marco,color,false,2)
 
 func _insignia(b: Button, tipo: int, color: Color) -> void:
@@ -148,8 +143,8 @@ func refrescar() -> void:
 			estado = "Cancelar"
 		var b: Button = ui._boton(_fila(i),CARTAS[id][0]+"\n"+estado)
 		b.set_meta("carta",id)
-		if heroe:
-			b.icon = ui.icono_heroe(id)
+		b.icon = ui.icono_carta(id)
+		b.add_theme_color_override("icon_disabled_color",Color(1,1,1,0.35 if usado else 1.0))
 		b.add_theme_font_size_override("font_size",12)
 		b.add_theme_constant_override("line_spacing",-3)
 		b.add_theme_color_override("font_disabled_color",Color(COLORES[2 if heroe else 1 if poder else 0]))

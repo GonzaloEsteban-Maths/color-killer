@@ -44,7 +44,8 @@ const FILA_ENEMIGO := {"velocirraptor": 11, "triceratops": 12}
 ## Los heroes, en el orden de sus retratos y sus iconos.
 const HEROES := ["ruk", "gorak", "zara", "uma", "bruk"]
 const FILA_HEROE := 13
-const ICONO_HEROE := 14
+## Primer icono de cada grupo de cartas de bendiciones.gd: tribu, poderes y heroes.
+const ICONOS_CARTA := [19, 24, 14]
 const FILA_MATRIARCA := 18
 const FILA_LOBO := 19
 
@@ -110,6 +111,8 @@ var _vida := Vector2.ONE
 var _miembros: Array[Vector2] = []
 var _icono_miembro := 0
 var _estrellas := 0
+## Si se ensena una carta, su dibujo ocupa el sitio del retrato.
+var _carta := ""
 
 
 func _ready() -> void:
@@ -272,10 +275,24 @@ func pintar_retrato(donde: CanvasItem, fila: int, rect: Rect2) -> void:
 func fila_heroe(id: String) -> int:
 	return FILA_HEROE + HEROES.find(id)
 
-func icono_heroe(id: String) -> AtlasTexture:
+func numero_icono(id: String) -> int:
+	for grupo in ICONOS_CARTA.size():
+		if id in bendiciones.GRUPOS[grupo]:
+			return ICONOS_CARTA[grupo] + bendiciones.GRUPOS[grupo].find(id)
+	return 0
+
+## La cara de un heroe o, en las demas cartas, su icono en grande.
+func pintar_carta(donde: CanvasItem, id: String, rect: Rect2) -> void:
+	if id in HEROES:
+		pintar_retrato(donde, fila_heroe(id), rect)
+		return
+	donde.draw_rect(rect, Color("17131a"))
+	_pintar_icono(donde, numero_icono(id), rect.grow(-rect.size.x / 8))
+
+func icono_carta(id: String) -> AtlasTexture:
 	var icono := AtlasTexture.new()
 	icono.atlas = ICONOS
-	icono.region = Rect2((ICONO_HEROE + HEROES.find(id)) * 32, 0, 32, 32)
+	icono.region = Rect2(numero_icono(id) * 32, 0, 32, 32)
 	return icono
 
 ## Un numerito con borde, abajo a la derecha de la casilla.
@@ -322,7 +339,7 @@ func _dibujar_heroe(b: Button, id: String) -> void:
 		return
 	var u := _unidad_heroe(id)
 	b.draw_rect(Rect2(1, 1, PASO - 4, PASO - 4), ORO if u and is_same(u, mirado) or bendiciones.apuntando == id else Color("c98a2e"), false, 2)
-	_pintar_icono(b, ICONO_HEROE + HEROES.find(id), Rect2(5, 2, 32, 32), Color(1, 1, 1, 1.0 if u else 0.5))
+	_pintar_icono(b, numero_icono(id), Rect2(5, 2, 32, 32), Color(1, 1, 1, 1.0 if u else 0.5))
 	if u:
 		_dibujar_estrellas(b, Vector2(6, 6), u.get_meta("heroe").rango(), 2.5)
 		_barra(b, Rect2(5, 35, 32, 3), u.vida / u.datos.vida)
@@ -401,6 +418,7 @@ func _que_ensenar() -> Variant:
 func _informar(que: Variant) -> void:
 	_miembros.clear()
 	_estrellas = 0
+	_carta = ""
 	_vida = Vector2.ZERO
 	rango.text = ""
 	if que is int:
@@ -434,7 +452,7 @@ func _informar_carta(id: String) -> void:
 	var clase := 0
 	while id not in bendiciones.GRUPOS[clase]:
 		clase += 1
-	_fila_retrato = fila_heroe(id) if id in HEROES else FILA_HOGUERA
+	_carta = id
 	titulo.text = bendiciones.CARTAS[id][0]
 	rango.text = ["Toda la partida", "Un solo uso", "Héroe"][clase]
 	detalle.text = bendiciones.CARTAS[id][1]
@@ -534,7 +552,10 @@ func _vidas_de(e: Escuadron) -> Array[Vector2]:
 	return vidas
 
 func _dibujar_informacion() -> void:
-	pintar_retrato(lienzo, _fila_retrato, Rect2(4, 588, 128, 128))
+	if _carta.is_empty():
+		pintar_retrato(lienzo, _fila_retrato, Rect2(4, 588, 128, 128))
+	else:
+		pintar_carta(lienzo, _carta, Rect2(4, 588, 128, 128))
 	_dibujar_estrellas(lienzo, Vector2(14, 598), _estrellas, 5)
 	if _vida.y > 0:
 		_barra(lienzo, Rect2(149, 614, 300, 9), _vida.x / _vida.y)

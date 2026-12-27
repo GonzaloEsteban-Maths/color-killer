@@ -1,6 +1,6 @@
 // Dibuja los iconos y los retratos de la interfaz. Uso: node disenos/interfaz/generar_interfaz.js
 // iconos.png: una fila de dibujos de 32x32. En orden: 5 tropas, 5 campamentos, nivel, armas, resistencia, instinto
-// y 5 heroes (Ruk, Gorak, Zara, Uma y Bruk).
+// 5 heroes (Ruk, Gorak, Zara, Uma y Bruk), 5 bendiciones de tribu y 5 poderes, en el orden de juego/bendiciones.gd.
 // retratos.png: 64x64 por fotograma. 8 columnas: 4 respirando, 1 parpadeo y 3 hablando.
 // Filas: 5 tropas, 5 campamentos, hoguera, velocirraptor, triceratops, 5 heroes, Matriarca y lobo.
 import fs from 'node:fs';
@@ -126,6 +126,63 @@ const tricornio = L => {
   L.bola(0, 0, 12.5, 12, GOLA); L.bola(0, 5, 7, 7.5, TRICE); L.poli([[-3, 10], [3, 10], [0, 14]], MARFIL);
   for (const s of [-1, 1]) { L.tubo(s * 4, 1, 2, s * 8, -11, .6, MARFIL); L.raya(s * 4, 5, s * 4, 5, OJO, .9); }
   L.poli([[-1.8, 8], [1.8, 8], [0, 2]], MARFIL);
+};
+
+// ---- Bendiciones de tribu ----
+const sangre = L => {
+  for (const s of [-1, 1]) { L.tubo(s * 5, 11, 2.2, s * 12, 6, 1.9, MARFIL); L.tubo(s * 12, 6, 1.9, s * 12, -4, .7, MARFIL); }
+  L.poli([[0, -14], [4, -6], [7.5, 1], [7.5, 6], [4, 10.5], [-4, 10.5], [-7.5, 6], [-7.5, 1], [-4, -6]], ROJO); L.raya(-3.5, 1, -3.5, 5, ROJO[3], 1); L.raya(-2, -3, -2, -2, BLANCO, .7);
+};
+const furia = L => {
+  for (const [x, y, u, v] of [[-12, -8, -9, -5], [0, -14, 0, -11], [12, -8, 9, -5]]) L.raya(x, y, u, v, ORO[3], 1);
+  L.poli([[-5, 5], [6, 5], [7, 14], [-6, 14]], PIEL); L.tubo(-6, 11, 1.6, 7, 11, 1.6, ROJO);
+  L.poli([[-9, -4], [9, -4], [9, 4], [6, 8], [-6, 8], [-9, 4]], PIEL); for (const x of [-7, -2.4, 2.4, 7]) L.bola(x, -4, 2.8, 4, PIEL);
+  L.tubo(-8, 3, 2.4, 2, 2, 2.4, PIEL);
+};
+const sabiduria = L => {
+  L.poli([[-10, -11], [-3, -13], [9, -11], [12, 2], [9, 12], [-7, 13], [-12, 5]], PIEDRA);
+  // Mano pintada, como en las cuevas
+  const o = [ROJO[1], ROJO[1], ROJO[2], ROJO[2]], b = { borde: false };
+  L.bola(0, 5, 4.6, 4.6, o, b); for (const [x, y] of [[-4.5, -4], [-1.6, -7], [1.6, -7], [4.6, -4.5]]) L.tubo(x * .7, 3, 1.3, x, y, 1.1, o, b); L.tubo(-3, 6, 1.3, -8, 2, 1.1, o, b);
+  for (const [x, y] of [[-7, -8], [8, -7], [8, 7]]) L.raya(x, y, x, y, ORO[2], 1);
+};
+const caza = L => {
+  L.tubo(4, 4, 2, 10, 10, 1.8, MARFIL); L.bola(12, 9, 2.5, 2.5, MARFIL); L.bola(9, 12, 2.5, 2.5, MARFIL);
+  L.bola(-2, -2, 9.5, 8.5, CASTANO); L.bola(-4, -4, 5, 4, GOLA, { borde: false }); L.raya(-6, -6, -4, -7, ORO[3], .8);
+  L.bola(-9, 9, 4.4, 4.4, ORO); L.raya(-9, 7.5, -9, 10.5, ORO[0], .7);
+};
+const espiritu = L => {
+  L.poli([[-10, 5], [-12, -3], [-8, -7], [-8, -13], [-3, -9], [1, -15], [4, -9], [9, -12], [9, -6], [12, -2], [10, 5]], MAGIA);
+  L.bola(0, 0, 8, 7.5, MARFIL); L.poli([[-5, 5], [5, 5], [4, 12], [-4, 12]], MARFIL); L.raya(-4, 6, 4, 6, MARFIL[2], 1);
+  for (const s of [-1, 1]) { L.bola(s * 3.4, 1, 2.4, 2.4, OSCURO, { borde: false }); L.raya(s * 3.4, 1, s * 3.4, 1, MAGIA[2], .8); L.raya(s * 1.4, 9, s * 1.4, 11, BORDE, .5); }
+  L.raya(0, 4, 0, 5, BORDE, .7);
+};
+// ---- Poderes ----
+const nube = (L, col) => { L.bola(-7, -5, 5.5, 4.8, col); L.bola(7, -5, 6, 4.8, col); L.bola(0, -8, 7, 6, col); L.poli([[-9, -5], [10, -5], [9, -1], [-8, -1]], col, { borde: false }); };
+const meteoritos = L => {
+  const r = { borde: false };
+  L.poli([[14, -14], [6, 7], [-7, -6]], [BRASA[1], BRASA[1], BRASA[1], BRASA[1]]); L.poli([[11, -11], [3, 6], [-6, -3]], [BRASA[2], BRASA[2], BRASA[2], BRASA[2]], r); L.poli([[6, -6], [1, 4], [-4, -1]], [BRASA[3], BRASA[3], BRASA[3], BRASA[3]], r);
+  L.bola(-4, 5, 7.5, 7.5, PIEDRA); L.bola(-6, 3, 1.8, 1.6, OSCURO, r); L.bola(-2, 8, 1.5, 1.3, OSCURO, r);
+  L.bola(9, 10, 2.6, 2.6, PIEDRA); L.raya(12, 5, 11, 7, BRASA[2], .8);
+};
+const rayo = L => { nube(L, TRICE); L.poli([[2, -3], [-7, 6], [-1, 6], [-4, 15], [8, 3], [2, 3], [6, -3]], [BRASA[2], ORO[3], BRASA[3], BRASA[3]]); };
+const lluvia = L => {
+  nube(L, LOBO); for (const [x, y] of [[-11, 5], [11, 5], [-9, 12], [9, 12]]) L.poli([[x, y - 4], [x + 2.4, y + 1], [x, y + 3], [x - 2.4, y + 1]], VERDE);
+  L.poli([[-2, 1], [2, 1], [2, 5], [6, 5], [6, 9], [2, 9], [2, 13], [-2, 13], [-2, 9], [-6, 9], [-6, 5], [-2, 5]], [VERDE[2], VERDE[3], VERDE[3], BLANCO]);
+};
+const invierno = L => {
+  for (let pasada = 0; pasada < 2; pasada++) for (let k = 0; k < 6; k++) L.con(0, 0, 1, k * Math.PI / 3, () => {
+    const c = [AZUL[2], AZUL[3], MAGIA[3], BLANCO], o = { borde: !pasada };
+    L.tubo(0, 0, 1.3, 0, -13, 1.1, c, o); for (const s of [-1, 1]) L.tubo(0, -7, .9, s * 4, -11, .8, c, o);
+  });
+  L.bola(0, 0, 3, 3, AZUL);
+};
+const espectro = L => {
+  const V = pal('504d70 7d5fa0 a983cf e2cbff');
+  for (const [x, y, l] of [[-15, -7, 5], [-15, -1, 3], [-15, 5, 4]]) L.raya(x, y, x + l, y, V[2], .8);
+  for (const x of [-6, 0, 5]) L.tubo(x, 4, 2.4, x - 1.5, 12, 2, V); L.bola(-2, -1, 9, 7.5, V); L.bola(7, -4, 5.5, 6.5, V);
+  L.tubo(11, -1, 2.2, 13, 9, 1.3, V); L.tubo(8, 2, 1.5, 12, 6, 1.2, MARFIL); L.tubo(12, 6, 1.2, 15, 3, .6, MARFIL);
+  L.bola(3, -3, 2.6, 4, V); L.raya(9, -5, 9, -5, BLANCO, 1);
 };
 
 // ---- Retratos: de frente, en 64x64. f = { r: respira, ojos: abiertos, boca: 0 a 2, t: fotograma } ----
@@ -291,7 +348,8 @@ function png(archivo, L) {
   const cab = Buffer.alloc(13); cab.writeUInt32BE(L.w); cab.writeUInt32BE(L.h, 4); cab[8] = 8; cab[9] = 6;
   fs.writeFileSync(new URL(archivo, import.meta.url), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', zlib.deflateSync(d, { level: 9 })), trozo('IEND', Buffer.alloc(0))]));
 }
-const DIBUJOS = [...SIMBOLOS, ...[0, 1, 2, 3, 4].map(i => L => tienda(L, i)), nivel, armas, resistencia, instinto, lobo, martillo, fuego, curacion, tricornio].map(fn => L => fn(L));
+const DIBUJOS = [...SIMBOLOS, ...[0, 1, 2, 3, 4].map(i => L => tienda(L, i)), nivel, armas, resistencia, instinto, lobo, martillo, fuego, curacion, tricornio,
+  sangre, furia, sabiduria, caza, espiritu, meteoritos, rayo, lluvia, invierno, espectro].map(fn => L => fn(L));
 const iconos = new Lienzo(32 * DIBUJOS.length, 32);
 DIBUJOS.forEach((fn, i) => { const L = new Lienzo(32); L.con(16, 16, 1, 0, () => fn(L)); iconos.pega(L, i * 32, 0); });
 png('iconos.png', iconos);

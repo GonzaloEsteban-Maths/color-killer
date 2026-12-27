@@ -37,7 +37,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 ### Poblado y escuadrones
 
 - El panel está abajo, al estilo de *StarCraft*: un retrato animado, la información de lo seleccionado y una cuadrícula de casillas iguales con iconos.
-- Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, héroe y campamento, su icono. No son los dibujos del mapa. Están en `disenos/interfaz/`.
+- Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. No son los dibujos del mapa. Están en `disenos/interfaz/`.
 - Entre oleadas, los escuadrones se despliegan y se mueven arrastrándolos con el ratón, desde su casilla o por el mapa. También se puede hacer con dos clics.
 - Durante la oleada se puede pulsar cualquier tropa, edificio o enemigo para ver su información.
 
@@ -193,7 +193,6 @@ Se deja para después: varios niveles.
 ### Puede esperar
 
 - [ ] Nombre del juego.
-- [ ] Icono propio para las bendiciones de tribu y los poderes. Los héroes ya lo tienen.
 - [ ] Ventajas e inconvenientes de la noche.
 - [ ] Cuántos niveles hay y en qué se diferencian.
 - [ ] Si algo se conserva de una partida a otra.
