@@ -28,7 +28,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 ### Mapa y poblado
 
 - Campo abierto, sin camino fijo: lo que se construye influye en el recorrido de los animales.
-- El mapa es más grande que la pantalla: el jugador mueve la cámara y acerca o aleja la vista.
+- El mapa se ve entero en la pantalla, porque puede haber ataques de 50 o 60 dinosaurios a la vez. El jugador puede acercar la cámara para ver los detalles.
 - El poblado crece colocando edificios en el mapa.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 

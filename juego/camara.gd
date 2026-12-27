@@ -2,10 +2,10 @@ extends Camera2D
 ## Camara para recorrer el mapa: flechas o WASD, arrastrar con el raton y rueda para el zoom.
 
 const MAPA := Vector2(960, 540)
-const VELOCIDAD := 260.0
-## Con 0.5 se ve el mapa entero.
-const ZOOM_MIN := 0.5
-const ZOOM_MAX := 2.0
+const VELOCIDAD := 520.0
+## Con 1 se ve el mapa entero, que es como empieza la partida.
+const ZOOM_MIN := 1.0
+const ZOOM_MAX := 4.0
 
 
 func _process(delta: float) -> void:
