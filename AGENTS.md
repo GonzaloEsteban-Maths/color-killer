@@ -34,7 +34,7 @@ Para añadir algo: crea **un archivo nuevo** copiando la forma de uno que ya exi
 Cada persona tiene un archivo propio en `src/modos/pruebas/` (`nono.js`, `juanjose.js`, `gonzalo.js`) que sale en el menú. Pregunta de quién es el ordenador y toca **solo el suyo**. Dentro hay libertad total: forma del protagonista, colores, controles, reglas y dibujo.
 
 - Es una clase con `static titulo`, `constructor(juego)`, `actualizar(dt, entrada)` y `pintar(ctx)`. Mantén el botón de volver al menú.
-- `entrada`: `mover {x, y}` (-1 a 1), `arrastre {x, y}`, `cambiarColor`, `toques [{x, y}]`.
+- `entrada`: `mover {x, y}` (-1 a 1), `arrastre {x, y}`, `lado` (-1, 0, 1: mitad de pantalla pulsada o flechas), `cambiarColor`, `toques [{x, y}]`.
 - Puedes importar del núcleo, pero no cambiarlo: si necesitas otra versión de algo, escríbela en tu laboratorio.
 - Para tener otro laboratorio, copia el archivo con otro nombre, cambia `titulo` y añade su línea a `index.js`.
 - Para probarlo: `http://localhost:8080/?modo=nono`.
@@ -42,7 +42,7 @@ Cada persona tiene un archivo propio en `src/modos/pruebas/` (`nono.js`, `juanjo
 ## Contenido: forma y opciones
 
 - **Patrón**: `{ nombre, pulsos, alPulso(n, api) }`. `n` va de 0 a `pulsos - 1`; un pulso es media negra. `api`: `ancho`, `alto`, `jugador`, `disparar({ x, y, angulo, velocidad, color, r })`, `anillo({ x, y, cantidad, giro, velocidad, color })`. No guardes estado en el patrón: calcúlalo todo a partir de `n`.
-- **Canción**: `{ nombre, bpm, alPulso(n, sonido) }`. `n` no se reinicia. `sonido`: `bombo()`, `platillo()`, `nota(frecuencia, duracion, tipo, volumen)`.
+- **Canción**: `{ nombre, bpm, alPulso(n, sonido) }`. `n` no se reinicia. `sonido`: `bombo()`, `platillo()`, `caja()`, `wobble(frecuencia, duracion, vibraciones, volumen)`, `nota(frecuencia, duracion, tipo, volumen)`.
 - **Enemigo**: `{ nombre, desdeSegundo, peso, vida, velocidad, radio, xp, mover?(e, dt, api) }`. Sin `mover`, persigue al jugador. `peso` es la frecuencia con la que sale. Lo propio de cada enemigo se guarda en `e`, no en el tipo. `api`: `jugador`, `dispararEnemigo({ x, y, angulo, velocidad, color })`.
 - **Arma**: `{ nombre, descripcion, espera, disparar(api, nivel) }`. `espera`: segundos entre disparos. `api`: `jugador`, `objetivo()` (puede ser `null`), `disparar({ angulo, velocidad, dano, r, vida })`.
 - **Mejora**: `{ nombre, descripcion, aplicar(jugador) }`. Campos: `vida`, `vidaMax`, `velocidad`, `cadencia`, `dano`, `iman`.

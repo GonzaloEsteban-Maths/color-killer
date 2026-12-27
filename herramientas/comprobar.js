@@ -36,6 +36,7 @@ function jugar(Escena, opciones, segundos) {
     partida.actualizar(PASO, {
       mover: { x: Math.cos(angulo), y: Math.sin(angulo) },
       arrastre: { x: Math.cos(angulo) * 2, y: Math.sin(angulo) * 2 },
+      lado: Math.sign(Math.round(Math.sin(angulo))),
       cambiarColor: i % 50 === 0,
       toques: i % 30 === 0 ? [{ x: 180, y: 290 + ((i / 30) % 3) * 100 }] : [],
     });
