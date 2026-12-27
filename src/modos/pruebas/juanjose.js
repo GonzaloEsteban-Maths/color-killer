@@ -1,72 +1,92 @@
-// LABORATORIO DE JUANJOSE: aqui se puede cambiar TODO sin romper nada a los demas.
+// LABORATORIO DE JUANJOSE: el modo survivor con triangulos, obstaculos fijos que hacen dano de cerca.
+// Todo lo que no se cambia aqui funciona igual que en survivor.
 import { ANCHO, ALTO } from '../../config.js';
-import { boton, circulo, dentro, texto } from '../../nucleo/pintar.js';
-import { nota } from '../../nucleo/sonido.js';
-import { azar, chocan, elegir, limitar, VUELTA } from '../../nucleo/utiles.js';
+import { boton, circulo, dentro } from '../../nucleo/pintar.js';
+import { azar, chocan, conservar, distancia, VUELTA } from '../../nucleo/utiles.js';
+import { Survivor } from '../survivor/modo.js';
 
 // --- Diseno: empieza jugando con estos valores ---
-const FONDO = '#0b0b14';
-const COLORES = ['#22d3ee', '#f43f9e', '#facc15'];
-const VELOCIDAD_JUGADOR = 220;
-const TAMANO_JUGADOR = 10;
-const CUANTAS_BALAS = 12;
-const VELOCIDAD_BALAS = 110;
+const COLOR_TRIANGULO = '#ff5a36'; // distinto de los colores del juego: aqui el color no importa
+const TAMANO_TRIANGULO = 18;
+const ZONA_PELIGRO = 55; // a que distancia hacen dano
+const TRIANGULOS_AL_EMPEZAR = 3;
+const MAX_TRIANGULOS = 8;
+const ENTRE_TRIANGULOS = 4; // segundos hasta que aparece otro
+const SEPARACION = 150; // para que no salgan pegados
+const DISTANCIA_OLVIDO = 800; // los que quedan muy lejos desaparecen
 
-const SALIR = { x: 12, y: 12, ancho: 74, alto: 38, titulo: 'Menú' };
+const SALIR = { x: 12, y: ALTO - 50, ancho: 74, alto: 38, titulo: 'Menú' };
 
-export default class Laboratorio {
+export default class Laboratorio extends Survivor {
   static titulo = 'JUANJOSE'; // nombre en el menu
 
-  constructor(juego) {
-    this.juego = juego;
-    this.puntos = 0;
-    this.jugador = { x: ANCHO / 2, y: ALTO * 0.75, r: TAMANO_JUGADOR, color: 0 };
-    this.balas = Array.from({ length: CUANTAS_BALAS }, () => this.nuevaBala());
+  constructor(juego, opciones) {
+    // Al perder, "otra vez" vuelve a este laboratorio y el record es aparte del de survivor.
+    super({
+      ir: (nombre, datos) => juego.ir(nombre, nombre === 'resultado' ? { ...datos, modo: 'juanjose' } : datos),
+    }, opciones);
+    // No son enemigos: van en su propia lista, asi que ni se les apunta ni se les puede destruir.
+    this.triangulos = [];
+    this.hastaTriangulo = ENTRE_TRIANGULOS;
+    this.direccion = null; // hacia donde va el jugador
+    for (let i = 0; i < TRIANGULOS_AL_EMPEZAR; i++) {
+      this.ponerTriangulo((i / TRIANGULOS_AL_EMPEZAR) * VUELTA + 0.5, 170);
+    }
   }
 
-  nuevaBala() {
-    const angulo = azar(0.4, VUELTA / 2 - 0.4); // siempre hacia abajo
-    return {
-      x: azar(20, ANCHO - 20), y: azar(-300, -10), r: 7, color: elegir([0, 1, 2]),
-      vx: Math.cos(angulo) * VELOCIDAD_BALAS, vy: Math.sin(angulo) * VELOCIDAD_BALAS,
-    };
+  ponerTriangulo(angulo, lejos) {
+    const x = this.jugador.x + Math.cos(angulo) * lejos;
+    const y = this.jugador.y + Math.sin(angulo) * lejos;
+    if (this.triangulos.some((t) => distancia(t, { x, y }) < SEPARACION)) return;
+    this.triangulos.push({ x, y, r: ZONA_PELIGRO });
   }
 
-  // Se ejecuta 60 veces por segundo: mover cosas y comprobar choques.
   actualizar(dt, entrada) {
     if (entrada.toques.some((toque) => dentro(SALIR, toque))) return this.juego.ir('menu');
-    const j = this.jugador;
-    if (entrada.cambiarColor) j.color = (j.color + 1) % COLORES.length;
-    j.x = limitar(j.x + entrada.mover.x * VELOCIDAD_JUGADOR * dt, j.r, ANCHO - j.r);
-    j.y = limitar(j.y + entrada.mover.y * VELOCIDAD_JUGADOR * dt, j.r, ALTO - j.r);
-
-    this.balas = this.balas.map((b) => {
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      if (b.x < b.r || b.x > ANCHO - b.r) b.vx = Math.abs(b.vx) * (b.x < b.r ? 1 : -1);
-      if (chocan(b, j)) {
-        const mismoColor = b.color === j.color;
-        this.puntos = mismoColor ? this.puntos + 1 : 0;
-        nota(mismoColor ? 880 : 110, 0.15, 'triangle', 0.2);
-        return this.nuevaBala();
-      }
-      return b.y > ALTO + 20 ? this.nuevaBala() : b;
-    });
+    const { x, y } = entrada.mover;
+    this.direccion = x || y ? Math.atan2(y, x) : null;
+    super.actualizar(dt, entrada);
   }
 
-  // Dibujar: lo ultimo que se pinta queda encima.
+  aparecerEnemigos(dt) {
+    super.aparecerEnemigos(dt);
+    conservar(this.triangulos, (t) => distancia(t, this.jugador) < DISTANCIA_OLVIDO);
+    this.hastaTriangulo -= dt;
+    if (this.hastaTriangulo > 0) return;
+    this.hastaTriangulo = ENTRE_TRIANGULOS;
+    if (this.triangulos.length >= MAX_TRIANGULOS) return;
+    // Fuera de la pantalla y, si el jugador se mueve, por delante de el.
+    this.ponerTriangulo(this.direccion === null ? azar(0, VUELTA) : this.direccion + azar(-0.8, 0.8), 430);
+  }
+
+  resolverChoques() {
+    super.resolverChoques();
+    if (this.triangulos.some((t) => chocan(t, this.jugador))) this.recibirGolpe();
+  }
+
   pintar(ctx) {
-    ctx.fillStyle = FONDO;
-    ctx.fillRect(0, 0, ANCHO, ALTO);
-    for (const b of this.balas) circulo(ctx, b.x, b.y, b.r, COLORES[b.color]);
-    this.pintarJugador(ctx);
-    texto(ctx, String(this.puntos), ANCHO - 20, 32, { tamano: 28, alinear: 'right', negrita: true });
+    super.pintar(ctx);
     boton(ctx, SALIR);
   }
 
-  pintarJugador(ctx) {
-    const j = this.jugador;
-    circulo(ctx, j.x, j.y, j.r + 5, COLORES[j.color]);
-    circulo(ctx, j.x, j.y, j.r, '#ffffff');
+  // Los triangulos se pintan con el suelo, por debajo de todo lo demas.
+  pintarSuelo(ctx) {
+    super.pintarSuelo(ctx);
+    ctx.save();
+    ctx.translate(ANCHO / 2 - this.jugador.x, ALTO / 2 - this.jugador.y);
+    for (const t of this.triangulos) this.pintarTriangulo(ctx, t);
+    ctx.restore();
+  }
+
+  pintarTriangulo(ctx, { x, y, r }) {
+    circulo(ctx, x, y, r, COLOR_TRIANGULO, 0.15); // la zona de peligro
+    const t = TAMANO_TRIANGULO;
+    ctx.fillStyle = COLOR_TRIANGULO;
+    ctx.beginPath();
+    ctx.moveTo(x, y - t);
+    ctx.lineTo(x + t * 0.87, y + t / 2);
+    ctx.lineTo(x - t * 0.87, y + t / 2);
+    ctx.closePath();
+    ctx.fill();
   }
 }
