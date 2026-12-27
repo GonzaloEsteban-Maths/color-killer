@@ -61,8 +61,6 @@ var rondas := 10
 ## La partida ha acabado: el boton de iniciar sirve para jugar otra vez.
 var fin := false
 var activa := false
-## Campamento que se esta construyendo.
-var seleccion := -1
 ## Escuadron que se esta desplegando.
 var escuadron: Escuadron
 ## Campamento cuyas mejoras se ven.
@@ -457,7 +455,7 @@ func _informar_campamento(i: int) -> void:
 	titulo.text = "Campamento · " + NOMBRES[i]
 	rango.text = "%d monedas" % COSTES[i]
 	var d: Dictionary = Unidad.TIPOS[TIPOS[i]]
-	var ayuda := "Construcción cerrada" if activa else "Te faltan %d monedas" % (COSTES[i] - dinero) if dinero < COSTES[i] else "Púlsalo y elige su sitio en el claro"
+	var ayuda := "Construcción cerrada" if activa else "Te faltan %d monedas" % (COSTES[i] - dinero) if dinero < COSTES[i] else "Un clic compra y construye el campamento"
 	detalle.text = "Escuadrón de %d   ·   %d de vida cada uno\n%s\n%s" % [CANTIDADES[i], d.vida, _numeros(d), PAPELES[i]]
 	detalle.text += "\n" + ayuda
 
@@ -649,7 +647,7 @@ func actualizar(mensaje: String) -> void:
 	pagina_unidades.visible = pestana == 1
 	for i in tarjetas.size():
 		tarjetas[i].disabled = i not in construidos and (cerrado or dinero < COSTES[i])
-		_marcar(tarjetas[i], seleccion == i or edificio and edificio.indice == i)
+		_marcar(tarjetas[i], edificio and edificio.indice == i)
 	boton_nivel.visible = edificio != null
 	for b in botones_mejora:
 		b.visible = edificio != null

@@ -101,7 +101,6 @@ func _perder() -> void:
 
 func _cancelar() -> void:
 	cartas.apuntando = ""
-	ui.seleccion = -1
 	ui.escuadron = null
 	ui.edificio = null
 	ui.mirado = null
@@ -116,7 +115,7 @@ func _abrir_pestana(cual: int) -> void:
 		return
 	ui.actualizar("Elige un escuadrón" if cual == 1 else "Construye o mejora un edificio")
 
-## Una casilla de campamento: si ya esta en pie, lo selecciona; si no, se prepara para construirlo.
+## Una casilla de campamento: si ya esta en pie, lo selecciona; si no, lo compra en su sitio.
 func _elegir(i: int) -> void:
 	for e: Edificio in edificios.get_children():
 		if e.indice == i and e.vida > 0:
@@ -124,12 +123,7 @@ func _elegir(i: int) -> void:
 			return
 	if ui.activa or ui.fin:
 		return
-	var quitar: bool = i == ui.seleccion
-	_cancelar()
-	if not quitar:
-		ui.seleccion = i
-		ui.mirado = i
-		ui.actualizar("Pulsa el punto dorado · Esc cancela")
+	_construir(i)
 
 func _elegir_edificio(e: Edificio) -> void:
 	if not ui.activa and not ui.fin:
@@ -189,7 +183,6 @@ func _input(evento: InputEvent) -> void:
 		if ui.en_mapa(evento.position) and evento.position.distance_to(_inicio_arrastre) > 8:
 			_arrastrando = true
 			cartas.apuntando = ""
-			ui.seleccion = -1
 			ui.edificio = null
 			ui.escuadron = _cogido
 			ui.mirado = _cogido
@@ -248,9 +241,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 	elif evento is InputEventMouseButton and evento.pressed:
 		if evento.button_index == MOUSE_BUTTON_LEFT:
 			var p := _en_mapa(evento)
-			if ui.seleccion >= 0:
-				_construir(p)
-			elif ui.escuadron and not _tropa_en(p):
+			if ui.escuadron and not _tropa_en(p):
 				_desplegar(p)
 			else:
 				_pinchar(p, evento.position)
@@ -305,12 +296,8 @@ func _en_claro(p: Vector2, radio: float) -> bool:
 				return true
 	return false
 
-func _construir(p: Vector2) -> void:
-	var i: int = ui.seleccion
+func _construir(i: int) -> void:
 	if ui.dinero < ui.COSTES[i] or i in ui.construidos:
-		return
-	if not _huella(SITIOS[i]).has_point(p):
-		ui.actualizar("Pulsa el punto dorado del campamento")
 		return
 	var nuevo := Edificio.levantar("campamento", SITIOS[i], i)
 	edificios.add_child(nuevo)
@@ -366,7 +353,7 @@ func _dibujar_zona() -> void:
 		if i in ui.construidos:
 			continue
 		var centro: Vector2 = SITIOS[i]
-		var elegido: bool = ui.seleccion == i
+		var elegido: bool = ui.pestana == 0 and ui.tarjetas[i].is_hovered()
 		var color := Color("ffdb68") if elegido else Color("e4c594a0")
 		if elegido:
 			suelo.draw_circle(centro, 25, Color("ffbf363d"))

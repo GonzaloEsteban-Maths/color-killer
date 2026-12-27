@@ -43,7 +43,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 La interfaz tiene dos menús separados, **Poblado** y **Unidades**:
 
-- **Poblado:** construir cada campamento en su sitio marcado del claro de la hoguera y mejorarlo. Al pulsar un campamento del mapa se abren sus mejoras.
+- **Poblado:** un clic en el icono compra el campamento y lo construye en su sitio reservado. El escuadrón queda en reserva. Si ya está construido, pulsar el icono o el edificio abre sus mejoras sin volver a cobrar.
 - **Unidades:** ver los escuadrones, desplegarlos en el mapa abierto, moverlos y reponer los que han caído.
 
 Reglas:
