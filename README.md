@@ -1,11 +1,6 @@
-# Color Killer
+# Tower defense del Paleolítico
 
-Eres una bola blanca en un mundo de balas de colores. **Las balas de tu color no te hacen daño.**
-
-- **Ritmo**: esquiva patrones que siguen la música.
-- **Survivor**: sobrevive a las oleadas mientras disparas solo. Con el color del enemigo haces el doble de daño.
-
-Arrastra para moverte. Un toque corto, u otro dedo, cambia de color. En el PC: flechas y espacio.
+Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con Godot. En fase de diseño.
 
 ## Preparar tu ordenador (una sola vez)
 
@@ -39,6 +34,6 @@ Puedes pedírselo a tu IA con estas palabras o escribirlo tú en la terminal:
 
 Una idea cada vez, diciendo qué se ve y qué se siente:
 
-> Crea un enemigo nuevo para survivor que se llame Bomba. Es lento y, cuando está cerca, se para un segundo y dispara 8 balas en círculo. Que salga a partir del segundo 30. Dame el enlace para probarlo solo.
+> Quiero un enemigo nuevo que sea lento pero aguante muchos golpes. Enséñame cómo queda.
 
-Si algo no te gusta, cuéntale lo que ves ("va demasiado rápido", "no da tiempo a esquivar") en vez de cómo arreglarlo. Si sale una caja roja de error, cópiasela entera.
+Si algo no te gusta, cuéntale lo que ves ("va demasiado rápido", "no da tiempo a reaccionar") en vez de cómo arreglarlo. Si sale un error, cópiaselo entero.
