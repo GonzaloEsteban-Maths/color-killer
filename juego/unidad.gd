@@ -16,8 +16,8 @@ signal caida(tipo_caido: String)
 
 const TIPOS := {
 	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "jabalina"},
-	"lanzapiedras": {"aliado": true, "vida": 70, "dano": 35, "pausa": 3.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 8, "tinte": "adc3dc", "area": 1.0},
-	"hechicero": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "tinte": "cd96fe", "area": 1.5},
+	"lanzapiedras_1": {"aliado": true, "vida": 70, "dano": 35, "pausa": 3.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 8, "proyectil": "piedra", "area": 1.0},
+	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "area": 1.5},
 	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},
 	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
 	"velocirraptor": {"aliado": false, "vida": 70, "dano": 10, "pausa": 1.0, "velocidad": 2.5, "radio": 12.0, "escala": 0.75},
@@ -71,9 +71,6 @@ static func crear(nuevo_tipo: String, donde: Vector2) -> Unidad:
 func _ready() -> void:
 	sprite_frames = _cargar_dibujos()
 	scale = Vector2.ONE * datos.get("escala", 1.0)
-	if datos.has("tinte"):
-		self_modulate = Color(datos.tinte)
-		queue_redraw()
 	add_to_group("aliados" if datos.aliado else "enemigos")
 	rotation = 0.0 if datos.aliado else PI
 	_sombra = AnimatedSprite2D.new()
@@ -279,7 +276,7 @@ func aplicar_rango() -> void:
 
 
 func _cargar_dibujos() -> SpriteFrames:
-	var nombre_hoja := "guerrero_maza_1" if datos.has("tinte") else tipo
+	var nombre_hoja := tipo
 	if datos.aliado:
 		nombre_hoja = nombre_hoja.trim_suffix("_1") + "_" + str(rango + 1)
 	if _dibujos_listos.has(nombre_hoja):
@@ -300,7 +297,3 @@ func _cargar_dibujos() -> SpriteFrames:
 		fila += 1
 	_dibujos_listos[nombre_hoja] = dibujos
 	return dibujos
-
-func _draw() -> void:
-	if datos.has("tinte"):
-		draw_arc(Vector2.ZERO,14,0,TAU,24,Color(datos.tinte),2)

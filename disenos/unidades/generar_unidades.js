@@ -11,6 +11,7 @@ const MAMUT = pal('3a2420 573629 774b35 966545'), PIEDRA = pal('4b4a4c 6b6966 8f
 const RAPTOR = pal('5c1f2e 8c2f38 b9473f d96f4e'), TRICE = pal('38344f 504d70 6e6c91 9291b0'), GOLA = pal('8a3d2a bb5a30 de8240 f2ad5c');
 const CLARA = pal('9c5a3c cc8558 eaae7c f9cfa0'), CASTANO = pal('3a2018 6b3d26 935a35 b97a48'), LOBO = pal('55565e 7b7d84 a3a5a8 c9cac8'), OSO = pal('2e2024 4a3434 664a42 836254');
 const CIERVO = pal('6e3f22 98592d bd7c42 dda868'), LEON = pal('8a5a24 b98234 dda94c f4d07c'), GAMUZA = pal('7f7350 a89a6c cbbd8c e6dcb2');
+const TEJON = pal('3b3f47 5a616b 7f8892 a9b1b8'), MORADO = pal('38305a 544a86 776cb0 a096d2'), MAGIA = pal('1f5a66 2f8f94 62c9b8 d2f7dc'), CANAS = pal('8d8a94 b3b1b8 d6d4d8 f4f2ee');
 const BORDE = rgb('1d1520'), OJO = rgb('ffe27a');
 
 class Lienzo {
@@ -125,6 +126,73 @@ const lancero = n => [64, (z, p, q) => {
   if (n === 3) z.con({ dx: -11 }, () => LADOS.forEach(s => asta(z, s)));
   if (n === 2) z.tubo(-13, -3, .8, -13, 3, .8, ROJO);
 }];
+// Lanzapiedras: ancho y con los brazos al aire, con una honda y una bolsa llena de piedras
+const PIEL_PIEDRAS = [TEJON, TEJON, MAMUT];
+const raya = (x, y) => Math.abs(Math.abs(y) - 3.4) < .9 ? 3 : Math.abs(y) > 5.6 ? -1 : 0;
+function honda(z, n, x, y, ang, cargada) {
+  const l = cargada ? 9 : 10, X = x + Math.cos(ang) * l, Y = y + Math.sin(ang) * l, a = Math.sin(ang), b = -Math.cos(ang);
+  for (const s of LADOS) z.tubo(x, y, .7, X + a * s * 1.6, Y + b * s * 1.6, .7, n === 3 ? ROJO : CUERO);
+  z.tubo(X - a * 1.6, Y - b * 1.6, 1.3, X + a * 1.6, Y + b * 1.6, 1.3, CUERO);
+  if (cargada) z.tubo(X, Y, 2.3 + n * .35, X + .5, Y, 2.3 + n * .35, PIEDRA);
+  if (cargada && n === 3) z.tubo(X - 1, Y, .8, X + 1.5, Y, .8, ROJO);
+}
+const cuerno = (z, s) => { z.tubo(1, s * 3.2, 1.7, 5, s * 5.6, 1.4, MARFIL); z.tubo(5, s * 5.6, 1.3, 10.5, s * 4, .7, MARFIL); };
+const lanzapiedras = n => [64, (z, p, q) => {
+  const capa = PIEL_PIEDRAS[n - 1], m = -p * 1.2, mano = [q.suelta ? 8 : 4, 8.6 + m * .5];
+  for (const s of LADOS) z.tubo(-1, s * 3.6, 2.2, 2.5 + p * s * 4.5, s * 3.6, 2.1, CLARA);
+  z.tubo(0, -8, 3, 5.5, -7 - m, 2.4, CLARA);
+  z.tubo(-.5, -7, 4.2, -.5, 7, 4.2, CLARA);                          // hombros
+  z.tubo(-3, -4.4, 4.2, -3, 4.4, 4.2, capa, n === 2 ? raya : pelaje); // piel
+  if (n === 3) for (const s of LADOS) z.tubo(-2.5, s * 7.5, 3, -1.5, s * 8.5, 2.6, MAMUT, pelaje);
+  z.tubo(-7.5, -5.5, 3.6, -7, -4.5, 3.6, CUERO);                      // bolsa
+  for (const [x, y] of [[-8.6, -6.8], [-6, -6.4], [-7.6, -4], [-5, -4]].slice(0, n + 1)) z.tubo(x, y, 1.5, x + .4, y, 1.5, PIEDRA);
+  if (n > 1) for (const s of LADOS) for (const x of [1, 3]) z.tubo(x, s * 8, .7, x, s * 10.5, .7, n === 2 ? ROJO : MARFIL); // pintura
+  z.tubo(-.5, 8, 3, ...mano, 2.4, CLARA);                            // brazo de la honda
+  z.tubo(.4, 0, 4.6, .8, 0, 4.6, CASTANO.map(() => CASTANO[0]));
+  z.tubo(3, 0, 2.6, 4.4, 0, 1.9, CLARA);                             // cara
+  z.tubo(0, 0, 4, .6, 0, 3.8, CASTANO);                              // pelo
+  if (n === 2) { z.tubo(-3.4, 0, 1.6, 1, 0, 1.2, MARFIL); }          // cresta de tejon
+  if (n === 3) for (const s of LADOS) cuerno(z, s);                  // cuernos de bisonte
+  z.tubo(1.8, -3, .9, 1.8, 3, .9, [TEJON, ROJO, MARFIL][n - 1]);     // cinta
+  honda(z, n, ...mano, q.honda ?? .15 + p * .15, !q.suelta);
+}, z => {
+  honda(z, n, 4, 16, .3, true);
+  tumbado(z, 1, false, PIEL_PIEDRAS[n - 1]);
+  if (n === 3) z.con({ dx: -11 }, () => LADOS.forEach(s => cuerno(z, s)));
+  if (n === 2) z.tubo(-13, -3, .8, -13, 3, .8, ROJO);
+}];
+// Hechicero: capa redonda y larga, pelo blanco y un baston con un cristal que brilla al atacar
+const estrellas = (x, y) => (Math.round(x) * 3 + Math.round(y) * 5) % 17 === 0 ? 3 : 0;
+function baston(z, n, x, y, brillo) {
+  z.tubo(x - 17, y, 1, x, y, 1.1, n === 3 ? MARFIL : MADERA);
+  for (const s of LADOS) z.tubo(x - 1, y, 1, x + 3, y + s * 2.8, .8, n === 1 ? MADERA : MARFIL); // horquilla
+  if (n > 1) { z.tubo(x - 4, y, 1.4, x - 3, y, 1.4, ROJO); z.tubo(x - 4, y + 1, .8, x - 6.5, y + 3.4, .7, MARFIL); }
+  if (brillo >= 0) z.tubo(x + 3, y, 1.8 + n * .25 + brillo, x + 3.4, y, 1.8 + n * .25 + brillo, brillo > 1 ? MAGIA.slice(1).concat([rgb('ffffff')]) : MAGIA);
+}
+const hechicero = n => [64, (z, p, q) => {
+  const m = -p, l = q.lanza;
+  for (const s of LADOS) z.tubo(-1, s * 3, 1.9, 2 + p * s * 3.6, s * 3, 1.8, CLARA);
+  if (n === 3) for (const a of [-1.2, -.8, -.4, 0, .4, .8, 1.2]) z.tubo(-4, Math.sin(a) * 5, 1.4, -4 - Math.cos(a) * 9, Math.sin(a) * 12, 1.2, Math.round(a * 5) % 4 ? MAGIA : MARFIL); // abanico de plumas
+  z.tubo(0, -6.4, 2.6, 5 + l * .5, -5.6 - m, 1.9, MORADO); z.tubo(5 + l * .5, -5.6 - m, 1.7, 6.5 + l * .5, -5.4 - m, 1.5, CLARA); // mano que conjura
+  z.tubo(-1, -5.2, 4.4, -1, 5.2, 4.4, MORADO, n > 1 ? estrellas : pelaje);
+  z.tubo(-3, 0, 6.6, -7, p * .8, 5, MORADO, n > 1 ? estrellas : pelaje); // capa
+  if (n > 1) for (const y of [-6, -3.5, 3.5, 6]) z.tubo(-1, y, 1.1, .6, y, 1, MARFIL); // collar de colmillos
+  baston(z, n, 13 + l, 8.4 + m * .5, q.brillo ?? 0);
+  z.tubo(-.5, 6.6, 2.7, 3.4 + l, 8 + m * .5, 2, MORADO); z.tubo(3.4 + l, 8.2 + m * .5, 1.8, 4.4 + l, 8.4 + m * .5, 1.7, CLARA);
+  z.tubo(.4, 0, 4.5, .8, 0, 4.5, MORADO.map(() => MORADO[0]));
+  z.tubo(3, 0, 2.5, 4.4, 0, 1.8, CLARA); z.tubo(5, 0, 1.5, 6.6, p * .4, .9, CANAS); // cara y barba
+  z.tubo(0, 0, 3.9, .5, 0, 3.7, CANAS);                              // pelo blanco
+  if (n === 2) for (const s of LADOS) z.tubo(-1, s * 2.4, 1, -8, s * 6, .9, s < 0 ? MAGIA : MARFIL); // plumas
+  if (n === 3) { z.tubo(-1.5, 0, 3.5, 3.6, 0, 2.3, MARFIL); for (const s of LADOS) { z.tubo(4, s * 1.8, .8, 7.5, s * 2.2, .6, MARFIL); z.punto(2.4, s * 1.8, MAGIA[2]); z.punto(1.4, s * 1.8, BORDE); } } // craneo de dientes de sable
+  else z.tubo(1.8, -3, .8, 1.8, 3, .8, n === 1 ? MORADO : MAGIA);     // cinta
+}, z => {
+  z.con({ ang: .3, dy: 2 }, () => baston(z, n, 11, 15, 0));
+  z.tubo(-4, 0, 8, 5, 0, 6.5, MORADO, n > 1 ? estrellas : pelaje);
+  tumbado(z, 1, false, MORADO);
+  z.tubo(-13, 0, 3.6, -13.4, 0, 3.6, CANAS); z.tubo(-7.6, 0, 1.6, -5.6, 0, 1, CANAS);
+  if (n === 3) z.tubo(-17, -2, 2.6, -17, 1, 2.4, MARFIL);
+  if (n === 2) z.tubo(-14, -3, .8, -14, 3, .8, MAGIA);
+}];
 const jinete = n => [80, (z, p, q) => {
   const cabeza = { ang: q.cab, px: 8, py: 0, dx: q.emb };
   z.tubo(-17, 0, 1.6, -22, p * 2, .9, MAMUT);
@@ -180,6 +248,8 @@ const jinete = n => [80, (z, p, q) => {
 const UNIDADES = {
   guerrero_maza_1: guerrero(1), guerrero_maza_2: guerrero(2), guerrero_maza_3: guerrero(3),
   lancero_1: lancero(1), lancero_2: lancero(2), lancero_3: lancero(3),
+  lanzapiedras_1: lanzapiedras(1), lanzapiedras_2: lanzapiedras(2), lanzapiedras_3: lanzapiedras(3),
+  hechicero_1: hechicero(1), hechicero_2: hechicero(2), hechicero_3: hechicero(3),
   jinete_mamut_1: jinete(1), jinete_mamut_2: jinete(2), jinete_mamut_3: jinete(3),
   velocirraptor: [72, (z, p, q) => {
     const raya = (x) => Math.abs(((x + 40) % 4) - 2) < .7 ? -2 : 0;
@@ -239,6 +309,10 @@ const LUCHA = {
   guerrero: [[0, .4, 0, 0], [-.3, 1, -1, .12], [-.5, 1.5, -2, .22], [.6, -.1, 3, -.12], [1, -1, 4, -.25], [.4, -.5, 1, -.08]].map(([p, g, dx, ang], i) => ({ p, q: { g }, T: { dx, ang }, estela: i === 3 ? [1.3, .15] : i === 4 ? [.5, -.85] : null })),
   // Apunta, echa el brazo atras, suelta la jabalina en el cuarto fotograma y coge otra
   lancero: [[0, -1, 0, 0, 0], [-.3, -5, 0, -1, .12], [-.6, -8, 0, -3, .24], [.7, 0, 1, 3, -.22], [1, 0, 1, 4, -.28], [.3, -6, 0, 1, -.05]].map(([p, lanza, suelta, dx, ang]) => ({ p, q: { lanza, suelta }, T: { dx, ang } })),
+  // Da una vuelta a la honda y suelta la piedra en el cuarto fotograma
+  lanzapiedras: [[0, 1.2, 0, 0, 0], [-.3, 2.7, 0, -1, .1], [-.6, 4.4, 0, -2, .2], [.7, -.1, 1, 3, -.2], [1, .7, 1, 4, -.26], [.3, .4, 0, 1, -.05]].map(([p, honda, suelta, dx, ang]) => ({ p, q: { honda, suelta }, T: { dx, ang } })),
+  // El cristal se carga y dispara en el cuarto fotograma (brillo -1: apagado)
+  hechicero: [[0, 0, .4, 0], [-.2, -3, 1.2, -1], [-.3, -5, 2, -2], [.5, 4, 2.4, 2], [.6, 4, -1, 2], [.2, 1, -.4, 0]].map(([p, lanza, brillo, dx]) => ({ p, q: { lanza, brillo }, T: { dx } })),
   jinete: [[0, 0, 0, 0, 0], [-.4, -2, .12, -1, -3], [-.8, -4, .25, -2, -5], [.6, 3, -.05, 2, 4], [1, 5, -.3, 2, 6], [.4, 2, -.12, 0, 2]].map(([p, dx, cab, emb, lanza]) => ({ p, q: { cab, emb, lanza }, T: { dx } })),
   velocirraptor: [[0, 0, 0, 0, 0, 1], [-.5, -3, 0, -1, 0, .96], [-.8, -6, .1, -2, 0, .92], [.9, 5, -.1, 1, 1, 1.12], [1, 9, .22, 2, 1, 1.08], [.4, 4, 0, 0, .4, 1]].map(([p, dx, cab, emb, garras, e]) => ({ p, q: { cab, emb, garras }, T: { dx, e } })),
   triceratops: [[0, 0, 0, 0], [-.5, -3, .1, -1], [-1, -6, .2, -2], [.8, 4, 0, 2], [1, 8, -.28, 2], [.4, 4, -.1, 0]].map(([p, dx, cab, emb]) => ({ p, q: { cab, emb }, T: { dx } })),
@@ -263,7 +337,7 @@ for (const [nombre, [tam, dibuja, caido]] of Object.entries(UNIDADES)) {
   const hoja = new Lienzo(tam * 6, tam * 4); ANIM[nombre] = {};
   Object.entries(animaciones(nombre)).forEach(([anim, fotos], fila) => {
     ANIM[nombre][anim] = fotos.map((k, i) => {
-      const z = new Lienzo(tam, tam), gira = k.caido && !/^(guerrero|lancero)/.test(nombre); z.volteado = gira; const q = { g: 0, cab: 0, emb: 0, lanza: 0, garras: 0, ...k.q };
+      const z = new Lienzo(tam, tam), gira = k.caido && !/^(guerrero|lancero|lanzapiedras|hechicero)/.test(nombre); z.volteado = gira; const q = { g: 0, cab: 0, emb: 0, lanza: 0, garras: 0, ...k.q };
       z.con(gira ? { ang: -.22, dy: -2 } : k.T ?? {}, () => k.caido ? caido(z) : dibuja(z, k.p, q));
       if (k.tinte) z.tinte(...k.tinte);
       z.contorno();
@@ -275,8 +349,10 @@ for (const [nombre, [tam, dibuja, caido]] of Object.entries(UNIDADES)) {
   FOT[nombre] = ANIM[nombre].caminar;
   guarda(nombre + '.png', hoja);
 }
-// La jabalina en el aire, que el juego mueve del lancero al enemigo
+// Lo que vuela por el aire: el juego lo mueve desde la tropa hasta el enemigo
 const vuela = new Lienzo(40, 40); jabalina(vuela, 1, -17, 17, 0); vuela.contorno(); guarda('jabalina.png', vuela);
+const canto = new Lienzo(16, 16); canto.tubo(0, 0, 3.4, .8, 0, 3.2, PIEDRA); canto.contorno(); guarda('piedra.png', canto);
+const orbe = new Lienzo(28, 28); orbe.tubo(-10, 0, .8, 3, 0, 3.4, MAGIA); orbe.tubo(3, 0, 4, 3.6, 0, 4, MAGIA.slice(1).concat([BLANCO])); orbe.contorno(); guarda('orbe.png', orbe);
 // Laminas: cada unidad en grande y sus fotogramas
 function lamina(archivo, filas) {
   const col = filas[0].length, lam = new Lienzo(600 * col, 500 * filas.length);
@@ -289,7 +365,7 @@ function lamina(archivo, filas) {
   guarda(archivo, lam);
 }
 lamina('lamina_unidades.png', [['guerrero_maza_1', 'jinete_mamut_1'], ['velocirraptor', 'triceratops']]);
-lamina('lamina_experiencia.png', [['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], ['lancero_1', 'lancero_2', 'lancero_3'], ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3']]);
+lamina('lamina_experiencia.png', [['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], ['lancero_1', 'lancero_2', 'lancero_3'], ['lanzapiedras_1', 'lanzapiedras_2', 'lanzapiedras_3'], ['hechicero_1', 'hechicero_2', 'hechicero_3'], ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3']]);
 // Escena: las unidades a su tamano real sobre la parte central del mapa, ampliada x4
 const m = fs.readFileSync(new URL('../mapas/mapa_01.png', import.meta.url));
 let q = 8; const idat = []; while (q < m.length) { const l = m.readUInt32BE(q); if (m.toString('latin1', q + 4, q + 8) === 'IDAT') idat.push(m.subarray(q + 8, q + 8 + l)); q += l + 12; }
@@ -335,5 +411,7 @@ function gif(archivo, nombres, e) {
 }
 gif('animaciones_guerrero.gif', ['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], 4);
 gif('animaciones_lancero.gif', ['lancero_1', 'lancero_2', 'lancero_3'], 4);
+gif('animaciones_lanzapiedras.gif', ['lanzapiedras_1', 'lanzapiedras_2', 'lanzapiedras_3'], 4);
+gif('animaciones_hechicero.gif', ['hechicero_1', 'hechicero_2', 'hechicero_3'], 4);
 gif('animaciones_jinete.gif', ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3'], 4);
 gif('animaciones_enemigos.gif', ['velocirraptor', 'triceratops'], 4);
