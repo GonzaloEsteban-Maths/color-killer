@@ -18,7 +18,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 1. El jugador construye y se prepara sin prisa.
 2. Pulsa un botón y empieza el ataque.
-3. Los animales atacan, y las defensas y los héroes luchan solos.
+3. Mientras la oleada está activa, el jugador solo puede observar cómo sus defensas, tropas y héroes luchan automáticamente contra los enemigos. Hasta que termine la oleada, no puede construir, comprar mejoras, desplegar o mover tropas ni intervenir de ninguna otra forma.
 4. Al cazar animales se consiguen recursos para construir más.
 5. Cada varias rondas, las estrellas ofrecen bendiciones y el jugador elige una.
 
@@ -30,6 +30,13 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - Campo abierto, sin camino fijo: lo que se construye influye en el recorrido de los animales.
 - El poblado crece colocando edificios en el mapa.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
+
+### Construcción y despliegue de tropas
+
+1. El jugador compra un campamento y lo coloca dentro de la zona de construcción delimitada.
+2. Una vez colocado el campamento, el jugador elige en qué punto del mapa abierto desplegar al grupo de tropas correspondiente.
+
+Por ejemplo, al construir un campamento de guerreros con maza, el jugador puede colocar al grupo de guerreros en el punto del mapa que quiera defender.
 
 ### Enemigos
 
@@ -49,6 +56,79 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 ### Rondas de noche
 
 - Algunas rondas especiales ocurren de noche, con ventajas e inconvenientes propios.
+
+## Propuesta de tropas, enemigos y niveles
+
+Queda por decidir si la primera versión pasa de tres defensas y tres animales a los cinco tipos de cada grupo que se describen aquí.
+
+### Campamentos y tropas
+
+Cada campamento ocupa 2 × 2 casillas en la zona de construcción y permite desplegar un grupo de un solo tipo de tropa. Los cinco tipos de campamento están disponibles para comprar desde el principio. Cada unidad caída reaparece a los 10 segundos.
+
+| Tropa | Coste | Unidades | Vida por unidad | Ataque | Papel |
+|---|---:|---:|---:|---|---|
+| Guerreros con maza | 100 | 3 | 120 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
+| Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 5 | Atacan a distancia y alcanzan a los voladores |
+| Lanzapiedras | 150 | 2 | 70 | 35 cada 3 s, alcance 8, área de radio 1 | Atacan a grupos |
+| Hechiceros | 180 | 2 | 50 | 15 cada 2 s, alcance 5, área de radio 1,5 | Ralentizan un 30 % y alcanzan a los voladores |
+| Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
+
+### Mejoras
+
+Se compran por campamento. Cada mejora tiene 3 niveles. El primero cuesta 60, el segundo 120 y el tercero 180.
+
+| Mejora | Efecto por nivel |
+|---|---|
+| Armas | +25 % de daño |
+| Resistencia | +30 % de vida |
+| Instinto | Ataca un 15 % más a menudo |
+
+### Dinosaurios
+
+| Enemigo | Vida | Casillas por segundo | Daño a tropas por segundo | Recompensa | Rasgo |
+|---|---:|---:|---:|---:|---|
+| Compsognathus | 30 | 2,5 | 4 | 3 | Llega en manada |
+| Velocirraptor | 70 | 2,5 | 10 | 6 | Rápido |
+| Pterosaurio (reptil volador) | 60 | 2 | 0 | 8 | Vuela y no se puede bloquear |
+| Anquilosaurio | 250 | 1 | 12 | 14 | Las lanzas le hacen la mitad de daño |
+| Triceratops | 400 | 1,2 | 25 | 20 | Embiste y hace el doble de daño en el primer golpe |
+
+### Oleadas
+
+Las composiciones se repiten en los tres niveles. La vida de los dinosaurios se multiplica por 1 en el nivel 1, por 1,4 en el nivel 2 y por 1,9 en el nivel 3.
+
+| Oleada | Composición |
+|---:|---|
+| 1 | 10 compsognathus |
+| 2 | 20 compsognathus |
+| 3 | 8 velocirraptores |
+| 4 | 20 compsognathus, 6 velocirraptores |
+| 5 | 6 pterosaurios, 10 velocirraptores |
+| 6 | 4 anquilosaurios, 15 compsognathus |
+| 7 | 15 velocirraptores, 8 pterosaurios |
+| 8 | 3 triceratops, 20 compsognathus |
+| 9 | 6 anquilosaurios, 10 pterosaurios |
+| 10 | 5 triceratops, 15 velocirraptores |
+
+### Niveles y jefes
+
+El trazado con caminos fijos que se describe a continuación queda pendiente de adaptar al mapa abierto.
+
+La rejilla mide 40 × 22 casillas. Las coordenadas se cuentan desde la esquina superior izquierda y los intervalos incluyen ambos extremos. Los caminos tienen 4 casillas de ancho.
+
+#### Nivel 1. La selva
+
+El camino tiene forma de U y se compone de tres tramos.
+
+| Tramo | Columnas | Filas |
+|---|---|---|
+| Superior | 0 a 33 | 3 a 6 |
+| Derecho | 30 a 33 | 3 a 18 |
+| Inferior | 3 a 33 | 15 a 18 |
+
+La **aldea** ocupa las columnas 3 a 4 y las filas 15 a 18.
+
+La **Matriarca raptor** es la jefa del nivel. Tiene 2.000 de vida y llama a 3 velocirraptores cada 10 segundos.
 
 ## Primera versión
 
@@ -76,7 +156,6 @@ Se deja para después: varios niveles.
 - [ ] Quién es el primer héroe y qué mejora al subir de nivel.
 - [ ] Qué recursos hay: uno solo o varios, como carne, pieles y huesos.
 - [ ] Qué bendiciones hay y cada cuántas rondas aparecen.
-- [ ] Si se puede construir durante el ataque.
 - [ ] Si se puede encerrar del todo el poblado con defensas.
 - [ ] Si la primera versión incluye otros edificios además del central.
 - [ ] Si la primera versión incluye alguna ronda de noche.
