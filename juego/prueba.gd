@@ -1,25 +1,15 @@
 extends Node2D
 ## Una partida por oleadas: construir campamentos, desplegar tropas y proteger la gran hoguera.
 
-## Los dos cruces del rio por donde llegan los enemigos.
-const RUTA_NORTE: Array[Vector2] = [Vector2(860, 160), Vector2(758, 150), Vector2(620, 218)]
-const RUTA_SUR: Array[Vector2] = [Vector2(860, 405), Vector2(719, 410), Vector2(620, 340)]
+const MAPA := preload("res://juego/claros.gd")
+const CENTRO := MAPA.CENTRO
+const ZONAS := MAPA.ZONAS
+const RUTAS := MAPA.RUTAS
 
-const CENTRO := Vector2(430, 276)
-## En la estampida llegan por los cinco caminos: [salida, por donde pasan].
-const ENTRADAS := [
-	[Vector2(990, 130), RUTA_NORTE],
-	[Vector2(990, 430), RUTA_SUR],
-	[Vector2(-30, 235), [Vector2(120, 275)]],
-	[Vector2(365, -30), [Vector2(425, 90)]],
-	[Vector2(325, 570), [Vector2(425, 440)]],
-]
-
-const ZONAS := preload("res://juego/claros.gd").ZONAS
 ## [velocirraptores, triceratops, entradas]. Provisional: solo usa los dos dinosaurios ya dibujados.
 const OLEADAS := [
-	[4, 0, [0]], [7, 0, [1]], [10, 0, [0, 1]], [10, 1, [2]], [15, 1, [0, 3]],
-	[18, 2, [1, 4]], [24, 2, [0, 1, 2]], [26, 4, [2, 3, 4]], [34, 5, [0, 1, 3, 4]], [45, 8, [0, 1, 2, 3, 4]],
+	[4, 0, [0]], [7, 0, [1]], [10, 0, [0, 1]], [10, 1, [2]], [15, 1, [0, 2]],
+	[18, 2, [1, 2]], [24, 2, [0, 1, 2]], [26, 4, [0, 1, 2]], [34, 5, [0, 1, 2]], [45, 8, [0, 1, 2]],
 ]
 ## Provisional: premio por superar una oleada, ademas de lo que da cada dinosaurio.
 const PREMIO_OLEADA := 150
@@ -243,21 +233,23 @@ func empezar_estampida() -> void:
 	for e in edificios.get_children():
 		e.remove_from_group("aliados")
 	for i in 24:
-		_unidades.add_child(Unidad.crear("guerrero_maza_1", _en_corro(i, 24, 120)))
+		_unidades.add_child(Unidad.crear("guerrero_maza_1", _en_corro(i, 24, 110)))
 	for i in 8:
 		_unidades.add_child(Unidad.crear("jinete_mamut_1", _en_corro(i, 8, 62)))
 	for i in 60:
-		_llegar("triceratops" if i % 15 >= 13 else "velocirraptor", i, [0, 1, 2, 3, 4])
+		_llegar("triceratops" if i % 15 >= 13 else "velocirraptor", i, [0, 1, 2])
 	_lanzar()
 
 
 ## El dinosaurio numero i de una oleada, repartido en filas entre los caminos por los que llega.
 func _llegar(tipo: String, i: int, caminos: Array) -> void:
-	var entrada: Array = ENTRADAS[caminos[i % caminos.size()]]
-	var fuera: Vector2 = CENTRO.direction_to(entrada[0])
+	var ruta: Array[Vector2] = []
+	ruta.assign(RUTAS[caminos[i % caminos.size()]])
+	var salida: Vector2 = ruta.pop_front()
+	var fuera := ruta[0].direction_to(salida)
 	var fila: int = i / caminos.size()
-	var donde: Vector2 = entrada[0] + fuera * fila * 22 + fuera.orthogonal() * (fila % 3 - 1) * 26
-	_enemigo(tipo, donde, Array(entrada[1], TYPE_VECTOR2, "", null))
+	var donde := salida + fuera * fila * 28 + fuera.orthogonal() * (fila % 3 - 1) * 10
+	_enemigo(tipo, donde, ruta)
 
 
 func _en_corro(i: int, total: int, radio: float) -> Vector2:
@@ -337,7 +329,8 @@ func _dibujar_vidas() -> void:
 		return
 	# Flechas rojas: por donde llegara la siguiente oleada.
 	for i: int in OLEADAS[ui.ronda - 1][2]:
-		var borde: Vector2 = ENTRADAS[i][0].clamp(Vector2(24, 24), Vector2(936, 516))
-		var hacia: Vector2 = borde.direction_to(ENTRADAS[i][1][0])
+		var ruta: Array = RUTAS[i]
+		var borde: Vector2 = ruta[5]
+		var hacia := borde.direction_to(ruta[7])
 		var lado := hacia.orthogonal() * 8
 		_vidas.draw_colored_polygon([borde + hacia * 32, borde + lado, borde - lado], Color("e0533d"))
