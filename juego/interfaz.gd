@@ -176,6 +176,8 @@ func _cambiar_luz() -> void:
 
 func _cambiar_ritmo() -> void:
 	velocidad = velocidad % 3 + 1
+	if activa:
+		Engine.time_scale = velocidad
 	ritmo.text = "%d×  ▶" % velocidad
 
 func actualizar(mensaje: String) -> void:
@@ -186,7 +188,6 @@ func actualizar(mensaje: String) -> void:
 	inicio.text = "Jugar otra vez" if fin else "En combate" if activa else "Iniciar oleada"
 	estampida.disabled = inicio.disabled or fin
 	luz.disabled = activa
-	ritmo.disabled = activa
 	for i in tarjetas.size():
 		var b := tarjetas[i]
 		b.disabled = activa or fin or dinero < COSTES[i] or i in construidos

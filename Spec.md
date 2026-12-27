@@ -18,7 +18,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 1. El jugador construye y se prepara sin prisa.
 2. Pulsa un botón y empieza el ataque.
-3. Mientras la oleada está activa, el jugador solo puede observar cómo sus defensas, tropas y héroes luchan automáticamente contra los enemigos. Hasta que termine la oleada, no puede construir, comprar mejoras, desplegar o mover tropas ni intervenir de ninguna otra forma.
+3. Las defensas, tropas y héroes luchan automáticamente. El jugador puede cambiar la velocidad entre 1×, 2× y 3× en cualquier momento, incluso durante una oleada. Hasta que termine la oleada, no puede construir, comprar mejoras, desplegar ni mover tropas.
 4. Al cazar animales se consiguen recursos para construir más.
 5. Cada varias rondas, las estrellas ofrecen bendiciones y el jugador elige una.
 
