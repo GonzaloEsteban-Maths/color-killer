@@ -30,6 +30,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - Los enemigos llegan desde la esquina superior derecha por tres senderos curvos. Cada sendero cruza el río por un vado distinto y conduce a la hoguera de la esquina inferior izquierda.
 - El mapa se ve entero en la pantalla, porque puede haber ataques de 50 o 60 dinosaurios a la vez. El jugador puede acercar la cámara para ver los detalles.
 - El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.
+- Durante las oleadas, la hoguera dispara flechas al enemigo más cercano como última defensa. En la prueba dispara una vez por segundo, con 8 casillas de alcance y 20 de daño por impacto.
 - El poblado tiene una única zona de construcción en el claro de la hoguera. Cada tipo de campamento tiene un sitio marcado y reservado. Si cae, se puede reconstruir en ese mismo sitio.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 

@@ -466,7 +466,7 @@ func _informar_edificio(e: Edificio) -> void:
 	if e == hoguera:
 		_fila_retrato = FILA_HOGUERA
 		titulo.text = "Gran hoguera"
-		detalle.text = "El corazón del poblado. Si se apaga, se acaba la partida.\nNo se cura entre oleadas."
+		detalle.text = "Flechas: %d de daño cada %s s · Alcance: %d casillas\nDispara al enemigo más cercano.\nNo se cura entre oleadas. Si se apaga, pierdes." % [e.datos.dano, e.datos.pausa, e.datos.alcance]
 		return
 	_fila_retrato = FILA_CAMPAMENTO + e.indice
 	titulo.text = "Campamento · " + NOMBRES[e.indice]

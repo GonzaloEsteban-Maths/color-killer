@@ -1,10 +1,10 @@
 class_name Edificio
 extends Unidad
-## La gran hoguera o un campamento. Los enemigos lo atacan como a una tropa, pero ni se mueve ni pelea.
+## Los edificios permanecen fijos. Solo la hoguera dispara durante la oleada.
 
 ## La vida de los edificios es provisional.
 const EDIFICIOS := {
-	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0},
+	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0, "alcance": 8, "dano": 20, "pausa": 1.0},
 	"campamento": {"aliado": true, "vida": 300, "radio": 18.0},
 }
 const LADO_HOGUERA := 88
@@ -85,8 +85,18 @@ func _process(_delta: float) -> void:
 	pass
 
 
-func _physics_process(_delta: float) -> void:
-	pass
+func _physics_process(delta: float) -> void:
+	if tipo != "hoguera" or not activa or vida <= 0:
+		return
+	_espera -= delta
+	if _espera > 0:
+		return
+	var rival := _rival_mas_cercano()
+	if rival and position.distance_to(rival.position) <= datos.alcance * CASILLA:
+		_espera = datos.pausa
+		var flecha := preload("res://juego/flecha.gd").new()
+		flecha.objetivo = rival
+		add_child(flecha)
 
 
 func recibir_dano(cantidad: float) -> void:

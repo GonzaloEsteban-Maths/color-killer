@@ -434,6 +434,8 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 
 
 func _lanzar() -> void:
+	hoguera.activa = true
+	hoguera._espera = 0.0
 	for u: Unidad in _unidades.get_children():
 		u.activa = true
 		if u.datos.aliado:
@@ -448,6 +450,7 @@ func _lanzar() -> void:
 
 
 func _terminar(texto: String) -> void:
+	hoguera.activa = false
 	Engine.time_scale = 1.0
 	if ui.activa:
 		_contar_bajas()
