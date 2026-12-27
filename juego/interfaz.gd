@@ -3,7 +3,7 @@ extends CanvasLayer
 const TIPOS := ["guerrero_maza_1", "lancero_1", "lanzapiedras", "hechicero", "jinete_mamut_1"]
 const NOMBRES := ["Guerreros", "Lanceros", "Lanzapiedras", "Hechiceros", "Mamuts"]
 const COSTES := [100, 120, 150, 180, 250]
-const CANTIDADES := [3, 3, 2, 2, 1]
+const CANTIDADES := [5, 3, 2, 2, 1]
 const EDIFICIOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes"]
 var tiendas: Array[Texture2D] = []
 const TINTA := Color("211c21")
@@ -12,6 +12,9 @@ const CREMA := Color("fff1cf")
 
 signal elegido(indice: int)
 signal iniciar
+signal desplegar(numero: int)
+signal mejorar
+var menu: Panel
 var dinero := 800
 var ronda := 1
 var rondas := 10
@@ -22,6 +25,7 @@ var seleccion := -1
 var noche := false
 var velocidad := 1
 var tarjetas: Array[Button] = []
+var construidos: Array[int] = []
 var saldo: Label
 var contador: Label
 var aviso: Label
@@ -72,6 +76,8 @@ func _ready() -> void:
 	ficha = _texto(Rect2(16,544,332,76),14)
 	ficha.add_theme_stylebox_override("normal",_estilo(TINTA,ORO))
 	ficha.hide()
+	menu = _panel(Rect2(612,110,332,300))
+	menu.hide()
 	actualizar("Prepara tus defensas")
 
 func _panel_fondo(y: int) -> void:
@@ -91,12 +97,13 @@ func _estilo(fondo: Color, borde: Color) -> StyleBoxFlat:
 	e.shadow_offset = Vector2(0,2)
 	return e
 
-func _panel(rect: Rect2) -> void:
+func _panel(rect: Rect2) -> Panel:
 	var p := Panel.new()
 	p.position = rect.position
 	p.size = rect.size
 	p.add_theme_stylebox_override("panel",_estilo(TINTA,Color("ac7851")))
 	add_child(p)
+	return p
 
 func _texto(rect: Rect2, tam: int, color := CREMA) -> Label:
 	var t := Label.new()
@@ -131,6 +138,37 @@ func dibujar_tienda(lienzo: CanvasItem, centro: Vector2, i: int) -> void:
 	var tam := Vector2.ONE * lado
 	lienzo.draw_texture_rect(tiendas[i], Rect2(centro - tam / 2, tam), false)
 
+func mostrar_campamento(e: Edificio, coste: int) -> void:
+	for hijo in menu.get_children():
+		menu.remove_child(hijo)
+		hijo.queue_free()
+	menu.show()
+	var titulo := _texto(Rect2(10,12,270,30),19,ORO)
+	titulo.text = "%s  ·  Nivel %d" % [NOMBRES[e.indice], e.nivel]
+	titulo.reparent(menu,false)
+	var cerrar := _boton(Rect2(280,10,40,34),"×")
+	cerrar.pressed.connect(menu.hide)
+	cerrar.reparent(menu,false)
+	var resumen := _texto(Rect2(10,50,312,48),15)
+	resumen.text = "Escuadrones desplegados   %d / %d\n%d por escuadrón" % [e.puestos.size(), e.nivel, CANTIDADES[e.indice]]
+	resumen.reparent(menu,false)
+	var y := 110
+	for numero in e.nivel:
+		var ocupado := numero < e.puestos.size()
+		if numero > e.puestos.size():
+			break
+		var accion := "Mover" if ocupado else "Desplegar"
+		var boton := _boton(Rect2(16,y,300,38),"%s escuadrón %d" % [accion, numero+1],Color("33714c"))
+		boton.pressed.connect(desplegar.emit.bind(numero))
+		boton.reparent(menu,false)
+		y += 46
+	var texto := "Nivel máximo" if coste < 0 else "Subir a nivel %d · %d monedas" % [e.nivel+1, coste]
+	var subir := _boton(Rect2(16,y+6,300,42),texto)
+	subir.disabled = coste < 0 or dinero < coste
+	subir.pressed.connect(mejorar.emit)
+	subir.reparent(menu,false)
+	menu.size.y = y + 64
+
 func _cambiar_luz() -> void:
 	noche = not noche
 	filtro.visible = noche
@@ -151,17 +189,21 @@ func actualizar(mensaje: String) -> void:
 	ritmo.disabled = activa
 	for i in tarjetas.size():
 		var b := tarjetas[i]
-		b.disabled = activa or fin or dinero < COSTES[i]
+		b.disabled = activa or fin or dinero < COSTES[i] or i in construidos
 		b.modulate.a = 0.58 if b.disabled else 1.0
 		b.add_theme_stylebox_override("normal",_estilo(Color("65452f") if seleccion == i else Color("44312b"),ORO if seleccion == i else Color("98684b")))
 
 func inspeccionar(unidad: Unidad) -> void:
 	ficha.hide()
-	ficha.position.x = 16
+	if menu.visible:
+		return
+	ficha.position.x = 612 if get_viewport().get_mouse_position().x < 480 else 16
 	for i in tarjetas.size():
 		if tarjetas[i].is_hovered():
 			var d: Dictionary = Unidad.TIPOS[TIPOS[i]]
 			var ayuda := "Saldo insuficiente" if dinero < COSTES[i] else "Selecciona para construir"
+			if i in construidos:
+				ayuda = "Pulsa el edificio para abrir su menú"
 			ficha.text = "%s  ·  %d unidades\n%d vida  ·  %d daño cada %s s\n%s" % [NOMBRES[i],CANTIDADES[i],d.vida,d.dano,d.pausa,"Construcción cerrada" if activa else ayuda]
 			ficha.show()
 			return

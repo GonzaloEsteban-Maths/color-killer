@@ -12,6 +12,8 @@ const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "ji
 
 ## Que campamento es, en el mismo orden que las tarjetas de la interfaz.
 var indice := -1
+var nivel := 1
+var puestos: Array[Vector2] = []
 
 
 static func levantar(nuevo_tipo: String, donde: Vector2, cual := -1) -> Edificio:

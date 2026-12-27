@@ -30,15 +30,18 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - Los enemigos llegan desde la esquina superior derecha por tres senderos curvos. Cada sendero cruza el río por un vado distinto y conduce a la hoguera de la esquina inferior izquierda.
 - El mapa se ve entero en la pantalla, porque puede haber ataques de 50 o 60 dinosaurios a la vez. El jugador puede acercar la cámara para ver los detalles.
 - El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.
-- El poblado tiene una única zona de construcción. Los campamentos se colocan libremente dentro del claro rodeado de piedras que hay alrededor de la hoguera.
+- El poblado tiene una única zona de construcción en el claro de la hoguera. Cada tipo de campamento tiene un sitio marcado y reservado. Si cae, se puede reconstruir en ese mismo sitio.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
 ### Construcción y despliegue de tropas
 
-1. El jugador compra un campamento y lo coloca dentro del claro de la hoguera.
-2. Una vez colocado el campamento, el jugador elige en qué punto del mapa abierto desplegar al grupo de tropas correspondiente.
+1. El jugador selecciona un campamento disponible y pulsa su sitio marcado en el claro de la hoguera.
+2. El campamento se paga y se construye en ese momento. Puede quedarse vacío, incluso al iniciar una oleada.
+3. Durante la preparación, al pulsar el edificio se abre un menú con su nivel, los escuadrones desplegados, la capacidad y el coste de la siguiente mejora. Cada escuadrón se despliega o mueve por separado.
 
-Por ejemplo, al construir un campamento de guerreros con maza, el jugador puede colocar al grupo de guerreros en el punto del mapa que quiera defender.
+Un campamento de nivel 1 admite un escuadrón. Cada escuadrón de guerreros con maza tiene cinco integrantes.
+
+En la prueba, el nivel 2 cuesta 120 monedas y permite dos escuadrones. El nivel 3 cuesta 180 monedas y permite tres. El despliegue está incluido. Estos precios y capacidades superiores son provisionales.
 
 ### Experiencia de las tropas
 
@@ -73,11 +76,11 @@ Queda por decidir si la primera versión pasa de tres defensas y tres animales a
 
 ### Campamentos y tropas
 
-Cada campamento ocupa 3 × 3 casillas en la zona de construcción y permite desplegar un grupo de un solo tipo de tropa. Los cinco tipos de campamento están disponibles para comprar desde el principio. Cada unidad caída reaparece a los 10 segundos.
+Cada campamento ocupa 3 × 3 casillas y permite desplegar escuadrones de un solo tipo de tropa. Los cinco tipos de campamento están disponibles para comprar desde el principio. Cada unidad caída reaparece a los 10 segundos. La tabla indica las unidades por escuadrón.
 
 | Tropa | Coste | Unidades | Vida por unidad | Ataque | Papel |
 |---|---:|---:|---:|---|---|
-| Guerreros con maza | 100 | 3 | 120 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
+| Guerreros con maza | 100 | 5 | 120 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
 | Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 5 | Atacan a distancia y alcanzan a los voladores |
 | Lanzapiedras | 150 | 2 | 70 | 35 cada 3 s, alcance 8, área de radio 1 | Atacan a grupos |
 | Hechiceros | 180 | 2 | 50 | 15 cada 2 s, alcance 5, área de radio 1,5 | Ralentizan un 30 % y alcanzan a los voladores |
