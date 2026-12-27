@@ -1,332 +1,729 @@
-﻿import { texto, circulo, dentro } from '../../nucleo/pintar.js';
-import { VUELTA } from '../../nucleo/utiles.js';
+﻿// PRISMA · Laboratorio de Nono. Los bits 1, 2 y 4 representan luz RGB.
+import { texto, circulo } from '../../nucleo/pintar.js';
+import { nota } from '../../nucleo/sonido.js';
 
-const PULSO = 60 / 120;
-const DURACION = 30 * 4 * PULSO;
-const CIAN = '#52faff', ROSA = '#ff389e';
-const MENU = { x: 8, y: 16, ancho: 68, alto: 42 };
-const INICIO = { x: 48, y: 518, ancho: 264, alto: 56 };
+const C = {
+  duracion:600, minuto:60, elites:[120,240,360,480], jefe:540, cambio:10, persecucion:30,
+  vida:100, velocidad:137, radio:7, inmunidad:0.5, max:5, ranuras:3,
+  doble:2, parcial:0.5, ventana:1, zona:1.5, fuera:0.75, radioZona:105, distanciaZona:142,
+  xp:4, incremento:1, iman:105, recoger:15, atraccion:390, carga:12, estallido:65, alcance:155,
+  precio:20, permanente:[15,0.12,0.07], pasiva:[0.1,20,0.14,0.12,24],
+  cura:25, premio:10, descarga:100,
+  rayo:{espera:0.39, dano:25, mejora:6, rapidez:0.045, alcance:320},
+  orbita:{extra:2,radio:52, bola:13, giro:4.7, dano:28, mejora:5, espera:0.26},
+  onda:{radio:118, espera:1.42, rapidez:0.115, dano:32, mejora:7, empuje:32},
+  mezcla:1.25, blanca:1.6,
+  mixtos:180, ritmo:0.68, crecimiento:0.26, resistencia:0.24, limite:165, distancia:305,
+  retorno:550, celda:48, gemas:450, manchas:300, contacto:7, moneda:0.32,
+  // vida, velocidad, radio
+  tipos:[null,[12,82,8],[36,31,13],[18,43,10],[30,53,11],[26,47,12],[10,75,6]],
+  enjambre:4, division:2, pequeno:0.55, dispersion:19, separacion:6,
+  disparo:3.4, bala:124, radioBala:4, vidaBala:4, distanciaTiro:105,
+  embestida:3, aviso:0.55, carrera:0.48, impulso:240,
+  elite:{vida:290, velocidad:59, radio:20, golpe:17, monedas:6},
+  final:{vida:7500, velocidad:76, radio:27, golpe:22, monedas:35, furia:164, blindaje:0.002},
+};
+const RGB = [1,2,4], TODOS = [1,2,4,3,5,6];
+const COLOR = ['#9397a6','#ff5366','#52ed93','#ffda55','#559aff','#fa64da','#47eeee','#ffffff'];
+const NOMBRE = ['', 'Rayo','Órbita','Corona solar','Onda','Pulso violeta','Marea polar','Luz blanca'];
+const TONO = ['', 'Rojo','Verde','Amarillo','Azul','Magenta','Cian','Blanco'];
+const FORMA = [0,3,4,4,6,5,8];
+const SIGNO = ['', '›','+','!','•','×','≈'];
+const PASIVAS = ['Velocidad','Vida máxima','Cadencia','Área','Recogida'];
+const TIENDA = ['Vida','Daño','Velocidad'];
+const CLAVE = 'prisma.nono.v1';
+const TAU = Math.PI * 2;
+const azar = lista => lista[Math.floor(Math.random()*lista.length)];
+const distancia = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+const mixto = c => (c & (c-1)) !== 0;
+const reloj = t => [Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+const sonido = (hz,d=0.1) => nota(hz,d,'triangle',0.085);
 
-// Compases inclusivos. Cada grupo de la secuencia es un impacto simultaneo.
-const MAPA = [
-  { desde: 1, hasta: 4, cada: 0, secuencia: [] },
-  { desde: 5, hasta: 12, cada: 2, secuencia: [[2], [3], [2], [1]] },
-  { desde: 13, hasta: 20, cada: 2, secuencia: [[2,3], [1,3], [1,2], [1,3]] },
-  { desde: 21, hasta: 28, cada: 1, secuencia: [[2], [3], [2], [1]] },
-  { desde: 29, hasta: 30, cada: 0, secuencia: [] },
-];
+function leer() {
+  try {
+    const p = JSON.parse(globalThis.localStorage?.getItem(CLAVE) || 'null');
+    if (Number.isSafeInteger(p?.monedas) && p.monedas>=0 && Array.isArray(p.niveles) &&
+        p.niveles.length===3 && p.niveles.every(n=>Number.isInteger(n) && n>=0 && n<=C.max)) return p;
+  } catch {}
+  return {monedas:0,niveles:[0,0,0]};
+}
 
-const impactos = [];
-for (const {desde, hasta, cada, secuencia} of MAPA) {
-  if (!cada) continue;
-  let i = 0;
-  for (let p = (desde - 1) * 4; p < hasta * 4; p += cada) {
-    impactos.push({ tiempo: p * PULSO, orbitas: secuencia[i++ % secuencia.length] });
+// Listas compactas con reserva de objetos para las oleadas siguientes.
+class Grupo extends Array {
+  reserva = [];
+  crear(datos) {
+    const obj = Object.assign(this.reserva.pop() || {}, datos);
+    this.push(obj);
+    return obj;
+  }
+  quitar(i) {
+    this.reserva.push(this[i]);
+    const ultimo = this.pop();
+    if (i<this.length) this[i]=ultimo;
   }
 }
 
-const radio = orbita => 24 + 40 * orbita;
-const angulo = t => VUELTA * (t / (8 * PULSO) - 0.25);
-const limitar = n => Math.max(0, Math.min(1, n));
-
-// Programar la partitura completa antes de la cuenta atras.
-function musica(audio, inicio) {
-  const salida = audio.createGain();
-  salida.gain.value = 0.65;
-  salida.connect(audio.destination);
-  const ruido = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.16), audio.sampleRate);
-  const datos = ruido.getChannelData(0);
-  for (let i = 0; i < datos.length; i++) datos[i] = Math.random() * 2 - 1;
-
-  function sonido(t, tipo, hz, duracion, volumen, final) {
-    const envolvente = audio.createGain();
-    envolvente.gain.setValueAtTime(0, t);
-    envolvente.gain.linearRampToValueAtTime(volumen, t + 0.003);
-    envolvente.gain.exponentialRampToValueAtTime(0.0001, t + duracion);
-    envolvente.connect(salida);
-    let fuente;
-    if (tipo === 'ruido') {
-      fuente = audio.createBufferSource();
-      fuente.buffer = ruido;
-      const filtro = audio.createBiquadFilter();
-      filtro.type = 'highpass';
-      filtro.frequency.value = hz;
-      fuente.connect(filtro).connect(envolvente);
-    } else {
-      fuente = audio.createOscillator();
-      fuente.type = tipo;
-      fuente.frequency.setValueAtTime(hz, t);
-      if (final) fuente.frequency.exponentialRampToValueAtTime(final, t + 0.12);
-      fuente.connect(envolvente);
+class Rejilla {
+  mapa = new Map();
+  libres = [];
+  reconstruir(enemigos) {
+    for (const lista of this.mapa.values()) {
+      lista.length=0;
+      this.libres.push(lista);
     }
-    fuente.start(t);
-    fuente.stop(t + duracion);
+    this.mapa.clear();
+    for (const e of enemigos) {
+      const k = Math.floor(e.x/C.celda)*65536 + Math.floor(e.y/C.celda);
+      if (!this.mapa.has(k)) this.mapa.set(k,this.libres.pop() || []);
+      this.mapa.get(k).push(e);
+    }
   }
-
-  for (let p = -4; p < DURACION / PULSO; p++) {
-    const t = inicio + p * PULSO;
-    if (p < 0) {
-      sonido(t, 'sine', p === -1 ? 1320 : 880, 0.08, 0.24);
-      continue;
-    }
-    sonido(t, 'sine', 155, 0.32, 0.65, 46);
-    if (p % 2) sonido(t, 'ruido', 950, 0.15, 0.36);
-    if (p >= 16) {
-      const bajo = [55, 55, 82.41, 98][Math.floor(p / 4) % 4];
-      sonido(t, 'triangle', bajo * (p % 4 === 3 ? 2 : 1), 0.45, 0.29);
-    }
-    for (let i = 0; i < 2; i++) {
-      const instante = t + i * PULSO / 2;
-      sonido(instante, 'ruido', 6500, 0.055, i ? 0.14 : 0.09);
-      if (p >= 48) {
-        const hz = [220, 261.63, 329.63, 440, 523.25, 440, 329.63, 261.63][p % 4 * 2 + i];
-        sonido(instante, 'triangle', hz, 0.23, 0.14);
+  cerca(x,y,r,visitar) {
+    const paso=C.celda;
+    for(let i=Math.floor((x-r)/paso);i<=Math.floor((x+r)/paso);i++)
+      for(let j=Math.floor((y-r)/paso);j<=Math.floor((y+r)/paso);j++){
+        const lista=this.mapa.get(i*65536+j);
+        if(lista) for(const e of lista) if(e.vida>0 && (e.x-x)**2+(e.y-y)**2<=r*r) visitar(e);
       }
-    }
   }
 }
 
-export default class Laboratorio {
-  static titulo = 'NONO';
-
-  constructor(juego, opciones = {}) {
-    this.juego = juego;
-    this.auto = opciones.auto === '1';
-    this.latencia = 0;
-    this.estado = 'inicio';
-    this.reiniciar();
-    if (typeof document !== 'undefined') this.controles();
-  }
-
-  reiniciar() {
-    this.vidas = 3;
-    this.combo = this.mejor = this.indice = 0;
-    this.orbita = 2;
-    this.origen = radio(2);
-    this.salto = this.acierto = this.golpe = -10;
-    this.t = -2;
+export default class Prisma {
+  static titulo='NONO';
+  constructor(juego) {
+    this.juego=juego;
+    this.perfil=leer();
+    this.estado='inicio';
+    this.botones=[];
+    this.t=0;
+    this.aviso='';
+    if(typeof document!=='undefined') this.controles();
   }
 
   controles() {
-    const lienzo = document.getElementById('lienzo');
-    this.eventos = new AbortController();
-    const opciones = { signal: this.eventos.signal };
-    const estilo = document.body.style;
-    const anterior = estilo.touchAction;
-    estilo.touchAction = 'none';
-    opciones.signal.onabort = () => { estilo.touchAction = anterior; };
-    addEventListener('pointerdown', e => {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      const caja = lienzo.getBoundingClientRect();
-      const x = (e.clientX - caja.left) * 360 / caja.width;
-      const y = (e.clientY - caja.top) * 720 / caja.height;
-      if (dentro(MENU, {x,y})) {
-        this.audio?.close();
-        this.eventos.abort();
-        this.juego.ir('menu');
-      } else if (this.estado === 'juego') {
-        this.tocar(x < 180 ? -1 : 1);
-      } else if (dentro(INICIO, {x,y})) {
-        this.empezar();
-      } else if (this.estado !== 'pausa' && y >= 592 && y <= 650 && x >= 44 && x <= 316) {
-        this.latencia = Math.max(-200, Math.min(200, this.latencia + (x < 180 ? -10 : 10)));
-      }
-    }, opciones);
-    addEventListener('keydown', e => {
-      if (!['ArrowLeft','ArrowRight','Enter'].includes(e.code)) return;
-      e.preventDefault();
-      if (e.repeat) return;
-      if (e.code === 'Enter') {
-        if (this.estado !== 'juego') this.empezar();
-      } else this.tocar(e.code === 'ArrowLeft' ? -1 : 1);
-    }, opciones);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.estado === 'juego') {
-        this.estado = 'pausa';
-        this.audio.suspend();
-      }
-    }, opciones);
+    this.eventos=new AbortController();
+    const opciones={signal:this.eventos.signal};
+    addEventListener('pointerdown', e=>{
+      if(this.estado!=='juego' || !e.isPrimary) return;
+      const r=document.getElementById('lienzo').getBoundingClientRect();
+      this.pad={x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*720/r.height};
+    },opciones);
+    for(const tipo of ['pointerup','pointercancel','blur'])
+      addEventListener(tipo,()=>{this.pad=null;},opciones);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden && this.estado==='juego') this.estado='pausa';
+      this.guardar();
+    },opciones);
   }
 
-  empezar() {
-    if (this.estado === 'pausa') {
-      this.audio.resume();
-    } else {
-      this.reiniciar();
-      this.audio = new AudioContext();
-      this.audio.resume();
-      this.inicio = this.audio.currentTime + 4 * PULSO + 0.1;
-      musica(this.audio, this.inicio);
+  guardar(){
+    try {
+      globalThis.localStorage.setItem(CLAVE,JSON.stringify(this.perfil));
+    } catch { this.sinGuardar=true; }
+  }
+
+  iniciar(color){
+    this.estado='juego';
+    this.t=this.bajas=this.indiceElite=this.proxima=this.avisoHasta=0;
+    this.minuto=-1;
+    this.jefe=null;
+    this.pad=null;
+    this.mover={x:0,y:0};
+    const vida=C.vida+this.perfil.niveles[0]*C.permanente[0];
+    this.jugador={x:0,y:0,vida,max:vida,inmune:0,nivel:1,xp:0,meta:C.xp};
+    this.armas=[];
+    this.arma(color,1);
+    this.pasivas=[0,0,0,0,0];
+    this.cargas=[0,0,0];
+    this.rejilla=new Rejilla();
+    this.enemigos=new Grupo();
+    this.balas=new Grupo();
+    this.gemas=new Grupo();
+    this.manchas=new Grupo();
+    this.efectos=new Grupo();
+    this.zonas=[];
+    this.zona=0;
+    this.hito();
+    sonido(440,0.3);
+  }
+
+  arma(color,nivel){
+    this.armas.push({color,nivel,rayo:0,onda:0,fase:0});
+  }
+
+  mensaje(s){
+    this.aviso=s;
+    this.avisoHasta=this.t+2.6;
+    sonido(780,0.32);
+  }
+
+  monedas(n){
+    this.perfil.monedas+=n;
+    this.guardar();
+  }
+
+  opciones(){
+    const lista=[];
+    const agregar=(nombre,detalle,color,aplicar)=>lista.push({nombre,detalle,color,aplicar});
+    for(const c of RGB){
+      const a=this.armas.find(a=>a.color===c);
+      if(a && a.nivel<C.max) agregar(NOMBRE[c]+' · '+(a.nivel+1),'Mejora de arma',c,()=>a.nivel++);
+      if(!a && this.armas.length<C.ranuras)
+        agregar(NOMBRE[c],'Nueva arma · '+TONO[c],c,()=>this.arma(c,1));
     }
-    this.estado = 'juego';
-  }
-
-  tocar(direccion) {
-    if (this.auto || this.estado !== 'juego') return;
-    this.actualizar();
-    if (this.estado === 'juego' && this.t >= 0) this.saltar(direccion, this.t);
-  }
-
-  distancia(t) {
-    const f = limitar((t - this.salto) / 0.09);
-    return this.origen + (radio(this.orbita) - this.origen) * f * (2 - f);
-  }
-
-  saltar(direccion, t) {
-    const destino = this.orbita + direccion;
-    if (destino < 1 || destino > 3) return;
-    this.origen = this.distancia(t);
-    this.salto = t;
-    this.orbita = destino;
-    if (Math.abs(t - Math.round(t / PULSO) * PULSO) <= 0.100001) {
-      this.acierto = t;
-      this.mejor = Math.max(this.mejor, ++this.combo);
-    } else this.combo = 0;
-  }
-
-  actualizar() {
-    if (this.estado !== 'juego') return;
-    const transcurrido = this.audio.currentTime - this.inicio;
-    this.t = transcurrido - this.latencia / 1000;
-    // Procesar en orden incluso si el navegador se salta un cuadro.
-    while (this.indice < impactos.length) {
-      const {tiempo, orbitas} = impactos[this.indice];
-      if (this.auto && this.t >= tiempo - PULSO && orbitas.includes(this.orbita)) {
-        const libre = [2,1,3].find(n => !orbitas.includes(n));
-        this.saltar(Math.sign(libre - this.orbita), tiempo - PULSO);
-      }
-      if (this.t < tiempo) break;
-      this.indice++;
-      if (orbitas.includes(this.orbita) && tiempo - this.golpe >= 1) {
-        this.golpe = tiempo;
-        if (--this.vidas === 0) return this.terminar('derrota');
-      }
+    this.pasivas.forEach((n,i)=>{
+      if(n>=C.max) return;
+      const valor=C.pasiva[i];
+      agregar(PASIVAS[i]+' · '+(n+1),'+'+(valor<1?Math.round(valor*100)+'%':valor),7,()=>{
+        this.pasivas[i]++;
+        if(i===1){ this.jugador.max+=valor; this.jugador.vida+=valor; }
+      });
+    });
+    if(lista.length<3){
+      const j=this.jugador;
+      agregar('Restaurar','Recupera '+C.cura+' de vida',2,()=>j.vida=Math.min(j.max,j.vida+C.cura));
+      agregar('Tesoro','+'+C.premio+' monedas',3,()=>this.monedas(C.premio));
+      agregar('Supernova','Explosión de luz blanca',7,()=>this.explotar(7,C.descarga));
     }
-    // Con latencia negativa, dejar sonar tambien la ultima corchea completa.
-    if (this.t >= DURACION && transcurrido >= DURACION) this.terminar('victoria');
+    return lista;
   }
 
-  terminar(estado) {
-    this.estado = estado;
-    this.audio.close();
-    this.audio = null;
-  }
-
-  pintar(ctx) {
-    ctx.fillStyle = '#060712';
-    ctx.fillRect(0, 0, 360, 720);
-    const jugando = this.estado === 'juego';
-    const t = jugando ? this.t : 0;
-    const fuerte = t >= 40 && t < 56;
-    const pulso = Math.exp(-9 * (Math.max(0,t) % PULSO));
-    const golpe = t - this.golpe;
-    ctx.save();
-    ctx.translate(180, jugando ? 346 : 316);
-    if (jugando && golpe < 0.18) {
-      const fuerza = 5 * (1 - golpe / 0.18);
-      ctx.translate(fuerza * Math.sin(golpe * 140), fuerza * Math.cos(golpe * 180));
-    }
-    const arco = (r, color, grosor, alfa, centro = 0, mitad = Math.PI) => {
-      ctx.beginPath();
-      ctx.arc(0, 0, r, centro - mitad, centro + mitad);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = grosor;
-      ctx.globalAlpha = alfa;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    };
-    ctx.lineCap = 'round';
-    for (let i = 1; i <= 3; i++) {
-      arco(radio(i), '#8499d0', 1, 0.38);
-      for (let k = 0; k < 8; k++) arco(radio(i), '#acc2eb', 3, 0.6, angulo(k * PULSO), 0.008);
-    }
-    const onda = (r, a, brillo) => {
-      arco(r, ROSA, fuerte ? 19 : 12, brillo * 0.1, a, VUELTA / 18);
-      arco(r, ROSA, 7, brillo * 0.28, a, VUELTA / 18);
-      arco(r, ROSA, 3, brillo, a, VUELTA / 18);
-    };
-    if (jugando) {
-      for (let i = Math.max(0, this.indice - 1); i < impactos.length; i++) {
-        const {tiempo, orbitas} = impactos[i];
-        const falta = tiempo - t;
-        if (falta > 2 * PULSO) break;
-        if (falta < -0.12) continue;
-        for (const n of orbitas) {
-          if (falta > 0) arco(radio(n), ROSA, 2, fuerte ? 0.55 : 0.36);
-          onda(radio(n) * limitar(1 - falta / (2 * PULSO)), angulo(tiempo), limitar(1 + falta / 0.12));
-        }
-      }
-    } else {
-      onda(124, -0.65, 1);
-      onda(78, 2.45, 0.8);
-    }
-
-    const nucleo = 16 + pulso * 5;
-    circulo(ctx, 0, 0, nucleo + 22, ROSA, fuerte ? 0.16 : 0.07);
-    circulo(ctx, 0, 0, nucleo + 9, ROSA, 0.18);
-    circulo(ctx, 0, 0, nucleo, ROSA);
-    circulo(ctx, 0, 0, nucleo * 0.65, '#ffd5f4');
-    const a = jugando ? angulo(Math.max(0,t)) : -2.35;
-    for (let i = 16; i >= 0; i--) {
-      const r = jugando ? this.distancia(t - i * 0.014) : radio(2);
-      const b = a - i * 0.022;
-      const x = r * Math.cos(b), y = r * Math.sin(b);
-      if (i) {
-        circulo(ctx, x, y, 5 - i * 0.26, CIAN, (17 - i) / 32);
-        continue;
-      }
-      const f = limitar((t - this.acierto) / 0.32);
-      circulo(ctx, x, y, 15 + 14 * (1 - f), CIAN, (fuerte ? 0.26 : 0.15) + 0.32 * (1 - f));
-      circulo(ctx, x, y, 8, CIAN);
-      circulo(ctx, x, y, 4, '#ffffff');
-      if (jugando && golpe < 1) {
-        ctx.save();
-        ctx.translate(x,y);
-        arco(12, '#fff', 2, 1 - golpe);
-        ctx.restore();
-      }
-      if (jugando && f < 1) {
-        for (let k = 0; k < 10; k++) {
-          const d = 10 + f * (k % 2 ? 26 : 18);
-          circulo(ctx, x + d * Math.cos(k * VUELTA / 10), y + d * Math.sin(k * VUELTA / 10), 2, CIAN, 1 - f);
-        }
-      }
-    }
-    ctx.restore();
-    const rotulo = (s, y, tamano, hex = '#f6f7ff', x = 180) =>
-      texto(ctx, s, x, y, { tamano, hex, negrita: true });
-    rotulo('‹ Menú', 37, 14, '#bac4de', 42);
-    if (jugando) {
-      for (let i = 0; i < 3; i++) rotulo('♥', 37, 19, i < this.vidas ? ROSA : '#343451', 160 + i * 20);
-      rotulo('× ' + this.combo, 37, 19, CIAN, 305);
-      ctx.fillStyle = '#262940';
-      ctx.fillRect(20, 72, 320, 4);
-      ctx.fillStyle = CIAN;
-      ctx.fillRect(20, 72, 320 * limitar(t / DURACION), 4);
-      if (t < 0) rotulo(String(Math.min(4, Math.ceil(-t / PULSO))), 560, 44);
-      else if (t < 8) {
-        rotulo('Toca a la derecha para salir,', 555, 16);
-        rotulo('a la izquierda para entrar', 580, 16);
-      }
-      if (this.auto) rotulo('AUTOMÁTICO', 650, 12, CIAN);
+  cofre(){
+    const listas=this.armas.filter(a=>a.nivel===C.max && a.color!==7);
+    listas.sort((a,b)=>Number(mixto(b.color))-Number(mixto(a.color)));
+    for(const a of listas){
+      const b=listas.find(b=>!(a.color & b.color));
+      if(!b) continue;
+      this.armas=this.armas.filter(x=>x!==a && x!==b);
+      this.arma(a.color|b.color,C.max);
+      this.mensaje('Fusión · '+NOMBRE[a.color|b.color]);
       return;
     }
-    const titulos = { inicio: 'Órbitas', derrota: 'Sin vidas', victoria: 'Nivel superado', pausa: 'En pausa' };
-    rotulo(this.auto ? 'NONO   /   AUTOMÁTICO' : 'NONO   /   NIVEL 01', 67, 12, CIAN);
-    rotulo(titulos[this.estado], 112, 33);
-    rotulo(this.estado === 'inicio' ? '120 BPM   ·   60 segundos' :
-      'Mejor combo × ' + this.mejor + '   ·   Vidas ' + this.vidas, 483, 15, '#bac4de');
-    ctx.fillStyle = CIAN;
-    ctx.beginPath();
-    ctx.roundRect(INICIO.x, INICIO.y, INICIO.ancho, INICIO.alto, 18);
-    ctx.fill();
-    rotulo(this.estado === 'inicio' ? 'Tocar para empezar' :
-      this.estado === 'pausa' ? 'Continuar' : 'Reintentar', 546, 18, '#091322');
-    if (this.estado !== 'pausa') {
-      rotulo('−', 621, 25, CIAN, 69);
-      rotulo('Latencia  ' + (this.latencia > 0 ? '+' : '') + this.latencia + ' ms', 621, 14);
-      rotulo('+', 621, 25, CIAN, 291);
+    const mejora=azar(this.opciones());
+    mejora.aplicar();
+    this.mensaje('Cofre · '+mejora.nombre);
+  }
+
+  actualizar(dt,entrada){
+    for(const toque of entrada.toques){
+      const b=this.botones.find(b=>Math.abs(toque.x-b.x)<=b.w/2 && Math.abs(toque.y-b.y)<=b.h/2);
+      if(b){ this.botones=[]; b.accion(); return; }
+    }
+    if(this.estado!=='juego') return;
+    const j=this.jugador;
+    this.t+=dt;
+    if(this.t+1e-8>=C.duracion){
+      this.t=C.duracion;
+      this.estado='victoria';
+      this.guardar();
+      sonido(990,0.8);
+      return;
+    }
+    this.mover=entrada.mover;
+    const v=C.velocidad*(1+this.perfil.niveles[2]*C.permanente[2]+this.pasivas[0]*C.pasiva[0]);
+    j.x+=this.mover.x*v*dt;
+    j.y+=this.mover.y*v*dt;
+    this.hito();
+    this.zona=this.zonas.find(z=>distancia(j,z)<C.radioZona)?.color || 0;
+    if(this.t>=this.proxima){
+      this.proxima=this.t+1/(C.ritmo+C.crecimiento*this.minuto);
+      if(this.enemigos.length<C.limite){
+        const c=azar(this.t>=C.mixtos?TODOS:RGB);
+        const e=this.crear(c);
+        if(c===6) for(let i=1;i<C.enjambre;i++)
+          this.crear(c,'normal',e.x+i*C.dispersion,e.y-i*C.dispersion);
+      }
+    }
+    this.avanzar(dt);
+    this.rejilla.reconstruir(this.enemigos);
+    this.separar(dt);
+    this.rejilla.reconstruir(this.enemigos);
+    for(const a of this.armas) this.atacar(a,dt);
+    this.rejilla.cerca(j.x,j.y,C.radio+C.final.radio,e=>{
+      if(distancia(j,e)<=C.radio+e.r) this.herir(e.golpe);
+    });
+    if(j.vida<=0){
+      this.estado='derrota';
+      this.guardar();
+      sonido(82,0.6);
+      return;
+    }
+    this.recoger(dt);
+    this.limpiar();
+    for(let i=this.efectos.length-1;i>=0;i--)
+      if(this.t>=this.efectos[i].fin) this.efectos.quitar(i);
+    if(j.xp>=j.meta){
+      j.xp-=j.meta;
+      j.meta+=C.incremento;
+      j.nivel++;
+      const lista=this.opciones();
+      this.ofertas=[];
+      while(this.ofertas.length<3) this.ofertas.push(lista.splice(Math.floor(Math.random()*lista.length),1)[0]);
+      this.estado='nivel';
+      sonido(660,0.4);
+    }
+  }
+
+  hito(){
+    const minuto=Math.floor(this.t/C.minuto);
+    const j=this.jugador;
+    if(minuto!==this.minuto){
+      this.minuto=minuto;
+      const giro=Math.random()*TAU;
+      this.zonas=RGB.map((color,i)=>({
+        color,x:j.x+C.distanciaZona*Math.cos(giro+i*TAU/3),y:j.y+C.distanciaZona*Math.sin(giro+i*TAU/3)
+      }));
+    }
+    if(this.t>=C.elites[this.indiceElite]){
+      this.crear(azar(this.t<C.mixtos?RGB:TODOS),'elite');
+      this.indiceElite++;
+      this.mensaje('Élite · Custodio');
+    }
+    if(this.t>=C.jefe && !this.jefe){
+      this.jefe=this.crear(1,'jefe');
+      this.mensaje('Jefe · El Vacío');
+    }
+    if(this.jefe?.vida>0){
+      const e=this.jefe;
+      const color=TODOS[Math.floor((this.t-C.jefe)/C.cambio)%TODOS.length];
+      if(color!==e.color){ e.color=color; e.marcas.fill(-10); }
+      if(!e.furia && this.t>=C.duracion-C.persecucion){
+        e.furia=true;
+        e.v=C.final.furia;
+        this.mensaje('¡Huye del Vacío!');
+      }
+    }
+  }
+
+  colocar(e){
+    const a=Math.random()*TAU;
+    const r=C.distancia/Math.max(1.38*Math.abs(Math.cos(a)),0.76*Math.abs(Math.sin(a)));
+    e.x=this.jugador.x+r*Math.cos(a);
+    e.y=this.jugador.y+r*Math.sin(a);
+  }
+
+  crear(color,tipo='normal',x,y){
+    const [vida,v,r]=C.tipos[color];
+    const especial=tipo==='jefe'?C.final:tipo==='elite'?C.elite:null;
+    const escala=tipo==='hijo'?C.pequeno:1;
+    const max=tipo==='jefe'?C.final.vida:(especial?.vida??vida)*escala*(1+this.minuto*C.resistencia);
+    const e=this.enemigos.crear({x,y,color,tipo,max,vida:max,v:especial?.velocidad??v,
+      r:especial?.radio??r*escala,golpe:especial?.golpe??C.contacto,furia:false,
+      accion:this.t+Math.random()*C.disparo,carrera:0,dx:0,dy:0,brillo:0,marcas:[-10,-10,-10],toques:new Map()});
+    if(x===undefined) this.colocar(e);
+    return e;
+  }
+
+  separar(dt){
+    // Separacion suave para que la horda no se apile en un solo punto.
+    for(const e of this.enemigos){
+      if(e.tipo==='jefe' || e.carrera>this.t) continue;
+      this.rejilla.cerca(e.x,e.y,e.r+C.final.radio,otro=>{
+        if(otro===e) return;
+        const x=e.x-otro.x,y=e.y-otro.y,r=e.r+otro.r;
+        if(x*x+y*y>=r*r) return;
+        const d=Math.hypot(x,y)||1;
+        const f=(r-d)/d*Math.min(1,dt*C.separacion);
+        e.x+=x*f;
+        e.y+=y*f;
+      });
+    }
+  }
+
+  avanzar(dt){
+    const j=this.jugador;
+    for(const e of this.enemigos){
+      if(e.vida<=0) continue;
+      const d=distancia(j,e)||0.001;
+      if(d>C.retorno){ this.colocar(e); continue; }
+      const dx=(j.x-e.x)/d,dy=(j.y-e.y)/d;
+      let v=e.v;
+      if(e.tipo!=='jefe' && e.color===4 && d<C.distanciaTiro){
+        v=0;
+        if(this.t>=e.accion){
+          e.accion=this.t+C.disparo;
+          this.balas.crear({x:e.x,y:e.y,dx,dy,fin:this.t+C.vidaBala});
+        }
+      }
+      if(e.tipo!=='jefe' && e.color===3){
+        if(this.t>=e.accion){
+          e.dx=dx; e.dy=dy;
+          e.carrera=this.t+C.aviso+C.carrera;
+          e.accion=e.carrera+C.embestida;
+        }
+        if(this.t<e.carrera){
+          if(this.t>e.carrera-C.carrera){
+            e.x+=dt*e.dx*C.impulso;
+            e.y+=dt*e.dy*C.impulso;
+          }
+          continue;
+        }
+      }
+      e.x+=dx*v*dt;
+      e.y+=dy*v*dt;
+    }
+    for(let i=this.balas.length-1;i>=0;i--){
+      const b=this.balas[i];
+      b.x+=b.dx*dt*C.bala;
+      b.y+=b.dy*dt*C.bala;
+      if(distancia(j,b)<C.radio+C.radioBala){ this.herir(C.contacto); this.balas.quitar(i); }
+      else if(this.t>b.fin) this.balas.quitar(i);
+    }
+  }
+
+  herir(dano){
+    if(this.t<this.jugador.inmune) return;
+    this.jugador.vida=Math.max(0,this.jugador.vida-dano);
+    this.jugador.inmune=this.t+C.inmunidad;
+    sonido(115,0.22);
+  }
+
+  golpear(e,c,dano){
+    if(e.vida<=0) return;
+    let factor=C.parcial;
+    if(c===7 || c===e.color || (!mixto(e.color) && (c&e.color))) factor=C.doble;
+    if(mixto(e.color) && (e.color&c)){
+      let completo=true;
+      for(let i=0;i<3;i++){
+        if(!(e.color&RGB[i])) continue;
+        if(c&RGB[i]) e.marcas[i]=this.t;
+        if(this.t-e.marcas[i]>=C.ventana) completo=false;
+      }
+      if(completo && factor===C.parcial) factor=1;
+    }
+    if(this.zona && c!==7){
+      const suma=(c&this.zona)?C.zona:C.fuera;
+      factor*=mixto(c)?(suma+C.fuera)/2:suma;
+    }
+    e.vida-=dano*factor*(1+this.perfil.niveles[1]*C.permanente[1])*(e.furia?C.final.blindaje:1);
+    e.brillo=this.t+0.07;
+  }
+
+  get area(){return 1+this.pasivas[3]*C.pasiva[3];}
+  get cadencia(){return 1+this.pasivas[2]*C.pasiva[2];}
+
+  esferas(a,visitar){
+    const n=a.nivel+C.orbita.extra;
+    const r=C.orbita.radio*this.area;
+    for(let i=0;i<n;i++){
+      const b=a.fase+i*TAU/n;
+      visitar(this.jugador.x+r*Math.cos(b),this.jugador.y+r*Math.sin(b),C.orbita.bola*this.area);
+    }
+  }
+
+  atacar(a,dt){
+    const j=this.jugador,c=a.color,n=a.nivel-1;
+    const potencia=c===7?C.blanca:mixto(c)?C.mezcla:1;
+    if((c&1) && this.t>=a.rayo){
+      let blanco,menor=C.rayo.alcance;
+      for(const e of this.enemigos){
+        if(e.vida<=0) continue;
+        const d=distancia(e,j);
+        if(d<menor){menor=d; blanco=e;}
+      }
+      if(blanco){
+        a.rayo=this.t+(C.rayo.espera-n*C.rayo.rapidez)/this.cadencia;
+        this.golpear(blanco,c,potencia*(C.rayo.dano+n*C.rayo.mejora));
+        this.efectos.crear({x:j.x,y:j.y,x2:blanco.x,y2:blanco.y,c,r:0,fin:this.t+0.09});
+        nota(390+n*60,0.065,'triangle',0.028);
+      }
+    }
+    if(c&2){
+      a.fase+=dt*C.orbita.giro*this.cadencia;
+      this.esferas(a,(x,y,r)=>{
+        this.rejilla.cerca(x,y,r+C.final.radio,e=>{
+          if((e.x-x)**2+(e.y-y)**2>(r+e.r)**2 || this.t<e.toques.get(a)) return;
+          e.toques.set(a,this.t+C.orbita.espera/this.cadencia);
+          this.golpear(e,c,potencia*(C.orbita.dano+n*C.orbita.mejora));
+        });
+      });
+    }
+    if((c&4) && this.t>=a.onda){
+      a.onda=this.t+(C.onda.espera-n*C.onda.rapidez)/this.cadencia;
+      this.explotar(c,potencia*(C.onda.dano+n*C.onda.mejora),true);
+      this.rejilla.reconstruir(this.enemigos);
+      nota(175,0.32,'sine',0.08);
+    }
+  }
+
+  explotar(c,dano,onda=false){
+    const j=this.jugador;
+    const r=(onda?C.onda.radio:C.alcance)*this.area;
+    this.efectos.crear({x:j.x,y:j.y,c,r,fin:this.t+0.36});
+    this.rejilla.cerca(j.x,j.y,r,e=>{
+      this.golpear(e,c,dano);
+      if(onda && e.tipo!=='jefe'){
+        const f=C.onda.empuje/(distancia(e,j)||1);
+        e.x+=(e.x-j.x)*f;
+        e.y+=(e.y-j.y)*f;
+      }
+    });
+  }
+
+  limpiar(){
+    for(let i=this.enemigos.length-1;i>=0;i--){
+      const e=this.enemigos[i];
+      if(e.vida>0) continue;
+      this.bajas++;
+      const {x,y,color,tipo}=e;
+      if(this.manchas.length>=C.manchas) this.manchas.quitar(Math.floor(Math.random()*this.manchas.length));
+      this.manchas.crear({x,y,color,r:e.r*2.7});
+      this.gemas.crear({x,y,color,atraida:false,cofre:false,moneda:Math.random()<C.moneda?1:0,cantidad:1});
+      if(tipo==='elite') this.gemas.crear({x,y,color:3,atraida:false,cofre:true,moneda:C.elite.monedas,cantidad:0});
+      if(tipo==='jefe'){
+        this.monedas(C.final.monedas);
+        this.mensaje('El Vacío ha caído');
+        this.jefe={vida:0};
+      }
+      if(color===5 && tipo!=='hijo' && tipo!=='jefe')
+        for(let k=0;k<C.division;k++) this.crear(color,'hijo',x+C.dispersion*Math.cos(k*TAU/C.division),y+C.dispersion*Math.sin(k*TAU/C.division));
+      this.enemigos.quitar(i);
+    }
+    // Combinar gemas lejanas del mismo color sin perder carga ni monedas.
+    if(this.gemas.length>C.gemas){
+      const grupos=[];
+      for(let i=this.gemas.length-1;i>=0 && this.gemas.length>C.gemas;i--){
+        const g=this.gemas[i];
+        if(g.cofre || g.atraida) continue;
+        const otra=grupos[g.color];
+        if(!otra){grupos[g.color]=g;continue;}
+        otra.cantidad+=g.cantidad;
+        otra.moneda+=g.moneda;
+        this.gemas.quitar(i);
+      }
+    }
+  }
+
+  recoger(dt){
+    const j=this.jugador;
+    const alcance=C.iman+this.pasivas[4]*C.pasiva[4];
+    let monedas=0;
+    for(let i=this.gemas.length-1;i>=0;i--){
+      const g=this.gemas[i],d=distancia(j,g);
+      if(d<alcance) g.atraida=true;
+      if(!g.atraida) continue;
+      if(d>C.recoger){
+        const f=Math.min(1,dt*C.atraccion/d);
+        g.x+=(j.x-g.x)*f;
+        g.y+=(j.y-g.y)*f;
+        continue;
+      }
+      monedas+=g.moneda;
+      if(g.cofre) this.cofre();
+      else {
+        j.xp+=g.cantidad;
+        for(let k=0;k<3;k++) if(g.color&RGB[k]){
+          this.cargas[k]+=g.cantidad/(mixto(g.color)?2:1);
+          while(this.cargas[k]>=C.carga){
+            this.cargas[k]-=C.carga;
+            this.explotar(RGB[k],C.estallido);
+            sonido(300+k*130,0.38);
+          }
+        }
+        nota(480+g.color*75,0.09,'sine',0.055);
+      }
+      this.gemas.quitar(i);
+    }
+    if(monedas) this.monedas(monedas);
+  }
+
+  pintar(ctx){
+    this.botones.length=0;
+    ctx.fillStyle='#0a0c13';
+    ctx.fillRect(0,0,360,720);
+    const rot=(s,x,y,t=14,color='#f4f6ff',alinear='center')=>
+      texto(ctx,String(s),x,y,{tamano:t,hex:color,alinear,negrita:true});
+    const caja=(x,y,w,h,color,r=12)=>{
+      ctx.fillStyle=color;
+      ctx.beginPath();
+      ctx.roundRect(x-w/2,y-h/2,w,h,r);
+      ctx.fill();
+    };
+    const boton=(x,y,w,h,s,accion,color='#232738')=>{
+      caja(x,y,w,h,color);
+      rot(s,x,y,15);
+      this.botones.push({x,y,w,h,accion});
+    };
+    const aro=(x,y,r,color,g=1)=>{
+      ctx.beginPath();
+      ctx.arc(x,y,r,0,TAU);
+      ctx.strokeStyle=color;
+      ctx.lineWidth=g;
+      ctx.stroke();
+    };
+    const linea=(x,y,u,v,color,g=1)=>{
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);
+      ctx.strokeStyle=color;ctx.lineWidth=g;ctx.stroke();
+    };
+    const barra=(x,y,w,h,f,color)=>{
+      ctx.fillStyle='#303444';ctx.fillRect(x,y,w,h);
+      ctx.fillStyle=color;ctx.fillRect(x,y,w*Math.max(0,Math.min(f,1)),h);
+    };
+    const menu=()=>{
+      this.guardar();
+      this.eventos?.abort();
+      this.juego.ir('menu');
+    };
+    const inicio=()=>{this.estado='inicio';};
+    const tienda=()=>{this.estado='tienda';};
+    const volver=()=>{this.estado='juego';this.pad=null;};
+    const tarjeta=(i,nombre,detalle,c,accion)=>{
+      const y=281+i*90;
+      boton(180,y,312,76,'',accion,'#1b1e2c');
+      caja(32,y,4,43,COLOR[c],2);
+      circulo(ctx,62,y,16,COLOR[c],0.16);
+      circulo(ctx,62,y,7,COLOR[c]);
+      rot(nombre,91,y-11,17,COLOR[c],'left');
+      rot(detalle,91,y+13,12,'#bac2d5','left');
+      rot('›',312,y,24);
+    };
+    const p=this.perfil,j=this.jugador;
+    if(this.estado==='inicio' || this.estado==='tienda'){
+      boton(55,40,82,38,'‹ Menú',menu);
+      rot('◆ '+p.monedas,310,40,16,COLOR[3]);
+      for(let i=0;i<3;i++){
+        const x=180+(i-1)*15,y=i===1?101:114;
+        circulo(ctx,x,y,29,COLOR[RGB[i]],0.12);
+        aro(x,y,19,COLOR[RGB[i]],2);
+      }
+      circulo(ctx,180,111,6,'white');
+      rot('P R I S M A',180,165,32);
+      if(this.estado==='inicio'){
+        rot('Elige tu primera luz',180,211,15,'#abb4ce');
+        RGB.forEach((c,i)=>tarjeta(i,NOMBRE[c],['Dispara al más cercano','Esferas a tu alrededor','Expande un anillo y empuja'][i],c,()=>this.iniciar(c)));
+        boton(180,553,312,50,'Mejoras permanentes',tienda);
+        rot('Arrastra para moverte · WASD o flechas',180,615,13);
+        rot('Ataque automático   /   Sobrevive 10:00',180,641,13,'#9aa4bc');
+      }else{
+        rot('Mejoras permanentes',180,210,17);
+        TIENDA.forEach((s,i)=>{
+          const n=p.niveles[i],precio=C.precio*(n+1);
+          const valor=C.permanente[i];
+          tarjeta(i,s+'  '+n+'/'+C.max,n===C.max?'Al máximo':
+            '+'+(i?Math.round(valor*100)+'%':valor)+'    ·    ◆ '+precio, n===C.max?2:p.monedas>=precio?3:0,()=>{
+            if(n>=C.max || p.monedas<precio) return;
+            p.niveles[i]++;
+            this.monedas(-precio);
+            sonido(880,0.22);
+          });
+        });
+        boton(180,556,312,52,'Volver',inicio);
+      }
+      if(this.sinGuardar) rot('Almacenamiento no disponible',180,684,12,COLOR[1]);
+      return;
+    }
+    if(this.estado!=='juego'){
+      const nivel=this.estado==='nivel',pausa=this.estado==='pausa';
+      rot('P R I S M A    /    '+reloj(this.t),180,70,14,'#939db7');
+      rot(nivel?'Nivel '+j.nivel:pausa?'Pausa':this.estado==='victoria'?'Vuelve el color':'Luz extinguida',180,133,30);
+      rot(this.bajas+' bajas    ·    ◆ '+p.monedas,180,181,15,COLOR[3]);
+      if(nivel){
+        rot('Elige una mejora',180,211,14);
+        this.ofertas.forEach((o,i)=>tarjeta(i,o.nombre,o.detalle,o.color,()=>{o.aplicar();volver();sonido(720);}));
+        rot('Dos armas al 5 + cofre = fusión',180,549,14,'#bfc9e3');
+        rot('Mismo color primario ×2 · Luz blanca ×2',180,582,13);
+        rot('Mezclados: combina sus colores en < 1 s',180,606,13);
+      }else{
+        this.armas.forEach((a,i)=>rot(NOMBRE[a.color]+'  '+a.nivel+'/'+C.max,180,235+i*29,17,COLOR[a.color]));
+        this.pasivas.forEach((n,i)=>rot(PASIVAS[i]+'   '+n,180,345+i*23,14,'#bfc9e3'));
+        boton(180,506,286,52,pausa?'Continuar':'Otra partida',pausa?volver:inicio,'#43418c');
+        boton(180,575,286,48,pausa?'Salir de la partida':'Mejoras permanentes',pausa?inicio:tienda);
+      }
+      boton(180,660,130,38,'‹ Menú',menu);
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(180-j.x,360-j.y);
+    const visible=(o,m=30)=>Math.abs(o.x-j.x)<180+m && Math.abs(o.y-j.y)<360+m;
+    for(let x=Math.floor((j.x-180)/40)*40;x<j.x+180;x+=40)
+      linea(x,j.y-360,x,j.y+360,'#161923');
+    for(let y=Math.floor((j.y-360)/40)*40;y<j.y+360;y+=40)
+      linea(j.x-180,y,j.x+180,y,'#161923');
+    for(const m of this.manchas) if(visible(m,m.r)){
+      circulo(ctx,m.x,m.y,m.r,COLOR[m.color],0.09);
+      circulo(ctx,m.x+m.r/3,m.y,m.r/2,COLOR[m.color],0.1);
+    }
+    for(const z of this.zonas) if(visible(z,C.radioZona)){
+      const color=COLOR[z.color];
+      circulo(ctx,z.x,z.y,C.radioZona,color,0.095);
+      aro(z.x,z.y,C.radioZona,color+'77',1.5);
+      rot(TONO[z.color]+' +50%',z.x,z.y-65,11,color);
+    }
+    for(const g of this.gemas) if(visible(g)){
+      if(g.cofre){
+        caja(g.x,g.y,22,17,COLOR[3],3);
+        caja(g.x,g.y,22,3,'#743d1f',1);
+        caja(g.x,g.y,5,7,'white',1);
+      }else{
+        ctx.fillStyle=COLOR[g.color];
+        ctx.beginPath();ctx.moveTo(g.x,g.y-5);ctx.lineTo(g.x+4,g.y);
+        ctx.lineTo(g.x,g.y+5);ctx.lineTo(g.x-4,g.y);ctx.fill();
+        if(g.moneda) circulo(ctx,g.x+5,g.y-4,2.7,COLOR[3]);
+      }
+    }
+    for(const e of this.enemigos) if(visible(e,42)){
+      const {x,y,r,color:c}=e;
+      if(e.carrera>this.t+C.carrera)
+        linea(x,y,x+e.dx*C.impulso*C.carrera,y+e.dy*C.impulso*C.carrera,'#ffda5566',4);
+      if(e.tipo==='elite' || e.tipo==='jefe'){
+        aro(x,y,r+5,COLOR[c],2);
+        barra(x-r,y-r-12,2*r,3,e.vida/e.max,COLOR[c]);
+      }
+      ctx.beginPath();
+      for(let k=0;k<FORMA[c];k++){
+        const b=k*TAU/FORMA[c]+(c===2?TAU/8:-TAU/4);
+        ctx.lineTo(x+r*Math.cos(b),y+r*Math.sin(b));
+      }
+      ctx.closePath();
+      ctx.fillStyle=e.brillo>this.t?'#ffffff':COLOR[c];
+      ctx.fill();
+      rot(SIGNO[c],x,y+(c===1?1:0),Math.max(9,r*1.35),'#090b13');
+    }
+    for(const b of this.balas){
+      circulo(ctx,b.x,b.y,C.radioBala,COLOR[4]);
+      circulo(ctx,b.x,b.y,1.8,'white');
+    }
+    for(const a of this.armas) if(a.color&2)
+      this.esferas(a,(x,y,r)=>{
+        circulo(ctx,x,y,r,COLOR[a.color],0.22);
+        circulo(ctx,x,y,r*0.62,COLOR[a.color]);
+      });
+    for(const f of this.efectos){
+      if(f.r){
+        const t=Math.min(1,(f.fin-this.t)/0.36);
+        ctx.globalAlpha=t;
+        aro(f.x,f.y,f.r*(1-t*t),COLOR[f.c],3);
+        ctx.globalAlpha=1;
+      }else linea(f.x,f.y,f.x2,f.y2,COLOR[f.c],2.5);
+    }
+    circulo(ctx,j.x,j.y,22,'white',0.07);
+    circulo(ctx,j.x,j.y,13,'white',0.2);
+    circulo(ctx,j.x,j.y,C.radio,'white');
+    if(j.inmune>this.t) aro(j.x,j.y,16,COLOR[1],2);
+    ctx.restore();
+
+    caja(180,54,340,86,'#10121ef0',16);
+    rot('♥ '+j.vida,27,32,14,COLOR[1],'left');
+    rot(reloj(this.t),180,32,18);
+    rot('Nv. '+j.nivel,263,32,13);
+    boton(319,35,42,38,'Ⅱ',()=>{this.estado='pausa';});
+    barra(26,52,123,5,j.vida/j.max,COLOR[1]);
+    barra(156,52,125,5,j.xp/j.meta,'#cfbfff');
+    RGB.forEach((c,i)=>barra(26+i*105,74,97,5,this.cargas[i]/C.carga,COLOR[c]));
+    if(this.jefe?.vida>0){
+      const e=this.jefe;
+      barra(30,108,300,5,e.vida/e.max,COLOR[e.color]);
+      rot(e.furia?'EL VACÍO  /  HUYE':'EL VACÍO',180,130,12,COLOR[e.color]);
+    }
+    if(this.t<this.avisoHasta){
+      caja(180,165,260,36,'#17192ae6');
+      rot(this.aviso,180,165,14);
+    }
+    if(this.pad){
+      const {x,y}=this.pad;
+      aro(x,y,45,'#ffffff77',2);
+      circulo(ctx,x+45*this.mover.x,y+45*this.mover.y,17,'white',0.46);
     }
   }
 }
