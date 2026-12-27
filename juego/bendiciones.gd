@@ -37,11 +37,15 @@ var heroes := {}
 var apuntando := ""
 var efectos := []
 var marchas := []
+var ambiente := preload("res://juego/efectos_poder.gd").new()
 
 func preparar(partida) -> void:
 	juego = partida
 	ui = juego.ui
 	z_index = 5
+	ambiente.position.y = ui.MAPA_ARRIBA
+	ambiente.size = Vector2(960,ui.MAPA_ABAJO-ui.MAPA_ARRIBA)
+	ui.add_child(ambiente)
 	pagina = ui._pagina()
 	eleccion = ColorRect.new()
 	eleccion.size = Vector2(960,720)
@@ -121,11 +125,12 @@ func refrescar() -> void:
 	if not pagina.visible:
 		return
 	_vaciar(pagina)
-	if adquiridas.is_empty():
-		_rotulo(pagina,_fila(0,3),"Elige una bendición al superar las oleadas 5 y 10.",14,ui.CREMA)
+	var visibles := adquiridas.filter(func(id): return id not in GRUPOS[1] or id not in agotadas)
+	if visibles.is_empty():
+		_rotulo(pagina,Rect2(ui.REJILLA,Vector2(ui.ANCHO,ui.ALTO)),"No quedan bendiciones disponibles" if not adquiridas.is_empty() else "Bendiciones ancestrales\nElige una carta al superar las oleadas 5 y 10.",14,ui.CREMA)
 		pagina.get_child(0).add_theme_stylebox_override("normal",ui._estilo(ui.TINTA,Color("4a382f")))
-	for i in adquiridas.size():
-		var id := adquiridas[i]
+	for i in visibles.size():
+		var id: String = visibles[i]
 		var poder := id in GRUPOS[1]
 		var heroe := id in GRUPOS[2]
 		var usado := id in agotadas
@@ -138,23 +143,24 @@ func refrescar() -> void:
 			estado = "Desplegar" if not ui.activa else "En reserva"
 			disponible = not ui.activa
 		if usado:
-			estado = "Consumida" if poder else ("En el mapa" if heroes.has(id) else "Ha caído")
+			estado = "En el mapa" if heroes.has(id) else "Ha caído"
 		if apuntando == id:
 			estado = "Cancelar"
-		var b: Button = ui._boton(_fila(i),CARTAS[id][0]+"\n"+estado)
+		var ancho := 231
+		var sitio: Vector2 = ui.REJILLA + Vector2(239*i if visibles.size()==2 else 119,0)
+		var b: Button = ui._boton(Rect2(sitio,Vector2(ancho,ui.ALTO)),"")
+		var tono := Color(COLORES[2 if heroe else 1 if poder else 0])
+		_rotulo(b,Rect2(4,59,223,24),CARTAS[id][0],14,ui.CREMA)
+		_rotulo(b,Rect2(4,85,223,26),estado,14,tono)
+		b.add_theme_stylebox_override("disabled",ui._estilo(Color("32272a"),tono.darkened(0.35)))
 		b.set_meta("carta",id)
-		b.icon = ui.icono_carta(id)
-		b.add_theme_color_override("icon_disabled_color",Color(1,1,1,0.35 if usado else 1.0))
-		b.add_theme_font_size_override("font_size",12)
-		b.add_theme_constant_override("line_spacing",-3)
-		b.add_theme_color_override("font_disabled_color",Color(COLORES[2 if heroe else 1 if poder else 0]))
+		b.draw.connect(_pintar_bendicion.bind(b,id,usado))
 		b.disabled = ui.fin or usado or not disponible
 		b.pressed.connect(usar.bind(id))
 		b.reparent(pagina,false)
 
-## Cada carta ocupa una fila entera de la cuadricula.
-func _fila(i: int, alto := 1) -> Rect2:
-	return Rect2(ui.REJILLA + Vector2(0,i*ui.PASO),Vector2(ui.COLUMNAS,alto)*ui.PASO - Vector2(2,2))
+func _pintar_bendicion(b: Button, id: String, usado: bool) -> void:
+	ui._pintar_icono(b,ui.numero_icono(id),Rect2(90,6,50,50),Color(1,1,1,0.5 if usado else 1.0))
 
 func usar(id: String) -> void:
 	if ui.fin or eleccion.visible or not tiene(id) or id in agotadas:
@@ -197,7 +203,7 @@ func aplicar(p: Vector2) -> void:
 		for u in get_tree().get_nodes_in_group("aliados"):
 			if not u is Edificio:
 				u.vida = minf(u.datos.vida,u.vida + u.datos.vida * 0.5)
-				destello(u.position,Color("66ffba"),28)
+				efectos.append([u.position,Color("66ffba"),28,0.9,"cura"])
 	elif id == "invierno":
 		for u in enemigos:
 			u.congelar(4.0)
@@ -205,8 +211,14 @@ func aplicar(p: Vector2) -> void:
 		var blanco := _objetivo(p,enemigos)
 		if not blanco:
 			return
+		var origen := blanco.position + Vector2(45,-580)
 		for i in 3:
-			efectos.append([blanco.position,Color("e1ccff"),32,0.55,"rayo"])
+			var arco := PackedVector2Array([origen])
+			for k in range(1,12):
+				arco.append(origen.lerp(blanco.position,k/12.0)+Vector2(randf_range(-11,11),randf_range(-7,7)))
+			arco.append(blanco.position)
+			efectos.append([blanco.position,Color("e1ccff"),32,0.55,"rayo",arco])
+			origen = blanco.position
 			enemigos.erase(blanco)
 			blanco.recibir_dano(450 if i==0 else 200)
 			blanco = _objetivo(blanco.position,enemigos,140)
@@ -214,7 +226,7 @@ func aplicar(p: Vector2) -> void:
 				break
 	elif id == "meteoritos":
 		for i in 3:
-			efectos.append([p,Color("ff942e"),90,0.7+i*0.32,"meteorito"])
+			efectos.append([p,Color("ff942e"),90,0.7+i*0.32,"meteorito",Vector2(150-i*135,-350)])
 	elif id == "estampida":
 		var indice := _ruta(p)
 		if indice < 0:
@@ -225,6 +237,8 @@ func aplicar(p: Vector2) -> void:
 		for punto in puntos:
 			recorrido.add_point(punto)
 		marchas.append({"curva":recorrido,"avance":0.0,"golpeados":{},"ruta":indice})
+	if id in GRUPOS[1]:
+		ambiente.activar(id)
 	agotadas.append(id)
 	apuntando = ""
 	ui.actualizar("Bendición utilizada")
@@ -293,14 +307,18 @@ func _process(delta: float) -> void:
 	for efecto in efectos.duplicate():
 		efecto[3] -= delta
 		if efecto[4] == "meteorito" and efecto[3] <= 0.3:
-			efecto[4] = "onda"
+			efecto[4] = "impacto"
+			ambiente.impacto()
 			for u in get_tree().get_nodes_in_group("enemigos"):
 				if u.position.distance_to(efecto[0]) <= 90:
 					u.recibir_dano(100)
 		if efecto[3] <= 0:
 			efectos.erase(efecto)
 	for m in marchas.duplicate():
+		var paso := floori(m.avance/65.0)
 		m.avance += delta * 215
+		if floori(m.avance/65.0) != paso:
+			ambiente.pisada()
 		var p: Vector2 = m.curva.sample_baked(m.avance)
 		for u in get_tree().get_nodes_in_group("enemigos"):
 			var clave: int = u.get_instance_id()
@@ -324,15 +342,36 @@ func _draw() -> void:
 		var centro: Vector2 = e[0]
 		var color: Color = e[1]
 		if e[4] == "rayo":
-			draw_polyline([centro + Vector2(30,-200),centro+Vector2(-15,-80),centro+Vector2(12,-96),centro],color,5)
+			var brillo := clampf(e[3]*3,0,1)
+			draw_polyline(e[5],Color("9d75ff",0.45*brillo),10)
+			draw_polyline(e[5],Color("fbf6ff",brillo),3)
+			draw_circle(centro,20*brillo,Color("e4ddff",0.55*brillo))
 		elif e[4] == "meteorito":
-			var bola: Vector2 = centro + Vector2(130,-320) * (e[3]-0.3)
-			draw_line(bola,bola+Vector2(16,-40),color,10)
-			draw_circle(bola,11,Color("fff099"))
+			var bola: Vector2 = centro + e[5] * (e[3]-0.3)
+			for k in range(8,-1,-1):
+				draw_circle(bola+e[5]*k*0.022,13-k,Color(color,0.9-k*0.1))
+			draw_circle(bola,9,Color("fff099"))
+		elif e[4] == "impacto":
+			var avance := clampf(1.0-e[3]/0.3,0,1)
+			draw_circle(centro,90*avance,Color("ffce66",1.0-avance),5)
+			for k in 20:
+				var chispa := Vector2.from_angle(k*TAU/20)*(48+k%4*14)
+				draw_line(centro+chispa*avance,centro+chispa*avance*0.73,Color("ffda75",1.0-avance),3)
+		elif e[4] == "cura":
+			var cruz := centro - Vector2(0,12+(0.9-e[3])*32)
+			var verde := Color("a4ffbc",minf(1,e[3]*3))
+			draw_rect(Rect2(cruz-Vector2(7,2),Vector2(14,4)),verde)
+			draw_rect(Rect2(cruz-Vector2(2,7),Vector2(4,14)),verde)
+			draw_circle(centro,28,Color(color,e[3]*0.22))
+			continue
 		draw_circle(centro,e[2],Color(color,0.16))
 		draw_circle(centro,e[2],color,false,2)
 	for m in marchas:
 		var pos: Vector2 = m.curva.sample_baked(m.avance)
+		for k in range(1,12):
+			var huella: Vector2 = m.curva.sample_baked(maxf(0,m.avance-k*8))
+			for lado in [-1,1]:
+				draw_circle(huella+Vector2(sin(k*3.7)*7,lado*(12+k)),4+k,Color("cba3ff",0.28-k*0.022))
 		var giro := pos.angle_to_point(m.curva.sample_baked(m.avance+5))
 		var textura: Texture2D = preload("res://disenos/unidades/jinete_mamut_1.png")
 		var lado := textura.get_height()/4.0
