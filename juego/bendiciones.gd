@@ -116,7 +116,8 @@ func refrescar() -> void:
 		return
 	_vaciar(pagina)
 	if adquiridas.is_empty():
-		_rotulo(pagina,Rect2(145,636,600,76),"Elige una bendición al superar las oleadas 5 y 10.",16,ui.CREMA)
+		_rotulo(pagina,_fila(0,3),"Elige una bendición al superar las oleadas 5 y 10.",14,ui.CREMA)
+		pagina.get_child(0).add_theme_stylebox_override("normal",ui._estilo(ui.TINTA,Color("4a382f")))
 	for i in adquiridas.size():
 		var id := adquiridas[i]
 		var poder := id in GRUPOS[1]
@@ -134,13 +135,18 @@ func refrescar() -> void:
 			estado = "Consumida" if poder else ("En el mapa" if heroes.has(id) else "Ha caído")
 		if apuntando == id:
 			estado = "Cancelar"
-		var b: Button = ui._boton(Rect2(146+i*303,640,296,70),CARTAS[id][0]+"\n"+estado)
-		b.add_theme_font_size_override("font_size",15)
+		var b: Button = ui._boton(_fila(i),CARTAS[id][0]+"\n"+estado)
+		b.set_meta("carta",id)
+		b.add_theme_font_size_override("font_size",12)
+		b.add_theme_constant_override("line_spacing",-3)
 		b.add_theme_color_override("font_disabled_color",Color(COLORES[2 if heroe else 1 if poder else 0]))
 		b.disabled = ui.fin or usado or not disponible
-		b.tooltip_text = CARTAS[id][1]
 		b.pressed.connect(usar.bind(id))
 		b.reparent(pagina,false)
+
+## Cada carta ocupa una fila entera de la cuadricula.
+func _fila(i: int, alto := 1) -> Rect2:
+	return Rect2(ui.REJILLA + Vector2(0,i*ui.PASO),Vector2(ui.COLUMNAS,alto)*ui.PASO - Vector2(2,2))
 
 func usar(id: String) -> void:
 	if ui.fin or eleccion.visible or not tiene(id) or id in agotadas:
@@ -235,12 +241,15 @@ func _ruta(p: Vector2) -> int:
 	return indice
 
 func bonificar(u: Unidad) -> void:
+	bonificar_datos(u.datos)
+	u.vida = u.datos.vida
+
+func bonificar_datos(d: Dictionary) -> void:
 	if tiene("sangre"):
-		u.datos.vida = roundi(u.datos.vida * 1.25)
-		u.vida = u.datos.vida
+		d.vida = roundi(d.vida * 1.25)
 	if tiene("furia"):
-		u.datos.dano = roundi(u.datos.dano * 1.2)
-	u.datos.sabiduria = tiene("sabiduria")
+		d.dano = roundi(d.dano * 1.2)
+	d.sabiduria = tiene("sabiduria")
 
 func recrear_heroes() -> void:
 	for id in heroes:

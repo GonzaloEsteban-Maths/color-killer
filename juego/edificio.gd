@@ -45,12 +45,17 @@ func subir_nivel() -> void:
 	escuadrones.append(Escuadron.new(self))
 
 
-## Aplica a una tropa las mejoras compradas, con los porcentajes del Spec.
+## Los numeros de una tropa con las mejoras compradas, con los porcentajes del Spec.
+func mejorar_datos(base: Dictionary) -> Dictionary:
+	var d := base.duplicate()
+	d.dano = roundi(d.dano * (1 + 0.25 * mejoras[0]))
+	d.vida = roundi(d.vida * (1 + 0.3 * mejoras[1]))
+	d.pausa = snappedf(d.pausa / (1 + 0.15 * mejoras[2]), 0.01)
+	return d
+
+
 func mejorar_tropa(u: Unidad) -> void:
-	u.datos = u.datos.duplicate()
-	u.datos.dano = roundi(u.datos.dano * (1 + 0.25 * mejoras[0]))
-	u.datos.vida = roundi(u.datos.vida * (1 + 0.3 * mejoras[1]))
-	u.datos.pausa = snappedf(u.datos.pausa / (1 + 0.15 * mejoras[2]), 0.01)
+	u.datos = mejorar_datos(u.datos)
 	u.vida = u.datos.vida
 
 
@@ -93,5 +98,6 @@ func recibir_dano(cantidad: float) -> void:
 	if vida <= 0:
 		remove_from_group("aliados")
 		caida.emit(tipo)
+		# Las ruinas se quitan al acabar la oleada: hasta entonces sus escuadrones siguen luchando.
 		if tipo != "hoguera":
-			queue_free()
+			hide()

@@ -25,6 +25,14 @@ var cartas := preload("res://juego/bendiciones.gd").new()
 var jefa: Unidad
 var llamada := 0.0
 var hoguera: Edificio
+## Escuadron cogido con el raton. Solo se mueve si se arrastra de verdad; si no, es un clic.
+var _cogido: Escuadron
+var _arrastrando := false
+var _inicio_arrastre := Vector2.ZERO
+## Del raton al centro del escuadron, para que no salte al cogerlo por un lado.
+var _desfase := Vector2.ZERO
+## Donde esta el raton en la ventana.
+var _raton := Vector2.ZERO
 
 @onready var ui = $Interfaz
 @onready var _unidades: Node2D = $Unidades
@@ -38,6 +46,7 @@ func _ready() -> void:
 	ui.iniciar.connect(empezar)
 	ui.elegido.connect(_elegir)
 	ui.escuadron_elegido.connect(_elegir_escuadron)
+	ui.escuadron_cogido.connect(func(e: Escuadron) -> void: _coger(e, _raton, Vector2.ZERO))
 	ui.nivel_pedido.connect(_subir_nivel)
 	ui.mejora_pedida.connect(_mejorar)
 	ui.pestana_elegida.connect(_abrir_pestana)
@@ -48,17 +57,18 @@ func _ready() -> void:
 	hoguera = Edificio.levantar("hoguera", CENTRO)
 	hoguera.caida.connect(_perder.unbind(1))
 	edificios.add_child(hoguera)
+	ui.hoguera = hoguera
 	ui.actualizar("Construye y prepárate")
 
 func _process(delta: float) -> void:
 	_vidas.queue_redraw()
-	var raton := get_global_mouse_position()
+	var raton := _punto_raton()
 	var cercana: Unidad
-	if not get_viewport().gui_get_hovered_control():
+	if _raton_en_mapa():
 		for u: Unidad in _unidades.get_children():
 			if u.vida > 0 and raton.distance_to(u.position) <= u.datos.radio:
 				cercana = u
-	ui.inspeccionar(cercana)
+	ui.bajo_raton = cercana
 	if not ui.activa:
 		suelo.queue_redraw()
 		return
@@ -94,6 +104,8 @@ func _cancelar() -> void:
 	ui.seleccion = -1
 	ui.escuadron = null
 	ui.edificio = null
+	ui.mirado = null
+	_soltar()
 	ui.actualizar("Prepara tus defensas")
 
 func _abrir_pestana(cual: int) -> void:
@@ -104,20 +116,38 @@ func _abrir_pestana(cual: int) -> void:
 		return
 	ui.actualizar("Elige un escuadrón" if cual == 1 else "Construye o mejora un edificio")
 
+## Una casilla de campamento: si ya esta en pie, lo selecciona; si no, se prepara para construirlo.
 func _elegir(i: int) -> void:
+	for e: Edificio in edificios.get_children():
+		if e.indice == i and e.vida > 0:
+			_elegir_edificio(e)
+			return
 	if ui.activa or ui.fin:
 		return
 	var quitar: bool = i == ui.seleccion
 	_cancelar()
 	if not quitar:
 		ui.seleccion = i
+		ui.mirado = i
 		ui.actualizar("Pulsa el punto dorado · Esc cancela")
+
+func _elegir_edificio(e: Edificio) -> void:
+	if not ui.activa and not ui.fin:
+		_cancelar()
+		if e != hoguera:
+			ui.pestana = 0
+			ui.edificio = e
+			ui.actualizar("Mejora el campamento")
+	ui.mirado = e
 
 func _elegir_escuadron(e: Escuadron) -> void:
 	if ui.activa or ui.fin:
+		ui.mirado = e
 		return
 	if e.caido:
 		var precio: int = ui.precio_reponer(e.campamento.indice)
+		_cancelar()
+		ui.mirado = e
 		if ui.dinero >= precio:
 			ui.dinero -= precio
 			e.caido = false
@@ -127,9 +157,62 @@ func _elegir_escuadron(e: Escuadron) -> void:
 	var quitar: bool = e == ui.escuadron
 	_cancelar()
 	ui.pestana = 1
-	if not quitar:
+	ui.mirado = e
+	if quitar:
+		ui.actualizar("Prepara tus defensas")
+	else:
 		ui.escuadron = e
 		ui.actualizar("Elige su sitio · Esc cancela")
+
+## El raton ha bajado sobre un escuadron: puede ser un clic o el principio de un arrastre.
+func _coger(e: Escuadron, donde: Vector2, desfase: Vector2) -> void:
+	if ui.activa or ui.fin or e.caido:
+		return
+	_cogido = e
+	_inicio_arrastre = donde
+	_desfase = desfase
+	$Camara.quieta = true
+
+func _soltar() -> void:
+	_cogido = null
+	_arrastrando = false
+	_desfase = Vector2.ZERO
+	$Camara.quieta = false
+
+## Va en _input para enterarse aunque el arrastre haya empezado en una casilla del panel.
+func _input(evento: InputEvent) -> void:
+	if evento is InputEventMouse:
+		_raton = evento.position
+	if not _cogido:
+		return
+	if evento is InputEventMouseMotion and not _arrastrando:
+		if ui.en_mapa(evento.position) and evento.position.distance_to(_inicio_arrastre) > 8:
+			_arrastrando = true
+			cartas.apuntando = ""
+			ui.seleccion = -1
+			ui.edificio = null
+			ui.escuadron = _cogido
+			ui.mirado = _cogido
+			ui.actualizar("Suelta para colocarlo")
+	elif evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_LEFT and not evento.pressed:
+		if _arrastrando:
+			_acabar_arrastre(evento)
+		else:
+			_soltar()
+
+func _acabar_arrastre(evento: InputEventMouseButton) -> void:
+	var e := _cogido
+	var pega := "Prepara tus defensas"
+	if ui.en_mapa(evento.position):
+		var p := _en_mapa(evento) + _desfase
+		pega = _pega_desplegar(e, p)
+		if pega.is_empty():
+			_desplegar(p)
+			return
+	# No cabe: se queda donde estaba.
+	_cancelar()
+	ui.mirado = e
+	ui.actualizar(pega)
 
 func _subir_nivel() -> void:
 	var e: Edificio = ui.edificio
@@ -152,7 +235,7 @@ func _mejorar(cual: int) -> void:
 	ui.actualizar("Tropas mejoradas")
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if cartas.eleccion.visible or ui.fin:
+	if cartas.eleccion.visible:
 		return
 	if cartas.apuntando != "":
 		if evento.is_action_pressed("ui_cancel") or (evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_RIGHT):
@@ -160,38 +243,53 @@ func _unhandled_input(evento: InputEvent) -> void:
 		elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
 			cartas.aplicar(_en_mapa(evento))
 		return
-	if ui.activa:
-		return
-	if evento.is_action_pressed("ui_cancel"):
-		_cancelar()
+	if evento.is_action_pressed("ui_cancel") and not ui.fin:
+		_cancelar() if not ui.activa else ui.dejar_de_mirar()
 	elif evento is InputEventMouseButton and evento.pressed:
 		if evento.button_index == MOUSE_BUTTON_LEFT:
 			var p := _en_mapa(evento)
 			if ui.seleccion >= 0:
 				_construir(p)
-			elif ui.escuadron:
+			elif ui.escuadron and not _tropa_en(p):
 				_desplegar(p)
 			else:
-				_pinchar(p)
-		elif evento.button_index == MOUSE_BUTTON_RIGHT:
+				_pinchar(p, evento.position)
+		elif evento.button_index == MOUSE_BUTTON_RIGHT and not ui.activa and not ui.fin:
 			_cancelar()
+
+func _punto_raton() -> Vector2:
+	return get_canvas_transform().affine_inverse() * _raton
+
+func _raton_en_mapa() -> bool:
+	return ui.en_mapa(_raton)
+
+func _tropa_en(p: Vector2) -> Unidad:
+	for u: Unidad in _unidades.get_children():
+		if u.vida > 0 and u.position.distance_to(p) <= u.datos.radio:
+			return u
+	return null
 
 func _en_mapa(evento: InputEventMouse) -> Vector2:
 	return get_canvas_transform().affine_inverse() * evento.position
 
-## Un clic en un campamento abre sus mejoras; en una tropa, permite mover su escuadron.
-func _pinchar(p: Vector2) -> void:
+## Un clic selecciona lo que haya debajo. En una tropa, ademas, coge su escuadron para moverlo.
+func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
+	var u := _tropa_en(p)
+	if u and u.has_meta("escuadron"):
+		var e: Escuadron = u.get_meta("escuadron")
+		_elegir_escuadron(e)
+		_coger(e, en_pantalla, e.puesto - p)
+		return
+	if u:
+		ui.mirado = u
+		return
 	for e: Edificio in edificios.get_children():
-		if e != hoguera and e.vida > 0 and _huella(e.position).has_point(p):
-			ui.pestana = 0
-			ui.edificio = e
-			ui.actualizar("Mejora el campamento")
+		if e.vida > 0 and (p.distance_to(CENTRO) < e.datos.radio if e == hoguera else _huella(e.position).has_point(p)):
+			_elegir_edificio(e)
 			return
-	for u: Unidad in _unidades.get_children():
-		if u.has_meta("escuadron") and u.position.distance_to(p) <= u.datos.radio:
-			_elegir_escuadron(u.get_meta("escuadron"))
-			return
-	if ui.edificio:
+	if ui.activa or ui.fin:
+		ui.dejar_de_mirar()
+	else:
 		_cancelar()
 
 ## Lo que ocupa un campamento: 3 x 3 casillas.
@@ -214,10 +312,11 @@ func _construir(p: Vector2) -> void:
 	if not _huella(SITIOS[i]).has_point(p):
 		ui.actualizar("Pulsa el punto dorado del campamento")
 		return
-	edificios.add_child(Edificio.levantar("campamento", SITIOS[i], i))
+	var nuevo := Edificio.levantar("campamento", SITIOS[i], i)
+	edificios.add_child(nuevo)
 	ui.dinero -= ui.COSTES[i]
 	_actualizar_poblado()
-	_cancelar()
+	_elegir_edificio(nuevo)
 	ui.actualizar("Nuevo escuadrón en Unidades")
 
 ## Devuelve por que no cabe ahi el escuadron, o "" si cabe.
@@ -238,9 +337,11 @@ func _desplegar(p: Vector2) -> void:
 	if pega:
 		ui.actualizar(pega)
 		return
-	ui.escuadron.puesto = p
+	var e: Escuadron = ui.escuadron
+	e.puesto = p
 	_colocar_aliados()
 	_cancelar()
+	ui.mirado = e
 	ui.actualizar("Escuadrón desplegado")
 
 ## Los grupos grandes se reparten en filas de tres, con la ultima centrada.
@@ -284,9 +385,9 @@ func _dibujar_despliegue() -> void:
 		suelo.draw_colored_polygon(borde, Color(0.18,0.12,0.08,0.25))
 		borde.append(borde[0])
 		suelo.draw_polyline(borde, Color("ffdc82"), 1)
-	if get_viewport().gui_get_hovered_control():
+	if not _raton_en_mapa():
 		return
-	var punto := get_global_mouse_position()
+	var punto := _punto_raton() + _desfase
 	var i: int = ui.escuadron.campamento.indice
 	var tono := Color("ff6060") if _pega_desplegar(ui.escuadron, punto) else Color("87ff94")
 	for j: int in ui.CANTIDADES[i]:
@@ -298,8 +399,9 @@ func empezar() -> void:
 	if ui.fin:
 		get_tree().reload_current_scene()
 		return
-	if ui.activa or ui.ocupada():
+	if ui.activa:
 		return
+	_cancelar()
 	var oleada: Array = OLEADAS[ui.ronda - 1]
 	for i: int in oleada[0] + oleada[1]:
 		# Los triceratops van detras.
@@ -389,8 +491,13 @@ func _colocar_aliados() -> void:
 		_unidades.remove_child(u)
 		u.queue_free()
 	for e: Edificio in edificios.get_children():
-		if e != hoguera and e.vida > 0:
+		if e == hoguera:
+			continue
+		if e.vida > 0:
 			e.vida = e.datos.vida
+		else:
+			edificios.remove_child(e)
+			e.queue_free()
 	for e in _escuadrones():
 		if e.desplegado():
 			for j: int in ui.CANTIDADES[e.campamento.indice]:
@@ -428,9 +535,14 @@ func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> Unidad:
 func _cobrar(tipo: String) -> void:
 	var premio := 20 if tipo == "triceratops" else 6
 	ui.dinero += roundi(premio * 1.3) if cartas.tiene("caza") else premio
-	ui.saldo.text = "%d monedas" % ui.dinero
+	ui.contar_dinero()
 
 func _dibujar_vidas() -> void:
+	# Un aro alrededor de lo seleccionado.
+	for u: Unidad in _unidades.get_children():
+		var grupo: Variant = u.get_meta("escuadron", u)
+		if u.vida > 0 and is_same(grupo, ui.mirado):
+			_vidas.draw_arc(u.position, u.datos.radio + 2, 0, TAU, 24, Color("9dff8a") if u.datos.aliado else Color("ff7a5c"), 1.5)
 	for u: Unidad in _unidades.get_children() + edificios.get_children():
 		# La vida de la hoguera se ve siempre: si se apaga, se pierde.
 		if u != hoguera and (u.vida <= 0 or u.vida >= u.datos.vida):
