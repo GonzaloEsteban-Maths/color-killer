@@ -13,3 +13,7 @@ Todos son de dominio público (CC0): se pueden usar, cambiar y compartir libreme
 | `piedra_1.ogg` | [Impact](https://opengameart.org/content/impact) | qubodup |
 | `raptor_ataque_2.ogg`, `raptor_dolor_1.ogg`, `raptor_dolor_2.ogg`, `triceratops_ataque_2.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
 | `pisoton_1.ogg`, `raptor_ataque_1.ogg`, `triceratops_ataque_1.ogg`, `triceratops_dolor_1.ogg`, `triceratops_dolor_2.ogg` | [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2) | rubberduck |
+| `lobo_ataque_1.wav` a `lobo_ataque_3.wav` | [Dog Snarl Grunt Grumble](https://opengameart.org/content/dog-snarl-grunt-grumble), cortado en tres | qubodup |
+| `lobo_dolor_1.wav` y `lobo_dolor_2.wav` | [Dog sounds](https://opengameart.org/content/dog-sounds), más agudo | pauliuw |
+| `lobo_aullido.mp3` | [Wolf Monster Sound](https://opengameart.org/node/118896) | CaveboyTup |
+| `mordisco_1.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |

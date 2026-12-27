@@ -31,12 +31,15 @@ const CERCA_DEL_PUNTO := 30.0
 ## Que suena cuando el arma de cada tropa hace dano.
 const SONIDO_ARMA := {
 	"guerrero_maza_1": "maza", "lancero_1": "jabalina", "lanzapiedras_1": "piedra",
-	"hechicero_1": "orbe", "jinete_mamut_1": "pisoton",
+	"hechicero_1": "orbe", "jinete_mamut_1": "pisoton", "lobo": "mordisco",
 }
 ## Rugido al atacar y queja al recibir un golpe, con los milisegundos que cada uno descansa.
-const RUGIDOS := {"velocirraptor": ["raptor_ataque", 1500], "triceratops": ["triceratops_ataque", 3000]}
+const RUGIDOS := {
+	"velocirraptor": ["raptor_ataque", 1500], "triceratops": ["triceratops_ataque", 3000],
+	"lobo": ["lobo_ataque", 1500],
+}
 const QUEJAS := {
-	"jinete_mamut_1": ["mamut_dolor", 3000],
+	"jinete_mamut_1": ["mamut_dolor", 3000], "lobo": ["lobo_dolor", 900],
 	"velocirraptor": ["raptor_dolor", 900], "triceratops": ["triceratops_dolor", 1500],
 }
 const QUEJA_HUMANA := ["quejido", 900]
@@ -164,17 +167,23 @@ func recibir_dano(cantidad: float) -> void:
 		play("dano")
 
 
+## Quien es para los sonidos: los lobos de Ruk son guerreros por dentro, pero suenan a lobo.
+func _suena_a() -> String:
+	return get_meta("sonido", tipo)
+
+
 func _quejarse() -> void:
-	var queja: Array = QUEJAS.get(tipo, QUEJA_HUMANA)
+	var queja: Array = QUEJAS.get(_suena_a(), QUEJA_HUMANA)
 	var ahora := Time.get_ticks_msec()
 	if ahora >= _proxima_queja and Sonidos.sonar(get_tree(), queja[0]):
 		_proxima_queja = ahora + queja[1]
 
 
 func _rugir() -> void:
+	var rugido: Array = RUGIDOS.get(_suena_a(), [])
 	var ahora := Time.get_ticks_msec()
-	if RUGIDOS.has(tipo) and ahora >= _proximo_rugido and Sonidos.sonar(get_tree(), RUGIDOS[tipo][0]):
-		_proximo_rugido = ahora + RUGIDOS[tipo][1]
+	if rugido and ahora >= _proximo_rugido and Sonidos.sonar(get_tree(), rugido[0]):
+		_proximo_rugido = ahora + rugido[1]
 
 
 func _atacar(rival: Unidad) -> void:
@@ -192,8 +201,8 @@ func _al_cambiar_fotograma() -> void:
 	if is_instance_valid(_objetivo) and _objetivo.vida > 0:
 		if datos.has("proyectil"):
 			_lanzar_proyectil(_objetivo.position)
-		elif SONIDO_ARMA.has(tipo):
-			Sonidos.sonar(get_tree(), SONIDO_ARMA[tipo])
+		elif SONIDO_ARMA.has(_suena_a()):
+			Sonidos.sonar(get_tree(), SONIDO_ARMA[_suena_a()])
 		if datos.has("area"):
 			var total := 0
 			for enemigo: Unidad in get_tree().get_nodes_in_group("enemigos"):

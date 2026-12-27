@@ -128,6 +128,7 @@ func _physics_process(delta: float) -> void:
 		"ruk":
 			if not invocado:
 				invocado = true
+				Sonidos.sonar(get_tree(), "lobo_aullido")
 				for i in 3:
 					var lobo := Unidad.crear("guerrero_maza_1",position+Vector2.from_angle(i*TAU/3)*18)
 					lobo.datos = lobo.datos.duplicate()
@@ -135,6 +136,7 @@ func _physics_process(delta: float) -> void:
 					lobo.activa = true
 					lobo.set_meta("nombre","Lobo de Ruk")
 					lobo.set_meta("invocado",true)
+					lobo.set_meta("sonido","lobo")
 					lobo.set_meta("retrato",cartas.ui.FILA_LOBO)
 					get_parent().add_child(lobo)
 					lobo.self_modulate.a = 0
