@@ -25,6 +25,8 @@ var cartas := preload("res://juego/bendiciones.gd").new()
 var jefa: Unidad
 var llamada := 0.0
 var hoguera: Edificio
+## Combate suelto del modo desarrollador: ni avanza de oleada ni cuenta las bajas.
+var ensayo := false
 ## Escuadron cogido con el raton. Solo se mueve si se arrastra de verdad; si no, es un clic.
 var _cogido: Escuadron
 var _arrastrando := false
@@ -59,6 +61,10 @@ func _ready() -> void:
 	edificios.add_child(hoguera)
 	ui.hoguera = hoguera
 	ui.actualizar("Construye y prepárate")
+	if OS.is_debug_build():
+		var panel := preload("res://juego/desarrollador.gd").new()
+		add_child(panel)
+		panel.preparar(self)
 
 func _process(delta: float) -> void:
 	_vidas.queue_redraw()
@@ -85,7 +91,9 @@ func _process(delta: float) -> void:
 		_ganar_oleada()
 
 func _ganar_oleada() -> void:
-	if ui.ronda == OLEADAS.size():
+	if ensayo:
+		_terminar("Prueba terminada")
+	elif ui.ronda == OLEADAS.size():
 		ui.fin = true
 		_terminar("¡Victoria! El poblado se salva")
 	else:
@@ -394,20 +402,23 @@ func empezar() -> void:
 		# Los triceratops van detras.
 		_llegar("triceratops" if i >= oleada[0] else "velocirraptor", i, oleada[2])
 	if ui.ronda == 15:
-		var ruta: Array[Vector2] = []
-		ruta.assign(RUTAS[1])
-		jefa = _enemigo("velocirraptor", ruta[0], ruta)
-		jefa.set_meta("ruta",1)
-		jefa.datos = jefa.datos.duplicate()
-		jefa.datos.vida = 2000
-		jefa.vida = 2000
-		jefa.datos.radio = 23.0
-		jefa.scale = Vector2.ONE * 1.5
-		jefa.self_modulate = Color("ff856b")
-		jefa.set_meta("nombre","Matriarca raptor")
-		jefa.set_meta("retrato",ui.FILA_MATRIARCA)
-		llamada = 10.0
+		_llegar_jefa()
 	_lanzar()
+
+func _llegar_jefa() -> void:
+	var ruta: Array[Vector2] = []
+	ruta.assign(RUTAS[1])
+	jefa = _enemigo("velocirraptor", ruta[0], ruta)
+	jefa.set_meta("ruta",1)
+	jefa.datos = jefa.datos.duplicate()
+	jefa.datos.vida = 2000
+	jefa.vida = 2000
+	jefa.datos.radio = 23.0
+	jefa.scale = Vector2.ONE * 1.5
+	jefa.self_modulate = Color("ff856b")
+	jefa.set_meta("nombre","Matriarca raptor")
+	jefa.set_meta("retrato",ui.FILA_MATRIARCA)
+	llamada = 10.0
 
 ## El dinosaurio numero i de una oleada, repartido en filas entre los caminos por los que llega.
 func _llegar(tipo: String, i: int, caminos: Array) -> void:
@@ -439,8 +450,9 @@ func _lanzar() -> void:
 func _terminar(texto: String) -> void:
 	hoguera.activa = false
 	Engine.time_scale = 1.0
-	if ui.activa:
+	if ui.activa and not ensayo:
 		_contar_bajas()
+	ensayo = false
 	ui.activa = false
 	cartas.finalizar()
 	_colocar_aliados.call_deferred()

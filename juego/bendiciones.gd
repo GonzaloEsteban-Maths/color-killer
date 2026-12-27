@@ -70,6 +70,9 @@ func _rotulo(padre: Control, rect: Rect2, texto: String, tam: int, color: Color)
 func ofrecer(ronda: int) -> void:
 	_vaciar(eleccion)
 	opciones.clear()
+	# Con el modo desarrollador se pueden tener ya todas.
+	if GRUPOS.any(func(grupo: Array) -> bool: return grupo.all(tiene)):
+		return
 	eleccion.show()
 	_rotulo(eleccion,Rect2(0,95,960,34),"OLEADA %d SUPERADA" % ronda,16,ui.ORO)
 	_rotulo(eleccion,Rect2(0,132,960,55),"Elige una bendición ancestral",31,ui.CREMA)
@@ -146,15 +149,26 @@ func refrescar() -> void:
 			estado = "En el mapa" if heroes.has(id) else "Ha caído"
 		if apuntando == id:
 			estado = "Cancelar"
-		var ancho := 231
-		var sitio: Vector2 = ui.REJILLA + Vector2(239*i if visibles.size()==2 else 119,0)
-		var b: Button = ui._boton(Rect2(sitio,Vector2(ancho,ui.ALTO)),"")
+		# En modo desarrollador puede haber hasta quince cartas.
+		var compacta := visibles.size() > 2
+		var x := 239*i if visibles.size()==2 else 119
+		var sitio := Rect2(ui.REJILLA + Vector2(x,0),Vector2(231,ui.ALTO))
+		if compacta:
+			sitio = ui._casilla(i % ui.COLUMNAS, i / ui.COLUMNAS)
+		var b: Button = ui._boton(sitio,"")
 		var tono := Color(COLORES[2 if heroe else 1 if poder else 0])
-		_rotulo(b,Rect2(4,59,223,24),CARTAS[id][0],14,ui.CREMA)
-		_rotulo(b,Rect2(4,85,223,26),estado,14,tono)
+		if compacta:
+			b.icon = ui.icono_carta(id)
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.add_theme_color_override("icon_disabled_color",Color(1,1,1,0.5 if usado else 1.0))
+			b.tooltip_text = CARTAS[id][0] + "\n" + estado
+			ui._marcar(b,apuntando == id)
+		else:
+			_rotulo(b,Rect2(4,59,223,24),CARTAS[id][0],14,ui.CREMA)
+			_rotulo(b,Rect2(4,85,223,26),estado,14,tono)
+			b.draw.connect(_pintar_bendicion.bind(b,id,usado))
 		b.add_theme_stylebox_override("disabled",ui._estilo(Color("32272a"),tono.darkened(0.35)))
 		b.set_meta("carta",id)
-		b.draw.connect(_pintar_bendicion.bind(b,id,usado))
 		b.disabled = ui.fin or usado or not disponible
 		b.pressed.connect(usar.bind(id))
 		b.reparent(pagina,false)
