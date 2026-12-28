@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqw1oo2swskis"
-path="res://.godot/imported/advanced furnace opening and closing.png-9e4172eca9681975e06d798254647f2c.ctex"
+path="res://.godot/imported/advanced furnace opening and closing.png-f2cac594abe998f87b3c03b60e2e1f82.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ejemplos/factory v.2/furnaces/advanced furnace/advanced furnace opening and closing.png"
-dest_files=["res://.godot/imported/advanced furnace opening and closing.png-9e4172eca9681975e06d798254647f2c.ctex"]
+source_file="res://ejemplos/04_edificios/factory v.2/furnaces/advanced furnace/advanced furnace opening and closing.png"
+dest_files=["res://.godot/imported/advanced furnace opening and closing.png-f2cac594abe998f87b3c03b60e2e1f82.ctex"]
 
 [params]
 

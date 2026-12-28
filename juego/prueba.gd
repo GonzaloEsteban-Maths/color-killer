@@ -44,6 +44,10 @@ func _ready() -> void:
 	# Al jugar otra vez, que no siga sonando el final de la partida anterior.
 	Sonidos.callar_anuncio()
 	$Mapa.texture = nivel.dibujo
+	# Hay mapas pintados al doble de detalle: todos ocupan lo mismo. Esos se ven mejor suavizados.
+	$Mapa.scale = Vector2.ONE * 960.0 / nivel.dibujo.get_width()
+	if nivel.dibujo.get_width() > 960:
+		$Mapa.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_vidas.draw.connect(_dibujar_vidas)
 	suelo.draw.connect(_dibujar_zona)
 	ui.iniciar.connect(empezar)

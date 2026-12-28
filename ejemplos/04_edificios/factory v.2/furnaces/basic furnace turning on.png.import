@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6f6vl2oh0msj"
-path="res://.godot/imported/basic furnace turning on.png-aba66f53d7007916cfb2303f31df1f1d.ctex"
+path="res://.godot/imported/basic furnace turning on.png-25a4fb369016975a0fc30f6703fdad74.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ejemplos/factory v.2/furnaces/basic furnace turning on.png"
-dest_files=["res://.godot/imported/basic furnace turning on.png-aba66f53d7007916cfb2303f31df1f1d.ctex"]
+source_file="res://ejemplos/04_edificios/factory v.2/furnaces/basic furnace turning on.png"
+dest_files=["res://.godot/imported/basic furnace turning on.png-25a4fb369016975a0fc30f6703fdad74.ctex"]
 
 [params]
 

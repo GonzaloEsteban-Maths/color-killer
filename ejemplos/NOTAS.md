@@ -8,6 +8,8 @@ Imágenes de referencia para decidir el aspecto del juego. Escribe debajo de cad
 
 ## 02_terreno (3-4): suelo, caminos, desniveles, vegetación
 
+Referencia: los mapas del primer *StarCraft* (las capturas no se guardan aquí porque tienen derechos). Nos gusta la tierra oscura, las mesetas con paredes de roca, el musgo a manchas, los árboles retorcidos y los huesos. El mapa de la selva ya sigue ese estilo, dibujado desde cero.
+
 ## 03_unidades (3-4): a distancia de juego y de cerca
 
 [Ptero-Bot de MEKAI GAMES](03_unidades/PteroBot_FREE/README.md) — Vuelo isométrico en ocho direcciones y sombra sobre el terreno. La ficha incluye el enlace a la muestra gratuita.

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dibnepomamd2t"
-path="res://.godot/imported/advanced furnace idle.png-1dbcecfcc34f9666cd18bd2b7a5c9266.ctex"
+path="res://.godot/imported/advanced furnace idle.png-54e15189caa92b7a05430c612c0a2c8a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ejemplos/factory v.2/furnaces/advanced furnace/advanced furnace idle.png"
-dest_files=["res://.godot/imported/advanced furnace idle.png-1dbcecfcc34f9666cd18bd2b7a5c9266.ctex"]
+source_file="res://ejemplos/04_edificios/factory v.2/furnaces/advanced furnace/advanced furnace idle.png"
+dest_files=["res://.godot/imported/advanced furnace idle.png-54e15189caa92b7a05430c612c0a2c8a.ctex"]
 
 [params]
 

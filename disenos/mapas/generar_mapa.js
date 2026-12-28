@@ -1,8 +1,9 @@
 // Dibuja los mapas de los niveles. Uso: node disenos/mapas/generar_mapa.js
-// Crea mapa_01.png, mapa_02.png... (tamano real, 960x540), mapa_01_grande.png (x2, para verlo)
+// Crea mapa_01.png, mapa_02.png... (tamano real, 960x540), mapa_01_grande.png (x2, el que se ve en el juego)
 // y juego/claros.gd, con los caminos y la zona de construccion de cada uno.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
+import { pintarRocoso } from './terreno_rocoso.js';
 const W = 960, H = 540, CLARO = 99;
 const rgb = h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 const pal = l => l.split(' ').map(rgb);
@@ -22,6 +23,12 @@ const NIVELES = [
     HIERBA: '66803f 748c45 83994c 95a656', TIERRA: 'a07a4b b08a57 bf9a65', HOYO: '8a673f', ARENA: 'b99b68 cdb27c',
     AGUA: '2f6478 3a788a 4b8f9c 78b3b3', ROCA: '4b4a4c 6b6966 8b8880 aeaa9d', FLORES: 'e6d9a8 c9735a',
     HOJA: '263f2c 345432 446a38 5c8242', PINO: '1f3a35 2b4d42 3b6350 527c5e', PUNTA: '6d9670',
+    // Con "rocoso" lo pinta terreno_rocoso.js, con relieve. Los colores van de oscuro a claro.
+    rocoso: {
+      BAJO: '2a2117 3a2e1f 4a3b28 57462f', ALTO: '4a3f2e 5d503b 6f6048 7f7056', SENDA: '6b5236 806443 937551 a5865f',
+      MUSGO: '2c3315 434a1d 5c6127 757736', ROCA: '1d1814 4b4036 7d6e5e a89783 cdbda6', AGUA: '14211f 22362f 3b5145 7d9180',
+      HOJA: '11170a 252f14 414d22 66703a', CORTEZA: '15100c 3d3228 6b5c4b 94836d', HUESO: '6d6350 b9ad92 ebe3cd',
+    },
   },
   { // El valle nevado
     semilla: 21, centro: [800, 402], vados: [110, 270, 440], viene: -1,
@@ -88,7 +95,17 @@ function suavizar(puntos) {
 }
 const caminos = rutas.map(r => suavizar(suavizar(r)));
 const SENDAS = caminos.flatMap(r => suavizar(suavizar(r)));
-const distSenda = (x, y) => { let m = 1e9; for (const [a, b] of SENDAS) { const d = (a - x) ** 2 + (b - y) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+// Para ir rapido, cada cuadro de 16 x 16 solo mira los puntos que pueden ser el mas cercano.
+const cuadros = new Map();
+function cercanos(x, y) {
+  const i = Math.floor(x / 16), j = Math.floor(y / 16), clave = i * 1000 + j;
+  if (!cuadros.has(clave)) {
+    const d = SENDAS.map(([a, b]) => Math.hypot(a - i * 16 - 8, b - j * 16 - 8)), tope = Math.min(...d) + 23;
+    cuadros.set(clave, SENDAS.filter((_, k) => d[k] <= tope));
+  }
+  return cuadros.get(clave);
+}
+const distSenda = (x, y) => { let m = 1e9; for (const [a, b] of cercanos(x, y)) { const d = (a - x) ** 2 + (b - y) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
 
 // Suelo
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -146,7 +163,8 @@ for (const o of cosas) {
   else bulto(o.x, o.y, o.r, HOJA, a => .9 + .1 * Math.sin(a * 6 + g) + .05 * Math.sin(a * 3));
 }
 // Piedras de los vados
-for (const v of VADOS) for (let i = 0; i < 14; i++) { const y = v + (azar() - .5) * 17, x = rio(y) + (azar() - .5) * 34; bulto((tumbado ? y : x) | 0, (tumbado ? x : y) | 0, 1.6 + azar(), ROCA, () => 1); }
+const piedrasVado = [], cerco = [];
+for (const v of VADOS) for (let i = 0; i < 14; i++) { const y = v + (azar() - .5) * 17, x = rio(y) + (azar() - .5) * 34; piedrasVado.push(tumbado ? [y, x] : [x, y]); bulto((tumbado ? y : x) | 0, (tumbado ? x : y) | 0, 1.6 + azar(), ROCA, () => 1); }
 // Limite de construccion y piedras alrededor de la hoguera.
 const puntos = [];
 {
@@ -156,14 +174,27 @@ const puntos = [];
     while (claro(x, y) < CLARO - 1) { d++; x = CX + Math.cos(a) * d; y = CY + Math.sin(a) * d; }
     if (!puntos.length || Math.hypot(x - puntos.at(-1)[0], y - puntos.at(-1)[1]) >= 5) puntos.push([Math.round(x), Math.round(y)]);
     if (Math.hypot(x - ux, y - uy) < 11 || distSenda(x, y) < 15) continue;
-    ux = x; uy = y;
+    ux = x; uy = y; cerco.push([x, y]);
     bulto(Math.round(x), Math.round(y), 2.6 + azar() * 1.2, ROCA, () => 1, .85);
+  }
+}
+
+// Version con relieve: se pinta al doble y la pequena sale de juntar cada cuatro pixeles.
+let grande;
+if (nivel.rocoso) {
+  grande = pintarRocoso({ W, H, colores: nivel.rocoso, semilla, radioClaro: CLARO, cerco, campo: { claro, distRio, distSenda, vado, ruido, nube, hash, piedrasVado } });
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let i = 0; i < 3; i++) {
+    const p = (y * 2 * W * 2 + x * 2) * 3 + i, f = W * 2 * 3;
+    img[(y * W + x) * 3 + i] = (grande[p] + grande[p + 3] + grande[p + f] + grande[p + f + 3]) / 4;
   }
 }
 
 function png(archivo, e) {
   const w = W * e, h = H * e, fila = w * 3 + 1, d = Buffer.alloc(fila * h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = ((y / e | 0) * W + (x / e | 0)) * 3; img.copy(d, y * fila + 1 + x * 3, p, p + 3); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (e === 2 && grande) { if (!x) grande.copy(d, y * fila + 1, y * w * 3, (y + 1) * w * 3); continue; }
+    const p = ((y / e | 0) * W + (x / e | 0)) * 3; img.copy(d, y * fila + 1 + x * 3, p, p + 3);
+  }
   const trozo = (t, b) => { const c = Buffer.concat([Buffer.from(t), b]), o = Buffer.alloc(8 + c.length); o.writeUInt32BE(b.length); c.copy(o, 4); o.writeUInt32BE(zlib.crc32(c) >>> 0, 4 + c.length); return o; };
   const cab = Buffer.alloc(13); cab.writeUInt32BE(w); cab.writeUInt32BE(h, 4); cab[8] = 8; cab[9] = 2;
   fs.writeFileSync(new URL(archivo, import.meta.url), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', zlib.deflateSync(d, { level: 9 })), trozo('IEND', Buffer.alloc(0))]));
