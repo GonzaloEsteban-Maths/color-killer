@@ -14,10 +14,11 @@ from mathutils import Matrix, Vector as V
 
 HEROES = {'bruk': (56, (33, 192), 18, I.cielo('2e2a1c 453d24 625630 80723f')),
           'ruk': (56, (25, 146), 14, I.cielo('1c2438 263652 34506f 466a8a')),
-          'gorak': (57, (35, 135), 16, I.cielo('2a1a16 42281e 5c3a28 7a5036'))}
-FILAS = ['bruk', 'ruk', 'lobo', 'gorak']      # el orden que espera nivel_oblicuo.gd: los nuevos, al final
+          'gorak': (57, (35, 135), 16, I.cielo('2a1a16 42281e 5c3a28 7a5036')),
+          'zara': (61, (36, 142), 18, I.cielo('2a1218 45191c 6b2a20 944024'))}
+FILAS = ['bruk', 'ruk', 'lobo', 'gorak', 'zara']      # el orden que espera nivel_oblicuo.gd: los nuevos, al final
 I.CARAS.update(HEROES)
-I.MONTADOS.update(bruk=V((0, .16, 1.48)), ruk=V((0, .06, .62)), gorak=V((0, -.08, .36)))
+I.MONTADOS.update(bruk=V((0, .16, 1.48)), ruk=V((0, .06, .62)), gorak=V((0, -.08, .36)), zara=V((0, .034, 0)))
 
 
 def asomar_lobo(arm):
@@ -42,6 +43,20 @@ def bajar_martillo(arm):
 
 
 I.RETOQUES['gorak'] = bajar_martillo
+def acercar_baston(arm):
+    """Junto a la cara, para que la llama salga en el retrato."""
+    b = arm.pose.bones; sitio = V((-.37, .02, .64))
+    b['baston'].matrix = Matrix.Translation(sitio) @ b['baston'].bone.matrix_local.to_3x3().to_4x4()
+    llama = b['llama'].matrix.copy(); llama.translation = sitio + V((0, 0, .92)); b['llama'].matrix = llama @ Matrix.Scale(.72, 4); I.bpy.context.view_layer.update()
+
+
+def cara_al_fuego(arm):
+    """Sin la sombra del flequillo y con mas luz de frente; a cambio, el cuello va oscuro para que se vea la barbilla."""
+    I.bpy.data.lights['sol'].use_shadow = False; I.bpy.data.lights['relleno'].energy = 2.1
+    I.pegar(arm, 'torso', (0, -.045, 1.45), (.088, .088, .070), I.material('cuello', 'piel', 0.0))
+
+
+I.RETOQUES['zara'] = acercar_baston; I.EXTRAS['zara'] = cara_al_fuego
 NUCA = V((0, -.62, 1.02))      # donde tiene la cabeza en modelar_lobo.py
 lobo = lambda: F.fiera('lobo', 122, NUCA + V((0, -.10, .025)), 32, NUCA + V((.070, -.150, .036)), .021, I.cielo('1c2438 263652 34506f 466a8a'), angulo=6, abre_mas=.5)
 
