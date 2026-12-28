@@ -13,9 +13,11 @@ import iconos_tropas as I
 from mathutils import Matrix, Vector as V
 
 HEROES = {'bruk': (56, (33, 192), 18, I.cielo('2e2a1c 453d24 625630 80723f')),
-          'ruk': (56, (25, 146), 14, I.cielo('1c2438 263652 34506f 466a8a'))}
+          'ruk': (56, (25, 146), 14, I.cielo('1c2438 263652 34506f 466a8a')),
+          'gorak': (57, (35, 135), 16, I.cielo('2a1a16 42281e 5c3a28 7a5036'))}
+FILAS = ['bruk', 'ruk', 'lobo', 'gorak']      # el orden que espera nivel_oblicuo.gd: los nuevos, al final
 I.CARAS.update(HEROES)
-I.MONTADOS.update(bruk=V((0, .16, 1.48)), ruk=V((0, .06, .62)))
+I.MONTADOS.update(bruk=V((0, .16, 1.48)), ruk=V((0, .06, .62)), gorak=V((0, -.08, .36)))
 
 
 def asomar_lobo(arm):
@@ -34,8 +36,14 @@ def hombro_oscuro(arm):
 
 
 I.RETOQUES['ruk'] = asomar_lobo; I.EXTRAS['ruk'] = hombro_oscuro
+def bajar_martillo(arm):
+    """Mas abajo y mas recto que en el mapa, para que la piedra salga entera."""
+    m = arm.pose.bones['martillo']; m.matrix = Matrix.Translation((-.30, .16, 1.20)) @ Matrix.Rotation(-.14, 4, 'Y') @ Matrix.Rotation(.9, 4, 'Z') @ m.bone.matrix_local.to_3x3().to_4x4(); I.bpy.context.view_layer.update()
+
+
+I.RETOQUES['gorak'] = bajar_martillo
 NUCA = V((0, -.62, 1.02))      # donde tiene la cabeza en modelar_lobo.py
 lobo = lambda: F.fiera('lobo', 122, NUCA + V((0, -.10, .025)), 32, NUCA + V((.070, -.150, .036)), .021, I.cielo('1c2438 263652 34506f 466a8a'), angulo=6, abre_mas=.5)
 
-I.R.guardar_png(os.path.join(I.AQUI, '..', 'interfaz', 'retratos_heroes.png'), np.concatenate([I.cara(n) for n in HEROES] + [lobo()], 0))
+I.R.guardar_png(os.path.join(I.AQUI, '..', 'interfaz', 'retratos_heroes.png'), np.concatenate([lobo() if n == 'lobo' else I.cara(n) for n in FILAS], 0))
 print('HECHO')

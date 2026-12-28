@@ -21,7 +21,8 @@
     "nieve":    {"tonos": ["8FA3B8", "C3D0DA", "F0F5F6"], "contorno": "2C3A4C"},
     "pino":     {"tonos": ["1E3336", "33504E", "587670"], "contorno": "16233F"},
     "lobo":     {"tonos": ["555866", "878B96", "BFC4C8"], "contorno": "1D1A2A"},
-    "carbon":   {"tonos": ["2B2C39", "454856", "686C7A"], "contorno": "1D1A2A"}
+    "carbon":   {"tonos": ["2B2C39", "454856", "686C7A"], "contorno": "1D1A2A"},
+    "cobrizo":  {"tonos": ["B0441C", "F07F28", "FFBE5E"], "contorno": "2A1A18"}
   },
   "_suelo": "Solo para el terreno de modelar_mapa.py: seis tonos de oscuro a claro, mas apagados que los de las tropas.",
   "suelo": {
