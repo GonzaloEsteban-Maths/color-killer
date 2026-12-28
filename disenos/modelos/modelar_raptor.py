@@ -1,15 +1,22 @@
 """Modela el velocirraptor y lo anima. Crea velocirraptor.blend.
 
     blender --background --factory-startup --python modelar_raptor.py
+    blender --background --factory-startup --python modelar_raptor.py -- sarka
 
 Unos 3 m con la cola. Rojo con el lomo naranja, cresta de plumas, garras y dientes de hueso.
 """
 import math, os, sys
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import taller as T
 from taller import V, Matrix, FRENTE, ARRIBA, bola, tubo, manguera, cuerno, marco, doblar, accion, poner
 
-T.empezar({'piel': ('rojo', .35, 11), 'lomo': ('lomo', .4, 9), 'raya': ('rojo', 0, 1, .15), 'garra': ('hueso', 0, 1), 'boca': ('pelo', 0, 1), 'ojo': ('fuego', 0, 1, .95)})
+SARKA = 'sarka' in sys.argv
+nombre = 'sarka' if SARKA else 'velocirraptor'
+materiales = {'piel': ('rojo', .35, 11), 'lomo': ('lomo', .4, 9), 'raya': ('rojo', 0, 1, .15), 'garra': ('hueso', 0, 1), 'boca': ('pelo', 0, 1), 'ojo': ('fuego', 0, 1, .95)}
+if SARKA:
+    materiales.update(raya=('pino', 0, 1), marfil=('hueso', .1, 6), oro=('rubio', .1, 6))
+T.empezar(materiales)
 C = V((0, .10, 1.02))                                       # cadera
 PECHO, CUELLO, CABEZA = V((0, -.42, 1.08)), V((0, -.62, 1.20)), V((0, -.80, 1.58))
 COLA = [V((0, .38, 1.04)), V((0, .85, 1.02)), V((0, 1.28, 1.02))]
@@ -58,7 +65,10 @@ for l, s in (('d', -1), ('i', 1)):
     h = V((HOMBRO.x * s, HOMBRO.y, HOMBRO.z)); codo, mano = h + V((.05 * s, .06, -.20)), h + V((.03 * s, -.17, -.27))
     tubo(h + V((0, 0, .03)), codo, .065, .045, 'piel', 'brazo_' + l, 8); tubo(codo, mano, .045, .035, 'piel', 'brazo_' + l, 8)
     for x in (-.03, .035): cuerno([mano + V((x, 0, 0)), mano + V((x * 1.4, -.10, -.02)), mano + V((x * 1.5, -.15, -.09))], .028, 'garra', 'brazo_' + l, 5)
-T.unir('velocirraptor')
+if SARKA:
+    import sarka
+    sarka.modelar(CABEZA, COLA[-1])
+T.unir(nombre)
 
 def postura(k, cad=(0, .10, .98), cuerpo=0, cuello=0, cabeza=0, vira=0, boca=.05, cola=(0, 0), brazos=0, pies=None, todo=Matrix()):
     """cuerpo, cuello, cabeza: inclinacion hacia arriba; vira: cuello hacia un lado; cola: (sube, lado); pies: {lado: (x, y, z, talon)}."""
@@ -106,4 +116,4 @@ for k, (cae, baja, q) in enumerate((
     (1.30, .72, dict(cuello=-.1, vira=.2, boca=.5)), (1.48, .80, dict(cuello=-.35, cabeza=-.1, vira=.1, boca=.35)), (1.52, .82, dict(cuello=-.45, cabeza=-.15, boca=.25)))):
     G = Matrix.Translation(V((.55 * math.sin(cae) * -.6, 0, -baja))) @ Matrix.Translation(V((0, 0, 1))) @ Matrix.Rotation(cae, 4, 'Y') @ Matrix.Translation(V((0, 0, -1)))
     e = min(1, cae); postura(k, (0, .10, .98), cola=(-.04 * e, .12 * e), brazos=.3 * e, todo=G, **q, pies={'d': (.17, -.20 - .22 * e, .10 * e, .2), 'i': (.19, .14 + .16 * e, .16 * e, .5 * e)})
-T.guardar('velocirraptor', 'reposo')
+T.guardar(nombre, 'reposo')

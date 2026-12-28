@@ -11,6 +11,7 @@ const FIGURAS := {
 	"hechicero_1": "res://disenos/unidades/hechicero_1",
 	"jinete_mamut_1": "res://disenos/unidades/jinete_mamut_1",
 	"velocirraptor": "res://disenos/unidades/velocirraptor",
+	"sarka": "res://disenos/unidades/sarka",
 	"triceratops": "res://disenos/unidades/triceratops",
 	"hoguera": "res://disenos/edificios/hoguera",
 }
@@ -157,7 +158,7 @@ func _plantar() -> void:
 func _vestir(u: Unidad) -> void:
 	if not u is Edificio:
 		u.terreno = _terreno
-	var dibujos: String = LOBO if u.has_meta("invocado") else FIGURAS.get(u.tipo, "")
+	var dibujos: String = LOBO if u.has_meta("invocado") else FIGURAS.get(u.get_meta("aspecto", u.tipo), "")
 	if u.tipo == "campamento" and u.indice < CAMPAMENTOS.size():
 		dibujos = CAMPAMENTOS[u.indice]
 	if _renovado(u):
@@ -286,7 +287,7 @@ func _destacar(u: Unidad, nombre: String, vida: int, tamano: float) -> void:
 	var figura: Figura = u.get_meta("figura")
 	figura.scale *= tamano
 	figura.sombra.scale = figura.scale
-	figura.self_modulate = Color(1.5, 0.9, 0.7)
+	figura.self_modulate = BRILLO_TROPAS if u.has_meta("aspecto") else Color(1.5, 0.9, 0.7)
 
 
 func _llegar_jefa() -> void:
@@ -294,7 +295,7 @@ func _llegar_jefa() -> void:
 	var ruta: Array[Vector2] = []
 	ruta.assign(rutas[ENTRADA_JEFA])
 	var salida: Vector2 = ruta.pop_front()
-	var matriarca := _enemigo("velocirraptor", salida, ruta)
+	var matriarca := _enemigo("velocirraptor", salida, ruta, "sarka" if numero == 0 else "")
 	matriarca.set_meta("ruta", ENTRADA_JEFA)
 	matriarca.set_meta("retrato", ui.FILA_MATRIARCA)
 	matriarca.set_meta("rango", "Jefa final")
@@ -406,6 +407,9 @@ func _cuerpo(u: Unidad) -> Rect2:
 func _alto(u: Unidad) -> float:
 	if u.has_meta("invocado"):
 		return ALTO_LOBO
+	if u.get_meta("aspecto", "") == "sarka":
+		# La corona y el abanico de la cola sobresalen al caminar hacia el sur.
+		return 30.0 * u.get_meta("tamano")
 	return ALTOS_HEROE.get(u.get_meta("id_heroe", ""), ALTOS.get(u.tipo, u.datos.radio)) * u.get_meta("tamano", 1.0)
 
 

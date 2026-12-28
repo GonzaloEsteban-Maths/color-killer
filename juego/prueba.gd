@@ -605,8 +605,11 @@ func _alto(u: Unidad) -> float:
 	return u.datos.radio
 
 
-func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> Unidad:
+func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2], aspecto := "") -> Unidad:
 	var u := Unidad.crear(tipo, donde)
+	# El nivel elige el dibujo al entrar la unidad en la escena.
+	if not aspecto.is_empty():
+		u.set_meta("aspecto", aspecto)
 	u.ruta = ruta.duplicate()
 	if nivel.vida != 1.0:
 		u.datos = u.datos.duplicate()
