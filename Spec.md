@@ -14,8 +14,25 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - Al abrirlo sale un menú de inicio de estilo rupestre: Jugar, Música y Salir. El ratón ilumina la pared como una antorcha y una mano pintada señala la opción elegida.
 - Al pulsar Jugar se camina por la cueva hasta otra pared, donde se elige el nivel. Hay tres, cada uno con su mapa: **la selva**, **el valle nevado** (río helado, los dinosaurios tienen 1,4 veces su vida) y **el volcán** (río de lava, 1,9 veces). Por ahora están todos abiertos; el desbloqueo se añadirá más adelante.
 - Juego de ordenador en 2D, hecho con Godot 4.8 (versión normal, sin C#).
-- Píxel art, visto completamente desde arriba.
+- Píxel art con **vista en diagonal**. Los detalles están en "Identidad visual".
 - Sin fecha límite: se avanza por versiones pequeñas que se puedan jugar.
+
+### Identidad visual
+
+El juego pasa de verse completamente desde arriba a verse **en diagonal**, como *Warcraft III* y *StarCraft*. Los dibujos actuales todavía son los antiguos y se irán sustituyendo. Las referencias y el análisis están en `ejemplos/NOTAS.md`.
+
+- **Vista:** la cámara mira el terreno inclinada, siempre desde el mismo lado, y no gira. De edificios, árboles, tropas y animales se ven la parte de delante y la de arriba. Todo usa el mismo ángulo: no se mezclan dibujos en diagonal con dibujos desde arriba.
+- **Profundidad:** lo que está más abajo en la pantalla queda delante y tapa lo que tiene detrás.
+- **Direcciones:** las tropas y los animales tienen dibujos propios para cada dirección. Ya no se gira un único dibujo.
+- **Luz:** viene siempre de arriba a la izquierda. Las sombras caen hacia abajo a la derecha, y son más largas cuanto más alto es el objeto.
+- **Siluetas:** cada tropa, animal y edificio se reconoce por su forma con el mapa entero a la vista, sin acercar la cámara.
+- **Contraste:** el suelo es tranquilo y de colores apagados. Tropas y enemigos destacan sobre él. La tribu tiene un color propio, distinto del de los dinosaurios.
+- **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera sigue siendo lo que más destaca del poblado.
+- **Terreno:** tiene relieve, con laderas, barrancos y rocas, además de árboles con tronco y copa. Los senderos y el río siguen siendo curvos.
+- **Panel e iconos:** se mantienen el panel de madera de abajo, los retratos y los iconos. El menú de inicio rupestre tampoco cambia.
+- **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
+
+*Warcraft* y *StarCraft* son solo una referencia. Todos los dibujos del juego son propios o tienen licencia libre.
 
 ### Cómo es una partida
 
@@ -192,6 +209,16 @@ Se deja para después: varios niveles.
 - [ ] Precios provisionales: subir un campamento al nivel 2 cuesta 120 y al nivel 3, 180. Reponer un escuadrón caído cuesta la mitad que construir su campamento.
 - [ ] Nivel máximo de un campamento. Provisional: 3, es decir, 3 escuadrones.
 - [ ] Qué pasa con los escuadrones si destruyen su campamento. Provisional: se pierden con él al acabar la oleada.
+
+### Hace falta para la vista en diagonal
+
+- [ ] El ángulo exacto de la cámara. Se elegirá con una imagen de prueba que tenga un campamento, un guerrero, un raptor y unos árboles.
+- [ ] Cuántas direcciones se dibujan para cada tropa y animal. Propuesta: 8, y dibujar solo 5 si las otras 3 se pueden sacar como en un espejo.
+- [ ] Qué color identifica a la tribu. Propuesta: azul.
+- [ ] De qué tamaño son las personas, los animales y los edificios, para que se siga viendo todo con 50 o 60 dinosaurios.
+- [ ] Si los campamentos siguen ocupando 3 × 3 casillas y conservan sus sitios.
+- [ ] Si los barrancos y las rocas son solo decoración o también cortan el paso.
+- [ ] Cómo se ve una tropa que queda detrás de un árbol o de un edificio.
 
 ### Puede esperar
 
