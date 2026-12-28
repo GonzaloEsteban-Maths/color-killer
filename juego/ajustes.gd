@@ -37,6 +37,7 @@ var _boton_salir: Button
 var _boton_borde: Button
 var _boton_silencio: Button
 var _boton_fuera: Button
+var _boton_calidad: Button
 ## [accion, 0 o 1] mientras se espera la tecla nueva.
 var _esperando := []
 
@@ -64,8 +65,8 @@ func _ready() -> void:
 	caja.add_theme_stylebox_override("panel", _estilo(TINTA, Color("be9059")))
 	add_child(caja)
 	_texto(caja, Rect2(0, 10, 660, 40), "Ajustes", 26, ORO)
-	for i in 2:
-		var b := _boton(caja, Rect2(24 + i * 308, 58, 304, 38), ["Controles", "Sonido"][i], _ver.bind(i))
+	for i in 3:
+		var b := _boton(caja, Rect2(24 + i * 205, 58, 202, 38), ["Controles", "Sonido", "Efectos"][i], _ver.bind(i))
 		_pestanas.append(b)
 		var p := Control.new()
 		p.size = CAJA.size
@@ -74,6 +75,7 @@ func _ready() -> void:
 		_paginas.append(p)
 	_montar_controles(_paginas[0])
 	_montar_sonido(_paginas[1])
+	_montar_efectos(_paginas[2])
 	_aviso = _texto(caja, Rect2(24, 528, 612, 28), "", 14, ORO)
 	_boton(caja, Rect2(24, 566, 200, 40), "Continuar", cerrar, Color("33664c"))
 	_boton_salir = _boton(caja, Rect2(230, 566, 200, 40), "", _salir)
@@ -256,13 +258,23 @@ static func _aplicar_volumen(canal: String) -> void:
 	AudioServer.set_bus_mute(n, volumenes[canal] <= 0 or canal == "Master" and silencio)
 
 
+# ---- Efectos ----
+
+func _montar_efectos(p: Control) -> void:
+	_boton_calidad = _boton(p, Rect2(24, 118, 612, 40), "", func() -> void:
+		Efectos.calidad_maxima = posmod(Efectos.calidad_maxima - 1, Efectos.NOMBRES.size())
+		_rotular())
+	var nota := _texto(p, Rect2(24, 168, 612, 60), "Es el tope de chispas, polvo y destellos de la pelea. Si el juego va lento, bajan solos.\nNo cambia el daño ni el resultado de los combates.", 14, Color("cdb99a"))
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
 # ---- Comun ----
 
 func _ver(cual: int) -> void:
 	_esperando = []
 	if _aviso:
 		_aviso.text = ""
-	for i in 2:
+	for i in _paginas.size():
 		_paginas[i].visible = i == cual
 		_pestanas[i].add_theme_stylebox_override("normal", _estilo(Color("78452a") if i == cual else Color("42302b"), ORO if i == cual else Color("98684b")))
 	_rotular()
@@ -274,6 +286,9 @@ func _restablecer() -> void:
 		Controles.restablecer()
 		borde = true
 		_aviso.text = "Los controles vuelven a ser los de siempre."
+	elif _paginas[2].visible:
+		Efectos.calidad_maxima = Efectos.ULTRA
+		_aviso.text = "Los efectos vuelven a la calidad más alta."
 	else:
 		silencio = false
 		callar_fuera = false
@@ -293,6 +308,8 @@ func _rotular() -> void:
 		_cifras[canal].text = "No" if canal == "Musica" and Musica.callada else "%d %%" % cuanto
 	if _boton_borde:
 		_boton_borde.text = "Mover la cámara con el ratón en el borde: " + ("sí" if borde else "no")
+	if _boton_calidad:
+		_boton_calidad.text = "Calidad máxima de los efectos: " + Efectos.NOMBRES[Efectos.calidad_maxima].to_lower()
 	if _boton_silencio:
 		_boton_silencio.text = "Silenciar todo: " + ("sí" if silencio else "no")
 		_boton_fuera.text = "Callar en segundo plano: " + ("sí" if callar_fuera else "no")
@@ -303,6 +320,7 @@ static func _leer() -> void:
 	guardado.load(archivo)
 	Controles.leer(guardado)
 	borde = bool(guardado.get_value("controles", "raton_borde", true))
+	Efectos.calidad_maxima = clampi(int(guardado.get_value("efectos", "calidad", Efectos.ULTRA)), 0, Efectos.ULTRA)
 	silencio = bool(guardado.get_value("sonido", "silencio", false))
 	callar_fuera = bool(guardado.get_value("sonido", "callar_fuera", false))
 	for canal: String in CANALES:
@@ -315,6 +333,7 @@ func guardar() -> void:
 	var guardado := ConfigFile.new()
 	Controles.escribir(guardado)
 	guardado.set_value("controles", "raton_borde", borde)
+	guardado.set_value("efectos", "calidad", Efectos.calidad_maxima)
 	guardado.set_value("sonido", "silencio", silencio)
 	guardado.set_value("sonido", "callar_fuera", callar_fuera)
 	for canal: String in volumenes:

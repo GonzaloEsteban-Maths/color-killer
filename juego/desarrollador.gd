@@ -14,6 +14,8 @@ var panel: Control
 var abrir: Button
 var inmortal: Button
 var oleada: Button
+## Lo que hace el gestor de efectos.
+var efectos: Label
 ## Botones que recolocan a las tropas: en pleno combate no se pueden usar.
 var solo_en_calma: Array[Button] = []
 var casillas := {}
@@ -45,6 +47,10 @@ func preparar(partida) -> void:
 	_fila(8, [["5 raptores", soltar.bind("velocirraptor", 5)], ["Triceratops", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
 	_titulo(9, "Cartas: clic para dar, recargar o quitar", 12)
 	_fila(10, [["Dar todas", _todas.bind(true)], ["Quitar todas", _todas.bind(false)]])
+	efectos = ui._texto(Rect2(ZONA.position + Vector2(0, ZONA.size.y - 5), Vector2(ZONA.size.x, 24)), 11, ui.CREMA)
+	efectos.add_theme_constant_override("outline_size", 5)
+	efectos.add_theme_color_override("font_outline_color", ui.TINTA)
+	efectos.reparent(panel, false)
 	var n := 0
 	for grupo: Array in cartas.GRUPOS:
 		for id: String in grupo:
@@ -92,6 +98,7 @@ func _process(_delta: float) -> void:
 		return
 	inmortal.text = "Aldea inmortal: " + ("SÍ" if Unidad.inmortales else "no")
 	oleada.text = "Oleada %d" % ui.ronda
+	efectos.text = Efectos.actual.resumen() if Efectos.actual else ""
 	for b in solo_en_calma:
 		b.disabled = ui.activa or ui.fin
 	for id: String in casillas:

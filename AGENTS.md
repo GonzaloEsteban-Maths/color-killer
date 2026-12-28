@@ -20,7 +20,7 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 - Motor: **Godot 4.8 estable, versión normal (sin C#)**, en 2D. Todos deben usar la misma. El proyecto se abre con `project.godot`, en la carpeta principal.
 - El código va en `juego/` y los dibujos en `disenos/`. Los PNG de `disenos/` los crean los programas `generar_*.js`: cambia el programa, no el PNG.
 - Guarda también los archivos `.import` y `.uid` que crea Godot.
-- **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): cada tipo nuevo se propone antes con una ficha y **no se hace hasta que la persona lo aprueba**. Después se mide. Las normas y las medidas de referencia están en `docs/efectos-visuales.md`.
+- **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): cada tipo nuevo se propone antes con una ficha y **no se hace hasta que la persona lo aprueba**. Después se mide. Las normas y las medidas de referencia están en `docs/efectos-visuales.md`. Todos pasan por `juego/efectos.gd`: no crees nodos ni partículas sueltos en cada unidad.
 - Para medir si el juego va fluido con muchas unidades: `herramientas/prueba_rendimiento.gd`. Hazlo con el cargador puesto y de una en una.
 - Imágenes y sonidos solo propios o con licencia libre: el proyecto es público.
 - Nombres en español, sin tildes ni eñes en el código. Los textos que ve el jugador sí las llevan.

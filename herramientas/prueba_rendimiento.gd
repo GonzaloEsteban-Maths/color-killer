@@ -8,7 +8,9 @@ extends SceneTree
 ## Sin --fixed-fps se mide a tiempo real. Otras opciones:
 ##   nivel=nivel_nevado   otro mapa (por defecto nivel_oblicuo, la selva)
 ##   sin=vidas,figuras,interfaz,minimapa,fisica   apaga partes, para saber cuanto cuesta cada una
-##   repartir=1           reparte la busqueda de rival entre fotogramas, para ver cuanto mejoraria
+##   efectos=no           sin el gestor de efectos
+##   efectos=relleno      cuadrados blancos inventados en cada golpe, disparo y muerte, para medir el gestor a tope
+##   calidad=auto         deja que la calidad baje sola (por defecto, fija al maximo, para comparar lo mismo)
 ##   sonido=1             deja sonar la pelea (por defecto callada, para que el azar sea siempre el mismo)
 ##   fotogramas=90       mide menos, para los casos que van muy lentos (90 es una ronda entera de ataques)
 ##   foto=1               guarda una captura de cada caso junto al resultado
@@ -31,7 +33,13 @@ const CASOS := {
 	"real": [0, TODOS, "real"], "resistencia": [150, TODOS, "resistencia"],
 }
 
-var opciones := {"casos": "basica", "veces": "1", "nivel": "nivel_oblicuo", "sin": "", "salida": "", "sonido": "", "foto": "", "repartir": "", "minutos": "10", "fotogramas": "300"}
+const RELLENO := {
+	"golpe": {"cantidad": 6, "prioridad": Efectos.ALTA, "grupo": "impacto", "dura": [0.3, 0.6], "alto": 10.0, "abanico": 1.5, "gravedad": 90.0},
+	"muerte": {"cantidad": 12, "prioridad": Efectos.MEDIA, "grupo": "muerte", "dura": [0.4, 0.6], "agrupa": 48.0, "tamano": [3, 1]},
+	"mancha": {"cantidad": 1, "prioridad": Efectos.BAJA, "suelo": true, "dura": [3, 10], "velocidad": [0, 0], "tamano": [10, 10]},
+}
+
+var opciones := {"casos": "basica", "veces": "1", "nivel": "nivel_oblicuo", "sin": "", "salida": "", "sonido": "", "foto": "", "efectos": "", "calidad": "", "minutos": "10", "fotogramas": "300"}
 var juego: Node2D
 var principio: Reloj
 var final: Reloj
@@ -95,6 +103,12 @@ func _abrir(caso: String) -> void:
 	Sonidos._sonando = 0 if opciones.sonido else 100000
 	juego = load("res://juego/%s.tscn" % opciones.nivel).instantiate()
 	root.add_child(juego)
+	Efectos.automatica = opciones.calidad == "auto"
+	if opciones.efectos == "no" and Efectos.actual:
+		Efectos.actual.free()
+	elif opciones.efectos == "relleno":
+		Efectos.tipos = RELLENO
+		Efectos.eventos = {"golpe": {"todos": ["golpe"]}, "disparo": {"todos": ["golpe"]}, "llegada": {"todos": ["golpe"]}, "muerte": {"todos": ["muerte", "mancha"]}}
 	juego.hoguera.datos = juego.hoguera.datos.duplicate()
 	if caso != "real":
 		juego.hoguera.datos.vida = 1e9
@@ -168,12 +182,6 @@ func _caso(caso: String, vez: int) -> void:
 		testigo.datos.vida = 1000000000
 		testigo.vida = 1e9
 		juego._lanzar()
-	if opciones.repartir:
-		# Un instante despues de empezar, cuando ya han buscado todas la primera vez.
-		await process_frame
-		await process_frame
-		for u: Unidad in juego._unidades.get_children():
-			u._repaso = randf_range(0.0, Unidad.REPASO_RIVAL)
 	_apagar()
 	if especial != "real":
 		for i in calentamiento:
@@ -184,7 +192,7 @@ func _caso(caso: String, vez: int) -> void:
 	elif especial == "resistencia":
 		tope = int(float(opciones.minutos) * 3600)
 	var ritmo := _ritmo()
-	var m := {"ms": [], "fisica": [], "proceso": [], "pasos": [], "cpu_dibujo": [], "gpu": [], "dibujos": [], "vivos": []}
+	var m := {"ms": [], "fisica": [], "proceso": [], "pasos": [], "cpu_dibujo": [], "gpu": [], "dibujos": [], "vivos": [], "particulas": [0]}
 	var disparos := 0
 	var muestras: Array = []
 	var empieza := Time.get_ticks_msec()
@@ -217,6 +225,8 @@ func _caso(caso: String, vez: int) -> void:
 		if n % 7 == 0:
 			m.dibujos.append(maxf(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				RenderingServer.viewport_get_render_info(vp, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)))
+			if Efectos.actual:
+				m.particulas.append(Efectos.actual.vivas())
 			m.vivos.append(get_node_count_in_group("enemigos") + get_node_count_in_group("aliados"))
 			disparos = maxi(disparos, juego.get_children().filter(func(h: Node) -> bool: return h is Sprite2D).size() - 1)
 			if Time.get_ticks_msec() - empieza > TOPE_SEGUNDOS * 1000 * (15 if tope > medidos else 1) or OS.get_static_memory_usage() > TOPE_MEMORIA:
@@ -236,6 +246,9 @@ func _caso(caso: String, vez: int) -> void:
 		root.get_texture().get_image().save_png(opciones.salida.get_basename() + "_" + caso + ".png")
 	var r := _resumir(caso, vez, total, m)
 	r.disparos_max = disparos
+	r.particulas_max = m.particulas.max()
+	r.efectos_descartados = Efectos.actual.descartados if Efectos.actual else 0
+	r.efectos_calidad = Efectos.actual.calidad if Efectos.actual else -1
 	r.ritmo = [ritmo, _ritmo()]
 	r.ram_mb = OS.get_static_memory_usage() / 1048576.0
 	r.vram_mb = Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0
@@ -257,8 +270,8 @@ func _caso(caso: String, vez: int) -> void:
 	r.huerfanos_al_cerrar = Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
 	resultados.append(r)
 	_guardar()
-	print("%-12s #%d %5d uds | ms media %7.2f p99 %7.2f max %7.2f | FPS %6.1f 1%%low %6.1f 0,1%%low %6.1f min %6.1f | pelea %7.2f proceso %6.2f dibujo-cpu %5.2f gpu %5.2f | dibujos %5d disparos %4d | RAM %.0f VRAM %.0f objetos %d | ritmo %.0f-%.0f%s" % [
-		caso, vez + 1, total, r.ms, r.ms_p99, r.ms_max, r.fps, r.low1, r.low01, r.fps_min, r.fisica, r.proceso, r.cpu_dibujo, r.gpu, r.dibujos, disparos, r.ram_mb, r.vram_mb, r.objetos, r.ritmo[0], r.ritmo[1],
+	print("%-12s #%d %5d uds | ms media %7.2f p99 %7.2f max %7.2f | FPS %6.1f 1%%low %6.1f 0,1%%low %6.1f min %6.1f | pelea %7.2f proceso %6.2f dibujo-cpu %5.2f gpu %5.2f | dibujos %5d disparos %4d | RAM %.0f VRAM %.0f objetos %d | particulas %d descartados %d calidad %d | ritmo %.0f-%.0f%s" % [
+		caso, vez + 1, total, r.ms, r.ms_p99, r.ms_max, r.fps, r.low1, r.low01, r.fps_min, r.fisica, r.proceso, r.cpu_dibujo, r.gpu, r.dibujos, disparos, r.ram_mb, r.vram_mb, r.objetos, r.particulas_max, r.efectos_descartados, r.efectos_calidad, r.ritmo[0], r.ritmo[1],
 		"  " + str(r.piezas_ms) if r.has("piezas_ms") else ""])
 
 

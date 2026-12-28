@@ -244,6 +244,7 @@ func recibir_dano(cantidad: float) -> void:
 		remove_from_group("enemigos")
 		z_index = -1
 		play("morir")
+		Efectos.avisar("muerte", _quien(), position)
 	elif animation != "atacar" or not is_playing():
 		play("dano")
 
@@ -251,6 +252,11 @@ func recibir_dano(cantidad: float) -> void:
 ## Quien es para los sonidos: los lobos de Ruk son guerreros por dentro, pero suenan a lobo.
 func _suena_a() -> String:
 	return get_meta("sonido", tipo)
+
+
+## Quien es para los efectos: tres heroes tambien son guerreros por dentro, pero no pegan como ellos.
+func _quien() -> String:
+	return get_meta("id_heroe", _suena_a())
 
 
 func _quejarse() -> void:
@@ -311,6 +317,8 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 	var efectivo := mini(cantidad, maxi(0, int(rival.vida)))
 	if rival.get_meta("id_heroe","") == "bruk" and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) > 0:
 		cantidad = ceili(cantidad * 0.5)
+	var hacia := position.direction_to(rival.position)
+	Efectos.avisar("golpe", _quien(), rival.position - hacia * rival.datos.radio * 0.6, hacia)
 	rival.recibir_dano(cantidad)
 	return efectivo
 
@@ -334,9 +342,12 @@ func _lanzar_proyectil(hasta: Vector2) -> void:
 	dibujo.rotation = position.angle_to_point(hasta)
 	# Fuera del grupo de unidades, para que nadie lo confunda con una.
 	get_parent().get_parent().add_child(dibujo)
+	var hacia := position.direction_to(hasta)
+	Efectos.avisar("disparo", _quien(), dibujo.position, hacia)
 	var vuelo := dibujo.create_tween()
 	vuelo.tween_property(dibujo, "position", hasta, position.distance_to(hasta) / 350.0)
 	vuelo.tween_callback(Sonidos.sonar.bind(get_tree(), SONIDO_ARMA[tipo]))
+	vuelo.tween_callback(Efectos.avisar.bind("llegada", _quien(), hasta, hacia))
 	vuelo.tween_callback(dibujo.queue_free)
 
 
@@ -390,7 +401,8 @@ func _elegir_rival(delta: float) -> Unidad:
 	_repaso -= delta
 	if vale and _repaso > 0:
 		return _rival
-	_repaso = REPASO_RIVAL
+	# Tras quedarse sin rival, cada una espera un rato distinto: si no, buscarian todas en el mismo instante y daria un tiron.
+	_repaso = REPASO_RIVAL if vale else randf_range(0.0, REPASO_RIVAL)
 	var nuevo := _rival_mas_cercano()
 	if not vale or nuevo == null or is_same(nuevo, bloqueado_por) or position.distance_to(nuevo.position) + VENTAJA_RIVAL < position.distance_to(_rival.position):
 		_rival = nuevo

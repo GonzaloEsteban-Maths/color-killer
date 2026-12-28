@@ -1,6 +1,6 @@
 # Efectos visuales: medidas y propuesta
 
-Informe del 28 de diciembre de 2026. **Todavía no hay ningún efecto nuevo en el juego**: aquí están el análisis, las medidas de partida y la propuesta.
+Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, solo los impactos**) y el arreglo de los tirones.
 
 ## En pocas palabras
 
@@ -25,6 +25,8 @@ Informe del 28 de diciembre de 2026. **Todavía no hay ningún efecto nuevo en e
 - **Se puede aprovechar:** las sombras ya se pintan en una sola capa, y los sonidos ya tienen un máximo a la vez, que es la misma idea que hace falta para los efectos.
 
 ## Medidas de partida
+
+Son de antes del arreglo de los tirones y del gestor.
 
 Todo **medido**, en la selva RTS, sin efectos nuevos y con la versión `8d6d596` del juego. Equipo: Intel Core Ultra 7 255H, gráfica integrada Intel Arc 140T, 16 GB, ventana de 1920 × 1094, cámara fija con la vista más alejada, con cargador y sin sonido. Media de 3 repeticiones con la misma semilla.
 
@@ -55,40 +57,87 @@ Todo **medido**, en la selva RTS, sin efectos nuevos y con la versión `8d6d596`
 ### Lo que frena el juego hoy
 
 1. **Buscar rival.** Cada unidad mira a todas las del otro bando: con el doble de unidades cuesta casi cuatro veces más. Con 2.000 es cerca de la mitad del fotograma.
-2. **Tirones.** Todas buscan rival en el mismo fotograma, uno de cada nueve. El código intenta repartirlas al azar, pero el reparto se pierde en la primera búsqueda. Con 500 unidades, ese fotograma dedica 84 ms a la pelea y los demás, unos 15 (en la velocidad lenta). Repartiéndolas, sin cambiar nada más, el 1 % más lento pasó de unos 12 a unos 23 FPS (en la rápida). La media no cambia.
+2. **Tirones (arreglado, ver más abajo).** Todas buscaban rival en el mismo fotograma, uno de cada nueve. El código intentaba repartirlas al azar, pero el reparto se perdía en la primera búsqueda. Con 500 unidades, ese fotograma dedicaba 84 ms a la pelea y los demás, unos 15 (en la velocidad lenta). Repartiéndolas, sin cambiar nada más, el 1 % más lento pasó de unos 12 a unos 23 FPS (en la rápida). La media no cambia.
 3. **Moverse entre las demás.** Es el resto del coste de la pelea.
 4. **Dibujos y sombras.** Con 500 unidades son unos 6 ms del fotograma. La gráfica va sobrada.
 
-## Propuesta
+## El gestor de efectos
 
-### Sistema de efectos
+Está en `juego/efectos.gd` y funciona en los dos mapas RTS. Las unidades solo avisan de lo que pasa: golpe, muerte, disparo y llegada del proyectil. Las listas `FICHAS` y `AVISOS` dicen qué efectos hay y cuándo salen: **ahí solo entra lo aprobado**.
 
-Un gestor único, `juego/efectos.gd`. Las unidades solo avisan de lo que pasa («golpe aquí, hacia allá»), y si el gestor no está o no puede, no ocurre nada más.
-
-- **Un solo dibujo para todos.** Todas las partículas van en dos capas, suelo y aire, con una sola imagen compartida: unas 2 llamadas de dibujo en total. Se usa `MultiMeshInstance2D`.
-- **La gráfica las mueve.** El código solo apunta dónde y cuándo nace cada una. No se recorren una a una en cada fotograma.
-- **Reservas fijas.** El sitio se aparta al cargar el mapa y se reutiliza en círculo. Nunca crece.
-- **Topes para empezar:** 1.000 partículas, 100 impactos, 75 muertes, 150 manchas, 100 estelas y 0 luces. También hay un máximo por fotograma.
-- **Si no cabe todo,** se descarta lo menos importante: primero estelas y ambiente; luego sangre, polvo y chispas; después muertes. Lo que el jugador necesita ver no se quita.
-- **Muertes juntas:** las que caen en la misma zona y el mismo instante comparten un efecto mayor.
+- **Un solo dibujo por capa.** Hay dos: el suelo, bajo las sombras, y el aire, sobre las tropas. Las partículas no son nodos: las mueve la gráfica con `efectos.gdshader`.
+- **Sitio fijo que se reutiliza:** 1.000 partículas en el aire y 150 manchas en el suelo. Además, como mucho 100 impactos, 75 muertes y 100 estelas a la vez, y 200 partículas y 50 manchas nuevas por fotograma. No hay luces.
+- **Prioridades:** cuando falta sitio, se quita primero lo menos importante. Las manchas nuevas sustituyen a las viejas.
+- **Matanzas:** las muertes cercanas y simultáneas se juntan, y lo que cabe se reparte por toda la batalla.
 - **Fuera de la cámara** no se crea nada.
-- **Calidad automática:** Ultra, Alto, Medio, Bajo y Emergencia. Baja rápido si el juego va lento y sube despacio, para no ir y venir. En Ajustes se podrá fijar el máximo y quitar la sangre.
-- **Panel de desarrollo:** cuántas partículas hay, cuántas se han descartado y qué calidad está puesta.
+- **Calidad automática:** de Ultra a Emergencia. Baja tras medio segundo lento y sube tras tres segundos fluidos. Si al subir vuelve a ir lento, espera cada vez más.
+- **Su propio azar:** la pelea sale idéntica con efectos y sin ellos.
+- **Panel de desarrollo (F1):** debajo se ve la calidad, las partículas y los efectos descartados. También salen en los monitores de Godot.
 
-No conviene un sistema de partículas de Godot por unidad: serían cientos de nodos y de dibujos aparte.
+La calidad máxima se elige en Ajustes, pestaña Efectos. La opción de quitar la sangre ya funciona por dentro y se añadirá ahí cuando haya sangre.
 
-### Arreglos de la pelea, aparte de los efectos
+**Para comprobarlo:** `godot --headless --fixed-fps 60 --path . -s res://herramientas/prueba_efectos.gd`. Usa cuadrados blancos inventados que el juego no tiene.
 
-| Arreglo | Qué se nota | Riesgo |
-|---|---|---|
-| Repartir la búsqueda de rival | Menos tirones en batallas grandes. **Medido** | Muy bajo |
-| Buscar solo entre las cercanas, con la rejilla que ya usa el movimiento | Mucho menos coste con 500 o más. **Estimación, sin medir** | Medio: hay que comprobar que eligen el mismo rival |
+### Lo que cuesta
 
-### Orden
+Medido alternando, con el portátil en la velocidad lenta. Media de 3 repeticiones, salvo donde se indica. «A tope» son cuadrados de prueba en cada golpe, disparo y muerte, con la calidad fija al máximo.
 
-1. Aprobar esta propuesta.
-2. Hacer el gestor sin ningún efecto y medir que no cuesta nada.
-3. Primer efecto aprobado, medirlo y enseñarlo. Y así, de uno en uno.
+| Fotograma medio | Sin gestor | Gestor vacío | A tope |
+|---|---:|---:|---:|
+| 100 unidades | 11,4 ms | 11,1 ms | 12,0 ms (+5 %, 2 repeticiones) |
+| 500 unidades | 44,6 ms | 43,4 ms | 44,8 ms (+0,5 %) |
+| 500 muertes a la vez | 33,9 ms | — | 34,5 ms (+2 %, 2 repeticiones) |
+| Oleada 10 real, 1 repetición | 10,5 ms | 10,4 ms | — |
+
+Vacío no se nota: esas diferencias son lo que varía una medida. A tope suma una sola llamada de dibujo.
+
+**Ojo con las batallas enormes.** Si la propia pelea ya va lenta, la calidad automática baja hasta Emergencia y casi no se ven efectos, aunque cuesten poco. En esta velocidad pasa con 500 unidades.
+
+## Efectos aprobados
+
+### Impactos (28 de diciembre de 2026, calidad espectacular)
+
+Salen cuando el golpe alcanza. Los de quien lanza algo salen cuando llega el proyectil, aunque el daño se haga al soltarlo, como ya pasaba. Duran como mucho 0,6 segundos y no llevan sangre.
+
+| Quién | Qué se ve | Partículas |
+|---|---|---:|
+| Guerrero, Ruk | Destello, chispas y esquirlas de hueso | 13 |
+| Lancero | Pinchazo, chispas y astillas | 10 |
+| Lanzapiedras | Onda en el suelo, piedras y polvo | 13 |
+| Hechicero | Estallido de magia, chispas y motas que suben | 13 |
+| Jinete de mamut, Gorak | Onda grande, destello, polvo y piedras | 16 |
+| Velocirraptor, lobos de Ruk | Zarpazo y chispas | 7 |
+| Triceratops, Bruk | Cornada, onda, chispas y polvo | 15 |
+| Zara | Llamarada y ascuas | 10 |
+| Uma | Estallido verde y motas | 9 |
+
+La Matriarca usa el de su especie. La flecha de la hoguera y los poderes de las bendiciones no tienen impacto nuevo: no son unidades. Los dibujos salen de `disenos/efectos/generar_efectos.js`.
+
+**Lo que cuestan.** Medidas alternadas con y sin efectos, con la calidad fija al máximo y el portátil en la velocidad rápida. 3 repeticiones; 2 en las muertes. La oleada real, 1 repetición y con calidad automática, que se quedó en Ultra.
+
+| | Fotograma medio | 1 % más lento | Más partículas a la vez |
+|---|---:|---:|---:|
+| 100 unidades | 6,26 → 6,35 ms (+1,5 %) | 63,9 → 60,8 FPS (−5 %) | 751 |
+| 500 unidades | 24,66 → 25,01 ms (+1,4 %) | 19,9 → 20,8 FPS | 390 |
+| 500 muertes a la vez | 20,78 → 21,12 ms (+1,6 %) | 22,9 → 22,0 FPS (−4 %) | 364 |
+| Oleada 10 real | 5,73 → 5,84 ms (+1,9 %) | 45,7 → 46,1 FPS | 179 |
+
+Una sola llamada de dibujo más y 0,25 MB más de RAM. La memoria de vídeo no sube de forma apreciable. Dentro de los límites: +5 % de fotograma medio y 10 % en el 1 % más lento.
+
+Con 500 unidades el juego ya iba por debajo de 60 FPS sin efectos: eso no lo arregla ni lo empeora este cambio.
+
+## El arreglo de los tirones
+
+En `unidad.gd`, cada unidad espera un rato distinto tras quedarse sin rival, así que ya no buscan todas a la vez. Con 500 unidades, 3 repeticiones alternadas y en la velocidad lenta:
+
+| | Antes | Después |
+|---|---:|---:|
+| FPS medios | 22,3 | 22,5 |
+| 1 % más lento | 8,6 FPS | 14,1 FPS |
+
+La prueba de multitudes sigue bien en sus diez casos.
+
+**Pendiente de decidir:** buscar rival solo entre las cercanas. Es lo que más ayudaría con 500 unidades o más (estimación, sin medir), pero hay que comprobar que eligen al mismo rival.
 
 ## Cómo repetir las medidas
 

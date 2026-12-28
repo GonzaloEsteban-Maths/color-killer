@@ -83,6 +83,7 @@ func _ready() -> void:
 	_plantar()
 	$Camara.terreno = _tamano
 	$Camara.ir_a(claro)
+	Efectos.montar(self, _visto, $Mapa, _vidas)
 	_minimapa.preparar(self, $Camara, _tamano, _mapa_pequeno())
 	ui.rondas = FASE_JEFA
 	ui.fase_extra = true
