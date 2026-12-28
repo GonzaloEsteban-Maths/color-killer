@@ -435,10 +435,11 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 - **Hechicero:** `modelar_guerrero.py -- hechicero`. Túnica azul, pelo blanco, cuernos y bastón. El cristal tiene su propio hueso y crece antes de soltar el orbe.
 - **Campamento de jinetes:** `modelar_jinetes.py`. Tienda lanuda con un cráneo de mamut sobre la puerta, cerca de troncos, heno y abrevadero.
 - **Jinete de mamut:** `modelar_mamut.py`. Mamut lanudo con manta azul y jinete con lanza. Se alza y da el pisotón en el fotograma 3. Al morir, el jinete sale despedido. Su celda es de 208 × 192, por la sombra de los colmillos.
-- **Bruk:** `modelar_triceratops.py -- bruk` le pone al triceratops la cresta azul, la manta y a Bruk encima (`jinete.py`). Su retrato sale de `iconos_heroes.py`. Se ve igual en los tres rangos. Uma sigue con el dibujo de una tropa.
+- **Bruk:** `modelar_triceratops.py -- bruk` le pone al triceratops la cresta azul, la manta y a Bruk encima (`jinete.py`). Su retrato sale de `iconos_heroes.py`. Se ve igual en los tres rangos.
 - **Ruk y sus lobos:** `modelar_lobo.py` crea el lobo y, con `-- ruk`, el mismo lobo vez y media más grande con Ruk encima (`jinete.py`). Los lobos llevan collar azul para distinguirlos como aliados. En el mapa antiguo no cambian. Con 8 GB de memoria, `renderizar.py` va mejor **de dos en dos** como mucho.
 - **Gorak:** `modelar_gorak.py`. Mide unos 2,2 m y tiene la cabeza del mismo tamaño que los demás, para que el cuerpo parezca enorme. Golpea el suelo con el martillo a dos manos, en el fotograma 3. No añade ningún efecto visual nuevo.
 - **Zara:** `modelar_zara.py`. Mide unos 2 m, con melena roja, capa azul y un bastón con una llama. La llama tiene su propio hueso: arde siempre hacia arriba, crece antes del golpe, sale hacia delante en el fotograma 3 y se apaga al morir. No añade ningún efecto visual nuevo.
+- **Uma:** `modelar_uma.py`. Mide unos 2 m, con trenzas blancas, manto de plumas azules, vestido claro y un bastón curvo con hojas y una luz verde. El vestido claro y las plumas la distinguen del hechicero. La luz tiene su propio hueso, como la llama de Zara. No añade ningún efecto visual nuevo.
 - **Rangos:** los mismos programas, con `rango2` o `rango3` detrás. El intermedio lleva hombreras de hueso y diadema con plumas; el avanzado, casco con cuernos, cresta y capa larga. El mamut gana placas de hueso y, al final, faldón azul y banderas. Se dibujan con `--sin-sombra`: usan la del básico.
 - **Render de cada pareja:** unos 9 minutos en un portátil con 8 GB de memoria, de tres en tres.
 - **En la escena:** ya se pueden construir los cinco campamentos.
@@ -463,11 +464,11 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 - **Tropas en lo alto:** disparan hacia abajo, pero no bajan a por un enemigo si para ello tienen que dar mucho rodeo.
 - **Oleadas:** las mismas 10 y los mismos jefes que la selva, con 1,4 veces su vida: Cuerno Rojo tiene 1.120 y Sarka, 11.200.
 - **Pruebas automáticas:** 96 recorridos alrededor de la base sin cruzar paredes ni atascarse. Sin mejorar nada, con cinco escuadrones, se pierde en la oleada 3. Con 14 escuadrones y todas las mejoras se superan las 10 oleadas, pero Sarka gana. Esa prueba no usa héroes ni poderes. **Hay que decidir si se suaviza.**
-- **Héroes, en los dos mapas nuevos:** se ven con el dibujo nuevo, más grandes y con su color. Bruk, Ruk, Gorak, Zara y los lobos ya tienen el suyo. La estampida sigue con el antiguo.
+- **Héroes, en los dos mapas nuevos:** se ven con el dibujo nuevo, más grandes y con su color. Los cinco héroes y los lobos ya tienen el suyo. La estampida sigue con el antiguo.
 
 ### Pendiente para la fase 4
 
-- **Héroes y especiales:** Uma y la Matriarca.
+- **Héroes y especiales:** la Matriarca.
 - **Edificios:** el aspecto de los niveles 2 y 3.
 - **Mapas:** nieve y volcán.
 - **Otros:** proyectiles, efectos de poderes, retratos con el color de la tribu y cambio definitivo del juego principal.

@@ -17,10 +17,11 @@ const FIGURAS := {
 }
 ## Los heroes que ya tienen dibujos propios. Los demas usan los de una tropa: ver _vestir_heroe.
 const HEROES := {"bruk": "res://disenos/unidades/bruk", "ruk": "res://disenos/unidades/ruk",
-	"gorak": "res://disenos/unidades/gorak", "zara": "res://disenos/unidades/zara"}
+	"gorak": "res://disenos/unidades/gorak", "zara": "res://disenos/unidades/zara",
+	"uma": "res://disenos/unidades/uma"}
 ## Los lobos que invoca Ruk: son guerreros por dentro.
 const LOBO := "res://disenos/unidades/lobo"
-const ALTOS_HEROE := {"bruk": 38.0, "ruk": 32.0, "gorak": 32.0, "zara": 28.0}
+const ALTOS_HEROE := {"bruk": 38.0, "ruk": 32.0, "gorak": 32.0, "zara": 28.0, "uma": 28.0}
 const ALTO_LOBO := 16.0
 ## Los campamentos que ya tienen dibujos nuevos, en el orden de las tarjetas.
 const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://disenos/edificios/campamento_lanceros",
@@ -121,6 +122,7 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.FILA_LOBO] = [heroes, 2, 8]
 	ui.retratos_propios[ui.fila_heroe("gorak")] = [heroes, 3, 8]
 	ui.retratos_propios[ui.fila_heroe("zara")] = [heroes, 4, 8]
+	ui.retratos_propios[ui.fila_heroe("uma")] = [heroes, 5, 8]
 
 
 ## El trazado lo calcula disenos/modelos/modelar_mapa.py. El claro del poblado mide lo mismo que en el juego.

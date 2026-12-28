@@ -15,10 +15,11 @@ from mathutils import Matrix, Vector as V
 HEROES = {'bruk': (56, (33, 192), 18, I.cielo('2e2a1c 453d24 625630 80723f')),
           'ruk': (56, (25, 146), 14, I.cielo('1c2438 263652 34506f 466a8a')),
           'gorak': (57, (35, 135), 16, I.cielo('2a1a16 42281e 5c3a28 7a5036')),
-          'zara': (61, (36, 142), 18, I.cielo('2a1218 45191c 6b2a20 944024'))}
-FILAS = ['bruk', 'ruk', 'lobo', 'gorak', 'zara']      # el orden que espera nivel_oblicuo.gd: los nuevos, al final
+          'zara': (61, (36, 142), 18, I.cielo('2a1218 45191c 6b2a20 944024')),
+          'uma': (61, (36, 142), 18, I.cielo('14241c 1f3a2c 2f5540 4a7858'))}
+FILAS = ['bruk', 'ruk', 'lobo', 'gorak', 'zara', 'uma']      # el orden que espera nivel_oblicuo.gd: los nuevos, al final
 I.CARAS.update(HEROES)
-I.MONTADOS.update(bruk=V((0, .16, 1.48)), ruk=V((0, .06, .62)), gorak=V((0, -.08, .36)), zara=V((0, .034, 0)))
+I.MONTADOS.update(bruk=V((0, .16, 1.48)), ruk=V((0, .06, .62)), gorak=V((0, -.08, .36)), zara=V((0, .034, 0)), uma=V((0, .034, 0)))
 
 
 def asomar_lobo(arm):
@@ -57,6 +58,21 @@ def cara_al_fuego(arm):
 
 
 I.RETOQUES['zara'] = acercar_baston; I.EXTRAS['zara'] = cara_al_fuego
+def alzar_luz(arm):
+    """El baston, junto a la cara: asi salen la luz y las hojas en el retrato."""
+    b = arm.pose.bones; sitio = V((-.36, .04, .80)); recto = Matrix.Scale(.80, 4)
+    b['baston'].matrix = Matrix.Translation(sitio) @ b['baston'].bone.matrix_local.to_3x3().to_4x4() @ recto
+    luz = b['luz'].matrix.copy(); luz.translation = sitio + V((0, 0, .86 * .80)); b['luz'].matrix = luz @ recto; I.bpy.context.view_layer.update()
+
+
+def cara_de_abuela(arm):
+    """La misma luz que Zara, mas unas arrugas junto a la boca y los ojos."""
+    cara_al_fuego(arm); oscuro = I.material('arruga', 'piel', 0.0)
+    for s in (-1, 1):
+        I.pegar(arm, 'jcabeza', (.082 * s, -.222, 1.548), (.007, .020, .026), oscuro); I.pegar(arm, 'jcabeza', (.080 * s, -.222, 1.603), (.026, .014, .006), oscuro)
+
+
+I.RETOQUES['uma'] = alzar_luz; I.EXTRAS['uma'] = cara_de_abuela
 NUCA = V((0, -.62, 1.02))      # donde tiene la cabeza en modelar_lobo.py
 lobo = lambda: F.fiera('lobo', 122, NUCA + V((0, -.10, .025)), 32, NUCA + V((.070, -.150, .036)), .021, I.cielo('1c2438 263652 34506f 466a8a'), angulo=6, abre_mas=.5)
 
