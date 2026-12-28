@@ -1,6 +1,6 @@
 # Efectos visuales: medidas y propuesta
 
-Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, los impactos y la salpicadura al morir**) y el arreglo de los tirones.
+Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, los impactos, la salpicadura al morir y las estelas**) y el arreglo de los tirones.
 
 ## En pocas palabras
 
@@ -113,7 +113,7 @@ Salen cuando el golpe alcanza. Los de quien lanza algo salen cuando llega el pro
 | Zara | Llamarada y ascuas | 10 |
 | Uma | Estallido verde y motas | 9 |
 
-La Matriarca usa el de su especie. La flecha de la hoguera y los poderes de las bendiciones no tienen impacto nuevo: no son unidades. Los dibujos salen de `disenos/efectos/generar_efectos.js`.
+Sarka usa el zarpazo y la sangre de los velocirraptores, 2,5 veces más grandes, como ella (`tamano_efectos`). La flecha de la hoguera y los poderes de las bendiciones no tienen impacto nuevo: no son unidades. Los dibujos salen de `disenos/efectos/generar_efectos.js`.
 
 **Lo que cuestan.** Medidas alternadas con y sin efectos, con la calidad fija al máximo y el portátil en la velocidad rápida. 3 repeticiones; 2 en las muertes. La oleada real, 1 repetición y con calidad automática, que se quedó en Ultra.
 
@@ -141,6 +141,32 @@ Medidas alternadas con y sin sangre (`sangre=no`), con los impactos puestos y en
 | Oleada 10 real, fotograma medio (1 repetición) | 5,82 ms | 5,80 ms |
 
 La sangre no acelera el juego: esa diferencia es lo que varía el portátil de una medida a otra. Lo que se puede decir es que su coste no llega a notarse.
+
+### Estela de proyectiles (28 de diciembre de 2026, calidad propuesta)
+
+Jabalina: raya de aire claro. Piedra: polvo. Orbe: brillos verde azulados. Son 5 partículas por disparo, de 0,15 a 0,3 segundos, repartidas por el camino: se apuntan todas al disparar y cada una aparece cuando pasa el proyectil, así que no hay trabajo en cada fotograma. Como mucho hay 100 estelas a la vez y son lo primero que se quita.
+
+Medidas alternadas con y sin estelas (`quita=disparo`), con los demás efectos puestos:
+
+| | Sin estelas | Con estelas |
+|---|---:|---:|
+| 100 unidades (3 repeticiones, velocidad rápida) | 6,18 ms | 6,30 ms (+1,9 %) |
+| 500 unidades (3 repeticiones, velocidad rápida) | 24,8 ms | 25,4 ms (+2,4 %) |
+| Oleada 10 real (2 repeticiones, velocidad lenta) | 10,7 ms | 10,4 ms (no se nota) |
+
+En el 1 % más lento, un 7 % peor con 100 unidades y un 6,5 % peor con 500.
+
+### Todos los efectos juntos
+
+Contra ninguno (`efectos=no`), con la calidad fija al máximo, 4 repeticiones alternadas en la velocidad lenta:
+
+| | Sin efectos | Con todos | |
+|---|---:|---:|---:|
+| 100 unidades, fotograma medio | 11,66 ms | 12,20 ms | +4,6 % |
+| 100 unidades, 1 % más lento | 41,5 FPS | 39,0 FPS | −6 % |
+| 500 unidades, fotograma medio | 45,2 ms | 45,0 ms | no se nota |
+
+**El límite del 5 % está casi agotado.** Antes de añadir otro efecto que salga mucho hay que abaratar los que hay o el propio gestor.
 
 ## El arreglo de los tirones
 

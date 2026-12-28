@@ -61,6 +61,8 @@ Es solo un ejemplo: no está aprobado ni puesto en el juego. Ten en cuenta:
 - El impacto de quien lanza algo va en `llegada`, no en `golpe`.
 - Pon `prioridad`, `grupo` (`impacto`, `muerte` o `estela`) y, si pueden salir muchos juntos, `agrupa`. La sangre lleva siempre `"sangre": true`, para que se pueda quitar en Ajustes.
 - La capa del suelo (`"suelo": true`) hoy solo tiene sangre, y al quitar la sangre se vacía entera. Si pones ahí otra cosa, cambia eso.
+- Lo que sigue a un proyectil va en `disparo` con `"recorre": true`: se reparte solo por el camino, sin código en cada fotograma.
+- Para un jefe, no hagas otra ficha: ponle `set_meta("tamano_efectos", 2.5)` y su golpe y su sangre salen más grandes.
 - Si hace falta un aviso nuevo, añade una llamada a `Efectos.avisar(que, quien, donde, hacia)` donde ocurra. **La pelea no puede depender del efecto:** ni el daño, ni los tiempos, ni el azar.
 - No subas los topes (1.000 partículas en el aire, 150 manchas...) para que quepa un efecto: hazlo más barato.
 
@@ -69,8 +71,8 @@ Es solo un ejemplo: no está aprobado ni puesto en el juego. Ten en cuenta:
 1. Añade el efecto a la comprobación de los aprobados de `herramientas/prueba_efectos.gd` y pásala. Tiene que acabar en `FALLOS: 0`:
    `godot --headless --fixed-fps 60 --path . -s res://herramientas/prueba_efectos.gd`
 2. Míralo en el juego, en la selva y en el valle nevado, con el zoom normal. Tiene que entenderse la pelea.
-3. Mide con `herramientas/prueba_rendimiento.gd`, con y sin efectos (`efectos=no`, o `sangre=no`). Prueba 100 unidades (`casos=basica`), 500 (`grande`), 500 muertes a la vez (`muertes`) y la oleada real (`real`). Repite 3 veces, alternando, y compara solo medidas con un `ritmo` parecido.
-4. **Límites:** como mucho un 5 % más de tiempo por fotograma y un 10 % peor en el 1 % más lento. Si se pasa, hazlo más barato y vuelve a medir. Si no se consigue, no lo pongas y ofrece otra opción.
+3. Mide con `herramientas/prueba_rendimiento.gd`, con y sin efectos (`efectos=no` quita todos; `quita=golpe`, `disparo`, `llegada` o `muerte`, solo los de ese aviso). Prueba 100 unidades (`casos=basica`), 500 (`grande`), 500 muertes a la vez (`muertes`) y la oleada real (`real`). Repite 3 veces, alternando, y compara solo medidas con un `ritmo` parecido.
+4. **Límites, sumando todos los efectos:** como mucho un 5 % más de tiempo por fotograma y un 10 % peor en el 1 % más lento. El 28 de diciembre de 2026 ya iban por el 4,6 %: abarata antes de añadir. Si se pasa, hazlo más barato y vuelve a medir. Si no se consigue, no lo pongas y ofrece otra opción.
 
 ### 5. Cuéntalo
 
