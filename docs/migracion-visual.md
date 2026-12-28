@@ -451,7 +451,7 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 
 ### Segundo nivel: el valle nevado, con la base en alto
 
-**Para jugarlo:** abrir `juego/nivel_nevado.tscn` en Godot y pulsar F6. Aún no está en el menú.
+**Para jugarlo:** elegir «El valle nevado» en el menú del juego, o abrir `juego/nivel_nevado.tscn` en Godot y pulsar F6.
 
 - **Trazado:** los enemigos llegan por la izquierda por tres senderos que cruzan un río helado. Dos se juntan en la rampa oeste y el otro sube por la rampa sur. El poblado está sobre una meseta de 3 metros, y cada rampa mide unas 12 casillas de ancho.
 - **Programa:** `modelar_mapa.py` hace los dos mapas: `selva` y `nieve`. La escena nevada es la de la selva con otra carpeta y otro número de nivel.
