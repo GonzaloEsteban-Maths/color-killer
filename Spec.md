@@ -143,7 +143,7 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 - El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.
 - Una tropa sale a por los enemigos que se acercan a menos de 12 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.
 - Durante las oleadas, la hoguera dispara flechas al enemigo más cercano como última defensa. Dispara una vez por segundo, con 12 casillas de alcance y 20 de daño por impacto. Así cubre también a los enemigos que atacan los campamentos desde el lado exterior.
-- El poblado tiene una única zona de construcción en el claro de la hoguera. Cada tipo de campamento tiene un sitio marcado y reservado. Si cae, se puede reconstruir en ese mismo sitio.
+- El poblado tiene una única zona de construcción en el claro de la hoguera. Tiene cinco sitios marcados con un «+» y en cada uno cabe cualquier campamento, pero solo uno de cada tipo. Si un campamento cae, su sitio queda libre para construir el que se quiera.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
 ### Poblado y escuadrones
@@ -155,7 +155,8 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 
 La interfaz tiene dos menús separados, **Poblado** y **Unidades**:
 
-- **Poblado:** un clic en el icono compra el campamento y lo construye en su sitio reservado. El escuadrón queda en reserva. Si ya está construido, pulsar el icono o el edificio abre sus mejoras sin volver a cobrar.
+- **Poblado:** al pulsar un «+» del mapa sale un menú con los campamentos que faltan y su precio; los que no se pueden pagar salen con candado y lo que falta. El elegido se construye en ese sitio. También se puede comprar con su icono del panel. El escuadrón queda en reserva.
+- **Campamento seleccionado:** al pulsar un campamento, el panel de abajo enseña sus escuadrones, con el retrato del personaje, para colocarlos, moverlos o reponerlos, y la compra de otro escuadrón. Las mejoras solo salen al pulsar «Mejoras». Con «Poblado», Esc o un clic en el suelo se vuelve a los edificios.
 - **Unidades:** ver los escuadrones, desplegarlos en el mapa abierto, moverlos y reponer los que han caído.
 
 Reglas:

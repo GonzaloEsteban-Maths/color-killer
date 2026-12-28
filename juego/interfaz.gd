@@ -84,6 +84,8 @@ var mirado: Variant:
 var bajo_raton: Unidad
 var escuadrones: Array[Escuadron] = []
 var bendiciones
+## El menu de construir que se abre en el mapa, junto a un «+».
+var menu
 ## Trozo del mapa que tapa el panel del modo desarrollador.
 var tapado := Rect2()
 ## 0: poblado, 1: unidades, 2: bendiciones.
@@ -97,7 +99,12 @@ var pestanas: Array[Button] = []
 var pagina_poblado: Control
 var pagina_unidades: Control
 var tarjetas: Array[Button] = []
+## Con un campamento seleccionado, sus escuadrones ocupan el sitio de las tarjetas.
+var botones_grupo: Array[Button] = []
 var boton_nivel: Button
+var boton_mejoras: Button
+## Las mejoras solo se ven si se piden. Al seleccionar un campamento estan recogidas.
+var ver_mejoras := false
 var botones_mejora: Array[Button] = []
 ## Una casilla por escuadron posible: cada columna es un tipo de tropa.
 var casillas: Array[Button] = []
@@ -204,13 +211,24 @@ func _montar_rejilla() -> void:
 		tarjetas.append(b)
 		b.pressed.connect(elegido.emit.bind(i))
 		b.draw.connect(_dibujar_tarjeta.bind(b, i))
-	boton_nivel = _icono(pagina_poblado, 0, 1)
+	for n in Edificio.NIVEL_MAX:
+		var g := _ficha(n)
+		g.pressed.connect(func() -> void: escuadron_elegido.emit(edificio.escuadrones[n]))
+		g.button_down.connect(func() -> void: escuadron_cogido.emit(edificio.escuadrones[n]))
+		g.draw.connect(_dibujar_grupo.bind(g, n))
+		botones_grupo.append(g)
+	boton_nivel = _ficha(1)
 	boton_nivel.pressed.connect(nivel_pedido.emit)
-	boton_nivel.draw.connect(func() -> void: _dibujar_mejora(boton_nivel, ICONO_NIVEL, edificio.nivel, Edificio.NIVEL_MAX, edificio.coste_nivel()))
+	boton_nivel.draw.connect(_dibujar_nivel)
+	boton_mejoras = _ficha(3)
+	boton_mejoras.pressed.connect(func() -> void:
+		ver_mejoras = not ver_mejoras
+		actualizar(aviso.text))
+	boton_mejoras.draw.connect(_dibujar_boton_mejoras)
 	for k in MEJORAS.size():
-		var m := _icono(pagina_poblado, k + 1, 1)
+		var m := _icono(pagina_poblado, k, 1)
 		m.pressed.connect(mejora_pedida.emit.bind(k))
-		m.draw.connect(func() -> void: _dibujar_mejora(m, ICONO_NIVEL + 1 + k, edificio.mejoras[k], Edificio.MEJORA_MAX, _coste_mejora(k)))
+		m.draw.connect(_dibujar_mejora.bind(m, k))
 		botones_mejora.append(m)
 	for n in COLUMNAS * FILAS:
 		var c := _icono(pagina_unidades, n % COLUMNAS, n / COLUMNAS)
@@ -240,9 +258,15 @@ func _icono(pagina: Control, columna: int, fila: int) -> Button:
 		if fila == 0:
 			rect = Rect2(REJILLA + Vector2(columna*95,0), Vector2(90,65))
 		else:
-			rect = Rect2(REJILLA + Vector2(columna*119,70),Vector2(113,54))
+			rect = Rect2(REJILLA + Vector2(columna*158,70),Vector2(154,54))
 	var b := _boton(rect, "")
 	b.reparent(pagina)
+	return b
+
+## Casilla de la fila de un campamento. Son cuatro, mas anchas que las tarjetas, para que quepa el retrato.
+func _ficha(columna: int) -> Button:
+	var b := _boton(Rect2(REJILLA + Vector2(columna*119,0), Vector2(113,65)), "")
+	b.reparent(pagina_poblado)
 	return b
 
 func _fondo(rect: Rect2) -> void:
@@ -396,13 +420,56 @@ func _dibujar_tarjeta(b: Button, i: int) -> void:
 	_letra(b,texto,39,28,47,14,VERDE if hecho else ORO if dinero >= COSTES[i] else ROJO)
 	_letra(b,NOMBRES[i],0,55,90,12,tono)
 
-func _dibujar_mejora(b: Button, icono: int, nivel: int, tope: int, coste: int) -> void:
-	var nombre: String = "Nivel" if icono == ICONO_NIVEL else MEJORAS[icono-ICONO_NIVEL-1][0]
-	_pintar_icono(b,icono,Rect2(4,8,31,31))
-	_letra(b,nombre,32,19,80,12,CREMA)
-	_letra(b,"Máx." if coste < 0 else str(coste),32,36,80,13,ORO if dinero >= coste else ROJO)
-	for n in tope:
-		b.draw_rect(Rect2(9 + n * 33,43,29,3),ORO if n < nivel else Color("211a1b"))
+func _dibujar_grupo(b: Button, n: int) -> void:
+	if not is_instance_valid(edificio) or n >= edificio.escuadrones.size():
+		return
+	var e := edificio.escuadrones[n]
+	var i := edificio.indice
+	var cara := Rect2(4,3,56,56)
+	pintar_retrato(b,i,cara)
+	if e.caido:
+		b.draw_rect(cara,Color("17131ab0"))
+	b.draw_rect(cara,ORO if escuadron == e else Color("98684b"),false,2 if escuadron == e else 1)
+	_dibujar_estrellas(b,Vector2(10,53),e.rango(),3)
+	if e.caido:
+		_letra(b,"Reponer",61,26,50,12,ROJO)
+		_letra(b,str(precio_reponer(i)),61,45,50,14,ROJO if b.disabled else ORO)
+	else:
+		_letra(b,"%d %s" % [CANTIDADES[i],"tropa" if CANTIDADES[i] == 1 else "tropas"],61,26,50,11,Color("cdb99c"))
+		_letra(b,"Mover" if e.desplegado() else "Colocar",61,44,50,12,CREMA if e.desplegado() else VERDE)
+
+func _dibujar_nivel() -> void:
+	var b := boton_nivel
+	_pintar_icono(b,ICONO_NIVEL,Rect2(14,5,32,32),Color(1,1,1,0.5) if b.disabled else Color.WHITE)
+	_letra(b,str(edificio.coste_nivel()),50,28,47,14,ROJO if b.disabled else ORO)
+	_letra(b,"+1 escuadrón",0,55,113,12,Color("d2c4b8") if b.disabled else CREMA)
+
+func _dibujar_boton_mejoras() -> void:
+	_pintar_icono(boton_mejoras,ICONO_NIVEL+1,Rect2(20,5,32,32))
+	var s := -1.0 if ver_mejoras else 1.0
+	var c := Vector2(74,22)
+	boton_mejoras.draw_colored_polygon([c+Vector2(-7,-4*s),c+Vector2(7,-4*s),c+Vector2(0,5*s)],ORO)
+	_letra(boton_mejoras,"Mejoras",0,55,113,12,CREMA)
+
+func _dibujar_mejora(b: Button, k: int) -> void:
+	var fuente := b.get_theme_font("font")
+	_pintar_icono(b,ICONO_NIVEL+1+k,Rect2(3,9,30,30),Color(1,1,1,0.5) if b.disabled else Color.WHITE)
+	b.draw_string(fuente,Vector2(37,18),MEJORAS[k][0],HORIZONTAL_ALIGNMENT_LEFT,76,12,CREMA)
+	b.draw_string(fuente,Vector2(110,18),str(_coste_mejora(k)),HORIZONTAL_ALIGNMENT_RIGHT,37,13,ROJO if b.disabled else ORO)
+	b.draw_string(fuente,Vector2(37,34),_efecto_mejora(k),HORIZONTAL_ALIGNMENT_LEFT,114,11,Color("cdb99c"))
+	for n in Edificio.MEJORA_MAX:
+		b.draw_rect(Rect2(37 + n * 37,42,34,3),ORO if n < edificio.mejoras[k] else Color("211a1b"))
+
+## Lo que cambia en cada tropa al comprar la siguiente: "Daño 15 → 19".
+func _efecto_mejora(k: int) -> String:
+	var base: Dictionary = Unidad.TIPOS[TIPOS[edificio.indice]]
+	var antes := edificio.mejorar_datos(base)
+	edificio.mejoras[k] += 1
+	var luego := edificio.mejorar_datos(base)
+	edificio.mejoras[k] -= 1
+	var clave: String = ["dano", "vida", "pausa"][k]
+	var numero := func(v: float) -> String: return String.num(v, 2).replace(".", ",").trim_suffix(",0")
+	return "%s %s → %s%s" % [["Daño", "Vida", "Ataca"][k], numero.call(antes[clave]), numero.call(luego[clave]), " s" if k == 2 else ""]
 
 func _dibujar_escuadron(b: Button, n: int) -> void:
 	var e := _escuadron_en(n)
@@ -463,7 +530,7 @@ func _process(_delta: float) -> void:
 		mirado = null
 	_informar(_que_ensenar())
 	lienzo.queue_redraw()
-	for b: Button in tarjetas + casillas + botones_mejora + [boton_nivel]:
+	for b: Button in tarjetas + casillas + botones_grupo + botones_mejora + [boton_nivel, boton_mejoras]:
 		if b.is_visible_in_tree():
 			b.queue_redraw()
 
@@ -479,11 +546,16 @@ func _se_puede_mirar() -> bool:
 
 ## Manda la casilla que hay bajo el raton; luego lo seleccionado; luego lo que se senala en el mapa.
 func _que_ensenar() -> Variant:
+	if menu and menu.senalado() >= 0:
+		return menu.senalado()
 	if pestana == 0:
 		for i in tarjetas.size():
 			if tarjetas[i].is_hovered():
 				return i
 		if edificio:
+			for n in edificio.escuadrones.size():
+				if botones_grupo[n].is_hovered():
+					return edificio.escuadrones[n]
 			if boton_nivel.is_hovered():
 				return "nivel"
 			for k in botones_mejora.size():
@@ -587,7 +659,7 @@ func _informar_edificio(e: Edificio) -> void:
 	var desplegados := e.escuadrones.filter(func(grupo: Escuadron) -> bool: return grupo.desplegado()).size()
 	detalle.text = "Escuadrones desplegados: %d / %d\n%s" % [desplegados, e.escuadrones.size(), PAPELES[e.indice]]
 	if not activa and desplegados < e.escuadrones.size():
-		detalle.text += "\nAbre Unidades para gestionarlos"
+		detalle.text += "\nArrastra sus tropas al mapa" if e == edificio else "\nPulsa el campamento para colocarlos"
 
 func _informar_mejora(que: String) -> void:
 	_fila_retrato = FILA_CAMPAMENTO + edificio.indice
@@ -676,7 +748,7 @@ func _fotograma(fila: int) -> int:
 # ---- Estado ----
 
 func en_mapa(p: Vector2) -> bool:
-	return p.y >= MAPA_ARRIBA and p.y < MAPA_ABAJO and not tapado.has_point(p)
+	return p.y >= MAPA_ARRIBA and p.y < MAPA_ABAJO and not tapado.has_point(p) and not (menu and menu.visible and menu.get_rect().has_point(p))
 
 func dejar_de_mirar() -> void:
 	mirado = null
@@ -761,21 +833,25 @@ func actualizar(mensaje: String) -> void:
 	pagina_unidades.visible = pestana == 1
 	for i in tarjetas.size():
 		tarjetas[i].disabled = i not in construidos and (cerrado or dinero < COSTES[i])
-		_marcar(tarjetas[i], edificio and edificio.indice == i)
-	pista.visible = edificio == null
-	pista.text = "Selecciona un campamento para mejorarlo" if construidos.size() > 0 else "Construye un campamento para reclutar"
+		tarjetas[i].visible = edificio == null
+	pista.visible = edificio == null or not ver_mejoras
+	pista.text = "Pulsa Poblado para ver los edificios" if edificio else "Pulsa un campamento para ver sus tropas" if construidos.size() > 0 else "Pulsa un + del mapa para construir"
 	if cerrado:
 		pista.text = "Construcción cerrada"
 	vacio.visible = escuadrones.is_empty() and _heroe_en(casillas.size()-1).is_empty()
-	boton_nivel.visible = edificio != null
-	for b in botones_mejora:
-		b.visible = edificio != null
-	if edificio:
-		var coste := edificio.coste_nivel()
-		boton_nivel.disabled = cerrado or coste < 0 or dinero < coste
-		for k in MEJORAS.size():
-			coste = _coste_mejora(k)
-			botones_mejora[k].disabled = cerrado or coste < 0 or dinero < coste
+	for n in botones_grupo.size():
+		botones_grupo[n].visible = edificio != null and n < edificio.escuadrones.size()
+		if botones_grupo[n].visible:
+			botones_grupo[n].disabled = edificio.escuadrones[n].caido and dinero < precio_reponer(edificio.indice)
+	boton_nivel.visible = edificio != null and edificio.coste_nivel() >= 0
+	if boton_nivel.visible:
+		boton_nivel.position = REJILLA + Vector2(edificio.escuadrones.size() * 119, 0)
+		boton_nivel.disabled = cerrado or dinero < edificio.coste_nivel()
+	boton_mejoras.visible = edificio != null and edificio.mejoras.min() < Edificio.MEJORA_MAX
+	for k in MEJORAS.size():
+		botones_mejora[k].visible = boton_mejoras.visible and ver_mejoras and _coste_mejora(k) >= 0
+		if botones_mejora[k].visible:
+			botones_mejora[k].disabled = cerrado or dinero < _coste_mejora(k)
 	for n in casillas.size():
 		casillas[n].visible = _escuadron_en(n) != null or not _heroe_en(n).is_empty()
 	if bendiciones:

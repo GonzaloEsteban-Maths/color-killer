@@ -33,6 +33,10 @@ var _inicio_arrastre := Vector2.ZERO
 var _desfase := Vector2.ZERO
 ## Giro del escuadron que se esta colocando. No es suyo hasta que se despliega.
 var _giro := 0.0
+## El menu de los «+»: que construir en ese sitio.
+var menu := preload("res://juego/menu_mapa.gd").new()
+## El «+» en el que se ha abierto, o -1.
+var _sitio_menu := -1
 ## Donde esta el raton en la ventana.
 var _raton := Vector2.ZERO
 
@@ -56,6 +60,9 @@ func _ready() -> void:
 	ui.elegido.connect(_elegir)
 	ui.escuadron_elegido.connect(_elegir_escuadron)
 	ui.escuadron_cogido.connect(func(e: Escuadron) -> void: _coger(e, _raton, Vector2.ZERO))
+	menu.preparar(ui)
+	ui.menu = menu
+	menu.escogido.connect(func(i: int) -> void: _construir(i, _sitio_menu))
 	ui.nivel_pedido.connect(_subir_nivel)
 	ui.mejora_pedida.connect(_mejorar)
 	ui.pestana_elegida.connect(_abrir_pestana)
@@ -122,12 +129,20 @@ func _perder() -> void:
 	_terminar("Derrota: se apagó la hoguera")
 
 func _cancelar() -> void:
+	menu.hide()
 	cartas.apuntando = ""
 	ui.escuadron = null
 	ui.edificio = null
 	ui.mirado = null
+	_sitio_menu = -1
 	_soltar()
 	ui.actualizar("Prepara tus defensas")
+
+## Suelta lo que haya en la mano, pero deja el panel en ese campamento para seguir con sus tropas.
+func _cancelar_en(campamento: Edificio) -> void:
+	_cancelar()
+	ui.edificio = campamento
+	ui.actualizar(ui.aviso.text)
 
 func _abrir_pestana(cual: int) -> void:
 	_cancelar()
@@ -147,22 +162,26 @@ func _elegir(i: int) -> void:
 		return
 	_construir(i)
 
+## Al seleccionar un campamento, el panel de abajo ensena sus tropas.
 func _elegir_edificio(e: Edificio) -> void:
 	if not ui.activa and not ui.fin:
 		_cancelar()
 		if e != hoguera:
 			ui.pestana = 0
 			ui.edificio = e
-			ui.actualizar("Mejora el campamento")
+			ui.ver_mejoras = false
+			ui.actualizar("Coloca o mejora sus tropas")
 	ui.mirado = e
 
 func _elegir_escuadron(e: Escuadron) -> void:
 	if ui.activa or ui.fin:
 		ui.mirado = _mirable(e)
 		return
+	# Si se elige con su campamento seleccionado, el panel sigue ensenando el campamento.
+	var campamento: Edificio = ui.edificio if ui.edificio and ui.edificio == e.campamento else null
 	if e.caido:
 		var precio: int = ui.precio_reponer(e.campamento.indice)
-		_cancelar()
+		_cancelar_en(campamento)
 		ui.mirado = e
 		if ui.dinero >= precio:
 			ui.dinero -= precio
@@ -172,8 +191,9 @@ func _elegir_escuadron(e: Escuadron) -> void:
 			ui.actualizar("Escuadrón recuperado")
 		return
 	var quitar: bool = e == ui.escuadron
-	_cancelar()
-	ui.pestana = 1
+	_cancelar_en(campamento)
+	if not campamento:
+		ui.pestana = 1
 	ui.mirado = _mirable(e)
 	if quitar:
 		ui.actualizar("Prepara tus defensas")
@@ -207,7 +227,6 @@ func _input(evento: InputEvent) -> void:
 		if ui.en_mapa(evento.position) and evento.position.distance_to(_inicio_arrastre) > 8:
 			_arrastrando = true
 			cartas.apuntando = ""
-			ui.edificio = null
 			ui.escuadron = _cogido
 			_giro = _cogido.giro
 			ui.mirado = _mirable(_cogido)
@@ -228,7 +247,7 @@ func _acabar_arrastre(evento: InputEventMouseButton) -> void:
 			_desplegar(p)
 			return
 	# No cabe: se queda donde estaba.
-	_cancelar()
+	_cancelar_en(ui.edificio)
 	ui.mirado = _mirable(e)
 	ui.actualizar(pega)
 
@@ -241,7 +260,7 @@ func _subir_nivel() -> void:
 	e.subir_nivel()
 	Sonidos.sonar(get_tree(), "construir")
 	_actualizar_poblado()
-	ui.actualizar("Nuevo escuadrón en Unidades")
+	ui.actualizar("Nuevo escuadrón listo para colocar")
 
 func _mejorar(cual: int) -> void:
 	var e: Edificio = ui.edificio
@@ -265,7 +284,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 			cartas.aplicar(_en_mapa(evento))
 		return
 	# Si no hay nada que cancelar, Esc abre los ajustes (ajustes.gd).
-	if evento.is_action_pressed("ui_cancel") and (ui.escuadron or _cogido):
+	if evento.is_action_pressed("ui_cancel") and (ui.escuadron or _cogido or menu.visible or ui.edificio):
 		_cancelar()
 		get_viewport().set_input_as_handled()
 	elif evento.is_action_pressed("girar"):
@@ -315,6 +334,10 @@ func _en_mapa(evento: InputEventMouse) -> Vector2:
 
 ## Un clic selecciona lo que haya debajo. En una tropa o un heroe, ademas, lo coge para moverlo.
 func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
+	var sitio := _sitio_en(p)
+	if sitio >= 0:
+		_abrir_menu(sitio)
+		return
 	var u := _tropa_en(p)
 	var e := _grupo_de(u) if u else null
 	if e:
@@ -322,6 +345,7 @@ func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
 		_coger(e, en_pantalla, e.puesto - p)
 		return
 	if u:
+		menu.hide()
 		ui.mirado = u
 		return
 	for edificio: Edificio in edificios.get_children():
@@ -346,16 +370,47 @@ func _en_claro(p: Vector2, radio: float) -> bool:
 				return true
 	return false
 
-func _construir(i: int) -> void:
+## El «+» libre que hay en ese punto, o -1. Durante la oleada no se construye.
+func _sitio_en(p: Vector2) -> int:
+	if ui.activa or ui.fin:
+		return -1
+	for n in SITIOS.size():
+		if _sitio_libre(n) and p.distance_to(claro + SITIOS[n]) <= 20:
+			return n
+	return -1
+
+func _sitio_libre(n: int) -> bool:
+	return edificios.get_children().all(func(e: Edificio) -> bool: return e.vida <= 0 or e.position != claro + SITIOS[n])
+
+## Donde va un campamento comprado en el panel: su sitio de siempre o, si esta ocupado, el primero libre.
+func _sitio_para(i: int) -> int:
+	for n: int in [i] + range(SITIOS.size()):
+		if _sitio_libre(n):
+			return n
+	return -1
+
+func _abrir_menu(sitio: int) -> void:
+	var otra_vez: bool = menu.visible and sitio == _sitio_menu
+	_cancelar()
+	if otra_vez:
+		return
+	ui.pestana = 0
+	ui.actualizar("Elige qué construir · Esc cancela")
+	_sitio_menu = sitio
+	menu.abrir(func() -> Vector2: return get_canvas_transform() * _visto(claro + SITIOS[sitio]))
+
+func _construir(i: int, sitio := -1) -> void:
 	if ui.dinero < ui.COSTES[i] or i in ui.construidos:
 		return
-	var nuevo := Edificio.levantar("campamento", claro + SITIOS[i], i)
+	if sitio < 0:
+		sitio = _sitio_para(i)
+	var nuevo := Edificio.levantar("campamento", claro + SITIOS[sitio], i)
 	edificios.add_child(nuevo)
 	ui.dinero -= ui.COSTES[i]
 	_actualizar_poblado()
 	_elegir_edificio(nuevo)
 	Sonidos.sonar(get_tree(), "construir")
-	ui.actualizar("Nuevo escuadrón en Unidades")
+	ui.actualizar("Campamento listo: coloca sus tropas")
 
 ## Devuelve por que no cabe ahi el escuadron, o "" si cabe.
 func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
@@ -378,7 +433,7 @@ func _desplegar(p: Vector2) -> void:
 	e.giro = _giro
 	Sonidos.sonar(get_tree(), "desplegar")
 	_colocar_aliados()
-	_cancelar()
+	_cancelar_en(ui.edificio)
 	ui.mirado = _mirable(e)
 	ui.actualizar("Escuadrón desplegado" if e.heroe.is_empty() else "Héroe colocado")
 
@@ -425,18 +480,27 @@ func _dibujar_zona() -> void:
 		return
 	if ui.edificio:
 		suelo.draw_rect(_huella(_visto(ui.edificio.position)).grow(3), Color("ffdc82"), false, 2)
-	for i in SITIOS.size():
-		if i in ui.construidos:
+	# El campamento que se senala en el menu o en el panel, y donde se levantaria.
+	var senalado: int = menu.senalado()
+	var destino := _sitio_menu
+	if not menu.visible:
+		destino = _sitio_en(_punto_raton()) if _raton_en_mapa() else -1
+		for i in ui.tarjetas.size():
+			if ui.pestana == 0 and ui.tarjetas[i].is_hovered() and i not in ui.construidos:
+				senalado = i
+				destino = _sitio_para(i)
+	for n in SITIOS.size():
+		if not _sitio_libre(n):
 			continue
-		var centro := _visto(claro + SITIOS[i])
-		var elegido: bool = ui.pestana == 0 and ui.tarjetas[i].is_hovered()
+		var centro := _visto(claro + SITIOS[n])
+		var elegido := n == destino
 		var color := Color("ffdb68") if elegido else Color("e4c594a0")
 		if elegido:
 			suelo.draw_circle(centro, 25, Color("ffbf363d"))
 		suelo.draw_circle(centro, 18, Color("382419aa"))
 		suelo.draw_circle(centro, 18, color, false, 3 if elegido else 1)
-		if elegido:
-			_dibujar_previa(centro, i)
+		if elegido and senalado >= 0:
+			_dibujar_previa(centro, senalado)
 		else:
 			suelo.draw_line(centro - Vector2(6,0), centro + Vector2(6,0), color, 3)
 			suelo.draw_line(centro - Vector2(0,6), centro + Vector2(0,6), color, 3)
