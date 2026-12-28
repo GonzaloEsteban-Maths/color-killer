@@ -14,6 +14,7 @@ enum {EMERGENCIA, BAJO, MEDIO, ALTO, ULTRA}
 ##   "prioridad": BAJA      "grupo": ""        impacto, muerte o estela: comparte ese tope
 ##   "suelo": false         "sangre": false    se quita al desactivar la sangre
 ##   "agrupa": 0.0          los que salen a la vez en casillas de este lado se juntan en uno mayor
+##   "recorre": false       se reparte por el camino segun pasa el proyectil, en vez de salir de golpe
 ##   "partes": [...]        de que se compone. Si falta sitio, la primera es la ultima en quitarse. Con una sola, va en la ficha:
 ##     "cantidad": 4          "dibujos": [0]     casillas de disenos/efectos/efectos.png: a cada una le toca una
 ##     "fotogramas": 1        si es una animacion, las casillas seguidas que ocupa: hasta 7
@@ -81,6 +82,13 @@ const FICHAS := {
 		"dura": [3.0, 10.0], "tamano": [18, 20], "velocidad": [0, 0]},
 	"mancha_muerte_grande": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "cantidad": 1, "dibujos": [40, 41, 42],
 		"dura": [3.0, 10.0], "tamano": [34, 38], "velocidad": [0, 0]},
+	# Mientras vuela un proyectil. Es lo primero que se quita si falta sitio o va lento.
+	"estela_jabalina": {"prioridad": MUY_BAJA, "grupo": "estela", "recorre": true, "cantidad": 5, "dibujos": [43], "apunta": true,
+		"dura": [0.15, 0.25], "tamano": [22, 14], "velocidad": [8, 12], "abanico": 0.0, "colores": [Color(1, 1, 1, 0.65)]},
+	"estela_piedra": {"prioridad": MUY_BAJA, "grupo": "estela", "recorre": true, "cantidad": 5, "dibujos": [20, 21],
+		"dura": [0.2, 0.3], "tamano": [5, 9], "velocidad": [4, 14], "gravedad": -20.0, "colores": [Color(1, 1, 1, 0.8)]},
+	"estela_orbe": {"prioridad": MUY_BAJA, "grupo": "estela", "recorre": true, "cantidad": 5, "dibujos": [13],
+		"dura": [0.2, 0.3], "tamano": [10, 4], "velocidad": [5, 20]},
 }
 ## Que efectos salen con cada aviso y para quien: {"golpe": {"todos": [...], "triceratops": [...]}}.
 ## Avisos: golpe (quien lo da), muerte (quien cae), disparo (quien lo suelta) y llegada (quien lo solto).
@@ -93,6 +101,7 @@ const AVISOS := {
 		"ruk": ["impacto_maza"], "gorak": ["impacto_mamut"], "bruk": ["impacto_cuernos"],
 		"zara": ["impacto_fuego"], "uma": ["impacto_espiritu"],
 	},
+	"disparo": {"lancero_1": ["estela_jabalina"], "lanzapiedras_1": ["estela_piedra"], "hechicero_1": ["estela_orbe"]},
 	"llegada": {"lancero_1": ["impacto_jabalina"], "lanzapiedras_1": ["impacto_piedra"], "hechicero_1": ["impacto_orbe"]},
 	"muerte": {
 		"todos": ["sangre_muerte", "mancha_muerte"],
@@ -277,12 +286,13 @@ class Capa extends MultiMeshInstance2D:
 
 
 ## Lo llaman las unidades. Sin gestor o sin efectos para eso, no hace nada.
-static func avisar(que: String, quien: String, donde: Vector2, hacia := Vector2.ZERO) -> void:
+## hacia es la direccion del golpe; en un disparo, el camino entero, y tarda lo que dura el vuelo. escala agranda los de un jefe.
+static func avisar(que: String, quien: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, tarda := 0.0) -> void:
 	if actual == null or not eventos.has(que):
 		return
 	var suyos: Dictionary = eventos[que]
 	for tipo: String in suyos.get(quien, suyos.get("todos", [])):
-		actual.pedir(tipo, donde, hacia)
+		actual.pedir(tipo, donde, hacia, escala, tarda)
 
 
 ## Lo pone un nivel: el suelo debajo de las sombras y el aire por encima de las tropas.
@@ -341,7 +351,7 @@ func resumen() -> String:
 
 
 ## Apunta un efecto. Se dibujan todos juntos al final, los importantes primero.
-func pedir(tipo: String, donde: Vector2, hacia := Vector2.ZERO) -> void:
+func pedir(tipo: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, tarda := 0.0) -> void:
 	var ficha: Dictionary = tipos[tipo]
 	var prioridad: int = ficha.get("prioridad", BAJA)
 	pedidos += 1
@@ -356,11 +366,11 @@ func pedir(tipo: String, donde: Vector2, hacia := Vector2.ZERO) -> void:
 	var lado: float = ficha.get("agrupa", 0.0)
 	var clave := []
 	if lado > 0:
-		clave = [tipo, floori(donde.x / lado), floori(donde.y / lado)]
+		clave = [tipo, escala, floori(donde.x / lado), floori(donde.y / lado)]
 		if _agrupados.has(clave):
 			_cola[_agrupados[clave]][4] += 1
 			return
-	var pedido := [prioridad, tipo, donde, hacia, 1, clave]
+	var pedido := [prioridad, tipo, donde, hacia, 1, clave, escala, tarda]
 	var sitio := _cola.size()
 	_vistos += 1
 	if sitio < TOPE_COLA:
@@ -410,7 +420,7 @@ func _soltar() -> void:
 		suma[int(ficha.get("suelo", false))][p[0]] += quiere
 		p.append(quiere)
 		p.append(p[0] + _azar.randf())
-	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[7] > b[7])
+	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[9] > b[9])
 	var quedan := [POR_FOTOGRAMA, POR_FOTOGRAMA_SUELO]
 	var tanda := [-1, -1]
 	var partes := [1.0, 1.0]
@@ -425,7 +435,7 @@ func _soltar() -> void:
 			descartados += 1
 			continue
 		# Media particula es una de cada dos veces. Lo importante siempre deja al menos una.
-		var cuantas: float = p[6] * partes[capa]
+		var cuantas: float = p[8] * partes[capa]
 		var n := floori(cuantas) + int(_azar.randf() < fposmod(cuantas, 1.0))
 		n = mini(maxi(n, int(p[0] >= ALTA)), quedan[capa])
 		var puestas := _emitir(ficha, p, n)
@@ -434,7 +444,7 @@ func _soltar() -> void:
 			continue
 		quedan[capa] -= puestas
 		if grupo:
-			grupo.apuntar(_tiempo + _duracion(ficha))
+			grupo.apuntar(_tiempo + minf(p[7] + _duracion(ficha), Cuenta.VIDA_MAXIMA))
 
 
 ## Las piezas de un efecto. Uno sencillo es su propia pieza.
@@ -469,7 +479,7 @@ func _emitir(ficha: Dictionary, p: Array, n: int) -> int:
 			var justa := suya if puestas == 0 else quedan * suya / resto
 			cuantas = mini(floori(justa) + int(_azar.randf() < fposmod(justa, 1.0)), quedan)
 		resto -= suya
-		var salen := _emitir_parte(capa, parte, p, cuantas)
+		var salen := _emitir_parte(capa, parte, p, cuantas, ficha.get("recorre", false))
 		puestas += salen
 		if salen < cuantas:
 			break
@@ -477,7 +487,7 @@ func _emitir(ficha: Dictionary, p: Array, n: int) -> int:
 	return puestas
 
 
-func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int) -> int:
+func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: bool) -> int:
 	var prioridad: int = p[0]
 	var dura: Array = parte.get("dura", [0.2, 0.4])
 	var tamano: Array = parte.get("tamano", [2, 1])
@@ -487,7 +497,12 @@ func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int) -> int:
 	var dibujos: Array = parte.get("dibujos", [0])
 	# En un solo numero: la casilla, los fotogramas y si apunta. Lo separa el shader.
 	var como: int = parte.get("fotogramas", 1) * 64 + (512 if parte.get("apunta", false) else 0)
-	var donde: Vector2 = _visto.call(p[2]) - Vector2(0, parte.get("alto", 0.0))
+	# Uno el doble de grande no salta el doble de lejos ni sale el doble de alto.
+	var escala: float = p[6]
+	var lejos := sqrt(escala)
+	var alto := Vector2(0, parte.get("alto", 0.0) * lejos)
+	var donde: Vector2 = _visto.call(p[2]) - alto
+	var nace := _tiempo
 	var angulo: float = p[3].angle()
 	for k in n:
 		if not capa.recicla and prioridad < MUY_ALTA and capa.cuenta.vivas >= capa.tope * CUPO[prioridad]:
@@ -496,9 +511,14 @@ func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int) -> int:
 		if i < 0:
 			return k
 		var rumbo := Vector2.from_angle(angulo + _azar.randf_range(-0.5, 0.5) * abanico)
-		capa.poner(i, _tiempo, _azar.randf_range(dura[0], dura[1]), prioridad, donde,
-			rumbo * _azar.randf_range(deprisa[0], deprisa[1]), colores[_azar.randi() % colores.size()],
-			Color(como + dibujos[_azar.randi() % dibujos.size()], tamano[0], tamano[1], parte.get("gravedad", 0.0)))
+		if recorre:
+			# Cada una nace cuando el proyectil pasa por su sitio: hasta entonces no se dibuja.
+			var t := (k + _azar.randf()) / n
+			donde = _visto.call(p[2] + p[3] * t) - alto
+			nace = _tiempo + p[7] * t
+		capa.poner(i, nace, _azar.randf_range(dura[0], dura[1]), prioridad, donde,
+			rumbo * _azar.randf_range(deprisa[0], deprisa[1]) * lejos, colores[_azar.randi() % colores.size()],
+			Color(como + dibujos[_azar.randi() % dibujos.size()], tamano[0] * escala, tamano[1] * escala, parte.get("gravedad", 0.0)))
 	return n
 
 

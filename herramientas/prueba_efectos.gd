@@ -48,12 +48,12 @@ func _pedir(tipo: String, veces: int, separados := 0.0) -> void:
 
 func _todo() -> void:
 	await _nuevo()
-	# Los aprobados: impactos y sangre al morir. Quien lanza un proyectil lo tiene al llegar, y los demas al golpear.
-	var bien := Efectos.eventos.keys() == ["golpe", "llegada", "muerte"] and Efectos.tipos.keys().all(func(t: String) -> bool:
-		return t.begins_with("impacto_") or t.contains("_muerte") and Efectos.tipos[t].get("sangre", false))
+	# Los aprobados: impactos, estelas y sangre al morir. Quien lanza un proyectil lo tiene al llegar, y los demas al golpear.
+	var bien := Efectos.eventos.keys() == ["golpe", "disparo", "llegada", "muerte"] and Efectos.tipos.keys().all(func(t: String) -> bool:
+		return t.begins_with("impacto_") or t.begins_with("estela_") or t.contains("_muerte") and Efectos.tipos[t].get("sangre", false))
 	for quien: String in Unidad.TIPOS.keys() + ["ruk", "gorak", "zara", "uma", "bruk", "lobo"]:
 		var lanza: bool = Unidad.TIPOS.get(quien, {}).has("proyectil")
-		bien = bien and Efectos.eventos.llegada.has(quien) == lanza and Efectos.eventos.golpe.has(quien) != lanza
+		bien = bien and Efectos.eventos.llegada.has(quien) == lanza and Efectos.eventos.disparo.has(quien) == lanza and Efectos.eventos.golpe.has(quien) != lanza
 	_ver("solo estan los efectos aprobados, uno por unidad", bien)
 	for que: String in Efectos.eventos:
 		for quien: String in Efectos.eventos[que]:
@@ -82,9 +82,25 @@ func _todo() -> void:
 	_ver("al volver a ponerla salen otra vez", e.suelo.cuenta.vivas == 1 and e.emitidas == 18)
 	await _nuevo()
 	Efectos.avisar("golpe", "lancero_1", Vector2(100, 100))
-	Efectos.avisar("disparo", "lancero_1", Vector2(100, 100))
+	Efectos.avisar("disparo", "guerrero_maza_1", Vector2(100, 100))
 	_ver("un aviso sin efecto no hace nada", e.pedidos == 0)
 	_ver("sin particulas no se dibuja nada", not e.aire.visible and not e.suelo.visible)
+	# La estela se reparte por todo el camino, y cada trozo nace cuando pasa el proyectil.
+	var puntos: Array[float] = []
+	e._visto = func(p: Vector2) -> Vector2:
+		puntos.append(p.x)
+		return p
+	Efectos.avisar("disparo", "lancero_1", Vector2(100, 100), Vector2(100, 0), 1.0, 0.5)
+	await process_frame
+	var caducan: Array[float] = []
+	for i in 5:
+		caducan.append(e.aire._caduca[i] - e._tiempo)
+	puntos = puntos.slice(1)
+	_ver("la estela sigue al proyectil", puntos.size() == 5 and puntos.min() < 120 and puntos.max() > 180 and caducan[4] > 0.5 and caducan[0] < 0.4, [puntos, caducan])
+	for i in 50:
+		await process_frame
+	_ver("y desaparece al acabar", e.vivas() == 0)
+	await _nuevo()
 	Efectos.tipos = FALSOS
 
 	# Topes

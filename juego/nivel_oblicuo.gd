@@ -302,6 +302,8 @@ func _llegar_jefa() -> void:
 	matriarca.set_meta("retrato", ui.FILA_MATRIARCA)
 	matriarca.set_meta("rango", "Jefa final")
 	_destacar(matriarca, "Sarka, la Matriarca", 8000, 2.5)
+	# Su zarpazo y su sangre, tan grandes como ella.
+	matriarca.set_meta("tamano_efectos", 2.5)
 	matriarca.datos.velocidad = 1.2
 	matriarca.datos.dano = 60
 

@@ -5,6 +5,7 @@
 //   16 a 19 onda de choque en el suelo · 20 y 21 polvo · 22 y 23 piedras
 //   24 a 27 zarpazo · 28 a 31 pinchazo, hacia la derecha · 32 a 35 llamarada · 36 ascua · 37 astilla
 //   38 gota de sangre, que vuela hacia la derecha · 39 gota redonda · 40 a 42 manchas de sangre en el suelo
+//   43 raya de aire, a lo largo del vuelo
 // Lo pequeno (chispas, esquirlas, polvo, piedras...) esta dibujado a lo grande (cada pixel suyo ocupa 6): en el juego se ven muy pequenas.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -130,6 +131,8 @@ grande(39, ['........', '........', '...xy...', '..xyyz..', '...yz...', '.......
   if (suelta < 3.4) return SANGRE[2];
   return d > borde ? null : d > borde - 3.5 ? SANGRE[2] : SANGRE[1];
 }));
+// ---- Raya de aire: fina por detras y algo mas gruesa por delante ----
+pinta(43, (x, y) => { const t = (x + 24) / 48, w = .8 + t * 2.4; return Math.abs(y) > w ? null : Math.abs(y) < w * .5 ? BLANCO : HUESO; });
 
 const trozo = (t, b) => { const c = Buffer.concat([Buffer.from(t), b]), o = Buffer.alloc(8 + c.length); o.writeUInt32BE(b.length); c.copy(o, 4); o.writeUInt32BE(zlib.crc32(c) >>> 0, 4 + c.length); return o; };
 const filas = Buffer.alloc((W * 4 + 1) * H), cab = Buffer.alloc(13);

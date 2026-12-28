@@ -244,7 +244,7 @@ func recibir_dano(cantidad: float) -> void:
 		remove_from_group("enemigos")
 		z_index = -1
 		play("morir")
-		Efectos.avisar("muerte", _quien(), position)
+		Efectos.avisar("muerte", _quien(), position, Vector2.ZERO, get_meta("tamano_efectos", 1.0))
 	elif animation != "atacar" or not is_playing():
 		play("dano")
 
@@ -318,7 +318,7 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 	if rival.get_meta("id_heroe","") == "bruk" and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) > 0:
 		cantidad = ceili(cantidad * 0.5)
 	var hacia := position.direction_to(rival.position)
-	Efectos.avisar("golpe", _quien(), rival.position - hacia * rival.datos.radio * 0.6, hacia)
+	Efectos.avisar("golpe", _quien(), rival.position - hacia * rival.datos.radio * 0.6, hacia, get_meta("tamano_efectos", 1.0))
 	rival.recibir_dano(cantidad)
 	return efectivo
 
@@ -343,9 +343,10 @@ func _lanzar_proyectil(hasta: Vector2) -> void:
 	# Fuera del grupo de unidades, para que nadie lo confunda con una.
 	get_parent().get_parent().add_child(dibujo)
 	var hacia := position.direction_to(hasta)
-	Efectos.avisar("disparo", _quien(), dibujo.position, hacia)
+	var tarda := position.distance_to(hasta) / 350.0
+	Efectos.avisar("disparo", _quien(), dibujo.position, hasta - dibujo.position, 1.0, tarda)
 	var vuelo := dibujo.create_tween()
-	vuelo.tween_property(dibujo, "position", hasta, position.distance_to(hasta) / 350.0)
+	vuelo.tween_property(dibujo, "position", hasta, tarda)
 	vuelo.tween_callback(Sonidos.sonar.bind(get_tree(), SONIDO_ARMA[tipo]))
 	vuelo.tween_callback(Efectos.avisar.bind("llegada", _quien(), hasta, hacia))
 	vuelo.tween_callback(dibujo.queue_free)
