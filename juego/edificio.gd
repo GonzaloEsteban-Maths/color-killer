@@ -4,7 +4,7 @@ extends Unidad
 
 ## La vida de los edificios es provisional.
 const EDIFICIOS := {
-	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0, "alcance": 8, "dano": 20, "pausa": 1.0},
+	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0, "alcance": 12, "dano": 20, "pausa": 1.0},
 	"campamento": {"aliado": true, "vida": 300, "radio": 18.0},
 }
 const LADO_HOGUERA := 88

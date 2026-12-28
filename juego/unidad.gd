@@ -25,7 +25,7 @@ const TIPOS := {
 	"triceratops": {"aliado": false, "vida": 400, "dano": 25, "pausa": 1.0, "velocidad": 1.2, "radio": 22.0, "embiste": true},
 }
 ## Distancia a la que un aliado sale al encuentro de un enemigo.
-const VISTA_ALIADO := 90.0
+const VISTA_ALIADO := 12.0 * CASILLA
 ## Basta con pasar cerca de un punto de la ruta: si no, un grupo grande se atasca en el.
 const CERCA_DEL_PUNTO := 30.0
 ## Si las demas la han desviado pero ya ha dejado atras el punto, tampoco vuelve a por el.
