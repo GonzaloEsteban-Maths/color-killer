@@ -64,9 +64,11 @@ func _vaciar(nodo: Node) -> void:
 func _rotulo(padre: Control, rect: Rect2, texto: String, tam: int, color: Color) -> void:
 	var rotulo: Label = ui._texto(rect,tam,color)
 	rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if padre is Button and tam >= 16:
-		rotulo.add_theme_font_override("font", LETRA_RUPESTRE)
-	if padre.get_parent() == eleccion:
+	if padre == eleccion or padre.get_parent() == eleccion:
+		var letra := FontVariation.new()
+		letra.base_font = ALEGREYA
+		letra.variation_opentype = { "wght": 750 if tam >= 17 else 550 }
+		rotulo.add_theme_font_override("font", letra)
 		rotulo.add_theme_constant_override("line_spacing", -2)
 	rotulo.text = texto
 	rotulo.reparent(padre,false)
@@ -93,37 +95,29 @@ func ofrecer(ronda: int) -> void:
 		b.reparent(eleccion,false)
 		b.pressed.connect(elegir.bind(id))
 		b.draw.connect(_papiro.bind(b,id,i))
-		_rotulo(b,Rect2(56,24,160,28),TIPOS[i],16,color)
-		_rotulo(b,Rect2(18,135,236,50),CARTAS[id][0],17,TINTA)
-		_rotulo(b,Rect2(20,185,232,68),CARTAS[id][1],14,TINTA)
-		_rotulo(b,Rect2(52,253,168,24),["Toda la partida","Un uso en combate","Una vida · En reserva"][i],13,color)
-		_rotulo(b,Rect2(53,282,166,40),"ELEGIR",16,Color("fff0c2"))
+		_rotulo(b,Rect2(56,24,160,28),TIPOS[i],18,color)
+		_rotulo(b,Rect2(18,135,236,50),CARTAS[id][0],19,TINTA)
+		_rotulo(b,Rect2(20,185,232,68),CARTAS[id][1],16,TINTA)
+		_rotulo(b,Rect2(28,253,216,24),["Toda la partida","Un uso en combate","Una vida · En reserva"][i],15,color)
+		_rotulo(b,Rect2(53,282,166,40),"ELEGIR",18,Color("fff0c2"))
 
 const PIGMENTOS := ["285448", "59374d", "913b21"]
 const TINTA := Color("371e16")
-const LETRA_RUPESTRE := preload("res://disenos/menu/letra/FingerPaint-Regular.ttf")
+const ALEGREYA := preload("res://disenos/interfaz/Alegreya.ttf")
+const PERGAMINO := preload("res://disenos/interfaz/pergamino.png")
 
 func _papiro(b: Button, id: String, tipo: int) -> void:
 	var pigmento := Color(PIGMENTOS[tipo])
 	var activo := b.is_hovered() or b.button_pressed
-	var borde := Color("ffcb65") if activo else Color("754222")
-	var azar := RandomNumberGenerator.new()
-	azar.seed = 246 + tipo
-	# Dos bordes desgastados y fibras de tinta diluida.
-	var hoja := PackedVector2Array()
-	for y in range(10, 345, 6):
-		hoja.append(Vector2(7 + azar.randf_range(-3,3), y))
-	for y in range(344, 9, -6):
-		hoja.append(Vector2(265 + azar.randf_range(-3,3), y))
-	b.draw_colored_polygon(hoja, Color("ffe4a7") if activo else Color("edc886"))
-	hoja.append(hoja[0])
-	b.draw_polyline(hoja, borde, 3)
-	for i in 180:
-		var p := Vector2(azar.randf_range(12,245), azar.randf_range(15,337))
-		b.draw_line(p, p + Vector2(azar.randf_range(2,18), 0.6), Color("81320818"))
+	b.draw_texture(PERGAMINO, Vector2(2,5), Color("10080499"))
+	b.draw_texture(PERGAMINO, Vector2.ZERO, Color(1.09,1.08,1.04) if activo else Color.WHITE)
 	for lado: int in [-1,1]:
-		var x := 136 + lado * 120
-		b.draw_line(Vector2(x,15), Vector2(x,338), Color("86411a55"), 2)
+		var x := 136 + lado * 116
+		b.draw_line(Vector2(x,28), Vector2(x,325), Color("70321277"), 1)
+		for y in [32,321]:
+			var punta := Vector2(x,y)
+			b.draw_line(punta, punta - Vector2(lado * 30,0), Color("70321299"))
+			b.draw_circle(punta - Vector2(lado * 34,0), 2, pigmento)
 		for j in 3:
 			var p := Vector2(136 + lado * (76 + j * 13), 38)
 			b.draw_colored_polygon([p + Vector2(-5,-4),p + Vector2(0,4),p + Vector2(5,-4)], pigmento)
@@ -136,17 +130,9 @@ func _papiro(b: Button, id: String, tipo: int) -> void:
 			b.draw_line(dedo, dedo + Vector2(j - 2, [-12,-17,-19,-14][j]), ocre, 3.5)
 		b.draw_line(Vector2(-6,2), Vector2(-16,-7), ocre, 5)
 		b.draw_set_transform(Vector2.ZERO)
-	# Rollos de papiro con luz sobre el pliegue y extremos en espiral.
-	for y in [10,344]:
-		b.draw_line(Vector2(8,y), Vector2(264,y), borde, 18)
-		b.draw_line(Vector2(8,y), Vector2(264,y), Color("bd793e"), 14)
-		b.draw_line(Vector2(8,y-2), Vector2(264,y-2), Color("f5cb81"), 8)
-		b.draw_line(Vector2(8,y-4), Vector2(264,y-4), Color("ffe5a7"), 2)
-		for x in [9,263]:
-			b.draw_circle(Vector2(x,y), 9, borde)
-			b.draw_circle(Vector2(x,y), 6, Color("ebae61"))
-			b.draw_circle(Vector2(x,y), 3, Color("753e21"))
-	var centro := Vector2(136,95)
+	for lado: int in [-1,1]:
+		b.draw_line(Vector2(136+lado*6,186),Vector2(136+lado*87,186),Color("71381888"))
+	b.draw_colored_polygon([Vector2(132,186),Vector2(136,183),Vector2(140,186),Vector2(136,189)],pigmento)
 	b.draw_rect(Rect2(99,58,74,74), pigmento)
 	b.draw_rect(Rect2(102,61,68,68), Color("ffdc91"))
 	ui.pintar_carta(b,id,Rect2(104,63,64,64))
