@@ -25,7 +25,7 @@ Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las t
 
 **Estilo objetivo:** píxel art marcado en vista oblicua, como *StarCraft*. Los dibujos se sacan de modelos 3D, pero el juego sigue siendo 2D y nunca carga esos modelos.
 
-**Mientras dura el cambio:** el juego principal sigue usando los dibujos antiguos, vistos completamente desde arriba, hasta completar la migración. No se mezclan los dos ángulos en una misma partida.
+**El modo actual es el RTS:** vista en diagonal y mapa grande. Ya lo tienen la selva y el valle nevado. El modo antiguo, visto completamente desde arriba, está abandonado: solo lo usa el volcán, hasta que tenga su mapa nuevo. En este documento, «juego principal» y «partida clásica» se refieren a ese modo antiguo. No se mezclan los dos ángulos en una misma partida.
 
 #### Cámara y escala
 
@@ -110,6 +110,17 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 - **Meshy:** no se usa por ahora. Su plan gratis no permite descargar los modelos.
 
 *Warcraft* y *StarCraft* son solo una referencia. Todos los dibujos del juego son propios o tienen licencia libre.
+
+### Efectos visuales y fluidez
+
+- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Por ahora no hay ninguno aprobado.
+- La fluidez y que se entienda la pelea van antes que lo espectacular. El objetivo son 60 imágenes por segundo.
+- Los efectos solo son dibujo: si se quitan o se reducen, el daño, los disparos y las muertes son los mismos.
+- La cantidad de efectos tiene un tope, haya las unidades que haya. Si el juego va lento, se reducen solos, primero los menos importantes.
+- La sangre se podrá quitar del todo.
+- Hoy la oleada normal más grande junta unas 100 unidades. Cuántas debe aguantar el juego está por decidir.
+
+Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/efectos-visuales.md).
 
 ### Cómo es una partida
 
@@ -296,6 +307,11 @@ Se deja para después: varios niveles.
 ### Hace falta para la vista en diagonal
 
 - [ ] Cómo se ve una tropa que queda detrás de un árbol o de un edificio.
+
+### Hace falta para los efectos visuales
+
+- [ ] Qué efectos se hacen y en qué orden. Se aprueban de uno en uno.
+- [ ] Cuántas unidades a la vez tiene que aguantar el juego con fluidez.
 
 ### Puede esperar
 
