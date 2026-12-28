@@ -1,0 +1,132 @@
+{
+ "cartas": [
+  "furia"
+ ],
+ "gana": false,
+ "gasto": 1560,
+ "hoguera": 0.0,
+ "oleadas": [
+  {
+   "aliados": 4,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.3,
+   "dinero_antes": 800,
+   "dura_s": 65.5,
+   "enemigos": 4,
+   "hoguera": 990.0,
+   "n": 1,
+   "sin_gastar": 104
+  },
+  {
+   "aliados": 4,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 56.4,
+   "dinero_antes": 254,
+   "dura_s": 61.5166666666667,
+   "enemigos": 7,
+   "hoguera": 990.0,
+   "n": 2,
+   "sin_gastar": 176
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 55.5,
+   "dinero_antes": 326,
+   "dura_s": 68.2333333333333,
+   "enemigos": 10,
+   "hoguera": 920.0,
+   "n": 3,
+   "sin_gastar": 206
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.7,
+   "dinero_antes": 356,
+   "dura_s": 70.2333333333333,
+   "enemigos": 11,
+   "hoguera": 920.0,
+   "n": 4,
+   "sin_gastar": 256
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.6,
+   "dinero_antes": 406,
+   "dura_s": 75.9166666666667,
+   "enemigos": 16,
+   "hoguera": 880.0,
+   "n": 5,
+   "sin_gastar": 156
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.6,
+   "dinero_antes": 306,
+   "dura_s": 71.0333333333333,
+   "enemigos": 20,
+   "hoguera": 880.0,
+   "n": 6,
+   "sin_gastar": 454
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.5,
+   "dinero_antes": 604,
+   "dura_s": 77.3,
+   "enemigos": 26,
+   "hoguera": 765.0,
+   "n": 7,
+   "sin_gastar": 788
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.5,
+   "dinero_antes": 938,
+   "dura_s": 84.9666666666667,
+   "enemigos": 30,
+   "hoguera": 320.0,
+   "n": 8,
+   "sin_gastar": 1174
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 1,
+   "contacto_s": 60.5,
+   "dinero_antes": 1324,
+   "dura_s": 81.1,
+   "enemigos": 39,
+   "hoguera": 0.0,
+   "n": 9,
+   "sin_gastar": 1554
+  }
+ ],
+ "opciones": {
+  "carta": "0",
+  "nivel": "nivel_oblicuo",
+  "nombre": "hechiceros",
+  "salida": "audit/datos/sim_hechiceros_frente_nivel_oblicuo_1_0.json",
+  "semilla": "1",
+  "sitio": "frente",
+  "tipos": "3"
+ },
+ "puestos": [
+  "(438.8948, 713.2789)",
+  "(406.8948, 713.2789)"
+ ],
+ "ultima": 9
+}

@@ -1,0 +1,99 @@
+{
+ "cartas": [
+  "espiritu"
+ ],
+ "gana": false,
+ "gasto": 1820,
+ "hoguera": 0.0,
+ "oleadas": [
+  {
+   "aliados": 13,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 61.1,
+   "dinero_antes": 800,
+   "dura_s": 67.9166666666667,
+   "enemigos": 4,
+   "hoguera": 1000.0,
+   "n": 1,
+   "sin_gastar": 24
+  },
+  {
+   "aliados": 13,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.4,
+   "dinero_antes": 174,
+   "dura_s": 78.7166666666667,
+   "enemigos": 7,
+   "hoguera": 870.0,
+   "n": 2,
+   "sin_gastar": 96
+  },
+  {
+   "aliados": 13,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.3,
+   "dinero_antes": 246,
+   "dura_s": 77.1666666666667,
+   "enemigos": 10,
+   "hoguera": 840.0,
+   "n": 3,
+   "sin_gastar": 96
+  },
+  {
+   "aliados": 13,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 64.3,
+   "dinero_antes": 246,
+   "dura_s": 88.5,
+   "enemigos": 11,
+   "hoguera": 600.0,
+   "n": 4,
+   "sin_gastar": 116
+  },
+  {
+   "aliados": 13,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 64.4,
+   "dinero_antes": 266,
+   "dura_s": 110.1,
+   "enemigos": 16,
+   "hoguera": 20.0,
+   "n": 5,
+   "sin_gastar": 166
+  },
+  {
+   "aliados": 13,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 64.4,
+   "dinero_antes": 316,
+   "dura_s": 73.2833333333333,
+   "enemigos": 20,
+   "hoguera": 0.0,
+   "n": 6,
+   "sin_gastar": 46
+  }
+ ],
+ "opciones": {
+  "carta": "0",
+  "nivel": "nivel_oblicuo",
+  "nombre": "equilibrado",
+  "salida": "audit/datos/sim_equilibrado_detras_nivel_oblicuo_1_0.json",
+  "semilla": "1",
+  "sitio": "detras",
+  "tipos": "0,1,2,3,4"
+ },
+ "puestos": [
+  "(181.1052, 882.7211)",
+  "(149.1052, 834.7211)",
+  "(181.1052, 834.7211)",
+  "(149.1052, 898.7211)",
+  "(229.1052, 898.7211)"
+ ],
+ "ultima": 6
+}

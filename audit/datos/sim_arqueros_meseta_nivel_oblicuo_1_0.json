@@ -1,0 +1,82 @@
+{
+ "cartas": [],
+ "gana": false,
+ "gasto": 1530,
+ "hoguera": 0.0,
+ "oleadas": [
+  {
+   "aliados": 4,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 61.1,
+   "dinero_antes": 800,
+   "dura_s": 75.7833333333333,
+   "enemigos": 4,
+   "hoguera": 800.0,
+   "n": 1,
+   "sin_gastar": 134
+  },
+  {
+   "aliados": 4,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 43.9,
+   "dinero_antes": 284,
+   "dura_s": 51.7833333333333,
+   "enemigos": 7,
+   "hoguera": 800.0,
+   "n": 2,
+   "sin_gastar": 206
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 43.8,
+   "dinero_antes": 356,
+   "dura_s": 79.6666666666667,
+   "enemigos": 10,
+   "hoguera": 470.0,
+   "n": 3,
+   "sin_gastar": 236
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 49.9,
+   "dinero_antes": 386,
+   "dura_s": 68.7333333333333,
+   "enemigos": 11,
+   "hoguera": 470.0,
+   "n": 4,
+   "sin_gastar": 106
+  },
+  {
+   "aliados": 6,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 49.7,
+   "dinero_antes": 256,
+   "dura_s": 89.35,
+   "enemigos": 16,
+   "hoguera": 0.0,
+   "n": 5,
+   "sin_gastar": 168
+  }
+ ],
+ "opciones": {
+  "carta": "0",
+  "nivel": "nivel_oblicuo",
+  "nombre": "arqueros",
+  "salida": "audit/datos/sim_arqueros_meseta_nivel_oblicuo_1_0.json",
+  "semilla": "1",
+  "sitio": "meseta",
+  "tipos": "2"
+ },
+ "puestos": [
+  "(684.0, 660.0)",
+  "(716.0, 660.0)"
+ ],
+ "ultima": 5
+}

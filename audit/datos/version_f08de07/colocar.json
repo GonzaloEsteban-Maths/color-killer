@@ -1,0 +1,18 @@
+{
+ "oleada_1_cogido": {
+  "ms_por_fotograma": 27.0372,
+  "tropas": 13
+ },
+ "oleada_1_sin_coger": {
+  "ms_por_fotograma": 2.5424,
+  "tropas": 13
+ },
+ "todo_cogido": {
+  "ms_por_fotograma": 73.3489,
+  "tropas": 39
+ },
+ "todo_sin_coger": {
+  "ms_por_fotograma": 2.7512,
+  "tropas": 39
+ }
+}

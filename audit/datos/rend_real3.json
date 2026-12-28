@@ -1,0 +1,33 @@
+[
+ {
+  "calidad_efectos": 0,
+  "dibujo_cpu_ms": 3.29387134276078,
+  "enemigos": 53,
+  "fotogramas": 342,
+  "fps": 85.0447554242142,
+  "gpu_ms": 2.23149707094271,
+  "llamadas": 355.374269005848,
+  "max_ms": 157.887,
+  "mitad": "",
+  "ms": 11.7582865497076,
+  "nivel": "nivel_oblicuo",
+  "nodos": 1007.0,
+  "nombre": "oleada10_real_x3",
+  "pasos_por_fotograma": 0.710526315789474,
+  "pelea_ms": 2.33435087719298,
+  "pelea_ms_por_paso": 3.28538271604938,
+  "peor1_fps": 8.93809475572187,
+  "peor1_ms": 111.880666666667,
+  "proceso_ms": 2.01665204678363,
+  "quita": "",
+  "ram_mb": 95.4185905456543,
+  "ritmo": [
+   15.269,
+   17.6
+  ],
+  "velocidad": "3",
+  "velocidad_real": 1.00710894581306,
+  "vivos": 5.66666666666667,
+  "vram_mb": 687.983879089355
+ }
+]

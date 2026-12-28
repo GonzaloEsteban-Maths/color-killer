@@ -1,0 +1,33 @@
+[
+ {
+  "calidad_efectos": 0,
+  "dibujo_cpu_ms": 3.28644585784985,
+  "enemigos": 250,
+  "fotogramas": 157,
+  "fps": 39.1038396234475,
+  "gpu_ms": 2.72987261319616,
+  "llamadas": 528.095541401274,
+  "max_ms": 93.527,
+  "mitad": "",
+  "ms": 25.5727133757962,
+  "nivel": "nivel_oblicuo",
+  "nodos": 1998.0,
+  "nombre": "hz30_tope2_3",
+  "pasos_por_fotograma": 0.770700636942675,
+  "pelea_ms": 12.7734140127389,
+  "pelea_ms_por_paso": 16.5737685950413,
+  "peor1_fps": 10.6920996075999,
+  "peor1_ms": 93.527,
+  "proceso_ms": 4.33405095541401,
+  "quita": "",
+  "ram_mb": 97.4166688919067,
+  "ritmo": [
+   16.036,
+   15.418
+  ],
+  "velocidad": "1",
+  "velocidad_real": 1.00457847015651,
+  "vivos": 249.923566878981,
+  "vram_mb": 569.288234710693
+ }
+]

@@ -1,0 +1,153 @@
+{
+ "cartas": [
+  "sabiduria",
+  "espiritu"
+ ],
+ "gana": true,
+ "gasto": 2980,
+ "hoguera": 820.0,
+ "oleadas": [
+  {
+   "aliados": 13,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.3,
+   "dinero_antes": 800,
+   "dura_s": 67.6833333333333,
+   "enemigos": 4,
+   "hoguera": 970.0,
+   "n": 1,
+   "sin_gastar": 124
+  },
+  {
+   "aliados": 16,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 54.8,
+   "dinero_antes": 274,
+   "dura_s": 59.7666666666667,
+   "enemigos": 7,
+   "hoguera": 970.0,
+   "n": 2,
+   "sin_gastar": 76
+  },
+  {
+   "aliados": 16,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 54.9,
+   "dinero_antes": 226,
+   "dura_s": 69.5666666666667,
+   "enemigos": 10,
+   "hoguera": 940.0,
+   "n": 3,
+   "sin_gastar": 166
+  },
+  {
+   "aliados": 16,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.8,
+   "dinero_antes": 316,
+   "dura_s": 67.6166666666667,
+   "enemigos": 11,
+   "hoguera": 940.0,
+   "n": 4,
+   "sin_gastar": 156
+  },
+  {
+   "aliados": 16,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.9,
+   "dinero_antes": 306,
+   "dura_s": 77.5666666666667,
+   "enemigos": 16,
+   "hoguera": 920.0,
+   "n": 5,
+   "sin_gastar": 176
+  },
+  {
+   "aliados": 21,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.9,
+   "dinero_antes": 326,
+   "dura_s": 71.3666666666667,
+   "enemigos": 20,
+   "hoguera": 920.0,
+   "n": 6,
+   "sin_gastar": 294
+  },
+  {
+   "aliados": 24,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.7,
+   "dinero_antes": 444,
+   "dura_s": 75.1,
+   "enemigos": 26,
+   "hoguera": 910.0,
+   "n": 7,
+   "sin_gastar": 268
+  },
+  {
+   "aliados": 24,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.7,
+   "dinero_antes": 418,
+   "dura_s": 77.85,
+   "enemigos": 30,
+   "hoguera": 890.0,
+   "n": 8,
+   "sin_gastar": 294
+  },
+  {
+   "aliados": 24,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.7,
+   "dinero_antes": 444,
+   "dura_s": 80.5666666666667,
+   "enemigos": 39,
+   "hoguera": 870.0,
+   "n": 9,
+   "sin_gastar": 388
+  },
+  {
+   "aliados": 24,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.7,
+   "dinero_antes": 538,
+   "dura_s": 84.3666666666667,
+   "enemigos": 53,
+   "hoguera": 820.0,
+   "n": 10,
+   "sin_gastar": 788
+  },
+  {
+   "aliados": 24,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 112.5,
+   "dinero_antes": 938,
+   "dura_s": 137.333333333333,
+   "enemigos": 1,
+   "hoguera": 820.0,
+   "n": 11,
+   "sin_gastar": 944
+  }
+ ],
+ "opciones": {
+  "carta": "0",
+  "nivel": "nivel_oblicuo",
+  "nombre": "guerr+lancer",
+  "salida": "audit/datos/sim_guerr+lancer_frente_nivel_oblicuo_1_0.json",
+  "semilla": "1",
+  "sitio": "frente",
+  "tipos": "0,1"
+ },
+ "ultima": 11
+}

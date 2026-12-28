@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.9150 - Compatibility - Using Device: Intel - Intel(R) Arc(TM) 140T GPU (8GB)
+
+03_inicio (1458, 1094) ventana (1920, 1094)
+04_menu_construir (1458, 1094) ventana (1920, 1094)
+05_panel_campamento (1458, 1094) ventana (1920, 1094)
+06_oleada5_espera_20s (1458, 1094) ventana (1920, 1094)
+07_oleada5_manada (1458, 1094) ventana (1920, 1094)
+08_oleada5_zoom1 (1458, 1094) ventana (1920, 1094)
+08_oleada5_zoom3 (1458, 1094) ventana (1920, 1094)
+10_bendicion (1458, 1094) ventana (1920, 1094)
+09_oleada10_zoom0 (1458, 1094) ventana (1920, 1094)
+09_oleada10_zoom1 (1458, 1094) ventana (1920, 1094)
+09_oleada10_zoom2 (1458, 1094) ventana (1920, 1094)
+09_oleada10_zoom3 (1458, 1094) ventana (1920, 1094)
+11_jefa (1458, 1094) ventana (1920, 1094)
+12_derrota (1458, 1094) ventana (1920, 1094)
+13_victoria (1458, 1094) ventana (1920, 1094)

@@ -1,0 +1,153 @@
+{
+ "cartas": [
+  "espiritu",
+  "caza"
+ ],
+ "gana": true,
+ "gasto": 3030,
+ "hoguera": 800.0,
+ "oleadas": [
+  {
+   "aliados": 8,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.9,
+   "dinero_antes": 800,
+   "dura_s": 63.5166666666667,
+   "enemigos": 4,
+   "hoguera": 1000.0,
+   "n": 1,
+   "sin_gastar": 74
+  },
+  {
+   "aliados": 10,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 55.2,
+   "dinero_antes": 224,
+   "dura_s": 59.15,
+   "enemigos": 7,
+   "hoguera": 1000.0,
+   "n": 2,
+   "sin_gastar": 146
+  },
+  {
+   "aliados": 10,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 55.3,
+   "dinero_antes": 296,
+   "dura_s": 64.1833333333333,
+   "enemigos": 10,
+   "hoguera": 1000.0,
+   "n": 3,
+   "sin_gastar": 116
+  },
+  {
+   "aliados": 10,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.4,
+   "dinero_antes": 266,
+   "dura_s": 66.3333333333333,
+   "enemigos": 11,
+   "hoguera": 1000.0,
+   "n": 4,
+   "sin_gastar": 106
+  },
+  {
+   "aliados": 10,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.5,
+   "dinero_antes": 256,
+   "dura_s": 72.3333333333333,
+   "enemigos": 16,
+   "hoguera": 1000.0,
+   "n": 5,
+   "sin_gastar": 126
+  },
+  {
+   "aliados": 13,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.4,
+   "dinero_antes": 276,
+   "dura_s": 69.8,
+   "enemigos": 20,
+   "hoguera": 1000.0,
+   "n": 6,
+   "sin_gastar": 244
+  },
+  {
+   "aliados": 15,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.3,
+   "dinero_antes": 394,
+   "dura_s": 75.7,
+   "enemigos": 26,
+   "hoguera": 980.0,
+   "n": 7,
+   "sin_gastar": 218
+  },
+  {
+   "aliados": 15,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.3,
+   "dinero_antes": 368,
+   "dura_s": 75.9333333333333,
+   "enemigos": 30,
+   "hoguera": 980.0,
+   "n": 8,
+   "sin_gastar": 244
+  },
+  {
+   "aliados": 15,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.3,
+   "dinero_antes": 394,
+   "dura_s": 77.4666666666667,
+   "enemigos": 39,
+   "hoguera": 970.0,
+   "n": 9,
+   "sin_gastar": 338
+  },
+  {
+   "aliados": 15,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 59.3,
+   "dinero_antes": 488,
+   "dura_s": 83.4166666666667,
+   "enemigos": 53,
+   "hoguera": 800.0,
+   "n": 10,
+   "sin_gastar": 738
+  },
+  {
+   "aliados": 15,
+   "atascada": false,
+   "caidos": 2,
+   "contacto_s": 113.5,
+   "dinero_antes": 888,
+   "dura_s": 133.966666666667,
+   "enemigos": 1,
+   "hoguera": 800.0,
+   "n": 11,
+   "sin_gastar": 896
+  }
+ ],
+ "opciones": {
+  "carta": "0",
+  "nivel": "nivel_oblicuo",
+  "nombre": "lancer+lanzap",
+  "salida": "audit/datos/sim_lancer+lanzap_frente_nivel_oblicuo_1_0.json",
+  "semilla": "1",
+  "sitio": "frente",
+  "tipos": "1,2"
+ },
+ "ultima": 11
+}

@@ -1,0 +1,2205 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.9150 - Compatibility - Using Device: Intel - Intel(R) Arc(TM) 140T GPU (8GB)
+
+BEGIN PROFILING
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/terreno.gd:23)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/terreno.gd:32)
+WARNING: Integer used when an enum value is expected. If this is intended, cast the integer to the enum type using the "as" keyword.
+   at: GDScript::reload (res://juego/efectos.gd:551)
+WARNING: Integer used when an enum value is expected. If this is intended, cast the integer to the enum type using the "as" keyword.
+   at: GDScript::reload (res://juego/efectos.gd:562)
+WARNING: Integer used when an enum value is expected. If this is intended, cast the integer to the enum type using the "as" keyword.
+   at: GDScript::reload (res://juego/efectos.gd:568)
+WARNING: The local variable "x" is declared but never used in the block. If this is intended, prefix it with an underscore: "_x".
+   at: GDScript::reload (res://audit/rendimiento.gd:68)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://audit/rendimiento.gd:120)
+WARNING: The local variable "tecla" is shadowing an already-declared function at line 92 in the current class.
+   at: GDScript::reload (res://juego/controles.gd:43)
+WARNING: Integer used when an enum value is expected. If this is intended, cast the integer to the enum type using the "as" keyword.
+   at: GDScript::reload (res://juego/ajustes.gd:266)
+WARNING: Integer used when an enum value is expected. If this is intended, cast the integer to the enum type using the "as" keyword.
+   at: GDScript::reload (res://juego/ajustes.gd:329)
+WARNING: The variable "mejor" is used before being assigned a value.
+   at: GDScript::reload (res://juego/bendiciones.gd:296)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: The variable "mejor" is used before being assigned a value.
+   at: GDScript::reload (res://juego/bendiciones.gd:296)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/desarrollador.gd:57)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/prueba.gd:577)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/nivel_oblicuo.gd:210)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/nivel_oblicuo.gd:315)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/nivel_oblicuo.gd:316)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: The signal "salida_pedida" is declared but never explicitly used in the class.
+   at: GDScript::reload (res://juego/interfaz.gd:64)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: The local variable "menu" is shadowing an already-declared variable at line 88 in the current class.
+   at: GDScript::reload (res://juego/interfaz.gd:162)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/interfaz.gd:202)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/interfaz.gd:234)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/interfaz.gd:378)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Values of the ternary operator are not mutually compatible.
+   at: GDScript::reload (res://juego/interfaz.gd:570)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/interfaz.gd:742)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/interfaz.gd:744)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/interfaz.gd:745)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://juego/interfaz.gd:768)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:75)
+       [1] _todo (res://audit/rendimiento.gd:47)
+FRAME: total: 1.318009 script: 1.633768/123 %
+0:res://audit/rendimiento.gd::74::_caso
+	total: 1.260996/95 % 	self: 1.24347/94 % tcalls: 2
+1:res://audit/rendimiento.gd::42::_todo
+	total: 1.243711/94 % 	self: 0.00003/0 % tcalls: 1
+2:res://juego/nivel_oblicuo.gd::67::_ready
+	total: 0.899815/68 % 	self: 0.087906/6 % tcalls: 1
+3:res://juego/nivel_oblicuo.gd::353::_mapa_pequeno
+	total: 0.757897/57 % 	self: 0.09866/7 % tcalls: 1
+4:res://juego/interfaz.gd::138::_ready
+	total: 0.038869/2 % 	self: 0.003946/0 % tcalls: 1
+5:res://juego/interfaz.gd::149::_montar_arriba
+	total: 0.031374/2 % 	self: 0.027388/2 % tcalls: 1
+6:res://juego/musica.gd::32::Musica._ready
+	total: 0.027224/2 % 	self: 0.000216/0 % tcalls: 1
+7:res://juego/musica.gd::97::Musica._tocar
+	total: 0.026999/2 % 	self: 0.026976/2 % tcalls: 1
+8:res://juego/nivel_oblicuo.gd::142::_sombrear
+	total: 0.026779/2 % 	self: 0.026766/2 % tcalls: 1
+9:res://juego/nivel_oblicuo.gd::164::_vestir
+	total: 0.0239/1 % 	self: 0.000394/0 % tcalls: 6
+10:res://juego/figura.gd::30::Figura.vestir
+	total: 0.023471/1 % 	self: 0.000225/0 % tcalls: 6
+11:res://juego/figura.gd::151::Figura._preparar
+	total: 0.023226/1 % 	self: 0.000016/0 % tcalls: 6
+12:res://juego/figura.gd::157::Figura._cargar
+	total: 0.02319/1 % 	self: 0.002501/0 % tcalls: 6
+13:res://juego/prueba.gd::51::_ready
+	total: 0.021625/1 % 	self: 0.013058/0 % tcalls: 1
+14:res://juego/figura.gd::167::Figura._montar
+	total: 0.020643/1 % 	self: 0.020518/1 % tcalls: 12
+15:res://juego/nivel_oblicuo.gd::152::_plantar
+	total: 0.017188/1 % 	self: 0.016818/1 % tcalls: 1
+16:res://juego/desarrollador.gd::123::construir_todo
+	total: 0.017159/1 % 	self: 0.000015/0 % tcalls: 1
+17:res://juego/prueba.gd::403::_construir
+	total: 0.017005/1 % 	self: 0.012535/0 % tcalls: 5
+18:res://juego/ajustes.gd::56::Ajustes._ready
+	total: 0.00999/0 % 	self: 0.000176/0 % tcalls: 1
+19:res://juego/interfaz.gd::342::_boton
+	total: 0.009211/0 % 	self: 0.007453/0 % tcalls: 73
+20:res://juego/interfaz.gd::407::_letra
+	total: 0.007653/0 % 	self: 0.007653/0 % tcalls: 22
+21:res://juego/desarrollador.gd::25::preparar
+	total: 0.007039/0 % 	self: 0.000151/0 % tcalls: 1
+22:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.006526/0 % 	self: 0.00004/0 % tcalls: 5
+23:res://juego/ajustes.gd::383::Ajustes._texto
+	total: 0.006252/0 % 	self: 0.006048/0 % tcalls: 25
+24:res://juego/desarrollador.gd::64::_boton
+	total: 0.006234/0 % 	self: 0.002388/0 % tcalls: 34
+25:res://juego/nivel_oblicuo.gd::109::_poner_retratos
+	total: 0.005432/0 % 	self: 0.005415/0 % tcalls: 1
+26:res://juego/interfaz.gd::819::actualizar
+	total: 0.004673/0 % 	self: 0.000729/0 % tcalls: 20
+27:res://juego/desarrollador.gd::71::_fila
+	total: 0.004184/0 % 	self: 0.00002/0 % tcalls: 8
+28:res://juego/interfaz.gd::185::_montar_rejilla
+	total: 0.002867/0 % 	self: 0.00033/0 % tcalls: 1
+29:res://juego/interfaz.gd::359::_marcar
+	total: 0.002623/0 % 	self: 0.002449/0 % tcalls: 60
+30:res://juego/prueba.gd::167::_elegir_edificio
+	total: 0.00248/0 % 	self: 0.000018/0 % tcalls: 5
+31:res://juego/ajustes.gd::210::Ajustes._montar_sonido
+	total: 0.002132/0 % 	self: 0.001274/0 % tcalls: 1
+32:res://juego/ajustes.gd::157::Ajustes._montar_controles
+	total: 0.001822/0 % 	self: 0.000194/0 % tcalls: 1
+33:res://juego/interfaz.gd::256::_icono
+	total: 0.001787/0 % 	self: 0.000618/0 % tcalls: 23
+34:res://juego/prueba.gd::132::_cancelar
+	total: 0.00168/0 % 	self: 0.000026/0 % tcalls: 5
+35:res://juego/ajustes.gd::365::Ajustes._boton
+	total: 0.001647/0 % 	self: 0.001089/0 % tcalls: 27
+36:res://juego/efectos.gd::313::Efectos.montar
+	total: 0.001617/0 % 	self: 0.000769/0 % tcalls: 1
+37:res://juego/nivel_oblicuo.gd::130::_leer_mapa
+	total: 0.001517/0 % 	self: 0.001464/0 % tcalls: 1
+38:res://juego/interfaz.gd::424::_dibujar_grupo
+	total: 0.001376/0 % 	self: 0.000101/0 % tcalls: 6
+39:res://juego/ambiente.gd::18::Ambiente._empezar
+	total: 0.001361/0 % 	self: 0.001361/0 % tcalls: 1
+40:res://juego/edificio.gd::63::Edificio._ready
+	total: 0.001269/0 % 	self: 0.001256/0 % tcalls: 6
+41:res://juego/interfaz.gd::330::_texto
+	total: 0.001177/0 % 	self: 0.000949/0 % tcalls: 13
+42:res://juego/menu_mapa.gd::18::preparar
+	total: 0.000941/0 % 	self: 0.000294/0 % tcalls: 1
+43:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000937/0 % 	self: 0.000887/0 % tcalls: 2
+44:res://juego/interfaz.gd::778::_heroe_en
+	total: 0.000921/0 % 	self: 0.000165/0 % tcalls: 238
+45:res://juego/sonidos.gd::72::Sonidos.sonar
+	total: 0.000911/0 % 	self: 0.000885/0 % tcalls: 5
+46:res://juego/efectos.gd::250::Capa.preparar
+	total: 0.00084/0 % 	self: 0.000755/0 % tcalls: 2
+47:res://juego/camara_oblicua.gd::22::_process
+	total: 0.000776/0 % 	self: 0.000033/0 % tcalls: 1
+48:res://juego/camara_oblicua.gd::28::_empuje
+	total: 0.000739/0 % 	self: 0.000735/0 % tcalls: 1
+49:res://juego/minimapa.gd::18::preparar
+	total: 0.000698/0 % 	self: 0.000698/0 % tcalls: 1
+50:res://juego/ajustes.gd::47::Ajustes._enter_tree
+	total: 0.000669/0 % 	self: 0.000052/0 % tcalls: 1
+51:res://juego/ajustes.gd::325::Ajustes._leer
+	total: 0.000612/0 % 	self: 0.000395/0 % tcalls: 1
+52:res://juego/prueba.gd::476::_dibujar_zona
+	total: 0.000554/0 % 	self: 0.000461/0 % tcalls: 2
+53:res://juego/interfaz.gd::768::_escuadron_en
+	total: 0.000536/0 % 	self: 0.000536/0 % tcalls: 1782
+54:res://juego/interfaz.gd::310::_estilo
+	total: 0.000513/0 % 	self: 0.00031/0 % tcalls: 375
+55:res://juego/desarrollador.gd::79::_titulo
+	total: 0.00043/0 % 	self: 0.000207/0 % tcalls: 3
+56:res://juego/ajustes.gd::265::Ajustes._montar_efectos
+	total: 0.000406/0 % 	self: 0.000001/0 % tcalls: 1
+57:res://juego/interfaz.gd::268::_ficha
+	total: 0.000381/0 % 	self: 0.00013/0 % tcalls: 5
+58:res://juego/interfaz.gd::294::_marca_pestana
+	total: 0.000375/0 % 	self: 0.000015/0 % tcalls: 6
+59:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.000352/0 % 	self: 0.000352/0 % tcalls: 12
+60:res://juego/figura.gd::49::Figura._ready
+	total: 0.000299/0 % 	self: 0.00009/0 % tcalls: 12
+61:res://juego/interfaz.gd::299::_adornar_pista
+	total: 0.000291/0 % 	self: 0.000291/0 % tcalls: 2
+62:res://juego/interfaz.gd::168::_montar_informacion
+	total: 0.00028/0 % 	self: 0.000019/0 % tcalls: 1
+63:res://juego/ajustes.gd::278::Ajustes._ver
+	total: 0.000238/0 % 	self: 0.000055/0 % tcalls: 1
+64:res://juego/interfaz.gd::282::_tallar
+	total: 0.000198/0 % 	self: 0.000186/0 % tcalls: 2
+65:res://juego/figura.gd::95::Figura._copiar
+	total: 0.000197/0 % 	self: 0.000126/0 % tcalls: 12
+66:res://juego/edificio.gd::27::Edificio.levantar
+	total: 0.00019/0 % 	self: 0.000185/0 % tcalls: 6
+67:res://juego/ajustes.gd::307::Ajustes._rotular
+	total: 0.000181/0 % 	self: 0.000066/0 % tcalls: 1
+68:res://juego/controles.gd::100::Controles.leer
+	total: 0.000181/0 % 	self: 0.000024/0 % tcalls: 1
+69:res://juego/desarrollador.gd::135::mejorar_todo
+	total: 0.000172/0 % 	self: 0.000006/0 % tcalls: 1
+70:res://juego/minimapa.gd::37::_draw
+	total: 0.000144/0 % 	self: 0.000118/0 % tcalls: 2
+71:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.000142/0 % 	self: 0.000097/0 % tcalls: 2
+72:res://juego/desarrollador.gd::185::_recolocar
+	total: 0.000125/0 % 	self: 0.0/0 % tcalls: 1
+73:res://juego/interfaz.gd::323::_panel
+	total: 0.000125/0 % 	self: 0.000068/0 % tcalls: 5
+74:res://juego/interfaz.gd::529::_process
+	total: 0.000122/0 % 	self: 0.000018/0 % tcalls: 1
+75:res://juego/controles.gd::28::Controles.restablecer
+	total: 0.00011/0 % 	self: 0.000021/0 % tcalls: 1
+76:res://juego/desarrollador.gd::93::_process
+	total: 0.000105/0 % 	self: 0.000069/0 % tcalls: 1
+77:res://juego/controles.gd::34::Controles.aplicar
+	total: 0.000104/0 % 	self: 0.000067/0 % tcalls: 2
+78:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000101/0 % 	self: 0.00009/0 % tcalls: 17
+79:res://juego/interfaz.gd::273::_fondo
+	total: 0.000094/0 % 	self: 0.000066/0 % tcalls: 2
+80:res://juego/desarrollador.gd::109::_dibujar_carta
+	total: 0.000087/0 % 	self: 0.000009/0 % tcalls: 15
+81:res://juego/ajustes.gd::355::Ajustes._estilo
+	total: 0.000081/0 % 	self: 0.000041/0 % tcalls: 85
+82:res://juego/interfaz.gd::584::_informar
+	total: 0.00008/0 % 	self: 0.000049/0 % tcalls: 1
+83:res://juego/efectos.gd::330::Efectos._enter_tree
+	total: 0.000079/0 % 	self: 0.000077/0 % tcalls: 1
+84:res://juego/prueba.gd::625::_actualizar_poblado
+	total: 0.000076/0 % 	self: 0.000024/0 % tcalls: 6
+85:res://juego/bendiciones.gd::382::_draw
+	total: 0.000073/0 % 	self: 0.000073/0 % tcalls: 2
+86:res://juego/figura.gd::59::Figura._process
+	total: 0.000066/0 % 	self: 0.000004/0 % tcalls: 6
+87:res://juego/unidad.gd::0::Unidad.@implicit_new
+	total: 0.000065/0 % 	self: 0.000065/0 % tcalls: 6
+88:res://juego/prueba.gd::383::_sitio_libre
+	total: 0.000064/0 % 	self: 0.000064/0 % tcalls: 15
+89:res://audit/rendimiento.gd::29::_initialize
+	total: 0.000062/0 % 	self: 0.000055/0 % tcalls: 1
+90:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000061/0 % 	self: 0.000061/0 % tcalls: 26
+91:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000059/0 % 	self: 0.00005/0 % tcalls: 8
+92:res://juego/bendiciones.gd::43::preparar
+	total: 0.000059/0 % 	self: 0.000015/0 % tcalls: 1
+93:res://juego/nivel_oblicuo.gd::137::<anonymous lambda>(lambda)
+	total: 0.000048/0 % 	self: 0.000048/0 % tcalls: 3
+94:res://juego/camara_oblicua.gd::50::mover
+	total: 0.000047/0 % 	self: 0.000032/0 % tcalls: 4
+95:res://juego/prueba.gd::0::@implicit_new
+	total: 0.000047/0 % 	self: 0.000041/0 % tcalls: 1
+96:res://audit/rendimiento.gd::35::_reloj
+	total: 0.000046/0 % 	self: 0.000046/0 % tcalls: 2
+97:res://juego/prueba.gd::387::_sitio_para
+	total: 0.000045/0 % 	self: 0.00001/0 % tcalls: 5
+98:res://juego/interfaz.gd::247::_pagina
+	total: 0.000044/0 % 	self: 0.000033/0 % tcalls: 4
+99:res://juego/interfaz.gd::816::contar_dinero
+	total: 0.000042/0 % 	self: 0.000042/0 % tcalls: 20
+100:res://juego/figura.gd::133::Figura._poner
+	total: 0.00004/0 % 	self: 0.00004/0 % tcalls: 12
+101:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.000037/0 % 	self: 0.000037/0 % tcalls: 20
+102:res://juego/musica.gd::23::Musica.@_nivel_setter
+	total: 0.000036/0 % 	self: 0.000024/0 % tcalls: 2
+103:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000034/0 % 	self: 0.000004/0 % tcalls: 1
+104:res://juego/prueba.gd::633::_escuadrones
+	total: 0.000033/0 % 	self: 0.000033/0 % tcalls: 7
+105:res://juego/escuadron.gd::47::Escuadron._init
+	total: 0.000031/0 % 	self: 0.000011/0 % tcalls: 15
+106:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000031/0 % 	self: 0.00003/0 % tcalls: 1
+107:res://juego/camara_oblicua.gd::17::_ready
+	total: 0.000031/0 % 	self: 0.000003/0 % tcalls: 1
+108:res://juego/camara.gd::21::_process
+	total: 0.00003/0 % 	self: 0.000019/0 % tcalls: 1
+109:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000028/0 % 	self: 0.000028/0 % tcalls: 1
+110:res://juego/nivel_oblicuo.gd::135::<anonymous lambda>(lambda)
+	total: 0.000027/0 % 	self: 0.000027/0 % tcalls: 1
+111:res://juego/prueba.gd::383::<anonymous lambda>(lambda)
+	total: 0.000026/0 % 	self: 0.000026/0 % tcalls: 40
+112:res://juego/camara_oblicua.gd::68::_encuadrar
+	total: 0.000026/0 % 	self: 0.000009/0 % tcalls: 1
+113:res://juego/interfaz.gd::826::<anonymous lambda>(lambda)
+	total: 0.000026/0 % 	self: 0.000007/0 % tcalls: 65
+114:res://juego/interfaz.gd::387::numero_icono
+	total: 0.000025/0 % 	self: 0.00002/0 % tcalls: 15
+115:res://juego/camara_oblicua.gd::59::ir_a
+	total: 0.000025/0 % 	self: 0.000001/0 % tcalls: 1
+116:res://juego/efectos.gd::0::Efectos.@implicit_new
+	total: 0.000025/0 % 	self: 0.00001/0 % tcalls: 1
+117:res://juego/prueba.gd::85::_process
+	total: 0.000025/0 % 	self: 0.000007/0 % tcalls: 1
+118:res://juego/edificio.gd::44::Edificio.subir_nivel
+	total: 0.000025/0 % 	self: 0.000022/0 % tcalls: 10
+119:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000022/0 % 	self: 0.000003/0 % tcalls: 8
+120:res://juego/prueba.gd::641::_colocar_aliados
+	total: 0.000021/0 % 	self: 0.000006/0 % tcalls: 1
+121:res://juego/ajustes.gd::150::Ajustes._notification
+	total: 0.000021/0 % 	self: 0.000021/0 % tcalls: 10
+122:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.00002/0 % 	self: 0.000013/0 % tcalls: 2
+123:res://juego/movimiento.gd::0::Movimiento.@static_initializer
+	total: 0.00002/0 % 	self: 0.00002/0 % tcalls: 1
+124:res://juego/bendiciones.gd::157::refrescar
+	total: 0.000019/0 % 	self: 0.000019/0 % tcalls: 19
+125:res://juego/prueba.gd::215::_soltar
+	total: 0.000019/0 % 	self: 0.000019/0 % tcalls: 5
+126:res://juego/efectos.gd::404::Efectos._process
+	total: 0.000018/0 % 	self: 0.000009/0 % tcalls: 1
+127:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000017/0 % 	self: 0.000017/0 % tcalls: 4
+128:res://juego/ajustes.gd::257::Ajustes._aplicar_volumen
+	total: 0.000017/0 % 	self: 0.000017/0 % tcalls: 5
+129:res://juego/interfaz.gd::80::@mirado_setter
+	total: 0.000016/0 % 	self: 0.000016/0 % tcalls: 10
+130:res://juego/bendiciones.gd::0::@implicit_new
+	total: 0.000016/0 % 	self: 0.000016/0 % tcalls: 1
+131:res://juego/efectos.gd::0::Capa.@implicit_new
+	total: 0.000016/0 % 	self: 0.000016/0 % tcalls: 2
+132:res://juego/nivel_oblicuo.gd::137::<anonymous lambda>(lambda)
+	total: 0.000016/0 % 	self: 0.000016/0 % tcalls: 226
+133:res://juego/sonidos.gd::0::Sonidos.@static_initializer
+	total: 0.000016/0 % 	self: 0.000016/0 % tcalls: 1
+134:res://juego/figura.gd::0::Figura.@implicit_new
+	total: 0.000014/0 % 	self: 0.000004/0 % tcalls: 6
+135:res://juego/prueba.gd::0::@implicit_ready
+	total: 0.000014/0 % 	self: 0.000014/0 % tcalls: 1
+136:res://juego/controles.gd::103::Controles.<anonymous lambda>(lambda)
+	total: 0.000013/0 % 	self: 0.000007/0 % tcalls: 16
+137:res://juego/efectos.gd::0::Efectos.@static_initializer
+	total: 0.000013/0 % 	self: 0.000013/0 % tcalls: 1
+138:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.000013/0 % 	self: 0.000009/0 % tcalls: 1
+139:res://juego/interfaz.gd::384::fila_heroe
+	total: 0.000012/0 % 	self: 0.000001/0 % tcalls: 5
+140:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000012/0 % 	self: 0.000001/0 % tcalls: 4
+141:res://juego/interfaz.gd::510::_barra
+	total: 0.000012/0 % 	self: 0.000012/0 % tcalls: 2
+142:res://juego/camara_oblicua.gd::76::_estirado
+	total: 0.000012/0 % 	self: 0.000012/0 % tcalls: 5
+143:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000011/0 % 	self: 0.000008/0 % tcalls: 1
+144:res://juego/desarrollador.gd::132::_campamentos
+	total: 0.00001/0 % 	self: 0.000002/0 % tcalls: 1
+145:res://juego/ambiente.gd::11::Ambiente._ready
+	total: 0.00001/0 % 	self: 0.000007/0 % tcalls: 1
+146:res://audit/rendimiento.gd::0::@implicit_new
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 1
+147:res://juego/minimapa.gd::54::_punto
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 7
+148:res://juego/musica.gd::88::Musica._fuerza
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 2
+149:res://juego/interfaz.gd::253::_casilla
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 38
+150:res://juego/interfaz.gd::740::_fotograma
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 6
+151:res://juego/ajustes.gd::0::Ajustes.@implicit_new
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 1
+152:res://audit/rendimiento.gd::79::<anonymous lambda>(lambda)
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 15
+153:res://juego/edificio.gd::0::Edificio.@implicit_new
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 6
+154:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 95
+155:res://juego/bendiciones.gd::353::_process
+	total: 0.000007/0 % 	self: 0.000003/0 % tcalls: 1
+156:res://juego/bendiciones.gd::57::tiene
+	total: 0.000007/0 % 	self: 0.000007/0 % tcalls: 15
+157:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000007/0 % 	self: 0.000002/0 % tcalls: 2
+158:res://juego/efectos_poder.gd::6::_ready
+	total: 0.000007/0 % 	self: 0.000007/0 % tcalls: 1
+159:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000007/0 % 	self: 0.000007/0 % tcalls: 1
+160:res://juego/ajustes.gd::0::Ajustes.@static_initializer
+	total: 0.000007/0 % 	self: 0.000007/0 % tcalls: 1
+161:res://juego/ajustes.gd::130::Ajustes._input
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 1
+162:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 14
+163:res://juego/movimiento.gd::0::Movimiento.@implicit_new
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 6
+164:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 4
+165:res://juego/nivel_oblicuo.gd::187::_renovado
+	total: 0.000006/0 % 	self: 0.000004/0 % tcalls: 6
+166:res://juego/desarrollador.gd::226::_gastada
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 15
+167:res://juego/efectos.gd::211::Cuenta._init
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 6
+168:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 2
+169:res://juego/nivel_oblicuo.gd::135::<anonymous lambda>(lambda)
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 135
+170:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+171:res://juego/escuadron.gd::0::Escuadron.@implicit_new
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 15
+172:res://juego/niveles.gd::22::Niveles.actual
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 2
+173:res://juego/edificio.gd::40::Edificio.coste_nivel
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 23
+174:res://juego/escuadron.gd::23::Escuadron.rango
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 6
+175:res://juego/interfaz.gd::0::@implicit_new
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+176:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 3
+177:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+178:res://juego/unidad.gd::0::Unidad.@static_initializer
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+179:res://juego/controles.gd::0::Controles.@static_initializer
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+180:res://juego/desarrollador.gd::0::@static_initializer
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+181:res://juego/nivel_oblicuo.gd::0::@implicit_ready
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+182:res://juego/figura.gd::0::Figura.@static_initializer
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+183:res://juego/niveles.gd::0::Niveles.@static_initializer
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+184:res://juego/desarrollador.gd::132::<anonymous lambda>(lambda)
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 6
+185:res://juego/desarrollador.gd::0::@implicit_new
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+186:res://juego/sonidos.gd::65::Sonidos.canal
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+187:res://juego/figura.gd::147::Figura._hacia
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 6
+188:res://juego/sonidos.gd::110::Sonidos.callar_anuncio
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+189:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 2
+190:res://juego/camara_oblicua.gd::35::_hacia_el_borde
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+191:res://juego/musica.gd::0::Musica.@static_initializer
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+192:res://audit/rendimiento.gd::0::Reloj.@implicit_new
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 2
+193:res://juego/efectos.gd::0::Cuenta.@implicit_new
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 6
+194:res://juego/transicion.gd::0::Transicion.@static_initializer
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+195:res://juego/ajustes.gd::144::Ajustes._unhandled_input
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+196:res://juego/movimiento.gd::88::Movimiento._init
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 6
+197:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+198:res://juego/musica.gd::0::Musica.@implicit_new
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+199:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 7
+200:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+201:res://juego/minimapa.gd::25::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+202:res://juego/minimapa.gd::0::@implicit_new
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+203:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+204:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000001/0 % 	self: 0.0/0 % tcalls: 3
+205:res://juego/camara.gd::0::@implicit_new
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+206:res://juego/camara_oblicua.gd::0::@implicit_new
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+207:res://juego/musica.gd::28::Musica._init
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+208:res://juego/nivel_oblicuo.gd::0::@implicit_new
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+209:res://juego/menu_mapa.gd::0::@implicit_new
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+210:res://juego/bendiciones.gd::324::recrear_heroes
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+211:res://juego/menu_mapa.gd::56::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+212:res://juego/efectos_poder.gd::67::_draw
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+213:res://juego/edificio.gd::85::Edificio._process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 6
+214:res://juego/efectos.gd::164::Efectos.@sangre_setter
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+215:res://juego/ambiente.gd::0::Ambiente.@implicit_new
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+216:res://juego/nivel_oblicuo.gd::428::_huella
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+217:res://juego/efectos_poder.gd::0::@implicit_new
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+WARNING: Integer division. Decimal part will be discarded.
+   at: GDScript::reload (res://audit/robot.gd:59)
+   GDScript backtrace (most recent call first):
+       [0] _caso (res://audit/rendimiento.gd:84)
+FRAME: total: 0.49618 script: 0.849136/171 %
+0:res://audit/rendimiento.gd::74::_caso
+	total: 0.462713/93 % 	self: 0.007673/1 % tcalls: 1
+1:res://juego/nivel_oblicuo.gd::164::_vestir
+	total: 0.369793/74 % 	self: 0.003589/0 % tcalls: 289
+2:res://juego/figura.gd::30::Figura.vestir
+	total: 0.365838/73 % 	self: 0.003392/0 % tcalls: 289
+3:res://juego/figura.gd::151::Figura._preparar
+	total: 0.361884/72 % 	self: 0.000116/0 % tcalls: 289
+4:res://juego/figura.gd::157::Figura._cargar
+	total: 0.361662/72 % 	self: 0.004932/0 % tcalls: 7
+5:res://juego/figura.gd::167::Figura._montar
+	total: 0.356636/71 % 	self: 0.354599/71 % tcalls: 14
+6:res://audit/robot.gd::71::desplegar
+	total: 0.323721/65 % 	self: 0.01385/2 % tcalls: 1
+7:res://juego/prueba.gd::661::_sacar_tropa
+	total: 0.281281/56 % 	self: 0.000034/0 % tcalls: 39
+8:res://juego/prueba.gd::665::_crear_tropa
+	total: 0.281152/56 % 	self: 0.279762/56 % tcalls: 39
+9:res://audit/rendimiento.gd::61::_enemigo
+	total: 0.122067/24 % 	self: 0.000157/0 % tcalls: 250
+10:res://juego/nivel_oblicuo.gd::314::_llegar
+	total: 0.116774/23 % 	self: 0.003087/0 % tcalls: 250
+11:res://juego/prueba.gd::691::_enemigo
+	total: 0.111637/22 % 	self: 0.109893/22 % tcalls: 250
+12:res://audit/robot.gd::91::cabe
+	total: 0.027353/5 % 	self: 0.003359/0 % tcalls: 1164
+13:res://juego/prueba.gd::365::_en_claro
+	total: 0.018531/3 % 	self: 0.018403/3 % tcalls: 1348
+14:res://juego/unidad.gd::137::Unidad._ready
+	total: 0.014069/2 % 	self: 0.002494/0 % tcalls: 289
+15:res://juego/unidad.gd::459::Unidad._cargar_dibujos
+	total: 0.010938/2 % 	self: 0.010793/2 % tcalls: 328
+16:res://audit/rendimiento.gd::67::_ritmo
+	total: 0.008276/1 % 	self: 0.008276/1 % tcalls: 1
+17:res://juego/figura.gd::95::Figura._copiar
+	total: 0.005996/1 % 	self: 0.002686/0 % tcalls: 584
+18:res://audit/rendimiento.gd::52::_adelantar
+	total: 0.004957/0 % 	self: 0.004957/0 % tcalls: 250
+19:res://juego/figura.gd::49::Figura._ready
+	total: 0.004916/0 % 	self: 0.000695/0 % tcalls: 578
+20:res://audit/robot.gd::76::<anonymous lambda>(lambda)
+	total: 0.003529/0 % 	self: 0.003529/0 % tcalls: 38570
+21:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.002911/0 % 	self: 0.000444/0 % tcalls: 578
+22:res://juego/figura.gd::59::Figura._process
+	total: 0.002672/0 % 	self: 0.000108/0 % tcalls: 295
+23:res://juego/figura.gd::133::Figura._poner
+	total: 0.002311/0 % 	self: 0.002311/0 % tcalls: 584
+24:res://juego/prueba.gd::453::_huecos
+	total: 0.002187/0 % 	self: 0.000768/0 % tcalls: 1164
+25:res://juego/unidad.gd::127::Unidad.crear
+	total: 0.001955/0 % 	self: 0.001955/0 % tcalls: 289
+26:res://juego/unidad.gd::0::Unidad.@implicit_new
+	total: 0.00122/0 % 	self: 0.00122/0 % tcalls: 289
+27:res://juego/interfaz.gd::819::actualizar
+	total: 0.000879/0 % 	self: 0.000209/0 % tcalls: 2
+28:res://juego/prueba.gd::583::_lanzar
+	total: 0.000757/0 % 	self: 0.00029/0 % tcalls: 1
+29:res://juego/nivel_oblicuo.gd::215::_se_pisa
+	total: 0.000619/0 % 	self: 0.000108/0 % tcalls: 1064
+30:res://juego/interfaz.gd::359::_marcar
+	total: 0.000598/0 % 	self: 0.000552/0 % tcalls: 6
+31:res://juego/prueba.gd::463::_hueco
+	total: 0.000592/0 % 	self: 0.000592/0 % tcalls: 2305
+32:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000574/0 % 	self: 0.000574/0 % tcalls: 1938
+33:res://juego/minimapa.gd::37::_draw
+	total: 0.000511/0 % 	self: 0.00037/0 % tcalls: 1
+34:res://juego/prueba.gd::449::_radio_de
+	total: 0.000462/0 % 	self: 0.000462/0 % tcalls: 1164
+35:res://juego/unidad.gd::435::Unidad.aplicar_rango
+	total: 0.000339/0 % 	self: 0.000144/0 % tcalls: 39
+36:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.000326/0 % 	self: 0.000063/0 % tcalls: 10
+37:res://juego/unidad.gd::152::Unidad._process
+	total: 0.000322/0 % 	self: 0.000322/0 % tcalls: 289
+38:res://juego/figura.gd::0::Figura.@implicit_new
+	total: 0.000285/0 % 	self: 0.000136/0 % tcalls: 289
+39:res://juego/edificio.gd::58::Edificio.mejorar_tropa
+	total: 0.000249/0 % 	self: 0.000022/0 % tcalls: 39
+40:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.000246/0 % 	self: 0.000232/0 % tcalls: 1
+41:res://juego/interfaz.gd::407::_letra
+	total: 0.000231/0 % 	self: 0.000231/0 % tcalls: 20
+42:res://juego/edificio.gd::50::Edificio.mejorar_datos
+	total: 0.000206/0 % 	self: 0.000078/0 % tcalls: 39
+43:res://juego/movimiento.gd::0::Movimiento.@implicit_new
+	total: 0.000183/0 % 	self: 0.000183/0 % tcalls: 289
+44:res://juego/interfaz.gd::294::_marca_pestana
+	total: 0.000174/0 % 	self: 0.000002/0 % tcalls: 3
+45:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.000168/0 % 	self: 0.000168/0 % tcalls: 3
+46:res://juego/bendiciones.gd::313::bonificar
+	total: 0.000148/0 % 	self: 0.00002/0 % tcalls: 39
+47:res://audit/robot.gd::56::meta
+	total: 0.000123/0 % 	self: 0.000083/0 % tcalls: 2
+48:res://juego/figura.gd::43::Figura.<anonymous lambda>(lambda)
+	total: 0.000114/0 % 	self: 0.000114/0 % tcalls: 289
+49:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.00011/0 % 	self: 0.00011/0 % tcalls: 1
+50:res://juego/nivel_oblicuo.gd::187::_renovado
+	total: 0.000107/0 % 	self: 0.000082/0 % tcalls: 289
+51:res://juego/bendiciones.gd::317::bonificar_datos
+	total: 0.000106/0 % 	self: 0.000024/0 % tcalls: 39
+52:res://juego/interfaz.gd::529::_process
+	total: 0.000103/0 % 	self: 0.000021/0 % tcalls: 1
+53:res://juego/figura.gd::147::Figura._hacia
+	total: 0.000082/0 % 	self: 0.000082/0 % tcalls: 289
+54:res://juego/minimapa.gd::54::_punto
+	total: 0.000078/0 % 	self: 0.000078/0 % tcalls: 295
+55:res://juego/interfaz.gd::584::_informar
+	total: 0.000066/0 % 	self: 0.000042/0 % tcalls: 1
+56:res://juego/prueba.gd::633::_escuadrones
+	total: 0.000063/0 % 	self: 0.000063/0 % tcalls: 2
+57:res://juego/nivel_oblicuo.gd::365::limites
+	total: 0.000062/0 % 	self: 0.000062/0 % tcalls: 1064
+58:res://juego/escuadron.gd::27::Escuadron.factor
+	total: 0.000051/0 % 	self: 0.000016/0 % tcalls: 78
+59:res://juego/desarrollador.gd::93::_process
+	total: 0.00005/0 % 	self: 0.00001/0 % tcalls: 1
+60:res://juego/bendiciones.gd::382::_draw
+	total: 0.000043/0 % 	self: 0.000043/0 % tcalls: 1
+61:res://juego/interfaz.gd::310::_estilo
+	total: 0.000041/0 % 	self: 0.000028/0 % tcalls: 6
+62:res://juego/interfaz.gd::299::_adornar_pista
+	total: 0.00004/0 % 	self: 0.00004/0 % tcalls: 1
+63:res://juego/interfaz.gd::768::_escuadron_en
+	total: 0.00004/0 % 	self: 0.00004/0 % tcalls: 30
+64:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000038/0 % 	self: 0.000003/0 % tcalls: 1
+65:res://juego/camara_oblicua.gd::68::_encuadrar
+	total: 0.000035/0 % 	self: 0.00002/0 % tcalls: 1
+66:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000032/0 % 	self: 0.000031/0 % tcalls: 1
+67:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000031/0 % 	self: 0.000028/0 % tcalls: 1
+68:res://juego/prueba.gd::85::_process
+	total: 0.000027/0 % 	self: 0.000014/0 % tcalls: 1
+69:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000027/0 % 	self: 0.000013/0 % tcalls: 1
+70:res://juego/prueba.gd::625::_actualizar_poblado
+	total: 0.000023/0 % 	self: 0.000007/0 % tcalls: 1
+71:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000022/0 % 	self: 0.000022/0 % tcalls: 1
+72:res://juego/bendiciones.gd::57::tiene
+	total: 0.000021/0 % 	self: 0.000021/0 % tcalls: 117
+73:res://juego/musica.gd::23::Musica.@_nivel_setter
+	total: 0.00002/0 % 	self: 0.000015/0 % tcalls: 1
+74:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.00002/0 % 	self: 0.00002/0 % tcalls: 48
+75:res://juego/interfaz.gd::826::<anonymous lambda>(lambda)
+	total: 0.00002/0 % 	self: 0.000006/0 % tcalls: 30
+76:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.000019/0 % 	self: 0.000019/0 % tcalls: 10
+77:res://juego/movimiento.gd::88::Movimiento._init
+	total: 0.000017/0 % 	self: 0.000017/0 % tcalls: 289
+78:res://juego/escuadron.gd::23::Escuadron.rango
+	total: 0.000014/0 % 	self: 0.000014/0 % tcalls: 117
+79:res://juego/efectos.gd::404::Efectos._process
+	total: 0.000013/0 % 	self: 0.000004/0 % tcalls: 1
+80:res://audit/rendimiento.gd::142::_medir
+	total: 0.000013/0 % 	self: 0.000013/0 % tcalls: 1
+81:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.000008/0 % 	self: 0.000004/0 % tcalls: 1
+82:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000007/0 % 	self: 0.000004/0 % tcalls: 1
+83:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 1
+84:res://juego/bendiciones.gd::353::_process
+	total: 0.000006/0 % 	self: 0.000004/0 % tcalls: 1
+85:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000006/0 % 	self: 0.000004/0 % tcalls: 1
+86:res://juego/camara_oblicua.gd::50::mover
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 2
+87:res://juego/camara_oblicua.gd::76::_estirado
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 3
+88:res://juego/interfaz.gd::816::contar_dinero
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 2
+89:res://juego/bendiciones.gd::157::refrescar
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 2
+90:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 6
+91:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000005/0 % 	self: 0.000001/0 % tcalls: 3
+92:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000004/0 % 	self: 0.000001/0 % tcalls: 1
+93:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 2
+94:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 2
+95:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+96:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+97:res://juego/musica.gd::88::Musica._fuerza
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+98:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+99:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000003/0 % 	self: 0.0/0 % tcalls: 2
+100:res://audit/robot.gd::0::@implicit_new
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+101:res://juego/interfaz.gd::510::_barra
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+102:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+103:res://juego/camara_oblicua.gd::59::ir_a
+	total: 0.000002/0 % 	self: 0.000001/0 % tcalls: 1
+104:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+105:res://juego/prueba.gd::476::_dibujar_zona
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+106:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+107:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+108:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000002/0 % 	self: 0.0/0 % tcalls: 1
+109:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+110:res://juego/menu_mapa.gd::56::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+111:res://juego/edificio.gd::40::Edificio.coste_nivel
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+112:res://juego/minimapa.gd::25::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+113:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+114:res://audit/robot.gd::9::_init
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+115:res://juego/edificio.gd::85::Edificio._process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 6
+FRAME: total: 0.071956 script: 0.04542/63 %
+0:res://juego/unidad.gd::159::Unidad._physics_process
+	total: 0.058112/80 % 	self: 0.004892/6 % tcalls: 1156
+1:res://juego/movimiento.gd::94::Movimiento.avanzar
+	total: 0.041133/57 % 	self: 0.006241/8 % tcalls: 1156
+2:res://juego/movimiento.gd::266::Movimiento._buscar_cerca
+	total: 0.026411/36 % 	self: 0.014539/20 % tcalls: 1156
+3:res://juego/unidad.gd::408::Unidad._elegir_rival
+	total: 0.004973/6 % 	self: 0.000629/0 % tcalls: 1156
+4:res://juego/unidad.gd::421::Unidad._rival_mas_cercano
+	total: 0.00467/6 % 	self: 0.00467/6 % tcalls: 125
+5:res://juego/movimiento.gd::287::Movimiento._repartir
+	total: 0.002856/3 % 	self: 0.001959/2 % tcalls: 4
+6:res://juego/movimiento.gd::199::Movimiento._deshacer_solapes
+	total: 0.00194/2 % 	self: 0.001876/2 % tcalls: 1156
+7:res://juego/unidad.gd::273::Unidad._acechar
+	total: 0.00174/2 % 	self: 0.000597/0 % tcalls: 1024
+8:res://juego/movimiento.gd::303::Movimiento._clave
+	total: 0.001703/2 % 	self: 0.001703/2 % tcalls: 14732
+9:res://juego/unidad.gd::371::Unidad._destino
+	total: 0.001572/2 % 	self: 0.00147/2 % tcalls: 1156
+10:res://juego/figura.gd::59::Figura._process
+	total: 0.001312/1 % 	self: 0.000074/0 % tcalls: 295
+11:res://juego/figura.gd::95::Figura._copiar
+	total: 0.001171/1 % 	self: 0.000592/0 % tcalls: 295
+12:res://juego/unidad.gd::228::Unidad._andar
+	total: 0.001084/1 % 	self: 0.001084/1 % tcalls: 1166
+13:res://juego/unidad.gd::431::Unidad._girar_hacia
+	total: 0.00094/1 % 	self: 0.00094/1 % tcalls: 1024
+14:res://juego/movimiento.gd::232::Movimiento._medir
+	total: 0.00085/1 % 	self: 0.00085/1 % tcalls: 1156
+15:res://juego/minimapa.gd::37::_draw
+	total: 0.000515/0 % 	self: 0.000363/0 % tcalls: 1
+16:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.000482/0 % 	self: 0.000022/0 % tcalls: 24
+17:res://juego/movimiento.gd::166::Movimiento._querer
+	total: 0.000439/0 % 	self: 0.000439/0 % tcalls: 1156
+18:res://juego/unidad.gd::257::Unidad._suena_a
+	total: 0.000434/0 % 	self: 0.000434/0 % tcalls: 1024
+19:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.000358/0 % 	self: 0.000127/0 % tcalls: 289
+20:res://juego/unidad.gd::152::Unidad._process
+	total: 0.000312/0 % 	self: 0.000312/0 % tcalls: 289
+21:res://juego/movimiento.gd::225::Movimiento._direccion
+	total: 0.000277/0 % 	self: 0.000277/0 % tcalls: 2274
+22:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.00019/0 % 	self: 0.000176/0 % tcalls: 1
+23:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.000175/0 % 	self: 0.000064/0 % tcalls: 5
+24:res://juego/interfaz.gd::529::_process
+	total: 0.000164/0 % 	self: 0.000029/0 % tcalls: 1
+25:res://juego/figura.gd::133::Figura._poner
+	total: 0.000161/0 % 	self: 0.000161/0 % tcalls: 295
+26:res://juego/interfaz.gd::584::_informar
+	total: 0.000117/0 % 	self: 0.000089/0 % tcalls: 1
+27:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000104/0 % 	self: 0.000104/0 % tcalls: 1
+28:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000089/0 % 	self: 0.000089/0 % tcalls: 296
+29:res://juego/interfaz.gd::407::_letra
+	total: 0.000082/0 % 	self: 0.000082/0 % tcalls: 10
+30:res://juego/minimapa.gd::54::_punto
+	total: 0.000079/0 % 	self: 0.000079/0 % tcalls: 295
+31:res://juego/bendiciones.gd::382::_draw
+	total: 0.000062/0 % 	self: 0.000062/0 % tcalls: 1
+32:res://juego/desarrollador.gd::93::_process
+	total: 0.000054/0 % 	self: 0.000011/0 % tcalls: 1
+33:res://juego/unidad.gd::393::Unidad._colocada
+	total: 0.000052/0 % 	self: 0.000052/0 % tcalls: 132
+34:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000047/0 % 	self: 0.000047/0 % tcalls: 1
+35:res://juego/prueba.gd::85::_process
+	total: 0.000042/0 % 	self: 0.00002/0 % tcalls: 1
+36:res://juego/controles.gd::93::Controles.tecla
+	total: 0.00004/0 % 	self: 0.000003/0 % tcalls: 1
+37:res://juego/movimiento.gd::211::Movimiento._parte
+	total: 0.000039/0 % 	self: 0.000022/0 % tcalls: 10
+38:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000035/0 % 	self: 0.000018/0 % tcalls: 1
+39:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000034/0 % 	self: 0.000031/0 % tcalls: 1
+40:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000026/0 % 	self: 0.000026/0 % tcalls: 1
+41:res://audit/rendimiento.gd::142::_medir
+	total: 0.000022/0 % 	self: 0.000022/0 % tcalls: 1
+42:res://juego/efectos.gd::404::Efectos._process
+	total: 0.00002/0 % 	self: 0.000007/0 % tcalls: 1
+43:res://juego/unidad.gd::298::Unidad._al_cambiar_fotograma
+	total: 0.00002/0 % 	self: 0.00002/0 % tcalls: 256
+44:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000016/0 % 	self: 0.000016/0 % tcalls: 8
+45:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000013/0 % 	self: 0.00001/0 % tcalls: 1
+46:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 5
+47:res://juego/movimiento.gd::147::Movimiento.orden_nueva
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 21
+48:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.00001/0 % 	self: 0.000005/0 % tcalls: 1
+49:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 1
+50:res://juego/movimiento.gd::219::Movimiento._peso
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 20
+51:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000007/0 % 	self: 0.000007/0 % tcalls: 2
+52:res://juego/bendiciones.gd::353::_process
+	total: 0.000006/0 % 	self: 0.000003/0 % tcalls: 1
+53:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000006/0 % 	self: 0.000002/0 % tcalls: 2
+54:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000006/0 % 	self: 0.000003/0 % tcalls: 1
+55:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000006/0 % 	self: 0.000003/0 % tcalls: 3
+56:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000005/0 % 	self: 0.000001/0 % tcalls: 1
+57:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+58:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000005/0 % 	self: 0.000001/0 % tcalls: 1
+59:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+60:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+61:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+62:res://juego/interfaz.gd::510::_barra
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+63:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+64:res://juego/efectos.gd::551::Efectos.medir
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+65:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000002/0 % 	self: 0.000001/0 % tcalls: 1
+66:res://juego/figura.gd::147::Figura._hacia
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+67:res://juego/menu_mapa.gd::56::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+68:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+69:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+70:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 3
+71:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+72:res://juego/edificio.gd::85::Edificio._process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 6
+73:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 2
+74:res://juego/minimapa.gd::25::_process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+FRAME: total: 0.066689 script: 0.042446/63 %
+0:res://juego/unidad.gd::159::Unidad._physics_process
+	total: 0.050766/76 % 	self: 0.004179/6 % tcalls: 873
+1:res://juego/movimiento.gd::94::Movimiento.avanzar
+	total: 0.03663/54 % 	self: 0.005502/8 % tcalls: 867
+2:res://juego/movimiento.gd::266::Movimiento._buscar_cerca
+	total: 0.023561/35 % 	self: 0.012431/18 % tcalls: 867
+3:res://juego/unidad.gd::408::Unidad._elegir_rival
+	total: 0.003967/5 % 	self: 0.000505/0 % tcalls: 867
+4:res://juego/unidad.gd::421::Unidad._rival_mas_cercano
+	total: 0.003964/5 % 	self: 0.003964/5 % tcalls: 73
+5:res://juego/movimiento.gd::287::Movimiento._repartir
+	total: 0.003198/4 % 	self: 0.002253/3 % tcalls: 3
+6:res://juego/figura.gd::59::Figura._process
+	total: 0.002533/3 % 	self: 0.000177/0 % tcalls: 297
+7:res://juego/figura.gd::95::Figura._copiar
+	total: 0.002242/3 % 	self: 0.001124/1 % tcalls: 297
+8:res://juego/movimiento.gd::199::Movimiento._deshacer_solapes
+	total: 0.001679/2 % 	self: 0.001655/2 % tcalls: 867
+9:res://juego/movimiento.gd::303::Movimiento._clave
+	total: 0.001585/2 % 	self: 0.001585/2 % tcalls: 11133
+10:res://juego/unidad.gd::273::Unidad._acechar
+	total: 0.001517/2 % 	self: 0.000491/0 % tcalls: 771
+11:res://juego/unidad.gd::371::Unidad._destino
+	total: 0.001357/2 % 	self: 0.001255/1 % tcalls: 861
+12:res://juego/minimapa.gd::37::_draw
+	total: 0.00133/1 % 	self: 0.001008/1 % tcalls: 1
+13:res://juego/unidad.gd::228::Unidad._andar
+	total: 0.00099/1 % 	self: 0.00099/1 % tcalls: 870
+14:res://juego/unidad.gd::431::Unidad._girar_hacia
+	total: 0.000772/1 % 	self: 0.000772/1 % tcalls: 777
+15:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.000729/1 % 	self: 0.000263/0 % tcalls: 291
+16:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.000628/0 % 	self: 0.000019/0 % tcalls: 18
+17:res://juego/movimiento.gd::232::Movimiento._medir
+	total: 0.00058/0 % 	self: 0.00058/0 % tcalls: 867
+18:res://juego/unidad.gd::152::Unidad._process
+	total: 0.00054/0 % 	self: 0.00054/0 % tcalls: 291
+19:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.000417/0 % 	self: 0.000394/0 % tcalls: 1
+20:res://juego/movimiento.gd::166::Movimiento._querer
+	total: 0.000403/0 % 	self: 0.000403/0 % tcalls: 867
+21:res://juego/unidad.gd::257::Unidad._suena_a
+	total: 0.000394/0 % 	self: 0.000394/0 % tcalls: 771
+22:res://juego/figura.gd::133::Figura._poner
+	total: 0.000318/0 % 	self: 0.000318/0 % tcalls: 295
+23:res://juego/movimiento.gd::225::Movimiento._direccion
+	total: 0.000261/0 % 	self: 0.000261/0 % tcalls: 1864
+24:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000204/0 % 	self: 0.000204/0 % tcalls: 1
+25:res://juego/interfaz.gd::529::_process
+	total: 0.000198/0 % 	self: 0.000038/0 % tcalls: 1
+26:res://juego/minimapa.gd::54::_punto
+	total: 0.000189/0 % 	self: 0.000189/0 % tcalls: 295
+27:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.000144/0 % 	self: 0.000059/0 % tcalls: 5
+28:res://juego/interfaz.gd::584::_informar
+	total: 0.000138/0 % 	self: 0.000099/0 % tcalls: 1
+29:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000135/0 % 	self: 0.000135/0 % tcalls: 298
+30:res://juego/desarrollador.gd::93::_process
+	total: 0.00007/0 % 	self: 0.000015/0 % tcalls: 1
+31:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000065/0 % 	self: 0.000033/0 % tcalls: 1
+32:res://juego/interfaz.gd::407::_letra
+	total: 0.000064/0 % 	self: 0.000064/0 % tcalls: 10
+33:res://juego/efectos.gd::404::Efectos._process
+	total: 0.000062/0 % 	self: 0.000025/0 % tcalls: 1
+34:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000061/0 % 	self: 0.000059/0 % tcalls: 1
+35:res://juego/unidad.gd::393::Unidad._colocada
+	total: 0.00006/0 % 	self: 0.00006/0 % tcalls: 90
+36:res://juego/prueba.gd::85::_process
+	total: 0.000053/0 % 	self: 0.000026/0 % tcalls: 1
+37:res://juego/unidad.gd::298::Unidad._al_cambiar_fotograma
+	total: 0.000052/0 % 	self: 0.000052/0 % tcalls: 253
+38:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000051/0 % 	self: 0.000003/0 % tcalls: 1
+39:res://juego/bendiciones.gd::382::_draw
+	total: 0.000047/0 % 	self: 0.000047/0 % tcalls: 1
+40:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000043/0 % 	self: 0.00004/0 % tcalls: 1
+41:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000036/0 % 	self: 0.000036/0 % tcalls: 1
+42:res://audit/rendimiento.gd::142::_medir
+	total: 0.000028/0 % 	self: 0.000028/0 % tcalls: 1
+43:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.00002/0 % 	self: 0.00002/0 % tcalls: 6
+44:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000016/0 % 	self: 0.000016/0 % tcalls: 1
+45:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000015/0 % 	self: 0.000012/0 % tcalls: 1
+46:res://juego/movimiento.gd::211::Movimiento._parte
+	total: 0.000015/0 % 	self: 0.000006/0 % tcalls: 3
+47:res://juego/sonidos.gd::72::Sonidos.sonar
+	total: 0.000012/0 % 	self: 0.00001/0 % tcalls: 5
+48:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.000012/0 % 	self: 0.000007/0 % tcalls: 1
+49:res://juego/efectos.gd::230::Cuenta.pasar
+	total: 0.000011/0 % 	self: 0.000011/0 % tcalls: 6
+50:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000011/0 % 	self: 0.000003/0 % tcalls: 1
+51:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 2
+52:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 5
+53:res://juego/bendiciones.gd::353::_process
+	total: 0.000008/0 % 	self: 0.000005/0 % tcalls: 1
+54:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000008/0 % 	self: 0.000005/0 % tcalls: 1
+55:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000007/0 % 	self: 0.000002/0 % tcalls: 1
+56:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000007/0 % 	self: 0.0/0 % tcalls: 2
+57:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 1
+58:res://juego/movimiento.gd::147::Movimiento.orden_nueva
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 16
+59:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000006/0 % 	self: 0.000001/0 % tcalls: 3
+60:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 1
+61:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+62:res://juego/interfaz.gd::510::_barra
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+63:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000005/0 % 	self: 0.0/0 % tcalls: 1
+64:res://juego/movimiento.gd::219::Movimiento._peso
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 6
+65:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+66:res://juego/efectos.gd::551::Efectos.medir
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+67:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+68:res://juego/minimapa.gd::25::_process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+69:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+70:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+71:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+72:res://juego/menu_mapa.gd::56::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+73:res://juego/edificio.gd::85::Edificio._process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 6
+74:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+75:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 3
+FRAME: total: 0.048111 script: 0.030252/62 %
+0:res://juego/unidad.gd::159::Unidad._physics_process
+	total: 0.03739/77 % 	self: 0.003059/6 % tcalls: 1734
+1:res://juego/movimiento.gd::94::Movimiento.avanzar
+	total: 0.02695/56 % 	self: 0.004034/8 % tcalls: 1734
+2:res://juego/movimiento.gd::266::Movimiento._buscar_cerca
+	total: 0.017367/36 % 	self: 0.009051/18 % tcalls: 1734
+3:res://juego/unidad.gd::421::Unidad._rival_mas_cercano
+	total: 0.003209/6 % 	self: 0.003209/6 % tcalls: 170
+4:res://juego/unidad.gd::408::Unidad._elegir_rival
+	total: 0.003075/6 % 	self: 0.000397/0 % tcalls: 1734
+5:res://juego/movimiento.gd::287::Movimiento._repartir
+	total: 0.002578/5 % 	self: 0.001816/3 % tcalls: 6
+6:res://juego/movimiento.gd::199::Movimiento._deshacer_solapes
+	total: 0.001272/2 % 	self: 0.001258/2 % tcalls: 1734
+7:res://juego/figura.gd::59::Figura._process
+	total: 0.001238/2 % 	self: 0.000072/0 % tcalls: 295
+8:res://juego/movimiento.gd::303::Movimiento._clave
+	total: 0.001145/2 % 	self: 0.001145/2 % tcalls: 22056
+9:res://juego/figura.gd::95::Figura._copiar
+	total: 0.001118/2 % 	self: 0.000592/1 % tcalls: 295
+10:res://juego/unidad.gd::273::Unidad._acechar
+	total: 0.001108/2 % 	self: 0.000385/0 % tcalls: 1560
+11:res://juego/unidad.gd::371::Unidad._destino
+	total: 0.000882/1 % 	self: 0.000817/1 % tcalls: 1710
+12:res://juego/unidad.gd::228::Unidad._andar
+	total: 0.000716/1 % 	self: 0.000716/1 % tcalls: 1737
+13:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.000642/1 % 	self: 0.000025/0 % tcalls: 36
+14:res://juego/unidad.gd::431::Unidad._girar_hacia
+	total: 0.000564/1 % 	self: 0.000564/1 % tcalls: 1578
+15:res://juego/minimapa.gd::37::_draw
+	total: 0.000482/1 % 	self: 0.000335/0 % tcalls: 1
+16:res://juego/movimiento.gd::232::Movimiento._medir
+	total: 0.000412/0 % 	self: 0.000412/0 % tcalls: 1734
+17:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.000317/0 % 	self: 0.000117/0 % tcalls: 289
+18:res://juego/unidad.gd::152::Unidad._process
+	total: 0.000298/0 % 	self: 0.000298/0 % tcalls: 289
+19:res://juego/movimiento.gd::166::Movimiento._querer
+	total: 0.000271/0 % 	self: 0.000271/0 % tcalls: 1734
+20:res://juego/unidad.gd::257::Unidad._suena_a
+	total: 0.000252/0 % 	self: 0.000252/0 % tcalls: 1560
+21:res://juego/movimiento.gd::225::Movimiento._direccion
+	total: 0.000235/0 % 	self: 0.000235/0 % tcalls: 4004
+22:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.000177/0 % 	self: 0.000161/0 % tcalls: 1
+23:res://juego/efectos.gd::404::Efectos._process
+	total: 0.00016/0 % 	self: 0.000021/0 % tcalls: 1
+24:res://juego/interfaz.gd::529::_process
+	total: 0.000152/0 % 	self: 0.000028/0 % tcalls: 1
+25:res://juego/figura.gd::133::Figura._poner
+	total: 0.000144/0 % 	self: 0.000144/0 % tcalls: 294
+26:res://juego/efectos.gd::423::Efectos._soltar
+	total: 0.000111/0 % 	self: 0.000022/0 % tcalls: 1
+27:res://juego/interfaz.gd::584::_informar
+	total: 0.000108/0 % 	self: 0.000082/0 % tcalls: 1
+28:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000099/0 % 	self: 0.000099/0 % tcalls: 1
+29:res://juego/minimapa.gd::54::_punto
+	total: 0.000077/0 % 	self: 0.000077/0 % tcalls: 295
+30:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000075/0 % 	self: 0.000075/0 % tcalls: 301
+31:res://juego/efectos.gd::484::Efectos._emitir
+	total: 0.000069/0 % 	self: 0.000004/0 % tcalls: 1
+32:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.000069/0 % 	self: 0.000029/0 % tcalls: 5
+33:res://juego/efectos.gd::504::Efectos._emitir_parte
+	total: 0.000059/0 % 	self: 0.000014/0 % tcalls: 3
+34:res://juego/desarrollador.gd::93::_process
+	total: 0.00005/0 % 	self: 0.000011/0 % tcalls: 1
+35:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000045/0 % 	self: 0.000044/0 % tcalls: 1
+36:res://juego/prueba.gd::85::_process
+	total: 0.000039/0 % 	self: 0.000019/0 % tcalls: 1
+37:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000036/0 % 	self: 0.000004/0 % tcalls: 1
+38:res://juego/unidad.gd::393::Unidad._colocada
+	total: 0.000035/0 % 	self: 0.000035/0 % tcalls: 150
+39:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000033/0 % 	self: 0.000018/0 % tcalls: 1
+40:res://juego/interfaz.gd::407::_letra
+	total: 0.000031/0 % 	self: 0.000031/0 % tcalls: 10
+41:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000029/0 % 	self: 0.000027/0 % tcalls: 1
+42:res://juego/bendiciones.gd::382::_draw
+	total: 0.000029/0 % 	self: 0.000029/0 % tcalls: 1
+43:res://juego/unidad.gd::298::Unidad._al_cambiar_fotograma
+	total: 0.000027/0 % 	self: 0.000027/0 % tcalls: 261
+44:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000024/0 % 	self: 0.000024/0 % tcalls: 1
+45:res://audit/rendimiento.gd::142::_medir
+	total: 0.000022/0 % 	self: 0.000022/0 % tcalls: 1
+46:res://juego/efectos.gd::292::Capa.poner
+	total: 0.000022/0 % 	self: 0.00002/0 % tcalls: 1
+47:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000014/0 % 	self: 0.000014/0 % tcalls: 12
+48:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000012/0 % 	self: 0.00001/0 % tcalls: 1
+49:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.00001/0 % 	self: 0.000005/0 % tcalls: 1
+50:res://juego/efectos.gd::230::Cuenta.pasar
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 6
+51:res://juego/movimiento.gd::211::Movimiento._parte
+	total: 0.000009/0 % 	self: 0.000004/0 % tcalls: 3
+52:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000009/0 % 	self: 0.000006/0 % tcalls: 3
+53:res://juego/efectos.gd::469::Efectos._cantidad
+	total: 0.000008/0 % 	self: 0.000004/0 % tcalls: 2
+54:res://juego/sonidos.gd::72::Sonidos.sonar
+	total: 0.000008/0 % 	self: 0.000005/0 % tcalls: 8
+55:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000007/0 % 	self: 0.000007/0 % tcalls: 1
+56:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000007/0 % 	self: 0.000007/0 % tcalls: 2
+57:res://juego/bendiciones.gd::353::_process
+	total: 0.000006/0 % 	self: 0.000004/0 % tcalls: 1
+58:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000005/0 % 	self: 0.000001/0 % tcalls: 1
+59:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000005/0 % 	self: 0.0/0 % tcalls: 2
+60:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000005/0 % 	self: 0.0/0 % tcalls: 3
+61:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+62:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000004/0 % 	self: 0.000001/0 % tcalls: 3
+63:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000004/0 % 	self: 0.000001/0 % tcalls: 6
+64:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+65:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+66:res://juego/efectos.gd::277::Capa.hueco
+	total: 0.000004/0 % 	self: 0.000002/0 % tcalls: 1
+67:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 5
+68:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+69:res://juego/unidad.gd::363::Unidad._al_acabar_animacion
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+70:res://juego/interfaz.gd::510::_barra
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+71:res://juego/efectos.gd::476::Efectos._duracion
+	total: 0.000003/0 % 	self: 0.000002/0 % tcalls: 1
+72:res://juego/movimiento.gd::219::Movimiento._peso
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 6
+73:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+74:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+75:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 3
+76:res://juego/efectos.gd::465::Efectos._partes
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 4
+77:res://juego/efectos.gd::551::Efectos.medir
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+78:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+79:res://juego/movimiento.gd::147::Movimiento.orden_nueva
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 16
+80:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+81:res://juego/edificio.gd::85::Edificio._process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 6
+82:res://juego/efectos.gd::214::Cuenta.apuntar
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+83:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+84:res://juego/menu_mapa.gd::56::_process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+85:res://juego/efectos.gd::223::Cuenta.pasada
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+86:res://juego/minimapa.gd::25::_process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+FRAME: total: 0.103241 script: 0.074556/72 %
+0:res://juego/unidad.gd::159::Unidad._physics_process
+	total: 0.055489/53 % 	self: 0.004351/4 % tcalls: 2320
+1:res://juego/movimiento.gd::94::Movimiento.avanzar
+	total: 0.039793/38 % 	self: 0.006077/5 % tcalls: 2296
+2:res://juego/figura.gd::59::Figura._process
+	total: 0.025788/24 % 	self: 0.000166/0 % tcalls: 298
+3:res://juego/movimiento.gd::266::Movimiento._buscar_cerca
+	total: 0.025396/24 % 	self: 0.013508/13 % tcalls: 2296
+4:res://juego/figura.gd::67::Figura._cambiar_rango
+	total: 0.02428/23 % 	self: 0.000478/0 % tcalls: 2
+5:res://juego/figura.gd::151::Figura._preparar
+	total: 0.023806/23 % 	self: 0.00001/0 % tcalls: 4
+6:res://juego/figura.gd::157::Figura._cargar
+	total: 0.023788/23 % 	self: 0.000486/0 % tcalls: 1
+7:res://juego/figura.gd::167::Figura._montar
+	total: 0.023297/22 % 	self: 0.023089/22 % tcalls: 1
+8:res://juego/unidad.gd::421::Unidad._rival_mas_cercano
+	total: 0.00492/4 % 	self: 0.00492/4 % tcalls: 235
+9:res://juego/unidad.gd::408::Unidad._elegir_rival
+	total: 0.004853/4 % 	self: 0.000595/0 % tcalls: 2296
+10:res://juego/sonidos.gd::72::Sonidos.sonar
+	total: 0.003542/3 % 	self: 0.003453/3 % tcalls: 7
+11:res://juego/movimiento.gd::287::Movimiento._repartir
+	total: 0.003213/3 % 	self: 0.002266/2 % tcalls: 8
+12:res://juego/movimiento.gd::199::Movimiento._deshacer_solapes
+	total: 0.001979/1 % 	self: 0.001963/1 % tcalls: 2296
+13:res://juego/movimiento.gd::303::Movimiento._clave
+	total: 0.00168/1 % 	self: 0.00168/1 % tcalls: 29468
+14:res://juego/unidad.gd::273::Unidad._acechar
+	total: 0.001599/1 % 	self: 0.000529/0 % tcalls: 2088
+15:res://juego/figura.gd::95::Figura._copiar
+	total: 0.001333/1 % 	self: 0.000703/0 % tcalls: 300
+16:res://juego/unidad.gd::371::Unidad._destino
+	total: 0.001297/1 % 	self: 0.001227/1 % tcalls: 2248
+17:res://juego/minimapa.gd::37::_draw
+	total: 0.001084/1 % 	self: 0.000552/0 % tcalls: 1
+18:res://juego/unidad.gd::228::Unidad._andar
+	total: 0.000938/0 % 	self: 0.000938/0 % tcalls: 2299
+19:res://juego/ascenso.gd::38::Ascenso._draw
+	total: 0.000887/0 % 	self: 0.000887/0 % tcalls: 2
+20:res://juego/unidad.gd::431::Unidad._girar_hacia
+	total: 0.000871/0 % 	self: 0.000871/0 % tcalls: 2093
+21:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.000802/0 % 	self: 0.000027/0 % tcalls: 48
+22:res://juego/bendiciones.gd::382::_draw
+	total: 0.000687/0 % 	self: 0.000687/0 % tcalls: 1
+23:res://juego/movimiento.gd::232::Movimiento._medir
+	total: 0.000655/0 % 	self: 0.000655/0 % tcalls: 2296
+24:res://juego/unidad.gd::298::Unidad._al_cambiar_fotograma
+	total: 0.000621/0 % 	self: 0.000365/0 % tcalls: 284
+25:res://audit/rendimiento.gd::142::_medir
+	total: 0.000584/0 % 	self: 0.000036/0 % tcalls: 1
+26:res://audit/rendimiento.gd::61::_enemigo
+	total: 0.000542/0 % 	self: 0.000002/0 % tcalls: 2
+27:res://juego/nivel_oblicuo.gd::314::_llegar
+	total: 0.00049/0 % 	self: 0.00004/0 % tcalls: 2
+28:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.000441/0 % 	self: 0.000179/0 % tcalls: 294
+29:res://juego/movimiento.gd::166::Movimiento._querer
+	total: 0.000437/0 % 	self: 0.000437/0 % tcalls: 2296
+30:res://juego/prueba.gd::691::_enemigo
+	total: 0.000419/0 % 	self: 0.000356/0 % tcalls: 2
+31:res://juego/unidad.gd::257::Unidad._suena_a
+	total: 0.000411/0 % 	self: 0.000411/0 % tcalls: 2111
+32:res://juego/unidad.gd::152::Unidad._process
+	total: 0.000341/0 % 	self: 0.000341/0 % tcalls: 292
+33:res://juego/movimiento.gd::225::Movimiento._direccion
+	total: 0.000332/0 % 	self: 0.000332/0 % tcalls: 5369
+34:res://juego/minimapa.gd::54::_punto
+	total: 0.000299/0 % 	self: 0.000299/0 % tcalls: 293
+35:res://juego/figura.gd::133::Figura._poner
+	total: 0.000193/0 % 	self: 0.000193/0 % tcalls: 290
+36:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.000183/0 % 	self: 0.000166/0 % tcalls: 1
+37:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.000175/0 % 	self: 0.000064/0 % tcalls: 5
+38:res://juego/nivel_oblicuo.gd::164::_vestir
+	total: 0.000174/0 % 	self: 0.000077/0 % tcalls: 2
+39:res://juego/unidad.gd::345::Unidad._lanzar_proyectil
+	total: 0.000126/0 % 	self: 0.000086/0 % tcalls: 2
+40:res://juego/interfaz.gd::529::_process
+	total: 0.00011/0 % 	self: 0.00002/0 % tcalls: 1
+41:res://juego/unidad.gd::320::Unidad._golpear
+	total: 0.000104/0 % 	self: 0.000008/0 % tcalls: 4
+42:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000103/0 % 	self: 0.000103/0 % tcalls: 1
+43:res://juego/efectos.gd::304::Efectos.avisar
+	total: 0.000099/0 % 	self: 0.000026/0 % tcalls: 15
+44:res://juego/figura.gd::49::Figura._ready
+	total: 0.00009/0 % 	self: 0.000015/0 % tcalls: 4
+45:res://juego/figura.gd::30::Figura.vestir
+	total: 0.000084/0 % 	self: 0.000071/0 % tcalls: 2
+46:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.00008/0 % 	self: 0.00008/0 % tcalls: 306
+47:res://juego/interfaz.gd::407::_letra
+	total: 0.000078/0 % 	self: 0.000078/0 % tcalls: 10
+48:res://juego/interfaz.gd::584::_informar
+	total: 0.000075/0 % 	self: 0.000053/0 % tcalls: 1
+49:res://juego/unidad.gd::238::Unidad.recibir_dano
+	total: 0.000073/0 % 	self: 0.000021/0 % tcalls: 4
+50:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000061/0 % 	self: 0.000034/0 % tcalls: 1
+51:res://juego/unidad.gd::137::Unidad._ready
+	total: 0.000047/0 % 	self: 0.000033/0 % tcalls: 2
+52:res://juego/unidad.gd::127::Unidad.crear
+	total: 0.000046/0 % 	self: 0.000046/0 % tcalls: 2
+53:res://juego/efectos.gd::368::Efectos.pedir
+	total: 0.000041/0 % 	self: 0.000022/0 % tcalls: 13
+54:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000041/0 % 	self: 0.00004/0 % tcalls: 1
+55:res://juego/desarrollador.gd::93::_process
+	total: 0.000039/0 % 	self: 0.000008/0 % tcalls: 1
+56:res://juego/efectos.gd::404::Efectos._process
+	total: 0.000038/0 % 	self: 0.000016/0 % tcalls: 1
+57:res://audit/rendimiento.gd::52::_adelantar
+	total: 0.000038/0 % 	self: 0.000038/0 % tcalls: 2
+58:res://juego/prueba.gd::85::_process
+	total: 0.000035/0 % 	self: 0.000014/0 % tcalls: 1
+59:res://juego/unidad.gd::393::Unidad._colocada
+	total: 0.000034/0 % 	self: 0.000034/0 % tcalls: 160
+60:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000029/0 % 	self: 0.000001/0 % tcalls: 1
+61:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000025/0 % 	self: 0.000023/0 % tcalls: 1
+62:res://juego/sonidos.gd::65::Sonidos.canal
+	total: 0.000025/0 % 	self: 0.000025/0 % tcalls: 2
+63:res://juego/unidad.gd::0::Unidad.@implicit_new
+	total: 0.000025/0 % 	self: 0.000025/0 % tcalls: 2
+64:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000023/0 % 	self: 0.000023/0 % tcalls: 16
+65:res://juego/prueba.gd::706::_cobrar
+	total: 0.000021/0 % 	self: 0.000004/0 % tcalls: 2
+66:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.00002/0 % 	self: 0.00002/0 % tcalls: 1
+67:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000014/0 % 	self: 0.000002/0 % tcalls: 4
+68:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.000014/0 % 	self: 0.000014/0 % tcalls: 5
+69:res://juego/unidad.gd::262::Unidad._quien
+	total: 0.000013/0 % 	self: 0.000003/0 % tcalls: 14
+70:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000013/0 % 	self: 0.000013/0 % tcalls: 1
+71:res://juego/unidad.gd::334::Unidad._acreditar
+	total: 0.000013/0 % 	self: 0.000005/0 % tcalls: 2
+72:res://juego/interfaz.gd::816::contar_dinero
+	total: 0.000013/0 % 	self: 0.000013/0 % tcalls: 2
+73:res://juego/ascenso.gd::29::Ascenso._process
+	total: 0.000012/0 % 	self: 0.000003/0 % tcalls: 2
+74:res://juego/figura.gd::0::Figura.@implicit_new
+	total: 0.000012/0 % 	self: 0.000004/0 % tcalls: 2
+75:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000011/0 % 	self: 0.000009/0 % tcalls: 1
+76:res://juego/movimiento.gd::211::Movimiento._parte
+	total: 0.000011/0 % 	self: 0.000005/0 % tcalls: 3
+77:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000011/0 % 	self: 0.0/0 % tcalls: 4
+78:res://juego/unidad.gd::290::Unidad._atacar
+	total: 0.00001/0 % 	self: 0.000007/0 % tcalls: 1
+79:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.000009/0 % 	self: 0.000005/0 % tcalls: 1
+80:res://juego/efectos.gd::230::Cuenta.pasar
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 6
+81:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000007/0 % 	self: 0.000007/0 % tcalls: 2
+82:res://juego/unidad.gd::266::Unidad._quejarse
+	total: 0.000007/0 % 	self: 0.000004/0 % tcalls: 4
+83:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000006/0 % 	self: 0.000003/0 % tcalls: 2
+84:res://juego/unidad.gd::459::Unidad._cargar_dibujos
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 2
+85:res://juego/movimiento.gd::147::Movimiento.orden_nueva
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 29
+86:res://juego/bendiciones.gd::353::_process
+	total: 0.000005/0 % 	self: 0.000003/0 % tcalls: 1
+87:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+88:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000004/0 % 	self: 0.000001/0 % tcalls: 2
+89:res://juego/interfaz.gd::510::_barra
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+90:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+91:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000004/0 % 	self: 0.000001/0 % tcalls: 1
+92:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+93:res://juego/escuadron.gd::31::Escuadron.ganar_experiencia
+	total: 0.000004/0 % 	self: 0.000001/0 % tcalls: 2
+94:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+95:res://juego/movimiento.gd::219::Movimiento._peso
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 6
+96:res://juego/movimiento.gd::0::Movimiento.@implicit_new
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 2
+97:res://juego/figura.gd::43::Figura.<anonymous lambda>(lambda)
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 2
+98:res://juego/figura.gd::147::Figura._hacia
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 6
+99:res://juego/sonidos.gd::67::Sonidos.<anonymous lambda>(lambda)
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 10
+100:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000002/0 % 	self: 0.0/0 % tcalls: 3
+101:res://juego/unidad.gd::283::Unidad._rugir
+	total: 0.000002/0 % 	self: 0.0/0 % tcalls: 1
+102:res://juego/escuadron.gd::23::Escuadron.rango
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 4
+103:res://juego/edificio.gd::85::Edificio._process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 6
+104:res://juego/efectos.gd::551::Efectos.medir
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+105:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+106:res://juego/nivel_oblicuo.gd::187::_renovado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+107:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+108:res://juego/minimapa.gd::25::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+109:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+110:res://juego/sonidos.gd::88::Sonidos.<anonymous lambda>(lambda)
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+111:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 3
+112:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+113:res://juego/bendiciones.gd::57::tiene
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+114:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+115:res://juego/menu_mapa.gd::56::_process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+116:res://juego/movimiento.gd::88::Movimiento._init
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 2
+FRAME: total: 0.072433 script: 0.047229/65 %
+0:res://juego/unidad.gd::159::Unidad._physics_process
+	total: 0.056154/77 % 	self: 0.004529/6 % tcalls: 879
+1:res://juego/movimiento.gd::94::Movimiento.avanzar
+	total: 0.040072/55 % 	self: 0.006106/8 % tcalls: 867
+2:res://juego/movimiento.gd::266::Movimiento._buscar_cerca
+	total: 0.025697/35 % 	self: 0.013695/18 % tcalls: 867
+3:res://juego/unidad.gd::408::Unidad._elegir_rival
+	total: 0.00521/7 % 	self: 0.000563/0 % tcalls: 867
+4:res://juego/unidad.gd::421::Unidad._rival_mas_cercano
+	total: 0.005195/7 % 	self: 0.005195/7 % tcalls: 99
+5:res://juego/movimiento.gd::287::Movimiento._repartir
+	total: 0.003505/4 % 	self: 0.002476/3 % tcalls: 3
+6:res://juego/figura.gd::59::Figura._process
+	total: 0.002694/3 % 	self: 0.00016/0 % tcalls: 299
+7:res://juego/figura.gd::95::Figura._copiar
+	total: 0.002388/3 % 	self: 0.001112/1 % tcalls: 299
+8:res://juego/movimiento.gd::199::Movimiento._deshacer_solapes
+	total: 0.001943/2 % 	self: 0.001927/2 % tcalls: 867
+9:res://juego/movimiento.gd::303::Movimiento._clave
+	total: 0.001648/2 % 	self: 0.001648/2 % tcalls: 11215
+10:res://juego/unidad.gd::273::Unidad._acechar
+	total: 0.001592/2 % 	self: 0.000514/0 % tcalls: 783
+11:res://juego/unidad.gd::371::Unidad._destino
+	total: 0.001346/1 % 	self: 0.001265/1 % tcalls: 837
+12:res://juego/unidad.gd::228::Unidad._andar
+	total: 0.001117/1 % 	self: 0.001117/1 % tcalls: 869
+13:res://juego/ascenso.gd::38::Ascenso._draw
+	total: 0.000855/1 % 	self: 0.000855/1 % tcalls: 2
+14:res://juego/unidad.gd::431::Unidad._girar_hacia
+	total: 0.000842/1 % 	self: 0.000842/1 % tcalls: 804
+15:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.000808/1 % 	self: 0.000329/0 % tcalls: 293
+16:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.000723/0 % 	self: 0.000027/0 % tcalls: 18
+17:res://juego/minimapa.gd::37::_draw
+	total: 0.000704/0 % 	self: 0.000383/0 % tcalls: 1
+18:res://juego/movimiento.gd::232::Movimiento._medir
+	total: 0.000594/0 % 	self: 0.000594/0 % tcalls: 867
+19:res://juego/unidad.gd::152::Unidad._process
+	total: 0.000559/0 % 	self: 0.000559/0 % tcalls: 293
+20:res://juego/movimiento.gd::166::Movimiento._querer
+	total: 0.000442/0 % 	self: 0.000442/0 % tcalls: 867
+21:res://juego/unidad.gd::257::Unidad._suena_a
+	total: 0.000421/0 % 	self: 0.000421/0 % tcalls: 786
+22:res://juego/figura.gd::133::Figura._poner
+	total: 0.000336/0 % 	self: 0.000336/0 % tcalls: 292
+23:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.00033/0 % 	self: 0.00031/0 % tcalls: 1
+24:res://juego/movimiento.gd::225::Movimiento._direccion
+	total: 0.000315/0 % 	self: 0.000315/0 % tcalls: 2077
+25:res://juego/efectos.gd::404::Efectos._process
+	total: 0.000254/0 % 	self: 0.000027/0 % tcalls: 1
+26:res://juego/interfaz.gd::529::_process
+	total: 0.000209/0 % 	self: 0.000036/0 % tcalls: 1
+27:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000201/0 % 	self: 0.000201/0 % tcalls: 1
+28:res://juego/efectos.gd::423::Efectos._soltar
+	total: 0.000188/0 % 	self: 0.000034/0 % tcalls: 1
+29:res://juego/minimapa.gd::54::_punto
+	total: 0.000186/0 % 	self: 0.000186/0 % tcalls: 295
+30:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000159/0 % 	self: 0.000159/0 % tcalls: 307
+31:res://juego/interfaz.gd::584::_informar
+	total: 0.000149/0 % 	self: 0.000109/0 % tcalls: 1
+32:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.000129/0 % 	self: 0.000046/0 % tcalls: 5
+33:res://juego/efectos.gd::484::Efectos._emitir
+	total: 0.000123/0 % 	self: 0.000009/0 % tcalls: 1
+34:res://juego/efectos.gd::504::Efectos._emitir_parte
+	total: 0.000105/0 % 	self: 0.000033/0 % tcalls: 4
+35:res://juego/unidad.gd::298::Unidad._al_cambiar_fotograma
+	total: 0.000085/0 % 	self: 0.000013/0 % tcalls: 20
+36:res://juego/desarrollador.gd::93::_process
+	total: 0.000072/0 % 	self: 0.000015/0 % tcalls: 1
+37:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000067/0 % 	self: 0.000065/0 % tcalls: 1
+38:res://juego/prueba.gd::85::_process
+	total: 0.000059/0 % 	self: 0.000028/0 % tcalls: 1
+39:res://juego/interfaz.gd::407::_letra
+	total: 0.000059/0 % 	self: 0.000059/0 % tcalls: 10
+40:res://juego/unidad.gd::320::Unidad._golpear
+	total: 0.000059/0 % 	self: 0.000006/0 % tcalls: 1
+41:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000054/0 % 	self: 0.000005/0 % tcalls: 1
+42:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.00005/0 % 	self: 0.000028/0 % tcalls: 1
+43:res://juego/unidad.gd::393::Unidad._colocada
+	total: 0.000048/0 % 	self: 0.000048/0 % tcalls: 54
+44:res://audit/rendimiento.gd::142::_medir
+	total: 0.000047/0 % 	self: 0.000045/0 % tcalls: 1
+45:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000046/0 % 	self: 0.000043/0 % tcalls: 1
+46:res://juego/efectos.gd::304::Efectos.avisar
+	total: 0.00004/0 % 	self: 0.000012/0 % tcalls: 2
+47:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000038/0 % 	self: 0.000038/0 % tcalls: 1
+48:res://juego/bendiciones.gd::382::_draw
+	total: 0.000035/0 % 	self: 0.000035/0 % tcalls: 1
+49:res://juego/efectos.gd::292::Capa.poner
+	total: 0.000028/0 % 	self: 0.000025/0 % tcalls: 1
+50:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000024/0 % 	self: 0.000024/0 % tcalls: 6
+51:res://juego/ascenso.gd::29::Ascenso._process
+	total: 0.000017/0 % 	self: 0.000008/0 % tcalls: 2
+52:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000016/0 % 	self: 0.000013/0 % tcalls: 1
+53:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.000015/0 % 	self: 0.000009/0 % tcalls: 1
+54:res://juego/efectos.gd::469::Efectos._cantidad
+	total: 0.000015/0 % 	self: 0.000005/0 % tcalls: 2
+55:res://juego/efectos.gd::368::Efectos.pedir
+	total: 0.000015/0 % 	self: 0.00001/0 % tcalls: 2
+56:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000013/0 % 	self: 0.000004/0 % tcalls: 4
+57:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000013/0 % 	self: 0.000003/0 % tcalls: 8
+58:res://juego/movimiento.gd::211::Movimiento._parte
+	total: 0.000011/0 % 	self: 0.000006/0 % tcalls: 2
+59:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000011/0 % 	self: 0.000008/0 % tcalls: 2
+60:res://juego/efectos.gd::230::Cuenta.pasar
+	total: 0.000011/0 % 	self: 0.000011/0 % tcalls: 6
+61:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000011/0 % 	self: 0.000011/0 % tcalls: 1
+62:res://juego/movimiento.gd::147::Movimiento.orden_nueva
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 13
+63:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 2
+64:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 5
+65:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000008/0 % 	self: 0.000001/0 % tcalls: 2
+66:res://juego/bendiciones.gd::353::_process
+	total: 0.000008/0 % 	self: 0.000004/0 % tcalls: 1
+67:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000008/0 % 	self: 0.000002/0 % tcalls: 1
+68:res://juego/efectos.gd::476::Efectos._duracion
+	total: 0.000007/0 % 	self: 0.000006/0 % tcalls: 1
+69:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 1
+70:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 1
+71:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000006/0 % 	self: 0.0/0 % tcalls: 3
+72:res://juego/efectos.gd::465::Efectos._partes
+	total: 0.000005/0 % 	self: 0.000003/0 % tcalls: 4
+73:res://juego/unidad.gd::262::Unidad._quien
+	total: 0.000004/0 % 	self: 0.0/0 % tcalls: 2
+74:res://juego/efectos.gd::277::Capa.hueco
+	total: 0.000004/0 % 	self: 0.000002/0 % tcalls: 1
+75:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+76:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 2
+77:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+78:res://juego/efectos.gd::551::Efectos.medir
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+79:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+80:res://juego/unidad.gd::334::Unidad._acreditar
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+81:res://juego/interfaz.gd::510::_barra
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+82:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+83:res://juego/sonidos.gd::88::Sonidos.<anonymous lambda>(lambda)
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+84:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 3
+85:res://juego/movimiento.gd::219::Movimiento._peso
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 4
+86:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+87:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+88:res://juego/unidad.gd::238::Unidad.recibir_dano
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+89:res://juego/efectos.gd::214::Cuenta.apuntar
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+90:res://juego/edificio.gd::85::Edificio._process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 6
+91:res://juego/minimapa.gd::25::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+92:res://juego/efectos.gd::223::Cuenta.pasada
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+93:res://juego/menu_mapa.gd::56::_process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+FRAME: total: 0.082345 script: 0.052886/64 %
+0:res://juego/unidad.gd::159::Unidad._physics_process
+	total: 0.064762/78 % 	self: 0.005177/6 % tcalls: 1160
+1:res://juego/movimiento.gd::94::Movimiento.avanzar
+	total: 0.04615/56 % 	self: 0.007233/8 % tcalls: 1156
+2:res://juego/movimiento.gd::266::Movimiento._buscar_cerca
+	total: 0.029179/35 % 	self: 0.015635/18 % tcalls: 1156
+3:res://juego/unidad.gd::408::Unidad._elegir_rival
+	total: 0.005705/6 % 	self: 0.000697/0 % tcalls: 1156
+4:res://juego/unidad.gd::421::Unidad._rival_mas_cercano
+	total: 0.005385/6 % 	self: 0.005385/6 % tcalls: 126
+5:res://juego/movimiento.gd::287::Movimiento._repartir
+	total: 0.003545/4 % 	self: 0.002397/2 % tcalls: 4
+6:res://juego/figura.gd::59::Figura._process
+	total: 0.002567/3 % 	self: 0.000136/0 % tcalls: 296
+7:res://juego/movimiento.gd::199::Movimiento._deshacer_solapes
+	total: 0.002389/2 % 	self: 0.002288/2 % tcalls: 1156
+8:res://juego/figura.gd::95::Figura._copiar
+	total: 0.002313/2 % 	self: 0.001136/1 % tcalls: 296
+9:res://juego/movimiento.gd::303::Movimiento._clave
+	total: 0.001915/2 % 	self: 0.001915/2 % tcalls: 14936
+10:res://juego/unidad.gd::273::Unidad._acechar
+	total: 0.001888/2 % 	self: 0.000653/0 % tcalls: 1062
+11:res://juego/unidad.gd::371::Unidad._destino
+	total: 0.001529/1 % 	self: 0.001474/1 % tcalls: 1114
+12:res://juego/unidad.gd::228::Unidad._andar
+	total: 0.001131/1 % 	self: 0.001131/1 % tcalls: 1170
+13:res://juego/unidad.gd::431::Unidad._girar_hacia
+	total: 0.001012/1 % 	self: 0.001012/1 % tcalls: 1075
+14:res://juego/minimapa.gd::37::_draw
+	total: 0.000977/1 % 	self: 0.000508/0 % tcalls: 1
+15:res://juego/ascenso.gd::38::Ascenso._draw
+	total: 0.000946/1 % 	self: 0.000946/1 % tcalls: 2
+16:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.000783/0 % 	self: 0.000312/0 % tcalls: 290
+17:res://juego/movimiento.gd::232::Movimiento._medir
+	total: 0.00073/0 % 	self: 0.00073/0 % tcalls: 1156
+18:res://juego/unidad.gd::152::Unidad._process
+	total: 0.000566/0 % 	self: 0.000566/0 % tcalls: 290
+19:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.000547/0 % 	self: 0.000019/0 % tcalls: 24
+20:res://juego/movimiento.gd::166::Movimiento._querer
+	total: 0.000525/0 % 	self: 0.000525/0 % tcalls: 1156
+21:res://juego/unidad.gd::257::Unidad._suena_a
+	total: 0.000474/0 % 	self: 0.000474/0 % tcalls: 1063
+22:res://juego/movimiento.gd::225::Movimiento._direccion
+	total: 0.000387/0 % 	self: 0.000387/0 % tcalls: 2848
+23:res://juego/figura.gd::133::Figura._poner
+	total: 0.000358/0 % 	self: 0.000358/0 % tcalls: 284
+24:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.000336/0 % 	self: 0.000297/0 % tcalls: 1
+25:res://juego/minimapa.gd::54::_punto
+	total: 0.000248/0 % 	self: 0.000248/0 % tcalls: 295
+26:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000194/0 % 	self: 0.000194/0 % tcalls: 1
+27:res://juego/interfaz.gd::529::_process
+	total: 0.000193/0 % 	self: 0.00003/0 % tcalls: 1
+28:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.000161/0 % 	self: 0.000063/0 % tcalls: 5
+29:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000146/0 % 	self: 0.000146/0 % tcalls: 304
+30:res://juego/interfaz.gd::584::_informar
+	total: 0.000141/0 % 	self: 0.000102/0 % tcalls: 1
+31:res://juego/interfaz.gd::407::_letra
+	total: 0.00007/0 % 	self: 0.00007/0 % tcalls: 10
+32:res://juego/desarrollador.gd::93::_process
+	total: 0.000066/0 % 	self: 0.000012/0 % tcalls: 1
+33:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000063/0 % 	self: 0.000034/0 % tcalls: 1
+34:res://juego/movimiento.gd::211::Movimiento._parte
+	total: 0.00006/0 % 	self: 0.000028/0 % tcalls: 18
+35:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.00006/0 % 	self: 0.000058/0 % tcalls: 1
+36:res://juego/unidad.gd::298::Unidad._al_cambiar_fotograma
+	total: 0.000059/0 % 	self: 0.000059/0 % tcalls: 257
+37:res://juego/efectos.gd::404::Efectos._process
+	total: 0.000059/0 % 	self: 0.000027/0 % tcalls: 1
+38:res://juego/prueba.gd::85::_process
+	total: 0.000053/0 % 	self: 0.000026/0 % tcalls: 1
+39:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000051/0 % 	self: 0.000006/0 % tcalls: 1
+40:res://juego/bendiciones.gd::382::_draw
+	total: 0.000047/0 % 	self: 0.000047/0 % tcalls: 1
+41:res://audit/rendimiento.gd::142::_medir
+	total: 0.000042/0 % 	self: 0.00004/0 % tcalls: 1
+42:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000041/0 % 	self: 0.000037/0 % tcalls: 1
+43:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000036/0 % 	self: 0.000036/0 % tcalls: 1
+44:res://juego/unidad.gd::393::Unidad._colocada
+	total: 0.000028/0 % 	self: 0.000028/0 % tcalls: 52
+45:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000023/0 % 	self: 0.000005/0 % tcalls: 8
+46:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000018/0 % 	self: 0.000014/0 % tcalls: 6
+47:res://juego/ascenso.gd::29::Ascenso._process
+	total: 0.000018/0 % 	self: 0.000005/0 % tcalls: 2
+48:res://juego/unidad.gd::290::Unidad._atacar
+	total: 0.000016/0 % 	self: 0.000011/0 % tcalls: 1
+49:res://juego/unidad.gd::363::Unidad._al_acabar_animacion
+	total: 0.000016/0 % 	self: 0.000016/0 % tcalls: 5
+50:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000015/0 % 	self: 0.000015/0 % tcalls: 1
+51:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000015/0 % 	self: 0.000015/0 % tcalls: 8
+52:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000015/0 % 	self: 0.000012/0 % tcalls: 1
+53:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000014/0 % 	self: 0.000002/0 % tcalls: 8
+54:res://juego/movimiento.gd::219::Movimiento._peso
+	total: 0.000013/0 % 	self: 0.000013/0 % tcalls: 36
+55:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.000012/0 % 	self: 0.000007/0 % tcalls: 1
+56:res://juego/efectos.gd::230::Cuenta.pasar
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 6
+57:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 5
+58:res://juego/bendiciones.gd::353::_process
+	total: 0.000009/0 % 	self: 0.000006/0 % tcalls: 1
+59:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 2
+60:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000009/0 % 	self: 0.000003/0 % tcalls: 1
+61:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000007/0 % 	self: 0.000002/0 % tcalls: 3
+62:res://juego/movimiento.gd::147::Movimiento.orden_nueva
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 18
+63:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000006/0 % 	self: 0.0/0 % tcalls: 2
+64:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 1
+65:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+66:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+67:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+68:res://juego/interfaz.gd::510::_barra
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+69:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+70:res://juego/efectos.gd::551::Efectos.medir
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+71:res://juego/unidad.gd::283::Unidad._rugir
+	total: 0.000003/0 % 	self: 0.000001/0 % tcalls: 1
+72:res://juego/figura.gd::147::Figura._hacia
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 3
+73:res://juego/sonidos.gd::88::Sonidos.<anonymous lambda>(lambda)
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+74:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 3
+75:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+76:res://juego/menu_mapa.gd::56::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+77:res://juego/edificio.gd::85::Edificio._process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 6
+78:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+79:res://juego/minimapa.gd::25::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+80:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+81:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 2
+FRAME: total: 0.135117 script: 0.091476/67 %
+0:res://juego/unidad.gd::159::Unidad._physics_process
+	total: 0.108259/80 % 	self: 0.008545/6 % tcalls: 2051
+1:res://juego/movimiento.gd::94::Movimiento.avanzar
+	total: 0.077594/57 % 	self: 0.012149/8 % tcalls: 2023
+2:res://juego/movimiento.gd::266::Movimiento._buscar_cerca
+	total: 0.0493/36 % 	self: 0.026687/19 % tcalls: 2023
+3:res://juego/unidad.gd::408::Unidad._elegir_rival
+	total: 0.009505/7 % 	self: 0.001138/0 % tcalls: 2023
+4:res://juego/unidad.gd::421::Unidad._rival_mas_cercano
+	total: 0.009107/6 % 	self: 0.009107/6 % tcalls: 231
+5:res://juego/movimiento.gd::287::Movimiento._repartir
+	total: 0.005859/4 % 	self: 0.003961/2 % tcalls: 7
+6:res://juego/unidad.gd::298::Unidad._al_cambiar_fotograma
+	total: 0.0046/3 % 	self: 0.000332/0 % tcalls: 297
+7:res://juego/sonidos.gd::72::Sonidos.sonar
+	total: 0.003987/2 % 	self: 0.003888/2 % tcalls: 4
+8:res://juego/movimiento.gd::199::Movimiento._deshacer_solapes
+	total: 0.003972/2 % 	self: 0.003889/2 % tcalls: 2023
+9:res://juego/movimiento.gd::303::Movimiento._clave
+	total: 0.00326/2 % 	self: 0.00326/2 % tcalls: 25899
+10:res://juego/unidad.gd::273::Unidad._acechar
+	total: 0.003143/2 % 	self: 0.001051/0 % tcalls: 1892
+11:res://juego/figura.gd::59::Figura._process
+	total: 0.002605/1 % 	self: 0.000116/0 % tcalls: 299
+12:res://juego/figura.gd::95::Figura._copiar
+	total: 0.002352/1 % 	self: 0.001121/0 % tcalls: 299
+13:res://juego/unidad.gd::371::Unidad._destino
+	total: 0.002329/1 % 	self: 0.002261/1 % tcalls: 1955
+14:res://juego/unidad.gd::320::Unidad._golpear
+	total: 0.002284/1 % 	self: 0.000007/0 % tcalls: 1
+15:res://juego/unidad.gd::238::Unidad.recibir_dano
+	total: 0.002257/1 % 	self: 0.000015/0 % tcalls: 1
+16:res://juego/unidad.gd::266::Unidad._quejarse
+	total: 0.002241/1 % 	self: 0.000005/0 % tcalls: 1
+17:res://juego/unidad.gd::345::Unidad._lanzar_proyectil
+	total: 0.001957/1 % 	self: 0.001894/1 % tcalls: 1
+18:res://juego/unidad.gd::431::Unidad._girar_hacia
+	total: 0.001775/1 % 	self: 0.001775/1 % tcalls: 1942
+19:res://juego/unidad.gd::228::Unidad._andar
+	total: 0.001731/1 % 	self: 0.001731/1 % tcalls: 2036
+20:res://juego/ascenso.gd::38::Ascenso._draw
+	total: 0.001351/0 % 	self: 0.001351/0 % tcalls: 4
+21:res://juego/movimiento.gd::232::Movimiento._medir
+	total: 0.001299/0 % 	self: 0.001299/0 % tcalls: 2023
+22:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.001028/0 % 	self: 0.000035/0 % tcalls: 42
+23:res://juego/minimapa.gd::37::_draw
+	total: 0.000895/0 % 	self: 0.000594/0 % tcalls: 1
+24:res://juego/movimiento.gd::166::Movimiento._querer
+	total: 0.000873/0 % 	self: 0.000873/0 % tcalls: 2023
+25:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.000811/0 % 	self: 0.00034/0 % tcalls: 293
+26:res://juego/unidad.gd::257::Unidad._suena_a
+	total: 0.000722/0 % 	self: 0.000722/0 % tcalls: 1902
+27:res://juego/movimiento.gd::225::Movimiento._direccion
+	total: 0.000617/0 % 	self: 0.000617/0 % tcalls: 4983
+28:res://juego/unidad.gd::152::Unidad._process
+	total: 0.000607/0 % 	self: 0.000607/0 % tcalls: 293
+29:res://juego/figura.gd::133::Figura._poner
+	total: 0.000343/0 % 	self: 0.000343/0 % tcalls: 289
+30:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.000305/0 % 	self: 0.000274/0 % tcalls: 1
+31:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000205/0 % 	self: 0.000205/0 % tcalls: 1
+32:res://juego/minimapa.gd::54::_punto
+	total: 0.000189/0 % 	self: 0.000189/0 % tcalls: 295
+33:res://juego/interfaz.gd::529::_process
+	total: 0.000186/0 % 	self: 0.00003/0 % tcalls: 1
+34:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000146/0 % 	self: 0.000146/0 % tcalls: 308
+35:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.000135/0 % 	self: 0.000056/0 % tcalls: 5
+36:res://juego/interfaz.gd::584::_informar
+	total: 0.000132/0 % 	self: 0.000096/0 % tcalls: 1
+37:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000072/0 % 	self: 0.000034/0 % tcalls: 1
+38:res://juego/desarrollador.gd::93::_process
+	total: 0.000068/0 % 	self: 0.000013/0 % tcalls: 1
+39:res://juego/efectos.gd::404::Efectos._process
+	total: 0.000066/0 % 	self: 0.000032/0 % tcalls: 1
+40:res://juego/efectos.gd::304::Efectos.avisar
+	total: 0.000064/0 % 	self: 0.000024/0 % tcalls: 4
+41:res://juego/interfaz.gd::407::_letra
+	total: 0.00006/0 % 	self: 0.00006/0 % tcalls: 10
+42:res://juego/unidad.gd::290::Unidad._atacar
+	total: 0.000058/0 % 	self: 0.000039/0 % tcalls: 5
+43:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000057/0 % 	self: 0.000055/0 % tcalls: 1
+44:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000051/0 % 	self: 0.000005/0 % tcalls: 1
+45:res://juego/prueba.gd::85::_process
+	total: 0.00005/0 % 	self: 0.000026/0 % tcalls: 1
+46:res://juego/movimiento.gd::211::Movimiento._parte
+	total: 0.000049/0 % 	self: 0.000024/0 % tcalls: 13
+47:res://juego/bendiciones.gd::382::_draw
+	total: 0.000045/0 % 	self: 0.000045/0 % tcalls: 1
+48:res://audit/rendimiento.gd::142::_medir
+	total: 0.000044/0 % 	self: 0.000042/0 % tcalls: 1
+49:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000042/0 % 	self: 0.000039/0 % tcalls: 1
+50:res://juego/unidad.gd::393::Unidad._colocada
+	total: 0.000039/0 % 	self: 0.000039/0 % tcalls: 63
+51:res://juego/ascenso.gd::29::Ascenso._process
+	total: 0.000034/0 % 	self: 0.000012/0 % tcalls: 4
+52:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000034/0 % 	self: 0.000034/0 % tcalls: 1
+53:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000028/0 % 	self: 0.000002/0 % tcalls: 9
+54:res://juego/sonidos.gd::65::Sonidos.canal
+	total: 0.000026/0 % 	self: 0.000026/0 % tcalls: 2
+55:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000023/0 % 	self: 0.000023/0 % tcalls: 14
+56:res://juego/efectos.gd::368::Efectos.pedir
+	total: 0.000022/0 % 	self: 0.000013/0 % tcalls: 3
+57:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000018/0 % 	self: 0.000002/0 % tcalls: 9
+58:res://juego/interfaz.gd::510::_barra
+	total: 0.000017/0 % 	self: 0.000017/0 % tcalls: 1
+59:res://juego/unidad.gd::334::Unidad._acreditar
+	total: 0.000016/0 % 	self: 0.000006/0 % tcalls: 1
+60:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000015/0 % 	self: 0.00001/0 % tcalls: 5
+61:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.000014/0 % 	self: 0.000009/0 % tcalls: 1
+62:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000014/0 % 	self: 0.000012/0 % tcalls: 1
+63:res://juego/unidad.gd::283::Unidad._rugir
+	total: 0.000014/0 % 	self: 0.000007/0 % tcalls: 5
+64:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000013/0 % 	self: 0.000013/0 % tcalls: 1
+65:res://juego/efectos.gd::230::Cuenta.pasar
+	total: 0.000012/0 % 	self: 0.000012/0 % tcalls: 6
+66:res://juego/movimiento.gd::219::Movimiento._peso
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 26
+67:res://juego/unidad.gd::262::Unidad._quien
+	total: 0.000009/0 % 	self: 0.000001/0 % tcalls: 4
+68:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000009/0 % 	self: 0.000003/0 % tcalls: 1
+69:res://juego/movimiento.gd::147::Movimiento.orden_nueva
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 23
+70:res://juego/bendiciones.gd::353::_process
+	total: 0.000009/0 % 	self: 0.000007/0 % tcalls: 1
+71:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 5
+72:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 2
+73:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000007/0 % 	self: 0.000001/0 % tcalls: 2
+74:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000006/0 % 	self: 0.000006/0 % tcalls: 1
+75:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+76:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000005/0 % 	self: 0.0/0 % tcalls: 3
+77:res://juego/escuadron.gd::31::Escuadron.ganar_experiencia
+	total: 0.000005/0 % 	self: 0.000002/0 % tcalls: 1
+78:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+79:res://juego/figura.gd::147::Figura._hacia
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 4
+80:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+81:res://juego/efectos.gd::551::Efectos.medir
+	total: 0.000004/0 % 	self: 0.000004/0 % tcalls: 1
+82:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+83:res://juego/minimapa.gd::25::_process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 1
+84:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+85:res://juego/sonidos.gd::67::Sonidos.<anonymous lambda>(lambda)
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 7
+86:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 3
+87:res://juego/sonidos.gd::88::Sonidos.<anonymous lambda>(lambda)
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+88:res://juego/escuadron.gd::23::Escuadron.rango
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+89:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 2
+90:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+91:res://juego/menu_mapa.gd::56::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+92:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 1
+93:res://juego/edificio.gd::85::Edificio._process
+	total: 0.0/0 % 	self: 0.0/0 % tcalls: 6
+FRAME: total: 0.059931 script: 0.0376/62 %
+0:res://juego/unidad.gd::159::Unidad._physics_process
+	total: 0.041231/68 % 	self: 0.003372/5 % tcalls: 879
+1:res://juego/movimiento.gd::94::Movimiento.avanzar
+	total: 0.029546/49 % 	self: 0.004683/7 % tcalls: 867
+2:res://juego/movimiento.gd::266::Movimiento._buscar_cerca
+	total: 0.018521/30 % 	self: 0.009829/16 % tcalls: 867
+3:res://juego/unidad.gd::408::Unidad._elegir_rival
+	total: 0.003589/5 % 	self: 0.000424/0 % tcalls: 867
+4:res://juego/unidad.gd::421::Unidad._rival_mas_cercano
+	total: 0.003463/5 % 	self: 0.003463/5 % tcalls: 99
+5:res://juego/figura.gd::59::Figura._process
+	total: 0.003219/5 % 	self: 0.000158/0 % tcalls: 299
+6:res://juego/figura.gd::95::Figura._copiar
+	total: 0.0029/4 % 	self: 0.001352/2 % tcalls: 299
+7:res://juego/movimiento.gd::287::Movimiento._repartir
+	total: 0.002439/4 % 	self: 0.001657/2 % tcalls: 3
+8:res://juego/ascenso.gd::38::Ascenso._draw
+	total: 0.002041/3 % 	self: 0.002041/3 % tcalls: 6
+9:res://juego/movimiento.gd::199::Movimiento._deshacer_solapes
+	total: 0.001552/2 % 	self: 0.001486/2 % tcalls: 867
+10:res://juego/unidad.gd::273::Unidad._acechar
+	total: 0.001217/2 % 	self: 0.000425/0 % tcalls: 801
+11:res://juego/movimiento.gd::303::Movimiento._clave
+	total: 0.001212/2 % 	self: 0.001212/2 % tcalls: 10977
+12:res://juego/figura.gd::113::Figura._copiar_postura
+	total: 0.001024/1 % 	self: 0.000419/0 % tcalls: 293
+13:res://juego/unidad.gd::371::Unidad._destino
+	total: 0.000923/1 % 	self: 0.000902/1 % tcalls: 819
+14:res://juego/unidad.gd::228::Unidad._andar
+	total: 0.00083/1 % 	self: 0.00083/1 % tcalls: 880
+15:res://juego/unidad.gd::152::Unidad._process
+	total: 0.000695/1 % 	self: 0.000695/1 % tcalls: 293
+16:res://juego/unidad.gd::431::Unidad._girar_hacia
+	total: 0.000645/1 % 	self: 0.000645/1 % tcalls: 837
+17:res://juego/minimapa.gd::37::_draw
+	total: 0.000584/0 % 	self: 0.000325/0 % tcalls: 1
+18:res://juego/movimiento.gd::232::Movimiento._medir
+	total: 0.00047/0 % 	self: 0.00047/0 % tcalls: 867
+19:res://juego/nivel_oblicuo.gd::441::_dibujar_vidas
+	total: 0.00045/0 % 	self: 0.000392/0 % tcalls: 1
+20:res://juego/figura.gd::133::Figura._poner
+	total: 0.000434/0 % 	self: 0.000434/0 % tcalls: 290
+21:res://juego/edificio.gd::89::Edificio._physics_process
+	total: 0.00041/0 % 	self: 0.000015/0 % tcalls: 18
+22:res://juego/movimiento.gd::166::Movimiento._querer
+	total: 0.000342/0 % 	self: 0.000342/0 % tcalls: 867
+23:res://juego/unidad.gd::257::Unidad._suena_a
+	total: 0.000314/0 % 	self: 0.000314/0 % tcalls: 803
+24:res://juego/nivel_oblicuo.gd::432::_dibujar_aros
+	total: 0.000251/0 % 	self: 0.000251/0 % tcalls: 1
+25:res://juego/movimiento.gd::225::Movimiento._direccion
+	total: 0.000249/0 % 	self: 0.000249/0 % tcalls: 2161
+26:res://juego/interfaz.gd::529::_process
+	total: 0.000232/0 % 	self: 0.000039/0 % tcalls: 1
+27:res://juego/interfaz.gd::584::_informar
+	total: 0.000167/0 % 	self: 0.000117/0 % tcalls: 1
+28:res://juego/nivel_oblicuo.gd::210::_subida
+	total: 0.000166/0 % 	self: 0.000166/0 % tcalls: 311
+29:res://juego/minimapa.gd::54::_punto
+	total: 0.000138/0 % 	self: 0.000138/0 % tcalls: 295
+30:res://juego/interfaz.gd::411::_dibujar_tarjeta
+	total: 0.00011/0 % 	self: 0.000045/0 % tcalls: 5
+31:res://juego/unidad.gd::298::Unidad._al_cambiar_fotograma
+	total: 0.00008/0 % 	self: 0.00008/0 % tcalls: 256
+32:res://juego/desarrollador.gd::93::_process
+	total: 0.000077/0 % 	self: 0.000017/0 % tcalls: 1
+33:res://juego/efectos.gd::404::Efectos._process
+	total: 0.000066/0 % 	self: 0.000031/0 % tcalls: 1
+34:res://juego/nivel_oblicuo.gd::97::_process
+	total: 0.000064/0 % 	self: 0.000062/0 % tcalls: 1
+35:res://juego/controles.gd::93::Controles.tecla
+	total: 0.000057/0 % 	self: 0.000005/0 % tcalls: 1
+36:res://juego/prueba.gd::85::_process
+	total: 0.000056/0 % 	self: 0.000029/0 % tcalls: 1
+37:res://juego/interfaz.gd::407::_letra
+	total: 0.000048/0 % 	self: 0.000048/0 % tcalls: 10
+38:res://juego/interfaz.gd::649::_informar_edificio
+	total: 0.000047/0 % 	self: 0.000047/0 % tcalls: 1
+39:res://audit/rendimiento.gd::142::_medir
+	total: 0.000046/0 % 	self: 0.000045/0 % tcalls: 1
+40:res://juego/controles.gd::77::Controles.rotulo
+	total: 0.000046/0 % 	self: 0.000042/0 % tcalls: 1
+41:res://juego/interfaz.gd::722::_dibujar_informacion
+	total: 0.000044/0 % 	self: 0.000024/0 % tcalls: 1
+42:res://juego/bendiciones.gd::382::_draw
+	total: 0.000044/0 % 	self: 0.000044/0 % tcalls: 1
+43:res://juego/nivel_oblicuo.gd::423::_pies
+	total: 0.000043/0 % 	self: 0.000009/0 % tcalls: 12
+44:res://juego/ascenso.gd::29::Ascenso._process
+	total: 0.00004/0 % 	self: 0.000017/0 % tcalls: 6
+45:res://juego/movimiento.gd::211::Movimiento._parte
+	total: 0.000038/0 % 	self: 0.000015/0 % tcalls: 13
+46:res://juego/nivel_oblicuo.gd::219::_visto
+	total: 0.000026/0 % 	self: 0.000006/0 % tcalls: 12
+47:res://juego/unidad.gd::290::Unidad._atacar
+	total: 0.000025/0 % 	self: 0.000017/0 % tcalls: 2
+48:res://juego/nivel_oblicuo.gd::413::_alto
+	total: 0.000023/0 % 	self: 0.000016/0 % tcalls: 6
+49:res://juego/nivel_oblicuo.gd::240::_punto_raton
+	total: 0.000015/0 % 	self: 0.000012/0 % tcalls: 1
+50:res://juego/interfaz.gd::549::_que_ensenar
+	total: 0.000014/0 % 	self: 0.000008/0 % tcalls: 1
+51:res://audit/rendimiento.gd::23::Reloj._physics_process
+	total: 0.000013/0 % 	self: 0.000013/0 % tcalls: 6
+52:res://juego/efectos.gd::230::Cuenta.pasar
+	total: 0.000012/0 % 	self: 0.000012/0 % tcalls: 6
+53:res://juego/nivel_oblicuo.gd::373::_raton_en_mapa
+	total: 0.000011/0 % 	self: 0.000011/0 % tcalls: 2
+54:res://juego/unidad.gd::393::Unidad._colocada
+	total: 0.00001/0 % 	self: 0.00001/0 % tcalls: 18
+55:res://juego/interfaz.gd::374::pintar_retrato
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 1
+56:res://juego/movimiento.gd::219::Movimiento._peso
+	total: 0.000009/0 % 	self: 0.000009/0 % tcalls: 26
+57:res://juego/bendiciones.gd::353::_process
+	total: 0.000009/0 % 	self: 0.000005/0 % tcalls: 1
+58:res://juego/efectos.gd::541::Efectos._vigilar
+	total: 0.000009/0 % 	self: 0.000002/0 % tcalls: 1
+59:res://juego/movimiento.gd::147::Movimiento.orden_nueva
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 21
+60:res://juego/interfaz.gd::659::<anonymous lambda>(lambda)
+	total: 0.000008/0 % 	self: 0.000001/0 % tcalls: 3
+61:res://juego/interfaz.gd::365::_pintar_icono
+	total: 0.000008/0 % 	self: 0.000008/0 % tcalls: 5
+62:res://juego/prueba.gd::324::_raton_en_mapa
+	total: 0.000006/0 % 	self: 0.000001/0 % tcalls: 2
+63:res://juego/unidad.gd::283::Unidad._rugir
+	total: 0.000006/0 % 	self: 0.000002/0 % tcalls: 2
+64:res://juego/interfaz.gd::539::_se_puede_mirar
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+65:res://juego/efectos.gd::359::Efectos.vivas
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+66:res://juego/sonidos.gd::72::Sonidos.sonar
+	total: 0.000005/0 % 	self: 0.000003/0 % tcalls: 3
+67:res://juego/prueba.gd::315::_punto_raton
+	total: 0.000005/0 % 	self: 0.000005/0 % tcalls: 1
+68:res://juego/efectos.gd::551::Efectos.medir
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+69:res://juego/camara_oblicua.gd::64::vista
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+70:res://juego/interfaz.gd::510::_barra
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+71:res://juego/edificio.gd::85::Edificio._process
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 6
+72:res://juego/menu_mapa.gd::48::senalado
+	total: 0.000003/0 % 	self: 0.000003/0 % tcalls: 1
+73:res://juego/interfaz.gd::751::en_mapa
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+74:res://juego/escuadron.gd::58::Escuadron.desplegado
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 3
+75:res://juego/figura.gd::147::Figura._hacia
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+76:res://audit/rendimiento.gd::21::Reloj._process
+	total: 0.000002/0 % 	self: 0.000002/0 % tcalls: 2
+77:res://juego/minimapa.gd::25::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+78:res://juego/interfaz.gd::516::_dibujar_estrellas
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+79:res://juego/menu_mapa.gd::56::_process
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+80:res://juego/nivel_oblicuo.gd::231::_pisado
+	total: 0.000001/0 % 	self: 0.000001/0 % tcalls: 1
+               250 enem ( 249 vivos) x1 | FPS   12.1 peor1%    2.3 (427 ms) max 427 ms | pelea  45.49 (11.42 x 3.98 pasos) proceso  6.01 dibujo  3.68 gpu  2.49 | llamadas 573 | velocidad real 80% | efectos 0 | ritmo 8-8
+ACCUMULATED: total: 0.0

@@ -1,0 +1,33 @@
+[
+ {
+  "calidad_efectos": 0,
+  "dibujo_cpu_ms": 3.87157189711402,
+  "enemigos": 50,
+  "fotogramas": 306,
+  "fps": 61.1921796394421,
+  "gpu_ms": 2.30442483830296,
+  "llamadas": 408.101307189542,
+  "max_ms": 76.856,
+  "mitad": "",
+  "ms": 16.3418464052288,
+  "nivel": "nivel_oblicuo",
+  "nodos": 1202.0,
+  "nombre": "selva",
+  "pasos_por_fotograma": 0.973856209150327,
+  "pelea_ms": 5.52201960784314,
+  "pelea_ms_por_paso": 5.67026174496644,
+  "peor1_fps": 13.752131580395,
+  "peor1_ms": 72.716,
+  "proceso_ms": 2.46102287581699,
+  "quita": "",
+  "ram_mb": 93.3004093170166,
+  "ritmo": [
+   15.856,
+   15.823
+  ],
+  "velocidad": "1",
+  "velocidad_real": 0.993206401555215,
+  "vivos": 49.9477124183007,
+  "vram_mb": 571.319744110107
+ }
+]

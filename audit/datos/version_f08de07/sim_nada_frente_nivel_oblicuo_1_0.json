@@ -1,0 +1,54 @@
+{
+ "cartas": [],
+ "gana": false,
+ "gasto": 0,
+ "hoguera": 0.0,
+ "oleadas": [
+  {
+   "aliados": 0,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 61.1,
+   "dinero_antes": 800,
+   "dura_s": 75.75,
+   "enemigos": 4,
+   "hoguera": 810.0,
+   "n": 1,
+   "sin_gastar": 824
+  },
+  {
+   "aliados": 0,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.4,
+   "dinero_antes": 974,
+   "dura_s": 87.0666666666667,
+   "enemigos": 7,
+   "hoguera": 270.0,
+   "n": 2,
+   "sin_gastar": 1016
+  },
+  {
+   "aliados": 0,
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 60.3,
+   "dinero_antes": 1166,
+   "dura_s": 68.4333333333333,
+   "enemigos": 10,
+   "hoguera": 0.0,
+   "n": 3,
+   "sin_gastar": 1178
+  }
+ ],
+ "opciones": {
+  "carta": "0",
+  "nivel": "nivel_oblicuo",
+  "nombre": "nada",
+  "salida": "audit/datos/sim_nada_frente_nivel_oblicuo_1_0.json",
+  "semilla": "1",
+  "sitio": "frente",
+  "tipos": ","
+ },
+ "ultima": 3
+}

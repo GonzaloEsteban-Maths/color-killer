@@ -1,0 +1,8 @@
+sin_guerreros 1,2,3,4 frente nivel_oblicuo 1 0
+sin_lanceros 0,2,3,4 frente nivel_oblicuo 1 0
+sin_hechiceros 0,1,2,4 frente nivel_oblicuo 1 0
+sin_mamuts 0,1,2,3 frente nivel_oblicuo 1 0
+equilibrado 0,1,2,3,4 frente nivel_oblicuo 1 1
+equilibrado 0,1,2,3,4 frente nivel_oblicuo 1 2
+guerr+arq 0,2 frente nivel_oblicuo 1 0
+guerr+arq 0,2 meseta nivel_oblicuo 1 0
