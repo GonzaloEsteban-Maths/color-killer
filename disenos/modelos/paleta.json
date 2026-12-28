@@ -11,6 +11,11 @@
     "hueso":    {"tonos": ["8F7F62", "CDBD98", "F0E6C8"], "contorno": "2A1A18"},
     "piel":     {"tonos": ["7E4838", "B97850", "E0A878"], "contorno": "2A1A18"},
     "azul":     {"tonos": ["2F6FC4", "4F92DC", "8CC8F5"], "contorno": "16233F"},
-    "pelo":     {"tonos": ["2A1A18", "3E2820", "74492F"], "contorno": "2A1A18"}
+    "pelo":     {"tonos": ["2A1A18", "3E2820", "74492F"], "contorno": "2A1A18"},
+    "rojo":     {"tonos": ["6E2028", "C2402E", "F08A3C"], "contorno": "2A1A18"},
+    "lomo":     {"tonos": ["C2402E", "F08A3C", "FF942E"], "contorno": "2A1A18"},
+    "malva":    {"tonos": ["3F3C60", "6E6A94", "A29CC0"], "contorno": "16233F"},
+    "fuego":    {"tonos": ["D9481F", "FF942E", "FFE27A"], "contorno": "6E2028"},
+    "magia":    {"tonos": ["2C8C7C", "49C9AE", "A6FFDC"], "contorno": "16233F"}
   }
 }

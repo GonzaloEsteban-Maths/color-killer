@@ -152,7 +152,7 @@ def doblar(a, b, l1, l2, polo):
     lado = (polo - u * polo.dot(u)).normalized()
     return a + u * x + lado * alto, a + u * largo
 
-def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False):
+def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False, todo=Matrix()):
     """giro: de la cadera; inclina, vuelta y ladeo: del torso; cabeza: (vuelta, inclinacion); pies: {lado: (x, y, z, punta)}."""
     P = {}
     c = V(cadera); Rc = Matrix.Rotation(giro, 3, 'Z')
@@ -176,7 +176,7 @@ def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabez
     bpy.context.scene.frame_set(k)
     for b in arm.data.bones:   # sin huesos padre, cada uno se coloca directamente
         pb = arm.pose.bones[b.name]; pb.rotation_mode = 'QUATERNION'
-        base = b.matrix_local.inverted() @ P[b.name]
+        base = b.matrix_local.inverted() @ todo @ P[b.name]
         pb.location, pb.rotation_quaternion = base.to_translation(), base.to_quaternion()
         pb.keyframe_insert('location', frame=k); pb.keyframe_insert('rotation_quaternion', frame=k)
 
@@ -208,6 +208,20 @@ for k, q in enumerate((
     dict(cadera=(0, -.16, .64), inclina=.60, vuelta=.22, manos={'d': (-.04, -.80, .80), 'i': None}, maza=(.08, -1, -.40)),
     dict(cadera=(0, -.05, .71), inclina=.30, vuelta=.05, manos={'d': (-.42, -.50, .95), 'i': (.50, -.25, .90)}, maza=(-.40, -.55, .75)))):
     postura(k, pies=ANCHO, cabeza=(0, .05), **q)
+accion('dano')
+for k, a in enumerate((.6, 1, .4)):
+    postura(k, (0, .10 * a, .75 - .03 * a), 0, .15 - .38 * a, .10 + .30 * a, cabeza=(.25 * a, -.25 * a), pies=QUIETOS,
+            manos={'d': (-.44, -.24 + .10 * a, 1.38), 'i': (.58, -.40 * a, .90 + .35 * a)}, maza=(-.30, .90, .38))
+accion('morir')   # dobla las rodillas, suelta la fuerza de los brazos y cae de espaldas
+RODILLAS = {'d': (-.26, .22, .12, .5), 'i': (.26, .10, .10, .2)}
+for k, (cae, z, sube, q) in enumerate((
+    (0, .72, 0, dict(inclina=-.15, vuelta=.3, cabeza=(.2, -.35), manos={'d': (-.50, -.20, 1.25), 'i': (.45, -.45, 1.20)}, maza=(-.5, .7, .5))),
+    (-.15, .56, 0, dict(inclina=.10, vuelta=.2, cabeza=(.1, .1), manos={'d': (-.55, -.15, .85), 'i': (.50, -.30, .80)}, maza=(-.8, -.3, -.2))),
+    (-.60, .50, 0, dict(inclina=-.10, vuelta=.1, cabeza=(0, -.2), manos={'d': (-.66, -.10, .85), 'i': (.62, -.20, .90)}, maza=(-1, -.2, .1))),
+    (-1.15, .52, -.12, dict(inclina=-.05, cabeza=(0, -.2), manos={'d': (-.72, .02, .95), 'i': (.72, .02, 1.0)}, maza=(-1, -.1, .35))),
+    (-1.45, .55, -.26, dict(inclina=0, cabeza=(.2, 0), manos={'d': (-.74, .06, 1.0), 'i': (.74, .06, 1.1)}, maza=(-1, .02, .30))),
+    (-1.50, .55, -.30, dict(inclina=0, cabeza=(.35, 0), manos={'d': (-.74, .08, 1.0), 'i': (.74, .08, 1.1)}, maza=(-1, .04, .30))))):
+    postura(k, (0, .05, z), pies=RODILLAS, todo=Matrix.Translation((0, 0, sube)) @ Matrix.Translation((0, .05, z)) @ Matrix.Rotation(cae, 4, 'X') @ Matrix.Translation((0, -.05, -z)), **q)
 accion_final = bpy.data.actions['reposo']; arm.animation_data.action = accion_final; arm.animation_data.action_slot = accion_final.slots[0]
 
 destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guerrero_maza_1.blend')

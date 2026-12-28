@@ -1,0 +1,241 @@
+extends "res://juego/prueba.gd"
+## Fase 3 de la migracion visual: la selva jugable con los dibujos nuevos, en un mapa grande y abierto. Las reglas y
+## los numeros son los de prueba.gd; aqui cambian el aspecto, el mapa y que los enemigos llegan en manada. Solo hay guerreros, y la prueba acaba en la primera
+## oleada con triceratops, porque lo demas aun no tiene dibujos nuevos.
+
+const MAPA := "res://disenos/mapas/selva_oblicua/"
+const FIGURAS := {
+	"guerrero_maza_1": "res://disenos/unidades/guerrero_maza_1",
+	"velocirraptor": "res://disenos/unidades/velocirraptor",
+	"triceratops": "res://disenos/unidades/triceratops",
+	"hoguera": "res://disenos/edificios/hoguera",
+	"campamento": "res://disenos/edificios/campamento_guerreros",
+}
+## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
+const ALTOS := {"guerrero_maza_1": 22.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
+const GUERREROS := 0
+const ULTIMA_OLEADA := 4
+## alturas.png tiene un punto cada 4 unidades del mapa.
+const PASO_ALTURAS := 4
+## Pixeles que puede subir el suelo donde se despliega. Mas ya es una pared o una meseta.
+const SUBIDA_LLANO := 3.0
+
+## Los enemigos avanzan en filas de esta anchura, repartidos por todo el sendero.
+const POR_FILA := 5
+const ENTRE_COLUMNAS := 17.0
+const ENTRE_FILAS := 34.0
+## Columna y retraso de cada uno dentro de su fila: un grupo suelto, no un desfile.
+const DESORDEN := [Vector2(2, 0), Vector2(0, 19), Vector2(4, 11), Vector2(1, 6), Vector2(3, 24)]
+
+var _alturas: Image
+var _tamano: Vector2
+var _piezas: Array
+
+@onready var _aros: Node2D = $Aros
+@onready var _mundo: Node2D = $Mundo
+@onready var _sombras: CanvasGroup = $Sombras
+@onready var _minimapa: Control = $Mini/Minimapa
+
+
+func _ready() -> void:
+	_leer_mapa()
+	_alturas = (load(MAPA + "alturas.png") as Texture2D).get_image()
+	_unidades.child_entered_tree.connect(_vestir)
+	edificios.child_entered_tree.connect(_vestir)
+	_aros.draw.connect(_dibujar_aros)
+	super()
+	$Mapa.texture = load(MAPA + "suelo.png")
+	$Mapa.scale = Vector2.ONE * Figura.ESCALA
+	$Mapa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_plantar()
+	$Camara.terreno = _tamano
+	$Camara.ir_a(claro)
+	_minimapa.preparar(self, $Camara, _tamano, _mapa_pequeno())
+	ui.rondas = ULTIMA_OLEADA
+	ui.actualizar("Construye y prepárate")
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	_aros.queue_redraw()
+	if _raton_en_mapa():
+		ui.bajo_raton = _tropa_en(_punto_raton())
+
+
+## El trazado lo calcula disenos/modelos/modelar_selva.py. El claro del poblado mide lo mismo que en el juego.
+func _leer_mapa() -> void:
+	var mapa: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAPA + "mapa.json"))
+	_tamano = Vector2(mapa.tamano[0], mapa.tamano[1])
+	_piezas = mapa.piezas
+	var centro := Vector2(mapa.centro[0], mapa.centro[1])
+	zonas = zonas.map(func(zona: Array) -> Array: return zona.map(func(p: Vector2) -> Vector2: return p - claro + centro))
+	claro = centro
+	rutas = mapa.rutas.map(func(ruta: Array) -> Array: return ruta.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1])))
+
+
+## Arboles y rocas sueltos, para que las tropas puedan pasar por detras.
+func _plantar() -> void:
+	for pieza: Dictionary in _piezas:
+		var p := Sprite2D.new()
+		p.texture = load(MAPA + pieza.n + ".png")
+		p.centered = false
+		p.scale = Vector2.ONE * Figura.ESCALA
+		p.position = Vector2(pieza.x, pieza.y) * Figura.ESCALA
+		p.offset = (Vector2(-88, -144) if pieza.n.begins_with("arbol") else Vector2(-40, -48)) - Vector2(0, pieza.sube)
+		_mundo.add_child(p)
+
+
+## Lo que aun no tiene dibujos nuevos, y solo se puede sacar con el panel de desarrollo, sale con los antiguos.
+func _vestir(u: Unidad) -> void:
+	if not FIGURAS.has(u.tipo) or (u is Edificio and u.indice > GUERREROS):
+		return
+	var f := Figura.vestir(u, FIGURAS[u.tipo], _subida)
+	_mundo.add_child(f)
+	_sombras.add_child(f.sombra)
+	if u.tipo == "hoguera":
+		u.child_entered_tree.connect(f.disparar.unbind(1))
+
+
+func _subida(p: Vector2) -> float:
+	var c := (Vector2i(p) / PASO_ALTURAS).clamp(Vector2i.ZERO, _alturas.get_size() - Vector2i.ONE)
+	return _alturas.get_pixelv(c).r8
+
+
+func _elegir(i: int) -> void:
+	if i != GUERREROS:
+		ui.actualizar("Aquí solo hay guerreros")
+		return
+	super(i)
+
+
+## Como en prueba.gd, pero con el tamano de este mapa y sin poder subirse a las mesetas.
+func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
+	var i := e.campamento.indice
+	var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
+	for j: int in ui.CANTIDADES[i]:
+		var punto := _hueco(p, i, j)
+		if _en_claro(punto, radio) or not Rect2(Vector2.ZERO, _tamano).grow(-radio).has_point(punto):
+			return "Busca espacio fuera del claro"
+		if _subida(punto) > SUBIDA_LLANO:
+			return "Ahí no se puede subir"
+		for u: Unidad in _unidades.get_children():
+			if (not u.has_meta("escuadron") or u.get_meta("escuadron") != e) and u.position.distance_to(punto) < radio + u.datos.radio:
+				return "Busca espacio libre para el grupo"
+	return ""
+
+
+## En manada: varias filas a lo ancho del sendero. Cada dinosaurio sigue su propia linea, paralela a la del centro.
+func _llegar(tipo: String, i: int, caminos: Array) -> void:
+	var camino: Array = rutas[caminos[i % caminos.size()]]
+	var k: int = i / caminos.size()
+	var fila := k / POR_FILA
+	var sitio: Vector2 = DESORDEN[(k + fila * 2) % POR_FILA]
+	var lado := (sitio.x - (POR_FILA - 1) / 2.0) * ENTRE_COLUMNAS + sin(i * 2.4) * 4.0
+	var ruta: Array[Vector2] = []
+	for n in camino.size():
+		var avance: Vector2 = camino[maxi(n - 1, 0)].direction_to(camino[mini(n + 1, camino.size() - 1)])
+		# Al llegar al poblado se juntan hacia la hoguera.
+		ruta.append(camino[n] + avance.orthogonal() * lado * clampf((camino.size() - 1 - n) / 6.0, 0.0, 1.0))
+	var salida: Vector2 = ruta.pop_front()
+	var fuera := ruta[0].direction_to(salida)
+	var donde := salida + fuera * (fila * ENTRE_FILAS + sitio.y)
+	_enemigo(tipo, donde, ruta).set_meta("ruta", caminos[i % caminos.size()])
+
+
+func _ganar_oleada() -> void:
+	if ensayo or ui.ronda < ULTIMA_OLEADA:
+		super()
+		return
+	ui.fin = true
+	_anunciar("victoria")
+	_terminar("¡Victoria! El poblado se salva")
+
+
+## El suelo con sus arboles y rocas, reducido para el minimapa.
+func _mapa_pequeno() -> Image:
+	var foto: Image = $Mapa.texture.get_image()
+	foto.convert(Image.FORMAT_RGBA8)
+	for p in _mundo.get_children():
+		if p is Sprite2D:
+			var pieza: Image = p.texture.get_image()
+			pieza.convert(Image.FORMAT_RGBA8)
+			foto.blend_rect(pieza, Rect2i(Vector2i.ZERO, pieza.get_size()), Vector2i(p.position / Figura.ESCALA + p.offset))
+	foto.resize(int(_minimapa.size.x) * 2, int(_minimapa.size.y) * 2, Image.INTERPOLATE_TRILINEAR)
+	return foto
+
+
+func _raton_en_mapa() -> bool:
+	return super() and not _minimapa.get_global_rect().has_point(_raton)
+
+
+## Soltar un escuadron encima del minimapa no lo coloca en lo que hay detras.
+func _acabar_arrastre(evento: InputEventMouseButton) -> void:
+	if _raton_en_mapa():
+		super(evento)
+		return
+	var e := _cogido
+	_cancelar()
+	ui.mirado = e
+
+
+## Se puede pulsar en los pies, como siempre, o en el cuerpo. Si hay varios, gana el que esta delante.
+func _tropa_en(p: Vector2) -> Unidad:
+	var mejor: Unidad = null
+	for u: Unidad in _unidades.get_children():
+		if u.vida > 0 and (u.position.distance_to(p) <= u.datos.radio or _cuerpo(u).has_point(p)):
+			if mejor == null or u.position.y > mejor.position.y:
+				mejor = u
+	return mejor
+
+
+func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
+	if not _tropa_en(p):
+		for e: Edificio in edificios.get_children():
+			if e.vida > 0 and _cuerpo(e).has_point(p):
+				_elegir_edificio(e)
+				return
+	super(p, en_pantalla)
+
+
+func _cuerpo(u: Unidad) -> Rect2:
+	var medio: float = u.datos.radio * 0.8
+	var alto := _alto(u)
+	return Rect2(_pies(u) - Vector2(medio, alto), Vector2(medio * 2, alto))
+
+
+func _alto(u: Unidad) -> float:
+	return ALTOS.get(u.tipo, u.datos.radio)
+
+
+## Donde se ven los pies: en una meseta, mas arriba.
+func _pies(u: Unidad) -> Vector2:
+	return u.position - Vector2(0, _subida(u.position) * Figura.ESCALA)
+
+
+## El campamento nuevo se dibuja de 4 x 4 casillas. Para el combate sigue ocupando lo mismo.
+func _huella(p: Vector2) -> Rect2:
+	return Rect2(p - Vector2(24, 24), Vector2(48, 48))
+
+
+func _dibujar_aros() -> void:
+	for u: Unidad in _unidades.get_children():
+		if u.vida > 0 and is_same(u.get_meta("escuadron", u), ui.mirado):
+			_aros.draw_arc(_pies(u), u.datos.radio + 2, 0, TAU, 32, Color("9dff8a") if u.datos.aliado else Color("ff7a5c"), 1.5)
+
+
+## Como en prueba.gd, pero con la barra encima de la cabeza y sin los aros, que van bajo los pies.
+func _dibujar_vidas() -> void:
+	for u: Unidad in _unidades.get_children() + edificios.get_children():
+		if u != hoguera and (u.vida <= 0 or u.vida >= u.datos.vida):
+			continue
+		var ancho: float = u.datos.radio * 1.4
+		var esquina := (_pies(u) - Vector2(ancho / 2, _alto(u) + 7)).round()
+		_vidas.draw_rect(Rect2(esquina - Vector2.ONE, Vector2(ancho + 2, 4)), Color("1d1520"))
+		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * maxf(0, u.vida) / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
+	if ui.activa or ui.fin:
+		return
+	for i: int in OLEADAS[ui.ronda - 1][2]:
+		var ruta: Array = rutas[i]
+		var hacia: Vector2 = ruta[5].direction_to(ruta[7])
+		var lado := hacia.orthogonal() * 8
+		_vidas.draw_colored_polygon([ruta[5] + hacia * 32, ruta[5] + lado, ruta[5] - lado], Color("e0533d"))

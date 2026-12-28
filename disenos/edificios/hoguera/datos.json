@@ -1,0 +1,32 @@
+{
+ "celda": [
+  192,
+  192
+ ],
+ "apoyo": [
+  76,
+  122
+ ],
+ "animaciones": {
+  "fuerte": {
+   "fotogramas": 6,
+   "velocidad": 8
+  },
+  "debil": {
+   "fotogramas": 6,
+   "velocidad": 8
+  },
+  "apagada": {
+   "fotogramas": 1,
+   "velocidad": 1
+  },
+  "atacar": {
+   "fotogramas": 6,
+   "velocidad": 10
+  },
+  "atacar_debil": {
+   "fotogramas": 6,
+   "velocidad": 10
+  }
+ }
+}

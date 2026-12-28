@@ -1,8 +1,10 @@
 # Migración visual: sprites 2D en 8 direcciones, creados desde modelos 3D
 
-Fases 1 y 2: propuesta y primera prueba. Versión 3, del 28 de diciembre de 2026. Sustituye a la primera, que proponía pasar el juego a 3D.
+Fases 1 a 3: propuesta, primera prueba y nivel jugable. Versión 4, del 28 de diciembre de 2026. Sustituye a la primera, que proponía pasar el juego a 3D.
 
 **En una frase:** el juego sigue en 2D con píxel art. El 3D es solo un taller: se modela en Meshy o Blender, se fotografía cada postura desde 8 lados y el juego usa esas imágenes.
+
+**El aspecto** (cámara, paleta, escala, luz y archivos) está solo en [`Spec.md`, «Identidad visual»](../Spec.md#identidad-visual). Aquí quedan el análisis, el proceso y las tareas.
 
 ## Estado
 
@@ -10,7 +12,7 @@ Fases 1 y 2: propuesta y primera prueba. Versión 3, del 28 de diciembre de 2026
 |---|---|
 | 1. Análisis | Terminada. Todas las preguntas tienen respuesta |
 | 2. Primer sprite | **Hecha. Acabado elegido: A, píxel art marcado.** Ver el apartado 10 |
-| 3. Nivel de prueba | Sin empezar |
+| 3. Nivel de prueba | **Segunda versión hecha, con mapa grande y minimapa. Pendiente de que la apruebes.** Ver el apartado 11 |
 | 4. Resto del juego | Sin empezar |
 
 ### Herramientas
@@ -21,7 +23,7 @@ Comprobado el 28 de diciembre de 2026. Es más reciente que lo que dicen los apa
 |---|---|
 | Blender | **5.3.1 instalado** con winget en Windows 11. Se usa por línea de comandos, sin su MCP. No está en el PATH |
 | Prueba de Blender | **Superada:** figura sencilla en 8 direcciones de 96 × 96, con fondo transparente y cámara ortográfica a 45°, sin abrir la interfaz. Tardó 7 segundos |
-| MCP de Meshy | Servidor remoto oficial **registrado** en Claude Code. **Falta iniciar sesión** |
+| MCP de Meshy | Servidor remoto oficial **registrado** en Claude Code. Sesión iniciada: plan gratis, 100 créditos y **0 descargas disponibles por MCP** |
 
 Plan gratis de Meshy:
 
@@ -29,7 +31,7 @@ Plan gratis de Meshy:
 - **Descargar lo generado por MCP: en principio, no.** La [página del MCP](https://www.meshy.ai/mcp) exige un plan de pago o descargas adicionales. La documentación técnica solo dice que depende del plan.
 - **Descargas incluidas:** 10 al mes, solo de modelos Meshy 6 Lite sin textura ([plan gratis](https://help.meshy.ai/en/articles/15696428-what-is-included-on-the-free-plan)). Los colores habría que ponerlos en Blender.
 
-No ha hecho falta para la fase 2. Si se usa más adelante, falta iniciar sesión; para descargar, la vía segura parece su web.
+No se ha usado en las fases 2 y 3. Por MCP se gastarían créditos sin poder descargar el modelo; harían falta Pro, descargas adicionales o la web.
 
 ### Decisiones tomadas
 
@@ -46,13 +48,17 @@ No ha hecho falta para la fase 2. Si se usa más adelante, falta iniciar sesión
 | 9 | Vista oblicua tipo *StarCraft* 1, no isométrica de rombos. El Spec no lo impide. Ver el apartado 1 |
 | 10 | De `01_objetivo` se toman volumen, paleta, luz y siluetas, no la tecnología |
 | 11 | No se borra material ajeno ni se toca el historial de git hasta hablarlo con el equipo |
-| 12 | El Spec dejará de exigir que el mapa se vea entero. Aprobado, pero todavía sin escribir: en la fase 2 no se toca el Spec |
+| 12 | El Spec ya no exige que el mapa se vea entero |
 | 13 | Se renderizan las 8 direcciones, sin espejar |
 | 14 | Blender se usa por línea de comandos. Ya está instalado |
 | 15 | Ptero-Bot y `factory v.2` se quedan como están por ahora |
 | 16 | El guerrero de prueba se hace directamente en Blender, sin Meshy |
 | 17 | Acabado **A, píxel art marcado**: colores contados, bordes nítidos y contorno |
 | 18 | El guerrero lleva la maza apoyada en el hombro derecho |
+| 19 | El encargo de la fase 3 hablaba de 3D low poly. Al preguntarlo, se confirma el **píxel art aprobado** en la fase 2 |
+| 22 | La escena de prueba lleva **minimapa** |
+| 21 | Mapa de la escena de prueba **mucho más grande, abierto y limpio**, con mesetas como las de *StarCraft*, senderos anchos, enemigos en manada y cámara que se mueve con el ratón en los bordes |
+| 20 | Los modelos de la fase 3 se hacen **en Blender**, porque el plan gratis de Meshy no deja descargarlos |
 
 ### Decisiones pendientes
 
@@ -152,154 +158,13 @@ El cambio de código más delicado es la dirección. Hoy `rotation` gira el dibu
 
 Efecto visible: los dinosaurios parecerán meterse un poco en el borde del campamento al atacarlo. En la fase 3 se comprobará jugando que las oleadas salen igual.
 
-### Qué cambia en `Spec.md`
+### Qué ha cambiado en `Spec.md`
 
-No se ha modificado. La identidad visual sigue siendo válida casi entera. Habría que actualizar:
+Hecho al empezar la fase 3: «Identidad visual» recoge el estilo aprobado, el mapa ya no tiene que verse entero y se han quitado los pendientes resueltos. No se han tocado reglas, estadísticas, economía ni equilibrio.
 
-- «El mapa se ve entero en la pantalla» y reconocer las siluetas «con el mapa entero a la vista».
-- La medida de 3 × 3 casillas de los campamentos.
-- La propuesta de sacar 3 direcciones en espejo.
-- Los pendientes que ya tienen respuesta: ángulo, color de la tribu, tamaños y barrancos.
+## 4 y 5. Especificación y guía de estilo
 
-`AGENTS.md` dice que los PNG de `disenos/` los crean los programas `generar_*.js`. Habrá que añadir el programa de Blender cuando exista.
-
-## 4. Especificación de los sprites
-
-### Escala y cámara del render
-
-| Parámetro | Valor |
-|---|---|
-| Resolución | 24 píxeles por metro. Una casilla es 1 m |
-| Relación con las reglas | 2 píxeles de dibujo por cada píxel del mapa de 960 × 540 |
-| Tamaño del mapa dibujado | 1920 × 1080, el mismo que ya tiene la selva |
-| Tipo de cámara | Ortográfica, sin perspectiva |
-| Inclinación | **45°** respecto al suelo |
-| Direcciones | 8, girando el modelo de 45 en 45 grados |
-| Sol | Fijo, arriba a la izquierda. Sombra abajo a la derecha |
-
-Con 45°, una persona robusta de 1,8 m mide unos 44 píxeles. Se ve bien la cara delantera sin perder la parte de arriba. En la fase 2 se compararon 40°, 45° y 50°: se parecen mucho y se fijó 45°. Ya no se cambia.
-
-### Tamaños
-
-La celda es el recuadro de cada fotograma. Incluye espacio para armas, saltos y colas.
-
-| Elemento | Medida real | Celda |
-|---|---|---:|
-| Tropa humana y héroe a pie | 1,8 m de alto | 128 × 128 (en 96 se cortaba la sombra) |
-| Lobo | 1,6 m de largo | 96 × 96 |
-| Gorak, más corpulento | 2,3 m de alto | 128 × 128 |
-| Compsognathus* | 1,2 m de largo | 64 × 64 |
-| Velocirraptor | 3 m con cola | 128 × 128 |
-| Triceratops, mamut y Matriarca | 4,5-5 m de largo | 192 × 192 |
-| Ruk y Bruk, con montura | 2-5 m de largo | 192 × 192 |
-| Campamento | 4 × 4 m, hasta 3 m de alto | 128 × 160 |
-| Gran hoguera | 6 m de ancho | 192 × 192 |
-| Árbol | 4-6 m de alto | 128 × 160 |
-
-*En el Spec, pero todavía no en el juego.
-
-Los pies caen siempre en el mismo punto de la celda. En la del guerrero, de 128, es el (58, 88). Si se mueve, la unidad parece dar saltos.
-
-### Fotogramas por animación
-
-| Animación | Fotogramas | Velocidad | Nota |
-|---|---:|---:|---|
-| Reposo | 4 | 4 por segundo | Nueva: hoy no existe |
-| Caminar | 8 | 10 por segundo | Hoy tiene 6 |
-| Atacar | **6** | **10 por segundo** | **No cambiar:** el golpe llega en el fotograma 3 y marca el ritmo del combate |
-| Daño | 3 | 10 por segundo | Igual que ahora |
-| Morir | 6 | 5 por segundo | Igual que ahora |
-
-Son 27 fotogramas por dirección y **216 por unidad**. Los campamentos necesitan un solo dibujo por nivel. La hoguera conserva sus 3 estados de 6 fotogramas. Ninguno necesita direcciones.
-
-### Colores
-
-- **Paleta común de 48 colores** para unidades, edificios y terreno de la selva.
-- **Hasta 24 por unidad**, 32 por edificio y 32 para el terreno. Los sprites actuales usan más de lo que parece: 101 el guerrero y 170 el mamut.
-- Tres tonos por material: sombra, medio y luz. Sin degradados suaves.
-- Contorno exterior de 1 píxel, oscuro y teñido del color vecino. Nunca negro puro.
-- Cada píxel es opaco o transparente. Las sombras del suelo son la única excepción.
-
-### Organización de las hojas
-
-Una carpeta por unidad y un PNG por animación:
-
-```
-disenos/unidades/guerrero_maza_1/
-  reposo.png     384 × 768
-  caminar.png    768 × 768
-  atacar.png     576 × 768
-  dano.png       288 × 768
-  morir.png      576 × 768
-  sombra_*.png   la misma cuadrícula, una por animación
-  datos.json     celda, punto de los pies y velocidades
-```
-
-- **Columnas:** fotogramas. **Filas:** direcciones, siempre en este orden: sur, suroeste, oeste, noroeste, norte, noreste, este y sureste.
-- **Sombra aparte:** así una sombra nunca tapa a otra unidad.
-- **Rangos:** `_1`, `_2` y `_3`, como ahora. Se reutilizan modelo y animaciones, y cambian los accesorios.
-- Ninguna hoja pasa de 1536 × 1536.
-- Los modelos y programas van en una carpeta que Godot ignore, con un archivo `.gdignore`.
-
-**Memoria:** una tropa ocupa unos 8 MB por rango y un animal grande unos 30 MB, sin sombras. Todo cargado a la vez serían unos 350 MB. Se cargará solo lo que use la partida y se recortarán las celdas donde sobre espacio.
-
-### Zoom
-
-En cada nivel, un píxel del dibujo ocupa exactamente 1, 2 o 3 píxeles de la pantalla. Así todos salen iguales.
-
-| Ventana | Nivel 1: persona de 44 px | Nivel 2: persona de 88 px |
-|---|---:|---:|
-| 1366 × 768 | 53 % del ancho del mapa | 27 % |
-| 1920 × 1080 | 75 % | 38 % |
-| 2560 × 1440 | 100 % | 50 % |
-| 3840 × 2160 | El mapa no llena la vista | 75 % |
-
-- El nivel 1 es el normal hasta 1440 píxeles de alto. En 4K se empieza en el 2.
-- Hay un nivel 3 para ver detalles.
-- **No habrá vista del mapa completo en pantallas de 1080 o menos.** Exigiría reducir los dibujos y deformarlos. Si se echa de menos, la solución limpia es un minimapa.
-- La cámara se moverá por píxeles enteros, para que la imagen no tiemble.
-- Los mapas dejarán de suavizarse, como se hace hoy con la selva.
-- El panel mantiene su tamaño actual y no depende de este zoom.
-
-## 5. Guía de estilo
-
-### Paleta
-
-El mapa actual tiene un color medio muy oscuro (`#4A432C`). Se suben la tierra y el musgo; los senderos ya son claros y se quedan casi igual.
-
-| Uso | Sombra | Medio | Luz |
-|---|---|---|---|
-| Tierra | `#3D3022` | `#5C4A33` | `#7A6446` |
-| Musgo | `#454D20` | `#6B7333` | `#979A4C` |
-| Senderos | `#6B5236` | `#937551` | `#B5946C` |
-| Roca | `#4B4036` | `#7D6E5E` | `#A89783` |
-| Follaje | `#26371F` | `#4A6130` | `#7A8F46` |
-| Agua | `#1D3F48` | `#33707A` | `#7FB5AE` |
-| Madera y cuero | `#3E2820` | `#74492F` | `#A87648` |
-| Hueso y colmillo | `#8F7F62` | `#CDBD98` | `#F0E6C8` |
-| Piel humana | `#7E4838` | `#B97850` | `#E0A878` |
-| **Tribu: azul claro** | `#2F6FC4` | `#4F92DC` | `#8CC8F5` |
-| **Raptores: rojo** | `#6E2028` | `#C2402E` | `#F08A3C` |
-| Triceratops: malva, con rojo en la cresta | `#3F3C60` | `#6E6A94` | `#A29CC0` |
-| Fuego | `#D9481F` | `#FF942E` | `#FFE27A` |
-| Magia | `#2C8C7C` | `#49C9AE` | `#A6FFDC` |
-
-Son 42 colores. Los 6 restantes se reservan para contornos y casos especiales.
-
-- **Azul:** pintura de guerra, telas y plumas, en un 15-25 % de cada tropa. En la parte de arriba manda `#8CC8F5`, que contrasta con todos los suelos (de 2,4 a 4,7).
-- **Rojo:** el tono medio tiene casi la misma claridad que el suelo (de 1,0 a 1,6). Los raptores necesitan lomo naranja y contorno oscuro para distinguirse.
-- El rojo desaparece de banderas y tiendas de la tribu, incluida la de los lanceros.
-
-### Luz, formas y terreno
-
-- Un solo sol cálido y sombras frías, iguales en todo. Las sombras son más largas cuanto más alto es el objeto.
-- Siluetas gruesas: se exageran armas, hombros, cuernos y colmillos, pero no la cabeza.
-- Guerrero: maza enorme. Lancero: lanza larga. Lanzapiedras: roca al hombro. Hechicero: tocado de cuernos y bastón.
-- Materiales: piel, tronco, cuerda, piedra, hueso y colmillo. Nada medieval ni industrial.
-- El suelo es tranquilo, con bordes irregulares y sin cuadrícula visible.
-- Los barrancos se dibujan lejos de los senderos, porque las unidades pueden cruzarlos.
-- Árboles y rocas grandes son sprites sueltos, para que una tropa pueda quedar detrás. Si queda oculta, se marca su silueta.
-- Todos los diseños son propios. No se usan imágenes de otros juegos como entrada para Meshy.
+Están en [`Spec.md`, «Identidad visual»](../Spec.md#identidad-visual), que es la única fuente de verdad: cámara, escala, tamaños, colores, formas, luz, archivos y animaciones. Si cambia el estilo, se cambia allí.
 
 ## 6. Animación por grupos
 
@@ -463,16 +328,6 @@ Todo está en `disenos/modelos/`, que Godot ignora:
 
 Las imágenes finales están en `disenos/prueba_estilo/`. La escena no forma parte de la partida.
 
-### Valores reales
-
-| Parámetro | Valor |
-|---|---|
-| Escala y cámara | 24 píxeles por metro, ortográfica, 45° |
-| Celda y apoyo | 128 × 128, pies en (58, 88) |
-| Fotogramas | Reposo 4, caminar 8, atacar 6, en 8 direcciones: 144 dibujos |
-| Golpe | Fotograma 3 a 10 por segundo, como en el juego |
-| Fragmento de selva | 1480 × 960 píxeles, con 92 árboles y rocas. Más grande que lo previsto, para llenar la pantalla |
-
 ### Coste y tiempo
 
 - **Dinero:** 0 €. **Créditos de Meshy:** 0.
@@ -497,10 +352,88 @@ Las imágenes finales están en `disenos/prueba_estilo/`. La escena no forma par
 
 **Frente a `01_objetivo`:** se acerca en volumen, sombras y color de equipo. Allí los personajes ocupan más pantalla y el suelo es más vivo.
 
-### Pendiente antes de la fase 3
+## 11. Resultado de la fase 3
 
-- Faltan las animaciones de daño y muerte; no entraban en esta prueba.
-- El guerrero atraviesa rocas y paredes: la escena solo sirve para juzgar el aspecto.
+![Una manada avanza por el sendero, con el minimapa abajo a la izquierda](../disenos/modelos/fase_3.png)
+
+**Para jugarlo:** abrir `juego/nivel_oblicuo.tscn` en Godot y pulsar F6. Se maneja como el juego: se compra el campamento de guerreros, se despliegan los escuadrones y se inicia la oleada. La rueda cambia el zoom. El mapa se mueve llevando el ratón al borde de la pantalla, con WASD, con las flechas, arrastrando o pulsando en el minimapa.
+
+### Qué incluye
+
+- **Mapa:** 1920 × 1080 unidades, cuatro veces la superficie del original. Se inspira en la selva: tres senderos que cruzan un río y llegan al poblado de abajo a la izquierda. El claro y los sitios de construcción miden lo mismo.
+- **Tropa:** guerrero con maza. **Enemigo básico:** velocirraptor. **Enemigo grande:** triceratops.
+- **Torre y base:** la gran hoguera, que es lo único que dispara en el juego actual. Lanza una llamarada con cada flecha.
+- **Campamento:** solo el de los guerreros.
+- **Oleadas:** las cuatro primeras del juego. La cuarta trae un triceratops.
+
+### Cómo está hecho
+
+| Archivo | Para qué sirve |
+|---|---|
+| `juego/nivel_oblicuo.gd` | Amplía `prueba.gd`: usa sus reglas y cambia el dibujo, el mapa y la llegada en manada |
+| `juego/figura.gd` | El dibujo en 8 direcciones que sigue a cada unidad |
+| `juego/camara_oblicua.gd` | La cámara de siempre, con tres zooms fijos y movimiento con el ratón en los bordes |
+| `disenos/modelos/taller.py` | Herramientas comunes para modelar |
+| `disenos/modelos/modelar_*.py` | Un programa por figura |
+| `juego/minimapa.gd` | El minimapa: puntos, recuadro de la vista y clics |
+| `disenos/modelos/modelar_selva.py` | El mapa grande: aquí se dibujan con puntos los senderos, el río y las mesetas |
+| `disenos/modelos/renderizar.py` | Con `--final` saca las hojas que usa el juego |
+
+No se ha cambiado ningún archivo del juego original ni ningún dibujo antiguo.
+
+### Comprobaciones
+
+**Primera versión, con el trazado original.** Una prueba automática jugó las cuatro oleadas con clics de ratón, en el juego original y en la escena nueva, con los mismos escuadrones en los mismos sitios. Demuestra que los dibujos nuevos no alteran las reglas.
+
+| Prueba | Juego original | Escena nueva |
+|---|---|---|
+| Oleada 1, en pasos de 1/60 s | 1.877 | 1.877 |
+| Oleada 2 | 2.034 | 2.034 |
+| Oleada 3 | 1.911 | 1.911 |
+| Oleada 4 | 5.259 | 5.259 |
+| Vida de la hoguera y escuadrones en pie | 1.000 y 3 | 1.000 y 3 |
+| Sin desplegar tropas | Derrota en la oleada 3 | Derrota en la oleada 3, con la misma vida en cada una |
+
+**Segunda versión, con el mapa grande.** Vida, daño, velocidad y precios son los mismos, pero el resultado cambia, porque el recorrido es más largo y los enemigos llegan juntos:
+
+| Oleada, con tres escuadrones de guerreros | Mapa original | Mapa grande |
+|---|---|---|
+| 1 | 31 s | 52 s |
+| 2 | 34 s | 56 s |
+| 3 | 32 s | 66 s |
+| 4 | 88 s | 118 s |
+| Vida final de la hoguera | 1.000 | 930 |
+| Sin tropas | Derrota en la oleada 3 | Derrota en la oleada 2 |
+
+Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta el equilibrio.**
+
+- El dinero también coincide, salvo los 150 de premio de la cuarta oleada: aquí es la última y, como en el juego, la última no los da.
+- Seleccionar, desplegar, arrastrar y pulsar enemigos funciona con la cámara nueva.
+- Las dos arrancan y se juegan sin errores. Al cerrar, a veces sale un aviso de recursos sin liberar: ya lo daba el juego original y la escena nueva lo hereda.
+- Se revisaron las capturas: tropas, enemigos, disparo, victoria y derrota. Se corrigieron árboles que tapaban senderos y brasas fuera de sitio.
+- **No comprobado:** el sonido, otras resoluciones de pantalla y la fluidez con 50 o 60 dinosaurios.
+
+### Coste
+
+- **Dinero:** 0 €. **Créditos de Meshy:** 0.
+- **Render:** unos 5 minutos para las animaciones del raptor, el triceratops y las que faltaban del guerrero, de cinco en cinco. El mapa grande tarda unos 6 minutos y se hace a trozos, **de uno en uno**: cada trozo puede usar hasta 6 GB de memoria.
+- **Tamaño de los modelos:** raptor, 1.598 caras; triceratops, 3.008; hoguera, 4.084; campamento, 761.
+
+### Diferencias con las referencias
+
+- Los personajes ocupan menos pantalla que en `01_objetivo`, y el suelo es más apagado.
+- El poblado tiene menos detalles en el suelo: faltan leña, pieles y caminos pisados.
+- Con el raptor visto de frente o de espaldas, su silueta es estrecha y se reconoce sobre todo por el color y las rayas.
+
+### Pendiente para la fase 4
+
+- **Tropas:** lancero, lanzapiedras, hechicero y jinete de mamut.
+- **Rangos:** el intermedio y el avanzado se ven igual que el básico.
+- **Héroes y especiales:** los cinco héroes, los lobos y la Matriarca.
+- **Edificios:** cuatro campamentos y el aspecto de los niveles 2 y 3.
+- **Mapas:** nieve y volcán.
+- **Otros:** proyectiles, efectos de poderes, retratos con el color de la tribu y cambio definitivo del juego principal.
+- **Por decidir:** si se reajusta el equilibrio al mapa grande y cómo se ve una tropa que queda detrás de un árbol. Aquí queda tapada.
 
 ## Fuentes
 

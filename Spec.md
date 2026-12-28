@@ -14,23 +14,98 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - Al abrirlo sale un menú de inicio de estilo rupestre: Jugar, Música y Salir. El ratón ilumina la pared como una antorcha y una mano pintada señala la opción elegida.
 - Al pulsar Jugar se camina por la cueva hasta otra pared, donde se elige el nivel. Hay tres, cada uno con su mapa: **la selva**, **el valle nevado** (río helado, los dinosaurios tienen 1,4 veces su vida) y **el volcán** (río de lava, 1,9 veces). Por ahora están todos abiertos; el desbloqueo se añadirá más adelante.
 - Juego de ordenador en 2D, hecho con Godot 4.8 (versión normal, sin C#).
-- Píxel art con **vista en diagonal**. Los detalles están en "Identidad visual".
+- Píxel art con **vista oblicua**, en diagonal. Los detalles están en "Identidad visual".
 - Sin fecha límite: se avanza por versiones pequeñas que se puedan jugar.
 
 ### Identidad visual
 
-El juego pasa de verse completamente desde arriba a verse **en diagonal**, como *Warcraft III* y *StarCraft*. Los dibujos actuales todavía son los antiguos y se irán sustituyendo. Las referencias y el análisis están en `ejemplos/NOTAS.md`.
+Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las tareas están en [`docs/migracion-visual.md`](docs/migracion-visual.md), y las referencias, en `ejemplos/NOTAS.md`.
 
-- **Vista:** la cámara mira el terreno inclinada, siempre desde el mismo lado, y no gira. De edificios, árboles, tropas y animales se ven la parte de delante y la de arriba. Todo usa el mismo ángulo: no se mezclan dibujos en diagonal con dibujos desde arriba.
+**Estilo objetivo:** píxel art marcado en vista oblicua, como *StarCraft*. Los dibujos se sacan de modelos 3D, pero el juego sigue siendo 2D y nunca carga esos modelos.
+
+**Mientras dura el cambio:** el juego principal sigue usando los dibujos antiguos, vistos completamente desde arriba, hasta completar la migración. No se mezclan los dos ángulos en una misma partida.
+
+#### Cámara y escala
+
+- **Vista:** ortográfica, sin perspectiva, inclinada **45°** y siempre desde el mismo lado. No gira. Las casillas siguen siendo cuadradas: no es una vista isométrica de rombos.
+- **Escala:** una casilla mide 1 metro y ocupa **24 píxeles** de dibujo. Son 2 píxeles de dibujo por cada unidad del juego.
+- **Tamaño del mapa:** 1920 × 1080 unidades, es decir, 160 × 90 casillas y 3840 × 2160 píxeles. Tiene cuatro veces la superficie de los mapas del juego principal, y en pantalla se ve solo una parte.
+- **Zoom:** tres niveles fijos. Cada píxel del dibujo ocupa justo 1, 2 o 3 píxeles de la pantalla. La cámara se mueve por píxeles enteros.
+- **Movimiento:** como en un juego de estrategia, llevando el ratón al borde de la pantalla. También con WASD, las flechas o arrastrando.
+- **Minimapa:** abajo a la izquierda, sobre el mapa. Muestra las tropas y los edificios en azul, los enemigos en rojo y un recuadro con lo que se ve. Al pulsar en él, la cámara va a ese sitio.
 - **Profundidad:** lo que está más abajo en la pantalla queda delante y tapa lo que tiene detrás.
-- **Direcciones:** las tropas y los animales tienen dibujos propios para cada dirección. Ya no se gira un único dibujo.
-- **Luz:** viene siempre de arriba a la izquierda. Las sombras caen hacia abajo a la derecha, y son más largas cuanto más alto es el objeto.
-- **Siluetas:** cada tropa, animal y edificio se reconoce por su forma con el mapa entero a la vista, sin acercar la cámara.
-- **Contraste:** el suelo es tranquilo y de colores apagados. Tropas y enemigos destacan sobre él. La tribu tiene un color propio, distinto del de los dinosaurios.
-- **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera sigue siendo lo que más destaca del poblado.
-- **Terreno:** tiene relieve, con laderas, barrancos y rocas, además de árboles con tronco y copa. Los senderos y el río siguen siendo curvos.
+- **Direcciones:** las tropas y los animales tienen dibujos propios para **8 direcciones**, sin espejos. Los edificios tienen una sola.
+
+| Elemento | Tamaño real | Celda del dibujo, en píxeles |
+|---|---|---|
+| Persona | 1,8 m de alto, unos 44 píxeles | 128 × 128 |
+| Velocirraptor | 3 m de largo | 128 × 128 |
+| Triceratops, mamut y Matriarca | 4,5-5 m de largo | 192 × 192 |
+| Campamento | 4 × 4 m y hasta 3 m de alto | 128 × 160 |
+| Gran hoguera | 6 m de ancho | 192 × 192 |
+| Árbol | 4-6 m de alto | 176 × 176 |
+
+El tamaño del dibujo no cambia las reglas: alcances, choques y sitios reservados son los de siempre.
+
+#### Colores
+
+La paleta es común a unidades, edificios y terreno. Cada material tiene tres tonos, sin degradados. Los valores están también en `disenos/modelos/paleta.json`.
+
+| Uso | Sombra | Medio | Luz |
+|---|---|---|---|
+| Tierra | `#3D3022` | `#5C4A33` | `#7A6446` |
+| Musgo | `#454D20` | `#6B7333` | `#979A4C` |
+| Senderos | `#6B5236` | `#937551` | `#B5946C` |
+| Roca | `#4B4036` | `#7D6E5E` | `#A89783` |
+| Follaje | `#26371F` | `#4A6130` | `#7A8F46` |
+| Agua | `#1D3F48` | `#33707A` | `#7FB5AE` |
+| Madera y cuero | `#3E2820` | `#74492F` | `#A87648` |
+| Hueso y colmillo | `#8F7F62` | `#CDBD98` | `#F0E6C8` |
+| Piel humana | `#7E4838` | `#B97850` | `#E0A878` |
+| Pelo | `#2A1A18` | `#3E2820` | `#74492F` |
+| **Tribu: azul claro** | `#2F6FC4` | `#4F92DC` | `#8CC8F5` |
+| **Raptores: rojo** | `#6E2028` | `#C2402E` | `#F08A3C` |
+| Triceratops: malva | `#3F3C60` | `#6E6A94` | `#A29CC0` |
+| Fuego | `#D9481F` | `#FF942E` | `#FFE27A` |
+| Magia | `#2C8C7C` | `#49C9AE` | `#A6FFDC` |
+
+- **Contorno:** 1 píxel alrededor de cada figura, oscuro y teñido: `#2A1A18` para colores cálidos, `#1C2413` para vegetación y `#16233F` para azul, malva y agua. Nunca negro puro. El suelo no lleva contorno.
+- **Límite:** 24 colores por unidad y 32 por edificio o terreno.
+- **Bandos:** el azul claro es solo de la tribu, en mantos, telas y pintura de guerra. El rojo es de los dinosaurios: los raptores llevan el lomo naranja y el triceratops, la cresta roja.
+- **Contraste:** el suelo es tranquilo y se queda casi siempre en el tono medio. Tropas y enemigos destacan sobre él.
+
+#### Formas y superficies
+
+- **Siluetas gruesas:** se exageran armas, hombros, cuernos, garras y colmillos, pero no la cabeza de las personas. Cada figura se reconoce por su forma a la distancia normal de juego. Un detalle menor de 4 cm no se ve.
+- **Superficies:** cada zona es de un solo material de la paleta. El volumen lo dan los tres tonos y un relieve suave, sin texturas dibujadas aparte.
+- **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera es lo que más destaca del poblado.
+- **Terreno abierto y limpio:** grandes zonas de hierba y tierra, con pocas manchas y sin adornos que estorben. El campo de batalla queda despejado: los bosques van sobre las mesetas y en los bordes del mapa.
+- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con una pared de roca limpia en dos escalones y el borde claro. Nada de escombros ni desniveles a medias. Solo decoran, pero no se pueden desplegar tropas encima.
+- **Senderos y río:** los senderos son anchos, de unas 8 casillas, para que quepa una manada. Son curvos, con bordes suaves, y no se nota la cuadrícula.
 - **Panel e iconos:** se mantienen el panel de madera de abajo, los retratos y los iconos. El menú de inicio rupestre tampoco cambia.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
+
+#### Luz
+
+- Un solo sol, siempre **arriba a la izquierda**. Al girar una figura, la luz no gira con ella.
+- Las sombras caen hacia abajo a la derecha y son más largas cuanto más alto es el objeto. Son un dibujo aparte, negro (`#000000`) al 42 %, para que nunca tapen a otra figura.
+- El fuego brilla por sí mismo: no le afecta el sol.
+
+#### Archivos y animaciones
+
+Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para su sombra y un `datos.json`. Las columnas son fotogramas y las filas, direcciones: sur, suroeste, oeste, noroeste, norte, noreste, este y sureste. Los pies caen siempre en el mismo punto de la celda.
+
+| Animación | Fotogramas | Velocidad |
+|---|---:|---:|
+| Reposo | 4 | 4 por segundo |
+| Caminar | 8 | 10 por segundo |
+| Atacar | 6, con el golpe en el cuarto dibujo | 10 por segundo |
+| Daño | 3 | 10 por segundo |
+| Morir | 6 | 5 por segundo |
+
+- **Polígonos:** no hay límite, porque el juego solo carga imágenes. Como referencia, el guerrero aprobado tiene 10.540 caras.
+- **Creación:** el modelo se hace en Blender y un programa lo convierte en imágenes, siempre con la misma cámara, luz y paleta. Los programas están en `disenos/modelos/`. No se retocan los PNG a mano: se cambia el programa.
+- **Meshy:** no se usa por ahora. Su plan gratis no permite descargar los modelos.
 
 *Warcraft* y *StarCraft* son solo una referencia. Todos los dibujos del juego son propios o tienen licencia libre.
 
@@ -48,7 +123,7 @@ El juego pasa de verse completamente desde arriba a verse **en diagonal**, como 
 ### Mapa y poblado
 
 - En la selva, los enemigos llegan desde la esquina superior derecha por tres senderos curvos. Cada sendero cruza el río por un vado distinto y conduce a la hoguera de la esquina inferior izquierda.
-- El mapa se ve entero en la pantalla, porque puede haber ataques de 50 o 60 dinosaurios a la vez. El jugador puede acercar la cámara para ver los detalles.
+- Con los dibujos nuevos, el mapa es mucho más grande que la pantalla: el jugador lo recorre con la cámara y puede acercarla más. Los enemigos llegan en manada, repartidos a lo ancho del sendero, y no en fila. En el juego principal, hasta que acabe el cambio, el mapa se sigue viendo entero. Puede haber ataques de 50 o 60 dinosaurios a la vez.
 - El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.
 - Durante las oleadas, la hoguera dispara flechas al enemigo más cercano como última defensa. En la prueba dispara una vez por segundo, con 8 casillas de alcance y 20 de daño por impacto.
 - El poblado tiene una única zona de construcción en el claro de la hoguera. Cada tipo de campamento tiene un sitio marcado y reservado. Si cae, se puede reconstruir en ese mismo sitio.
@@ -212,12 +287,6 @@ Se deja para después: varios niveles.
 
 ### Hace falta para la vista en diagonal
 
-- [ ] El ángulo exacto de la cámara. Se elegirá con una imagen de prueba que tenga un campamento, un guerrero, un raptor y unos árboles.
-- [ ] Cuántas direcciones se dibujan para cada tropa y animal. Propuesta: 8, y dibujar solo 5 si las otras 3 se pueden sacar como en un espejo.
-- [ ] Qué color identifica a la tribu. Propuesta: azul.
-- [ ] De qué tamaño son las personas, los animales y los edificios, para que se siga viendo todo con 50 o 60 dinosaurios.
-- [ ] Si los campamentos siguen ocupando 3 × 3 casillas y conservan sus sitios.
-- [ ] Si los barrancos y las rocas son solo decoración o también cortan el paso.
 - [ ] Cómo se ve una tropa que queda detrás de un árbol o de un edificio.
 
 ### Puede esperar

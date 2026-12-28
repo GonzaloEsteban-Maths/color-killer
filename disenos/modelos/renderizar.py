@@ -9,10 +9,12 @@ La ficha es un JSON al lado del modelo:
 Cada animacion es una accion con ese nombre, con un fotograma por numero desde el 0. Sin animaciones, hace una imagen fija.
 Los materiales con la propiedad "paleta" usan esa familia de paleta.json; los demas, la mas parecida a su color.
 
-Opciones: --angulo 45   --solo caminar   --direccion 0   --sin-sombra
+Opciones: --angulo 45   --solo caminar   --direccion 0   --sin-sombra   --final
 
 Salida: a/ (pixel art marcado) y b/ (prerrenderizado clasico), con un PNG por animacion: columnas = fotogramas y
 filas = direcciones (sur, suroeste, oeste, noroeste, norte, noreste, este, sureste). Las sombras van aparte.
+Con --final solo hace el acabado elegido, el A, y lo deja como lo usa el juego: caminar.png y sombra_caminar.png.
+Un material con la propiedad "brillo" (de 0 a 1) no recibe luz: siempre tiene ese tono. Es para el fuego y los ojos.
 """
 import bpy, json, math, os, struct, sys, tempfile, time, zlib
 import numpy as np
@@ -118,6 +120,9 @@ def preparar_materiales(objetos):
             n.links.new(pos.outputs['Object'], ruido.inputs['Vector'])
             n.links.new(ruido.outputs['Fac'] if 'Fac' in ruido.outputs else ruido.outputs[0], bulto.inputs['Height'])
             n.links.new(bulto.outputs['Normal'], luz.inputs['Normal'])
+        if 'brillo' in m:
+            n.nodes.remove(luz); luz = n.nodes.new('ShaderNodeEmission'); luz.name = 'luz'
+            luz.inputs['Color'].default_value = (m['brillo'],) * 3 + (1,)
         ident = n.nodes.new('ShaderNodeEmission'); ident.name = 'id'
         ident.inputs['Color'].default_value = ((fam + 1) * 10 / 255,) * 3 + (1,)
     return usados
@@ -151,7 +156,7 @@ def bloques(m):
     return m.reshape(h, MUESTRAS, w, MUESTRAS).transpose(0, 2, 1, 3).reshape(h, w, -1)
 
 
-def acabados(ident, luz, contorno=True):
+def acabados(ident, luz, contorno=True, solo_a=False):
     fam = np.rint(ident[..., 0] * 255 / 10).astype(int) - 1
     fam[ident[..., 3] < .5] = -1
     fam = np.clip(fam, -1, len(FAMILIAS) - 1)
@@ -176,6 +181,8 @@ def acabados(ident, luz, contorno=True):
             nuevo = q & ~vecino; de[nuevo] = g[nuevo]; vecino |= q
         borde = vecino & ~lleno
         a[borde, :3] = CONTORNOS[de[borde]]; a[borde, 3] = 255
+    if solo_a:
+        return a, a
     # B: la luz se reparte de forma continua entre los tonos y cada pixel mezcla sus 16 puntos.
     v = np.clip(l * 1.0, 0, 1.15)
     t = np.clip((v - .12) / .68, 0, 1) * 2
@@ -210,6 +217,7 @@ def cargar(ruta):
 def main():
     args = sys.argv[sys.argv.index('--') + 1:]
     ruta, salida = os.path.abspath(args[0]), os.path.abspath(args[1])
+    final = '--final' in args
     opcion = lambda n, d=None: args[args.index(n) + 1] if n in args else d
     ficha = json.load(open(ruta, encoding='utf8'))
     celda, apoyo = ficha['celda'], ficha['apoyo']
@@ -249,7 +257,7 @@ def main():
                 suelo.hide_render = True
                 capa(mats, 'id'); ident = renderizar()
                 capa(mats, 'luz'); luz = renderizar()
-                a, b = acabados(ident, luz, ficha.get('contorno', True))
+                a, b = acabados(ident, luz, ficha.get('contorno', True), final)
                 hojas['a'][sitio], hojas['b'][sitio] = a, b
                 if a[[0, -1], :, 3].any() or a[:, [0, -1], 3].any():
                     avisos.append(f'{nombre} direccion {d} fotograma {k}: toca el borde de la celda')
@@ -265,11 +273,14 @@ def main():
                     if som[[0, -1]].any() or som[:, [0, -1]].any():
                         avisos.append(f'{nombre} direccion {d} fotograma {k}: la sombra toca el borde')
                     renders += 1
-        for q in 'ab':
-            guardar_png(os.path.join(salida, q, nombre + '.png'), hojas[q])
+        if final:
+            guardar_png(os.path.join(salida, nombre + '.png'), hojas['a'])
+        else:
+            for q in 'ab':
+                guardar_png(os.path.join(salida, q, nombre + '.png'), hojas[q])
         if '--sin-sombra' not in args:
-            guardar_png(os.path.join(salida, 'sombra', nombre + '.png'), hojas['s'])
-        for q in 'ab':
+            guardar_png(os.path.join(salida, f'sombra_{nombre}.png' if final else f'sombra/{nombre}.png'), hojas['s'])
+        for q in 'a' if final else 'ab':
             px = hojas[q].reshape(-1, 4)
             print(f'HOJA {nombre} {q}: {len(np.unique(px[px[:, 3] > 0], axis=0))} colores')
     if esqueleto:      # lo que necesita Godot para montar las animaciones
