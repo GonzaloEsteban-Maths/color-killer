@@ -61,6 +61,10 @@ def levantar_honda(arm):
     bpy.context.view_layer.update()
 
 
+RETOQUES = {'lanzapiedras_1': levantar_honda}      # lo que se recoloca en cada fotograma del retrato
+EXTRAS = {}                                        # piezas que solo salen en el retrato
+
+
 def foto(mats):
     R.capa(mats, 'id'); ident = R.renderizar()
     R.capa(mats, 'luz'); return R.acabados(ident, R.renderizar(), True, True)[0]
@@ -80,13 +84,14 @@ def cara(nombre):
     if 'mamut' in nombre: ojos += ojos_mamut(arm, blanco, negro)
     pegar(arm, hueso, m + V((0, -.280, 1.530)), (.066, .025, .030), material('labios', 'piel', .5))
     bocas = [pegar(arm, hueso, m + V((0, -.296, 1.528)), (.046, .025, alto), negro) for alto in (.009, .022, .034)]
+    if nombre in EXTRAS: EXTRAS[nombre](arm)
     mats = R.preparar_materiales([o for o in bpy.context.scene.collection.objects if o.type == 'MESH'])
     base, fotos = fondo(64, 99, fondo_de), []
     for k, (ojo, boca) in enumerate([(1, 0)] * 4 + [(0, 0), (1, 1), (1, 2), (1, 1)]):
         ad.action = accion; ad.action_slot = accion.slots[0]; e.frame_set(k if k < 4 else 0)
         ad.action = None      # la postura ya esta puesta: asi se puede retocar
         for o in ojos: o.hide_render = not ojo
-        if 'lanzapiedras' in nombre: levantar_honda(arm)
+        if nombre in RETOQUES: RETOQUES[nombre](arm)
         for i, o in enumerate(bocas): o.hide_render = i != boca
         f = foto(mats); fotos.append(np.where(f[..., 3:] > 0, f, base))
     return np.concatenate(fotos, 1)

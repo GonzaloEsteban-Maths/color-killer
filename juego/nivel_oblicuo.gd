@@ -15,8 +15,11 @@ const FIGURAS := {
 	"hoguera": "res://disenos/edificios/hoguera",
 }
 ## Los heroes que ya tienen dibujos propios. Los demas usan los de una tropa: ver _vestir_heroe.
-const HEROES := {"bruk": "res://disenos/unidades/bruk"}
-const ALTOS_HEROE := {"bruk": 38.0}
+const HEROES := {"bruk": "res://disenos/unidades/bruk", "ruk": "res://disenos/unidades/ruk"}
+## Los lobos que invoca Ruk: son guerreros por dentro.
+const LOBO := "res://disenos/unidades/lobo"
+const ALTOS_HEROE := {"bruk": 38.0, "ruk": 32.0}
+const ALTO_LOBO := 16.0
 ## Los campamentos que ya tienen dibujos nuevos, en el orden de las tarjetas.
 const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://disenos/edificios/campamento_lanceros",
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
@@ -97,7 +100,7 @@ func _process(delta: float) -> void:
 		ui.bajo_raton = _tropa_en(_punto_raton())
 
 
-## Los lobos y los heroes sin modelo nuevo aun usan los antiguos.
+## Los heroes sin modelo nuevo aun usan los antiguos.
 func _poner_retratos() -> void:
 	var tropas := load("res://disenos/interfaz/retratos_tropas.png")
 	var tiendas := load("res://disenos/interfaz/retratos_campamentos.png")
@@ -109,7 +112,10 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.FILA_ENEMIGO.velocirraptor] = [fieras, 1, 8]
 	ui.retratos_propios[ui.FILA_ENEMIGO.triceratops] = [fieras, 2, 8]
 	ui.retratos_propios[ui.FILA_MATRIARCA] = [fieras, 3, 8]
-	ui.retratos_propios[ui.fila_heroe("bruk")] = [load("res://disenos/interfaz/retratos_heroes.png"), 0, 8]
+	var heroes := load("res://disenos/interfaz/retratos_heroes.png")
+	ui.retratos_propios[ui.fila_heroe("bruk")] = [heroes, 0, 8]
+	ui.retratos_propios[ui.fila_heroe("ruk")] = [heroes, 1, 8]
+	ui.retratos_propios[ui.FILA_LOBO] = [heroes, 2, 8]
 
 
 ## El trazado lo calcula disenos/modelos/modelar_mapa.py. El claro del poblado mide lo mismo que en el juego.
@@ -150,11 +156,7 @@ func _plantar() -> void:
 func _vestir(u: Unidad) -> void:
 	if not u is Edificio:
 		u.terreno = _terreno
-	if u.has_meta("invocado"):
-		# Los lobos de Ruk llevan su propio dibujo, no el del guerrero que son por dentro.
-		u.ready.connect(func() -> void: u._sombra.hide())
-		return
-	var dibujos: String = FIGURAS.get(u.tipo, "")
+	var dibujos: String = LOBO if u.has_meta("invocado") else FIGURAS.get(u.tipo, "")
 	if u.tipo == "campamento" and u.indice < CAMPAMENTOS.size():
 		dibujos = CAMPAMENTOS[u.indice]
 	if _renovado(u):
@@ -237,9 +239,6 @@ func _en_mapa(evento: InputEventMouse) -> Vector2:
 
 ## Flechas, piedras y jabalinas vuelan a la altura del suelo que tienen debajo, sin saltos en el borde de una pared.
 func _alzar_disparos(delta: float) -> void:
-	for u: Unidad in _unidades.get_children():
-		if u.has_meta("invocado") and u.get_child_count() > 1:
-			u.get_child(-1).position = Vector2(0, -_subida(u.position) * Figura.ESCALA).rotated(-u.rotation) / u.scale
 	for d: Node in hoguera.get_children() + get_children():
 		if not "alzada" in d and (not d is Sprite2D or d == $Mapa):
 			continue
@@ -404,6 +403,8 @@ func _cuerpo(u: Unidad) -> Rect2:
 
 
 func _alto(u: Unidad) -> float:
+	if u.has_meta("invocado"):
+		return ALTO_LOBO
 	return ALTOS_HEROE.get(u.get_meta("id_heroe", ""), ALTOS.get(u.tipo, u.datos.radio)) * u.get_meta("tamano", 1.0)
 
 

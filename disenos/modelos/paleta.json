@@ -19,7 +19,9 @@
     "fuego":    {"tonos": ["D9481F", "FF942E", "FFE27A"], "contorno": "6E2028"},
     "magia":    {"tonos": ["2C8C7C", "49C9AE", "A6FFDC"], "contorno": "16233F"},
     "nieve":    {"tonos": ["8FA3B8", "C3D0DA", "F0F5F6"], "contorno": "2C3A4C"},
-    "pino":     {"tonos": ["1E3336", "33504E", "587670"], "contorno": "16233F"}
+    "pino":     {"tonos": ["1E3336", "33504E", "587670"], "contorno": "16233F"},
+    "lobo":     {"tonos": ["555866", "878B96", "BFC4C8"], "contorno": "1D1A2A"},
+    "carbon":   {"tonos": ["2B2C39", "454856", "686C7A"], "contorno": "1D1A2A"}
   },
   "_suelo": "Solo para el terreno de modelar_mapa.py: seis tonos de oscuro a claro, mas apagados que los de las tropas.",
   "suelo": {

@@ -37,7 +37,7 @@ def hoguera():
     return np.concatenate(fotos + [base * 0] * 2, 1)
 
 
-def fiera(modelo, escala, punto, giro, ojo, radio, fondo_de, adornos=None, angulo=8):
+def fiera(modelo, escala, punto, giro, ojo, radio, fondo_de, adornos=None, angulo=8, abre_mas=1):
     """ojo: sitio del ojo izquierdo. Se le anaden pupila y parpado."""
     e, _, arm = preparar(modelo, 64, escala, (32, 32), angulo)
     encuadrar(arm, punto, giro)
@@ -51,7 +51,7 @@ def fiera(modelo, escala, punto, giro, ojo, radio, fondo_de, adornos=None, angul
     mats, base, fotos = R.preparar_materiales(mallas()), fondo(64, 99, fondo_de), []
     for k, (cerrado, abre) in enumerate([(0, 0)] * 4 + [(1, 0), (0, .35), (0, .65), (0, .45)]):
         ad.action = accion; ad.action_slot = accion.slots[0]; e.frame_set(k if k < 4 else 0); ad.action = None
-        b = arm.pose.bones['boca']; b.matrix = b.matrix @ Matrix.Rotation(-abre, 4, 'X'); bpy.context.view_layer.update()
+        b = arm.pose.bones['boca']; b.matrix = b.matrix @ Matrix.Rotation(-abre * abre_mas, 4, 'X'); bpy.context.view_layer.update()
         for o in parpados: o.hide_render = not cerrado
         f = foto(mats); fotos.append(np.where(f[..., 3:] > 0, f, base))
     return np.concatenate(fotos, 1)

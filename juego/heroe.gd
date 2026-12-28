@@ -141,9 +141,10 @@ func _physics_process(delta: float) -> void:
 					lobo.set_meta("retrato",cartas.ui.FILA_LOBO)
 					get_parent().add_child(lobo)
 					lobo.self_modulate.a = 0
-					var piel := Node2D.new()
-					lobo.add_child(piel)
-					piel.draw.connect(dibujar_lobo.bind(piel,1.0))
+					if not lobo.has_meta("figura"):      # en los mapas nuevos ya lleva su dibujo
+						var piel := Node2D.new()
+						lobo.add_child(piel)
+						piel.draw.connect(dibujar_lobo.bind(piel,1.0))
 					lobos.append(lobo)
 		"gorak":
 			if position.distance_to(rival.position)>65:
