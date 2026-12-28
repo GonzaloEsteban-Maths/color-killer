@@ -1,0 +1,53 @@
+// Las piezas de la interfaz: piedra, cuero, hueso y piel. Uso: node disenos/interfaz/generar_piezas.js
+// Cada pixel ocupa 2 puntos de la pantalla de 1280x720 y ya se guarda agrandado, para que Godot no lo suavice.
+// piezas/<material>.png: cinco cuadros seguidos (normal, senalado, pulsado, apagado y elegido). Las esquinas no se estiran y el
+// centro se repite: los margenes estan en juego/piezas.gd. friso.png y zocalo.png son las franjas de arriba y de abajo,
+// y recursos.png, el hueso y la carne de los precios.
+import { fileURLToPath } from 'node:url';
+import { png, hx, cl, az, ns, by, roca, grano, ROCA } from '../pinturas/lapiz.js';
+const D = fileURLToPath(new URL('./piezas/', import.meta.url));
+const mezcla = (a, b, t) => a.map((v, k) => Math.round(v * (1 - t) + b[k] * t));
+/** Ruido que se repite cada `n` pasos, para que el centro encaje consigo mismo. */
+const rep = (t, n, k) => { const i = Math.floor(t), u = t - i, s = u * u * (3 - 2 * u); return az((i % n + n) % n, k) * (1 - s) + az(((i + 1) % n + n) % n, k) * s; };
+const rep2 = (x, y, n, k) => { const j = Math.floor(y), v = y - j, s = v * v * (3 - 2 * v), m = q => ((q % n) + n) % n; return rep(x, n, k + m(j) * 3.7) * (1 - s) + rep(x, n, k + m(j + 1) * 3.7) * s; };
+const TONOS = {
+  piedra: ['241e1c', '3a322d', '4c433b', '5e5348', '736657', '8f8069'], cuero: ['2a1a16', '452b1f', '5a3826', '704830', '8a5d3b', 'aa7c50'],
+  ocre: ['3a1610', '5e2116', '7c2e1c', '963d22', 'b4552b', 'd27a3c'], piel: ['2a1d17', '443226', '574130', '664d38', '785c44', '967658'], hueco: ['120d0d', '1a1413', '221a18', '2b211d', '3a2d26', '4d3c31'] };
+const CONTORNO = hx('17100f'), ORO = hx('f0b04a'), HUESO = hx('d8c9a2');
+/** lado y margen, en pixeles de dibujo. rasga: lo irregular que es el borde. */
+function pieza(nombre, lado, margen, rasga, detalle) {
+  const n = lado - margen * 2, t = TONOS[nombre].map(hx), ES = 5, paso = 4, vueltas = n / paso;
+  const borde = (v, k) => { const e = .6 + rep((v - margen) / paso, vueltas, k) * rasga + rep((v - margen) / 2, n / 2, k + 9) * rasga * .3; return e; };
+  const hondo = (x, y) => { const a = x - borde(y, 1), b = lado - 1 - x - borde(y, 2), c = y - borde(x, 3), d = lado - 3 - y - borde(x, 4), e = rasga * 1.4 + 1.5;
+    return [Math.min(a, b, c, d, ...[[x, y, 5], [lado - 1 - x, y, 6], [x, lado - 3 - y, 7], [lado - 1 - x, lado - 3 - y, 8]].map(([u, v, k]) => (u + v - e - az(k, 3) * rasga * 1.6) * .72)), Math.min(a, c), Math.min(b, d)]; };
+  png(D + nombre + '.png', lado * ES, lado, (X, y) => { const s = X / lado | 0, x = X % lado, baja = s === 2 ? 1 : 0, [h, luz, som] = hondo(x, y - baja);
+    if (h < 0) return !baja && hondo(x, y - 2)[0] >= 0 ? [10, 6, 6, 150] : [0, 0, 0, 0];      // sombra que deja en lo de detras
+    if (h < 1) return [...(s === 1 || s === 4 ? mezcla(CONTORNO, ORO, nombre === 'hueco' && s === 1 ? .5 : .28) : CONTORNO), 255];
+    const f = rep2((x - margen) / 8, (y - margen) / 8, n / 8, 11) * .6 + rep2((x - margen) / 4, (y - margen) / 4, n / 4, 21) * .4;
+    let l = 1.6 + f * 1.9; if (nombre === 'hueco') { if (luz < 3.4) l -= 1.4; if (som < 2.4) l += 1.1; } else { if (luz < 2.4) l += 1.5; if (som < 2.6) l -= 1.4; }
+    l += [0, .9, -.8, -.9, .35][s] + (detalle ? detalle(x, y, h, f, lado) : 0); let c = t[cl(Math.floor(l + by(x, y) * .7 - .2), 0, 5)];
+    if (nombre === 'cuero' || nombre === 'piel') { const d = nombre === 'cuero' ? 2 : 4, larga = (luz < som ? (x - borde(y, 1) < y - borde(x, 3) ? y : x) : (lado - x - borde(y, 2) < lado - 2 - y - borde(x, 4) ? y : x)); if (h >= d && h < d + 1.2) c = (larga % 6) < 3 ? (s === 3 ? t[4] : HUESO) : t[0]; }
+    if (s === 4 && h > 2 && h < 4.6 && grano(x + 7, y + 3) > .26) c = ORO;      // elegido: repasado a mano con ocre
+    if (s === 1 && h > 1 && h < 2.2) c = mezcla(c, ORO, .55);
+    if (s === 3) c = mezcla(c, hx('2f2926'), .45); return [...c, 255]; }, 2);
+}
+const vetas = (x, y, h, f) => Math.abs(f - .5) < .018 ? -1.5 : 0;
+pieza('piedra', 48, 8, 1.7, vetas); pieza('ocre', 48, 8, 1.7, vetas); pieza('cuero', 48, 8, 1.7); pieza('hueco', 48, 8, 1.5);
+pieza('piel', 96, 16, 3.4, (x, y, h) => h < 4 ? -1 : 0);
+
+// ---- Franjas de arriba y de abajo: la pared de la cueva, con el canto roto ----
+const ANCHO = 1280, canto = (x, k, alto) => ns(x / 38, k) * alto * .5 + ns(x / 11, k + 4) * alto * .32 + ns(x / 4, k + 8) * alto * .18;
+const franja = (nombre, alto, abajo) => {
+  png(D + nombre + '.png', ANCHO, alto, (x, y) => { const h = abajo ? y - canto(x, 3, 7) : alto - 4 - y - canto(x, 40, 6);
+    if (h < 0) { const s = abajo ? 0 : alto - y; return !abajo && h > -4 ? [8, 5, 5, Math.round(120 + h * 24)] : [0, 0, 0, 0]; }
+    if (h < 1) return [...CONTORNO, 255];
+    let l = roca(x / 1.2 + 90, (y + (abajo ? 200 : 40)) / 1.2, 1.5); if (abajo ? h < 3 : h < 2.4) l = abajo ? Math.min(5, l + 2) : Math.max(0, l - 1); if (abajo && h > 3 && h < 5) l = Math.max(0, l - 1);
+    return [...ROCA[l], 255]; }, 2); };
+franja('friso', 28, false); franja('zocalo', 84, true);
+
+// ---- Los dos recursos: huesos y carne, de 11 x 11 ----
+const TINTAS = { K: CONTORNO, H: hx('f4e8cc'), h: hx('c9b68c'), R: hx('b84a30'), P: hx('ea9464'), r: hx('7c2a1f') };
+const RECURSOS = [[
+  '.......KK..', '......KHHK.', '......KHHHK', '.....KHHHhK', '....KHhKKK.', '...KHhK....', '.KKKhK.....', 'KHHHhK.....', 'KhHHK......', '.KhhK......', '..KK.......'], [
+  '.....KKKK..', '...KKRRRRK.', '..KRPPRRRRK', '..KRPRRRRRK', '.KRRRRRRRrK', '.KRRRRRRrrK', '.KRRRRRrrK.', '.KKRRrrrK..', 'KHHKKKKK...', 'KHHHK......', '.KhhK......']];
+png(D + 'recursos.png', 22, 11, (x, y) => { const c = TINTAS[RECURSOS[x / 11 | 0][y][x % 11]]; return c ? [...c, 255] : [0, 0, 0, 0]; }, 2);

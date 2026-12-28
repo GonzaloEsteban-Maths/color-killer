@@ -2,7 +2,7 @@
 
 Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con **Godot**, hecho en una jam familiar. Lo decidido y lo pendiente está en `Spec.md`: no des por hecho lo pendiente; pregúntalo.
 
-**El modo de juego actual es el RTS:** vista en diagonal y mapa grande, en `juego/nivel_oblicuo.tscn` (la selva) y `juego/nivel_nevado.tscn` (el valle nevado). Todo lo nuevo se hace, se prueba y se mide ahí. El modo antiguo, visto desde arriba (`juego/prueba.tscn`), está **abandonado**: no lo mejores ni lo uses de referencia. Pero no borres `juego/prueba.gd`: el RTS está construido encima de él. El volcán todavía se abre con el modo antiguo, hasta que tenga su mapa RTS.
+**El modo de juego actual es el RTS:** vista en diagonal y mapa grande, en `juego/nivel_oblicuo.tscn` (la selva) y `juego/nivel_nevado.tscn` (el valle nevado). Todo lo nuevo se hace, se prueba y se mide ahí. El modo antiguo, visto desde arriba (`juego/prueba.tscn`), está **abandonado**: no lo mejores ni lo uses de referencia. Pero no borres `juego/prueba.gd`: el RTS está construido encima de él. El **volcán** es del modo antiguo y está abandonado con él: sigue en el menú, pero no lo mejores, no lo pruebes ni lo midas.
 
 Quien te habla probablemente **no sabe programar ni usar git**. Habla en español sencillo, explica qué va a notar en el juego y encárgate tú de los comandos.
 
@@ -19,11 +19,51 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 
 - Motor: **Godot 4.8 estable, versión normal (sin C#)**, en 2D. Todos deben usar la misma. El proyecto se abre con `project.godot`, en la carpeta principal.
 - El código va en `juego/` y los dibujos en `disenos/`. Los PNG de `disenos/` los crean los programas `generar_*.js`: cambia el programa, no el PNG.
+- **Interfaz:** los paneles, botones y textos se hacen con `juego/piezas.gd` (piedra, ocre, cuero, piel...). No uses `StyleBoxFlat` con esquinas redondeadas ni la letra de Godot. Solo hay dos letras: `Piezas.TITULOS` y `Piezas.LETRA`. El azul es solo de la tribu.
+- **Tamaño de los píxeles:** no estires un dibujo ni pongas un zoom que no sea entero. Lee «Escala, píxeles e interfaz».
 - Guarda también los archivos `.import` y `.uid` que crea Godot.
 - **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): sigue los pasos de «Cómo añadir un efecto visual». No se hace ninguno nuevo sin que la persona lo apruebe.
+- Si cambias la partida, pasa las pruebas de `herramientas/`: `prueba_ordenes.gd`, `prueba_oleadas.gd`, `prueba_recursos.gd` y `prueba_arqueros.gd`. Se lanzan igual que `prueba_efectos.gd` y tienen que acabar en `FALLOS: 0`.
 - Para medir si el juego va fluido con muchas unidades: `herramientas/prueba_rendimiento.gd`. Hazlo con el cargador puesto y de una en una.
 - Imágenes y sonidos solo propios o con licencia libre: el proyecto es público.
 - Nombres en español, sin tildes ni eñes en el código. Los textos que ve el jugador sí las llevan.
+
+## Escala, píxeles e interfaz
+
+La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`, en «Identidad visual».
+
+**Pantalla.** La base es de 1280 × 720 puntos y se ensancha con la ventana. `juego/pantalla.gd` elige el aumento para que cada píxel salga entero. Coloca los paneles desde los bordes o el centro (`Pantalla.centrar`), nunca en un sitio fijo. Un píxel de la interfaz mide 2 puntos.
+
+**Agrandar una unidad o un edificio:**
+
+1. Cambia `"escala"` en su ficha de `disenos/modelos/` y vuelve a sacarla de Blender con `renderizar.py` (Sarka, con `sarka_sprites.py`). No la estires en Godot. Si se sale, amplía `"celda"` y `"apoyo"`.
+2. Ajusta en `juego/nivel_oblicuo.gd` su `RADIOS` (lo que ocupa al chocar) y su `ALTOS` (dónde va la barra de vida y dónde se pulsa).
+3. Vuelve a sacar los retratos con `iconos_fieras.py` si cambia su aspecto.
+
+**Sitios de los campamentos.** Están en `SITIOS_GRANDES` de `nivel_oblicuo.gd` y en `SITIOS` de `disenos/modelos/modelar_mapa.py`. **Tienen que ser iguales:** si cambias uno, cambia el otro y vuelve a sacar los mapas.
+
+**Dificultad.** Las chozas también paran a las manadas: moverlas o cambiar su tamaño cambia la dificultad. Compruébalo antes y después con `audit/simular.gd`, que juega partidas enteras solo.
+
+**Agua.** `modelar_mapa.py` marca el agua en `suelo.png` con una transparencia casi invisible: 250 el río y 245 el vado. `juego/agua.gdshader` la busca para poner los destellos. No la quites.
+
+**Quién hace cada dibujo:**
+
+| Dibujo | Programa |
+|---|---|
+| Paneles y botones | `disenos/interfaz/generar_piezas.js` |
+| Pared y mural del final, y plaquetas de piedra y pinturas de las bendiciones | `disenos/pinturas/generar_pinturas.js` |
+| Menú de inicio y de niveles | `disenos/menu/generar_menu.js` |
+| Humo, pterosaurio y suelo de los campamentos | `disenos/mapas/generar_vida.js` |
+
+Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsalo para las nuevas.
+
+**Huesos y carne.** Todo precio lleva al lado su dibujo: `ui._recurso(donde, esquina, true)` pinta el hueso y `false`, la carne. Lo que explica un botón sale en el panel de abajo al señalarlo (`_que_ensenar` en `interfaz.gd`), no en un globo de Godot.
+
+**Bendiciones.** Se eligen en tres plaquetas de piedra, sobre el mapa. No abras otra escena ni tapes el poblado: la persona lo pidió así.
+
+**Tirones.** Las hojas de los dinosaurios grandes tardan en cargar. `nivel_oblicuo.gd` las carga al abrir el mapa, y las de cada jefe, en segundo plano al acabar la oleada anterior (`Figura.adelantar`). Si añades un animal, haz lo mismo.
+
+**Final de la partida.** `juego/relato.gd` apunta lo que pasa, también las oleadas adelantadas, y `juego/mural.gd` lo pinta. Si añades una tropa, un enemigo o un héroe, dale su figura en `mural.png`. El relato solo apunta: no puede cambiar la pelea.
 
 ## Cómo añadir un efecto visual (VFX)
 

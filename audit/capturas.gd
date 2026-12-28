@@ -37,7 +37,7 @@ func _todo() -> void:
 			root.add_child(m)
 			await esperar(60)
 			await foto("01_menu")
-			m._ir_a(1200.0)
+			m._ir_a(m.PARED_NIVELES)
 			await esperar(60)
 			await foto("02_niveles")
 		"partida": await partida("nivel_oblicuo", "")
@@ -80,14 +80,15 @@ func partida(escena: String, pre: String) -> void:
 		if e.indice == 0:
 			juego._elegir_edificio(e)
 	juego.ui.ver_mejoras = true
-	juego.ui.dinero = 300
+	juego.ui.carne = 300
 	juego.ui.actualizar("Coloca o mejora sus tropas")
 	await esperar(5)
 	await foto(pre + "05_panel_campamento")
 	var centro: Vector2 = r.meta()
 	for ronda: int in [1, 5, 10]:
 		juego.ui.ronda = ronda
-		juego.ui.dinero += {1: 0, 5: 900, 10: 1600}[ronda]
+		juego.ui.huesos += {1: 0, 5: 160, 10: 200}[ronda]
+		juego.ui.carne += {1: 0, 5: 480, 10: 600}[ronda]
 		r.comprar()
 		r.desplegar()
 		await esperar(3)
@@ -117,14 +118,14 @@ func partida(escena: String, pre: String) -> void:
 			camara.ir_a(foco / n)
 		await esperar(3)
 		if ronda > 1:
-			for z: int in ([0, 1, 2, 3] if ronda == 10 else [1, 3]):
+			for z: int in ([0, 1, 2] if ronda == 10 else [0, 2]):
 				camara.nivel = z
 				camara._encuadrar()
 				if n:
 					camara.ir_a(foco / n)
 				await esperar(2)
 				await foto(pre + "%s_oleada%d_zoom%d" % ["09" if ronda == 10 else "08", ronda, z])
-			camara.nivel = 1
+			camara.nivel = 0
 			camara._encuadrar()
 			camara.ir_a(centro)
 		await acabar()

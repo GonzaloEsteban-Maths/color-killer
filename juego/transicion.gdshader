@@ -1,8 +1,8 @@
 shader_type canvas_item;
 // Todo negro menos un circulo de luz con el borde de brasa, como una antorcha que se apaga o se enciende.
 
-const vec2 PANTALLA = vec2(960.0, 720.0);
-uniform vec2 centro = vec2(480.0, 360.0);
+uniform vec2 pantalla = vec2(1280.0, 720.0);
+uniform vec2 centro = vec2(640.0, 360.0);
 uniform float radio = 1300.0;
 
 float azar(vec2 p) {
@@ -11,7 +11,7 @@ float azar(vec2 p) {
 
 void fragment() {
 	// Cuadros de 4 puntos, para que parezca pixel art.
-	vec2 p = floor(UV * PANTALLA / 4.0) * 4.0;
+	vec2 p = floor(UV * pantalla / 4.0) * 4.0;
 	float d = distance(p, centro) - radio + azar(p) * 26.0;
 	COLOR = vec4(0.05, 0.03, 0.03, 1.0);
 	if (d < -34.0) {

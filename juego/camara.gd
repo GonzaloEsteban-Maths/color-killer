@@ -3,19 +3,40 @@ extends Camera2D
 
 const MAPA := Vector2(960, 540)
 const VELOCIDAD := 520.0
-## Con 1 se ve el mapa entero, que es como empieza la partida.
-const ZOOM_MIN := 1.0
 const ZOOM_MAX := 4.0
-## La franja del mapa no esta en el centro de la ventana: el panel de abajo es mas alto que el de arriba.
-const SUBIDA := 46.0
+
+## Lo que mide el mapa, en unidades del juego.
+var terreno := MAPA
 
 ## Mientras se arrastra un escuadron el mapa no se mueve.
 var quieta := false
 
 
 func _ready() -> void:
-	offset.y = SUBIDA / zoom.y
+	get_viewport().size_changed.connect(_encuadrar)
+	_encuadrar()
 
+
+## El trozo de pantalla en que se ve el mapa, sin los paneles.
+func _franja() -> Rect2:
+	return get_parent().get_node("Interfaz").franja()
+
+
+## La franja del mapa no esta en el centro de la pantalla: el panel de abajo es mas alto que el de arriba.
+func _subida() -> float:
+	return get_viewport_rect().size.y / 2 - _franja().get_center().y
+
+
+## Lo mas lejos que se puede mirar sin que se vea nada fuera del mapa.
+func _zoom_minimo() -> float:
+	var cabe := _franja().size / terreno
+	return maxf(cabe.x, cabe.y)
+
+
+func _encuadrar() -> void:
+	zoom = Vector2.ONE * clampf(zoom.x, _zoom_minimo(), ZOOM_MAX)
+	offset.y = _subida() / zoom.y
+	mover(Vector2.ZERO)
 
 func _process(delta: float) -> void:
 	mover(Input.get_vector("camara_izquierda", "camara_derecha", "camara_arriba", "camara_abajo") * VELOCIDAD * delta / (zoom.x * Engine.time_scale))
@@ -33,13 +54,12 @@ func _unhandled_input(evento: InputEvent) -> void:
 func acercar(cuanto: float) -> void:
 	var raton := get_global_mouse_position()
 	var antes := zoom.x
-	zoom = Vector2.ONE * clampf(antes * cuanto, ZOOM_MIN, ZOOM_MAX)
-	offset.y = SUBIDA / zoom.y
+	zoom *= cuanto
+	_encuadrar()
 	mover((raton - position) * (1 - antes / zoom.x))
-
 
 ## Mueve la camara sin que se vea nada fuera del mapa.
 func mover(cuanto: Vector2) -> void:
-	var medio := MAPA / zoom.x / 2
-	position = (position + cuanto).clamp(medio, (MAPA - medio).max(medio))
+	var medio := _franja().size / zoom.x / 2
+	position = (position + cuanto).clamp(medio, (terreno - medio).max(medio))
 

@@ -2,11 +2,12 @@ extends CanvasLayer
 ## Modo desarrollador: un panel para probar tropas, cartas, oleadas y enemigos sin jugar la partida entera.
 ## Se abre con F1 o con su boton. Solo existe al jugar desde Godot, no en el juego exportado.
 
-const ZONA := Rect2(696, 48, 260, 458)
+const MIDE := Vector2(260, 458)
 const ALTO := 27
 ## Sigue abierto al reiniciar la partida.
 static var abierto := false
 
+var zona := Rect2(Vector2.ZERO, MIDE)
 var juego
 var ui
 var cartas
@@ -26,13 +27,13 @@ func preparar(partida) -> void:
 	ui = juego.ui
 	cartas = juego.cartas
 	Unidad.inmortales = false
-	abrir = _boton(self, Rect2(4, 48, 76, 24), "Dev", _alternar)
+	abrir = _boton(self, Rect2(6, 60, 76, 26), "Dev", _alternar)
 	panel = Control.new()
 	add_child(panel)
 	var fondo := Panel.new()
-	fondo.position = ZONA.position
-	fondo.size = ZONA.size
-	fondo.add_theme_stylebox_override("panel", ui._estilo(ui.TINTA, ui.ORO))
+	fondo.position = zona.position
+	fondo.size = zona.size
+	fondo.add_theme_stylebox_override("panel", _liso(ui.TINTA, ui.ORO))
 	panel.add_child(fondo)
 	_titulo(0, "MODO DESARROLLADOR", 14)
 	_fila(1, [["+1.000 huesos", _dar_recursos.bind(1000, 0)], ["+1.000 carne", _dar_recursos.bind(0, 1000)]])
@@ -47,14 +48,14 @@ func preparar(partida) -> void:
 	_fila(8, [["5 raptores", soltar.bind("velocirraptor", 5)], ["Triceratops", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
 	_titulo(9, "Cartas: clic para dar, recargar o quitar", 12)
 	_fila(10, [["Dar todas", _todas.bind(true)], ["Quitar todas", _todas.bind(false)]])
-	efectos = ui._texto(Rect2(ZONA.position + Vector2(0, ZONA.size.y - 5), Vector2(ZONA.size.x, 24)), 11, ui.CREMA)
+	efectos = ui._texto(Rect2(zona.position + Vector2(0, zona.size.y - 5), Vector2(zona.size.x, 24)), 11, ui.CREMA)
 	efectos.add_theme_constant_override("outline_size", 5)
 	efectos.add_theme_color_override("font_outline_color", ui.TINTA)
 	efectos.reparent(panel, false)
 	var n := 0
 	for grupo: Array in cartas.GRUPOS:
 		for id: String in grupo:
-			var b := _boton(panel, Rect2(ZONA.position + Vector2(20 + n % 5 * 44, 326 + n / 5 * 43), Vector2(42, 41)), "", tocar_carta.bind(id))
+			var b := _boton(panel, Rect2(zona.position + Vector2(20 + n % 5 * 44, 326 + n / 5 * 43), Vector2(42, 41)), "", tocar_carta.bind(id))
 			b.draw.connect(_dibujar_carta.bind(b, id))
 			casillas[id] = b
 			n += 1
@@ -63,20 +64,32 @@ func preparar(partida) -> void:
 func _boton(padre: Node, rect: Rect2, texto: String, accion: Callable) -> Button:
 	var b: Button = ui._boton(rect, texto)
 	b.add_theme_font_size_override("font_size", 12)
+	b.add_theme_stylebox_override("normal", _liso(Color("44312b"), Color("98684b")))
+	b.add_theme_stylebox_override("hover", _liso(Color("5c443a"), ui.ORO))
+	b.add_theme_stylebox_override("pressed", _liso(Color("755133"), ui.ORO))
+	b.add_theme_stylebox_override("disabled", _liso(Color("353135"), Color("5f5a60")))
 	b.pressed.connect(accion)
 	b.reparent(padre, false)
 	return b
 
+## Es una herramienta, no parte del juego: cuadros lisos, para que quepa todo.
+func _liso(fondo: Color, borde: Color) -> StyleBoxFlat:
+	var e := StyleBoxFlat.new()
+	e.bg_color = fondo
+	e.border_color = borde
+	e.set_border_width_all(1)
+	return e
+
 func _fila(n: int, partes: Array) -> Array[Button]:
 	var botones: Array[Button] = []
-	var ancho := (ZONA.size.x - 12) / partes.size()
+	var ancho := (zona.size.x - 12) / partes.size()
 	for i in partes.size():
-		var rect := Rect2(ZONA.position + Vector2(7 + i * ancho, 4 + n * (ALTO + 2)), Vector2(ancho - 2, ALTO))
+		var rect := Rect2(zona.position + Vector2(7 + i * ancho, 4 + n * (ALTO + 2)), Vector2(ancho - 2, ALTO))
 		botones.append(_boton(panel, rect, partes[i][0], partes[i][1]))
 	return botones
 
 func _titulo(n: int, texto: String, tam: int) -> void:
-	var t: Label = ui._texto(Rect2(ZONA.position + Vector2(0, 4 + n * (ALTO + 2)), Vector2(ZONA.size.x, ALTO)), tam, ui.ORO)
+	var t: Label = ui._texto(Rect2(zona.position + Vector2(0, 4 + n * (ALTO + 2)), Vector2(zona.size.x, ALTO)), tam, ui.ORO)
 	t.text = texto
 	t.reparent(panel, false)
 
@@ -89,11 +102,12 @@ func _alternar() -> void:
 	abierto = not abierto
 
 func _process(_delta: float) -> void:
-	# Mientras se elige una bendicion, el panel se aparta.
-	visible = not cartas.eleccion.visible
+	# Mientras se elige una bendicion o se cuenta el final, el panel se aparta.
+	visible = not cartas.eleccion.visible and not juego.mural.visible
 	panel.visible = abierto
+	panel.position = Vector2(ui.pantalla().x - MIDE.x - 6, 56)
 	abrir.text = "Dev · " + Controles.tecla("desarrollador")
-	ui.tapado = ZONA if abierto and visible else Rect2()
+	ui.tapado = Rect2(panel.position, MIDE) if abierto and visible else Rect2()
 	if not panel.is_visible_in_tree():
 		return
 	inmortal.text = "Aldea inmortal: " + ("SÍ" if Unidad.inmortales else "no")

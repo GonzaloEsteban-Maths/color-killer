@@ -1,9 +1,13 @@
 {
-  "modelo": "campamento_jinetes.blend",
-  "celda": [152,160],
-  "apoyo": [56,104],
-  "direcciones": 1,
-  "animaciones": {
-    "reposo": {"fotogramas": 4, "velocidad": 4}
+ "modelo": "campamento_jinetes.blend",
+ "escala": 1.6,
+ "celda": [192, 176],
+ "apoyo": [86, 94],
+ "direcciones": 1,
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 4,
+   "velocidad": 4
   }
+ }
 }

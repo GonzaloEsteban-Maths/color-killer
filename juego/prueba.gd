@@ -12,11 +12,17 @@ var _adelantadas := 0
 ## Se cuenta desde la hoguera.
 const SITIOS := [Vector2(-60, -53), Vector2(26, -59), Vector2(79, 3), Vector2(10, 61), Vector2(-70, 26)]
 
+## A esta distancia de un camino, un grupo cuenta como que lo defiende.
+const DEFENDIDO := 150.0
+
 ## Lo que cambia de un nivel a otro: donde esta la hoguera, el claro y los caminos.
 var nivel := Niveles.actual()
 var claro: Vector2 = nivel.mapa.centro
 var zonas: Array = nivel.mapa.zonas
 var rutas: Array = nivel.mapa.rutas
+## Los sitios de los campamentos de este mapa, y lo que mide el circulo de su «+».
+var sitios: Array = SITIOS
+var radio_sitio := 18.0
 
 var cartas := preload("res://juego/bendiciones.gd").new()
 var jefa: Unidad
@@ -38,6 +44,8 @@ var menu := preload("res://juego/menu_mapa.gd").new()
 var _sitio_menu := -1
 ## Donde esta el raton en la ventana.
 var _raton := Vector2.ZERO
+## El final, pintado en la pared de la cueva.
+var mural := preload("res://juego/mural.gd").new()
 
 @onready var ui = $Interfaz
 @onready var _unidades: Node2D = $Unidades
@@ -48,6 +56,7 @@ var _raton := Vector2.ZERO
 func _ready() -> void:
 	# Al jugar otra vez, que no siga sonando el final de la partida anterior.
 	Sonidos.callar_anuncio()
+	Relato.borrar()
 	$Mapa.texture = nivel.dibujo
 	# Hay mapas pintados al doble de detalle: todos ocupan lo mismo. Esos se ven mejor suavizados.
 	$Mapa.scale = Vector2.ONE * 960.0 / nivel.dibujo.get_width()
@@ -70,6 +79,8 @@ func _ready() -> void:
 	ui.bendiciones = cartas
 	cartas.preparar(self)
 	ui.rondas = OLEADAS.size()
+	ui.add_child(mural)
+	mural.preparar(self)
 	hoguera = Edificio.levantar("hoguera", claro)
 	hoguera.caida.connect(_perder.unbind(1))
 	edificios.add_child(hoguera)
@@ -119,9 +130,7 @@ func _ganar_oleada() -> void:
 	if ensayo:
 		_terminar("Prueba terminada")
 	elif ui.ronda == OLEADAS.size():
-		ui.fin = true
-		_anunciar("victoria")
-		_terminar("¡Victoria! " + _premiar_oleadas())
+		_vencer()
 	else:
 		ui.ronda += 1
 		_anunciar("superada")
@@ -132,10 +141,38 @@ func _ganar_oleada() -> void:
 func _anunciar(momento: String) -> void:
 	ui.musica.cambiar("oleada" if momento == "inicio" else "gestion", momento)
 
+func _vencer() -> void:
+	_anunciar("victoria")
+	ui.fin = true
+	_terminar("¡Victoria! " + _premiar_oleadas())
+	mural.contar(true)
+
 func _perder() -> void:
 	_anunciar("derrota")
 	ui.fin = true
+	Relato.final = _que_falto()
 	_terminar("Derrota: se apagó la hoguera")
+	mural.contar(false)
+
+## Como estaba todo al apagarse la hoguera.
+func _que_falto() -> Dictionary:
+	var vida := 0.0
+	var enemigos := get_tree().get_nodes_in_group("enemigos")
+	for u: Unidad in enemigos:
+		vida += u.vida
+	var en_reserva := _escuadrones().filter(func(e: Escuadron) -> bool: return not e.caido and not e.desplegado()).size()
+	var camino := Relato.brecha()
+	return {"quedan": enemigos.size(), "vida": vida, "carne": ui.carne, "reserva": en_reserva,
+		"camino": camino, "sin_defensa": camino >= 0 and not _defendido(camino)}
+
+## Si algun grupo tenia su puesto cerca de ese camino.
+func _defendido(camino: int) -> bool:
+	var puestos := _escuadrones().filter(func(e: Escuadron) -> bool: return e.puesto != Vector2.INF).map(func(e: Escuadron) -> Vector2: return e.puesto)
+	puestos.append_array(cartas.heroes.values().map(func(e: Escuadron) -> Vector2: return e.puesto))
+	for p: Vector2 in puestos:
+		if rutas[camino].any(func(punto: Vector2) -> bool: return punto.distance_to(p) < DEFENDIDO):
+			return true
+	return false
 
 func _cancelar() -> void:
 	menu.hide()
@@ -387,17 +424,17 @@ func _en_claro(p: Vector2, radio: float) -> bool:
 func _sitio_en(p: Vector2) -> int:
 	if ui.activa or ui.fin:
 		return -1
-	for n in SITIOS.size():
-		if _sitio_libre(n) and p.distance_to(claro + SITIOS[n]) <= 20:
+	for n in sitios.size():
+		if _sitio_libre(n) and p.distance_to(claro + sitios[n]) <= radio_sitio + 2:
 			return n
 	return -1
 
 func _sitio_libre(n: int) -> bool:
-	return edificios.get_children().all(func(e: Edificio) -> bool: return e.vida <= 0 or e.position != claro + SITIOS[n])
+	return edificios.get_children().all(func(e: Edificio) -> bool: return e.vida <= 0 or e.position != claro + sitios[n])
 
 ## Donde va un campamento comprado en el panel: su sitio de siempre o, si esta ocupado, el primero libre.
 func _sitio_para(i: int) -> int:
-	for n: int in [i] + range(SITIOS.size()):
+	for n: int in [i] + range(sitios.size()):
 		if _sitio_libre(n):
 			return n
 	return -1
@@ -410,7 +447,7 @@ func _abrir_menu(sitio: int) -> void:
 	ui.pestana = 0
 	ui.actualizar("Elige qué construir · Esc cancela")
 	_sitio_menu = sitio
-	menu.abrir(func() -> Vector2: return get_canvas_transform() * _visto(claro + SITIOS[sitio]))
+	menu.abrir(func() -> Vector2: return get_canvas_transform() * _visto(claro + sitios[sitio]))
 
 func _construir(i: int, sitio := -1) -> void:
 	var precio: int = ui.precio_choza(i)
@@ -420,7 +457,7 @@ func _construir(i: int, sitio := -1) -> void:
 		sitio = _sitio_para(i)
 	if sitio < 0 or not _sitio_libre(sitio):
 		return
-	var nuevo := Edificio.levantar("campamento", claro + SITIOS[sitio], i)
+	var nuevo := Edificio.levantar("campamento", claro + sitios[sitio], i)
 	edificios.add_child(nuevo)
 	ui.huesos -= precio
 	if i not in ui.desbloqueadas:
@@ -509,16 +546,16 @@ func _dibujar_zona() -> void:
 			if ui.pestana == 0 and ui.tarjetas[i].is_hovered() and i not in ui.construidos:
 				senalado = i
 				destino = _sitio_para(i)
-	for n in SITIOS.size():
+	for n in sitios.size():
 		if not _sitio_libre(n):
 			continue
-		var centro := _visto(claro + SITIOS[n])
+		var centro := _visto(claro + sitios[n])
 		var elegido := n == destino
 		var color := Color("ffdb68") if elegido else Color("e4c594a0")
 		if elegido:
-			suelo.draw_circle(centro, 25, Color("ffbf363d"))
-		suelo.draw_circle(centro, 18, Color("382419aa"))
-		suelo.draw_circle(centro, 18, color, false, 3 if elegido else 1)
+			suelo.draw_circle(centro, radio_sitio + 7, Color("ffbf363d"))
+		suelo.draw_circle(centro, radio_sitio, Color("382419aa"))
+		suelo.draw_circle(centro, radio_sitio, color, false, 3 if elegido else 1)
 		if elegido and senalado >= 0:
 			_dibujar_previa(centro, senalado)
 		else:
@@ -558,6 +595,7 @@ func empezar() -> void:
 		return
 	_cancelar()
 	_preparar_oleada()
+	_apuntar_oleada()
 	_lanzar()
 	_anunciar("inicio")
 
@@ -569,9 +607,29 @@ func _preparar_oleada() -> void:
 	if ui.ronda == 15:
 		_llegar_jefa()
 
+## desde: la primera unidad que llega con esta oleada, si se ha adelantado y se junta con la anterior.
+func _apuntar_oleada(desde := 0) -> void:
+	var datos := {"ronda": ui.ronda, "raptores": 0, "triceratops": 0, "caminos": {}, "jefe": "", "tribu": [], "heroes": cartas.heroes.keys(), "bajas": 0, "superada": false}
+	for u: Unidad in _unidades.get_children().slice(desde):
+		if u.datos.aliado:
+			continue
+		if u.has_meta("nombre"):
+			datos.jefe = u.get_meta("nombre")
+		else:
+			datos["triceratops" if u.tipo == "triceratops" else "raptores"] += 1
+		datos.caminos[u.get_meta("ruta", -1)] = true
+	for e: Escuadron in _escuadrones():
+		if e.desplegado():
+			datos.tribu.append(e.campamento.indice)
+	Relato.empezar_oleada(datos, desde > 0)
+
 func _elegir_nivel() -> void:
 	Niveles.eligiendo = true
-	Transicion.ir(get_tree(), "res://juego/menu.tscn", Vector2(480, 360), Vector2(480, 360))
+	Transicion.ir(get_tree(), "res://juego/menu.tscn")
+
+## Donde se abre la luz al entrar: en la gran hoguera.
+func foco() -> Vector2:
+	return get_canvas_transform() * _visto(claro)
 
 func _llegar_jefa() -> void:
 	var ruta: Array[Vector2] = []
@@ -623,7 +681,12 @@ func _terminar(texto: String) -> void:
 	ensayo = false
 	ui.activa = false
 	cartas.finalizar()
-	_colocar_aliados.call_deferred()
+	if ui.fin:
+		# El campo se queda como estaba hasta que lo cuente la pared.
+		for u: Unidad in _unidades.get_children():
+			u.activa = false
+	else:
+		_colocar_aliados.call_deferred()
 	ui.actualizar.call_deferred(texto)
 
 func _exit_tree() -> void:
@@ -632,9 +695,14 @@ func _exit_tree() -> void:
 ## Un escuadron que cae entero hay que volver a comprarlo; si queda alguien, se repone gratis.
 func _contar_bajas() -> void:
 	var vivos := {}
+	var bajas := 0
 	for u: Unidad in _unidades.get_children():
 		if u.vida > 0 and u.has_meta("escuadron"):
-			vivos[u.get_meta("escuadron")] = true
+			vivos[u.get_meta("escuadron")] = vivos.get(u.get_meta("escuadron"), 0) + 1
+	for e: Escuadron in _escuadrones():
+		if e.desplegado():
+			bajas += maxi(0, ui.CANTIDADES[e.campamento.indice] - vivos.get(e, 0))
+	Relato.acabar_oleada(hoguera.vida > 0, bajas)
 	for e: Escuadron in _escuadrones():
 		if e.desplegado() and not vivos.has(e):
 			e.caido = true

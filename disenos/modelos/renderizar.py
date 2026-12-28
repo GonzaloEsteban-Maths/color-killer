@@ -5,6 +5,8 @@
 La ficha es un JSON al lado del modelo:
     {"modelo": "guerrero.blend", "celda": [96, 96], "apoyo": [48, 72], "direcciones": 8,
      "animaciones": {"caminar": {"fotogramas": 8, "velocidad": 10}}}
+"escala" (opcional) agranda el modelo entero sin agrandar los pixeles: 1.65 hace que uno de 4,8 m mida 8.
+"paletas" (opcional) cambia la familia de color de un material: {"hueso": "rojo"}.
 "modelo" puede ser .blend o .glb. El modelo mide en metros, pisa el suelo en (0, 0, 0) y mira hacia -Y.
 Cada animacion es una accion con ese nombre, con un fotograma por numero desde el 0. Sin animaciones, hace una imagen fija.
 Los materiales con la propiedad "paleta" usan esa familia de paleta.json; los demas, la mas parecida a su color.
@@ -223,12 +225,14 @@ def cargar(ruta):
 
 
 def main():
+    global PIXELES_POR_METRO
     args = sys.argv[sys.argv.index('--') + 1:]
     ruta, salida = os.path.abspath(args[0]), os.path.abspath(args[1])
     final = '--final' in args
     opcion = lambda n, d=None: args[args.index(n) + 1] if n in args else d
     ficha = json.load(open(ruta, encoding='utf8'))
     celda, apoyo = ficha['celda'], ficha['apoyo']
+    PIXELES_POR_METRO *= ficha.get('escala', 1)
     dirs = [int(opcion('--direccion'))] if '--direccion' in args else range(ficha.get('direcciones', 8))
     inicio = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -239,6 +243,10 @@ def main():
         if not o.parent:
             o.parent = eje
     mallas = [o for o in objetos if o.type == 'MESH']
+    for o in mallas:
+        for m in o.data.materials:
+            if m and m.name.split('.')[0] in ficha.get('paletas', {}):
+                m['paleta'] = ficha['paletas'][m.name.split('.')[0]]
     mats = preparar_materiales(mallas)
     esqueleto = next((o for o in objetos if o.type == 'ARMATURE'), None)
     # Suelo blanco que solo se usa para recoger la sombra.

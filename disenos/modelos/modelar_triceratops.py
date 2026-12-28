@@ -3,16 +3,26 @@
     blender --background --factory-startup --python modelar_triceratops.py
     blender --background --factory-startup --python modelar_triceratops.py -- bruk    (crea bruk.blend)
 
-Unos 4,8 m. Malva, con la cresta roja y naranja y tres cuernos enormes.
+Unos 4,8 m; en el juego mide 8, por la "escala" de triceratops.json. Malva, con la cresta roja y naranja y tres cuernos enormes.
 El de Bruk, el heroe, lleva la cresta azul con borde dorado, manta azul y a Bruk encima (jinete.py).
+Es un macho joven: su montura mide 6,5 m (E), y Bruk, lo mismo que las demas personas.
 """
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import taller as T
-from taller import V, Matrix, FRENTE, ARRIBA, bola, tubo, manguera, cuerno, malla, marco, doblar, accion, poner
+from taller import V, Matrix, FRENTE, ARRIBA, marco, doblar, accion, poner
 
-BRUK = 'bruk' in sys.argv
-if BRUK: import jinete
+BRUK = 'bruk' in sys.argv; E = 1.35 if BRUK else 1.0
+if BRUK:
+    import jinete
+    jinete.usar('bruk', V((0, .16, 2.28)) * E, V((.84, -.24, -.32)))
+# Todo se escribe a tamano de triceratops normal y estas funciones lo agrandan.
+e = lambda p: V(p) * E
+def bola(c, r, m, h, giro=(0, 0, 0), detalle=3, rugoso=0): T.bola(e(c), [x * E for x in r], m, h, giro, detalle, rugoso)
+def tubo(a, b, r1, r2, m, h, lados=10): T.tubo(e(a), e(b), r1 * E, r2 * E, m, h, lados)
+def manguera(ps, m, h, lados=12, aplasta=1.0): T.manguera([(e(p), r * E) for p, r in ps], m, h, lados, aplasta)
+def cuerno(ps, r, m, h, lados=8): T.cuerno([e(p) for p in ps], r * E, m, h, lados)
+def malla(pts, caras, m, h): T.malla([e(p) for p in pts], caras, m, h)
 MATERIALES = {'piel': ('malva', .5, 5), 'cresta': ('rojo', .3, 7), 'borde': ('lomo', .2, 7), 'hueso': ('hueso', .15, 6), 'boca': ('pelo', 0, 1), 'ojo': ('fuego', 0, 1, .95)}
 if BRUK: MATERIALES.update(jinete.MATERIALES, cresta=('azul', .3, 7), borde=('rubio', .2, 7))
 T.empezar(MATERIALES)
@@ -22,6 +32,7 @@ PATAS = {'dd': V((-.52, -.78, 1.05)), 'di': V((.52, -.78, 1.05)), 'td': V((-.50,
 L1, L2 = .56, .56
 H = {'cuerpo': (C, FRENTE, ARRIBA), 'cabeza': (NUCA, FRENTE, ARRIBA), 'boca': (NUCA + V((0, -.45, -.38)), FRENTE, ARRIBA), 'cola0': (COLA[0], -FRENTE, ARRIBA), 'cola1': (COLA[1], -FRENTE, ARRIBA)}
 for l, p in PATAS.items(): H['muslo_' + l] = (p, -ARRIBA, FRENTE); H['pierna_' + l] = (p - ARRIBA * L1, -ARRIBA, FRENTE); H['pie_' + l] = (p - ARRIBA * (L1 + L2), FRENTE, ARRIBA)
+H = {n: (V(c) * E, d, r) for n, (c, d, r) in H.items()}
 if BRUK: H.update(jinete.huesos())
 T.esqueleto(H)
 
@@ -96,7 +107,8 @@ def postura(k, c=(0, 0, 1.30), cabecea=0, balancea=0, cabeza=0, vira=0, ladea=0,
     for l, h in PATAS.items():
         a = lleva(h); x, y, z = pies[l]; r, t = doblar(a, V((x, y, z + .02)), L1, L2, V((0, 1 if l[0] == 'd' else -1, 0)))
         P['muslo_' + l], P['pierna_' + l] = marco(a, r - a, FRENTE), marco(r, t - r, FRENTE); P['pie_' + l] = marco(t, V((0, -1, -.5 * min(1, z * 4))), ARRIBA)
-    if BRUK: P.update(jinete.postura(lleva, B, X(cabecea * .5) @ Y(balancea * .4), todo, **monta))
+    for m in P.values(): m.translation = m.translation * E
+    if BRUK: P.update(jinete.postura(lambda p: lleva(V(p) / E) * E, B, X(cabecea * .5) @ Y(balancea * .4), todo, **monta))
     poner(k, P, todo)
 
 accion('reposo')
@@ -120,10 +132,10 @@ for k, a in enumerate((.6, 1, .4)): postura(k, (0, .14 * a, 1.29), .05 * a, .05 
 accion('morir')       # doblan las patas y se vence de lado
 def vuelo(x, y, z, a, b): return Matrix.Translation(V((x, y, z))) @ Matrix.Rotation(b, 4, 'Z') @ Matrix.Rotation(a, 4, 'Y')
 TUMBADO = dict(inclina=0, manos={'d': (-.75, -.15, .55), 'i': (.75, -.10, .60)}, lanza=(-.3, -1, .1))      # Bruk sale despedido
-CAIDA = [dict(inclina=-.15), dict(inclina=.30)] + [dict(TUMBADO, suelto=vuelo(*p)) for p in ((.90, -.35, 1.80, .75, -.2), (1.55, -.60, .95, 1.25, -.4), (1.90, -.75, .24, 1.50, -.5), (1.95, -.75, .20, 1.55, -.5))]
+CAIDA = [dict(inclina=-.15), dict(inclina=.30)] + [dict(TUMBADO, suelto=vuelo(p[0] * E, p[1] * E, p[2] * (E if p[2] > .5 else 1), *p[3:])) for p in ((.90, -.35, 1.80, .75, -.2), (1.55, -.60, .95, 1.25, -.4), (1.90, -.75, .24, 1.50, -.5), (1.95, -.75, .20, 1.55, -.5))]
 for k, (z, cae, q) in enumerate(((1.24, 0, dict(cabeza=.35, boca=.5, vira=.1)), (1.02, .06, dict(cabeza=.15, boca=.5, vira=.2, cabecea=-.10)), (.86, .22, dict(cabeza=-.10, boca=.4, vira=.15, cabecea=-.10)),
                                  (.82, .62, dict(cabeza=-.10, boca=.3, ladea=.2)), (.80, 1.02, dict(cabeza=-.05, boca=.25, ladea=.5)), (.80, 1.12, dict(cabeza=0, boca=.2, ladea=.6)))):
     e = min(1, cae); G = Matrix.Translation(V((.5 * e, 0, .0))) @ Matrix.Translation(V((0, 0, z))) @ Matrix.Rotation(cae * .95, 4, 'Y') @ Matrix.Translation(V((0, 0, -z)))
-    G = Matrix.Translation(V((0, 0, .06 * e))) @ G
+    G = Matrix.Translation(V((0, 0, .06 * e))) @ G; G.translation = G.translation * E
     postura(k, (0, 0, z), pies={l: (x * (1.1 + .15 * e), y * (1.12 + .10 * e), .10 * e) for l, (x, y, _) in SUELO.items()}, cola=(.10 * e, .1 * e), todo=G, monta=CAIDA[k], **q)
 T.guardar('bruk' if BRUK else 'triceratops', 'reposo')

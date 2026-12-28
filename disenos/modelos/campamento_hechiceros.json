@@ -1,9 +1,13 @@
 {
-  "modelo": "campamento_hechiceros.blend",
-  "celda": [152,160],
-  "apoyo": [56,104],
-  "direcciones": 1,
-  "animaciones": {
-    "reposo": {"fotogramas": 4, "velocidad": 4}
+ "modelo": "campamento_hechiceros.blend",
+ "escala": 1.6,
+ "celda": [200, 184],
+ "apoyo": [87, 113],
+ "direcciones": 1,
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 4,
+   "velocidad": 4
   }
+ }
 }

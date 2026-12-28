@@ -41,6 +41,8 @@ Capturas en `audit/capturas/`: `01_menu`, `03_inicio`, `04_menu_construir`, `05_
 
 ### Fase 1. Identidad visual
 
+> **Los nueve problemas de esta tabla se arreglaron el 29 de diciembre de 2026**, con la dirección de arte 1. La tabla y las capturas son de antes. Lo decidido está en `Spec.md`, «Identidad visual».
+
 | Problema | Evidencia | Efecto en el jugador | Solución | Esfuerzo |
 |---|---|---|---|---|
 | **La interfaz parece una aplicación.** Cajas redondeadas iguales y la letra de serie de Godot | Confirmado. `05_panel_campamento`; `interfaz.gd:315` (esquinas de radio 7); no hay letra puesta | Es lo que más «hecho con IA» parece, y ocupa un cuarto de la pantalla | Paneles de piedra, cuero y hueso dibujados en píxel, sin cajas repetidas, y una letra propia | M |

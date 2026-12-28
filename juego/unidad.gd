@@ -338,6 +338,10 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 		var tarda := position.distance_to(_objetivo.position) / VUELO if datos.has("proyectil") else 0.0
 		Efectos.avisar("herida", rival._quien(), rival.position, hacia, rival.get_meta("tamano_efectos", 1.0), tarda)
 	rival.recibir_dano(cantidad)
+	if datos.aliado:
+		Relato.pego(_quien(), efectivo)
+	elif rival is Edificio and rival.tipo == "hoguera":
+		Relato.hirio_hoguera(get_meta("ruta", -1), efectivo)
 	return efectivo
 
 

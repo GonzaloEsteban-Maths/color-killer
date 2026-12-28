@@ -2,7 +2,6 @@ extends Control
 ## Menu de inicio: una cueva pintada. El raton es la antorcha y una mano senala la opcion elegida.
 ## En una pared esta el titulo y en otra, los niveles. De una a otra se va andando por el pasadizo.
 
-const LETRA := preload("res://disenos/menu/letra/FingerPaint-Regular.ttf")
 const CUEVA := preload("res://disenos/menu/cueva.png")
 const MANO := preload("res://disenos/menu/mano.png")
 const ARO := preload("res://disenos/menu/aro.png")
@@ -14,12 +13,17 @@ const SOMBRA := Color("221716")
 const OPCIONES := Rect2(36, 572, 296, 124)
 const CUADROS := Rect2(36, 142, 296, 420)
 ## Donde empieza la pared de los niveles.
-const PARED_NIVELES := 1200.0
+const PARED_NIVELES := 1500.0
+## Cada pared se disena en este tamano y va en el centro de la pantalla. El dibujo de la cueva empieza antes: sobra roca.
+const PARED := Vector2(960, 720)
+const ESQUINA_CUEVA := Vector2(480, 180)
 const SEGUNDOS_ANDANDO := 1.5
 
 var musica: Musica
 var _luz := ShaderMaterial.new()
-var _centro := Vector2(480, 390)
+var _centro := Vector2(640, 390)
+var _sombra := ColorRect.new()
+var _ajustes: Label
 var _texto_musica: Label
 ## La cueva entera, que se mueve al andar, y los botones de cada pared.
 var _cueva := Control.new()
@@ -29,6 +33,8 @@ var _andando := false
 var _pared := 0
 ## De 0 a 1: cuanto se encoge la luz mientras se anda.
 var _penumbra := 0.0
+## Por donde se va, de una pared a la otra.
+var _x := 0.0
 
 
 func _ready() -> void:
@@ -39,17 +45,17 @@ func _ready() -> void:
 	add_child(musica)
 	var pared := TextureRect.new()
 	pared.texture = CUEVA
-	pared.size = Vector2(2160, 720)
+	pared.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pared.size = CUEVA.get_size() * 2.0
+	pared.position = -ESQUINA_CUEVA
 	pared.mouse_filter = MOUSE_FILTER_IGNORE
 	_cueva.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_cueva)
 	_cueva.add_child(pared)
-	var sombra := ColorRect.new()
-	sombra.size = Vector2(960, 720)
-	sombra.mouse_filter = MOUSE_FILTER_IGNORE
+	_sombra.mouse_filter = MOUSE_FILTER_IGNORE
 	_luz.shader = ANTORCHA
-	sombra.material = _luz
-	add_child(sombra)
+	_sombra.material = _luz
+	add_child(_sombra)
 	# Los textos van por encima de la sombra, pero se mueven con la pared.
 	_letreros.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_letreros)
@@ -60,12 +66,13 @@ func _ready() -> void:
 	_opcion(2, "Salir", get_tree().quit)
 	_rotular_musica()
 	Ajustes.yo.cerrado.connect(_rotular_musica)
-	var ajustes := _texto(self, Rect2(790, 14, 150, 30), "Ajustes · Esc", 18, 2)
-	ajustes.mouse_filter = MOUSE_FILTER_STOP
-	ajustes.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	ajustes.mouse_entered.connect(ajustes.add_theme_color_override.bind("font_color", FUEGO))
-	ajustes.mouse_exited.connect(ajustes.add_theme_color_override.bind("font_color", HUESO))
-	ajustes.gui_input.connect(func(e: InputEvent) -> void:
+	_x = PARED_NIVELES if Niveles.eligiendo else 0.0
+	_ajustes = _texto(self, Rect2(790, 14, 150, 30), "Ajustes · Esc", 18, 2)
+	_ajustes.mouse_filter = MOUSE_FILTER_STOP
+	_ajustes.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	_ajustes.mouse_entered.connect(_ajustes.add_theme_color_override.bind("font_color", FUEGO))
+	_ajustes.mouse_exited.connect(_ajustes.add_theme_color_override.bind("font_color", HUESO))
+	_ajustes.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			Ajustes.yo.abrir())
 	_texto(_letreros, Rect2(PARED_NIVELES, 40, 960, 96), "Elige un nivel", 66, 5)
@@ -74,8 +81,17 @@ func _ready() -> void:
 	_opcion(1, "Volver", _andar.bind(0), 1)
 	_pared = 1 if Niveles.eligiendo else 0
 	Niveles.eligiendo = false
-	_ir_a(PARED_NIVELES * _pared)
+	get_viewport().size_changed.connect(_recolocar)
+	_recolocar()
 	_activar_botones()
+
+
+func _recolocar() -> void:
+	var mide := get_viewport_rect().size
+	_sombra.size = mide
+	_luz.set_shader_parameter("pantalla", mide)
+	_ajustes.position.x = mide.x - 170
+	_ir_a(_x)
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -92,17 +108,18 @@ func _andar(pared: int) -> void:
 	_pared = pared
 	_activar_botones()
 	var t := create_tween().set_trans(Tween.TRANS_SINE)
-	t.tween_method(_ir_a, -_cueva.position.x, PARED_NIVELES * pared, SEGUNDOS_ANDANDO)
+	t.tween_method(_ir_a, _x, PARED_NIVELES * pared, SEGUNDOS_ANDANDO)
 	await t.finished
 	_andando = false
 	_activar_botones()
 
 
 func _ir_a(x: float) -> void:
-	_cueva.position.x = -roundf(x)
-	_letreros.position.x = -roundf(x)
+	_x = x
+	var esquina := Pantalla.centrar(self, PARED) - Vector2(roundf(x / 2) * 2, 0)
+	_cueva.position = esquina
+	_letreros.position = esquina
 	_penumbra = sin(x / PARED_NIVELES * PI)
-
 
 ## Solo se pueden elegir los botones de la pared que se tiene delante.
 func _activar_botones() -> void:
@@ -201,7 +218,7 @@ func _texto(padre: Control, sitio: Rect2, rotulo: String, tamano: int, sombra: i
 	texto.position = sitio.position
 	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	texto.add_theme_font_override("font", LETRA)
+	texto.add_theme_font_override("font", Piezas.TITULOS)
 	texto.add_theme_font_size_override("font_size", tamano)
 	texto.add_theme_color_override("font_color", HUESO)
 	texto.add_theme_color_override("font_shadow_color", SOMBRA)
@@ -217,7 +234,7 @@ func _texto(padre: Control, sitio: Rect2, rotulo: String, tamano: int, sombra: i
 func _jugar(i: int, boton: Button) -> void:
 	Sonidos.sonar(get_tree(), "desplegar")
 	Niveles.elegido = i
-	Transicion.ir(get_tree(), Niveles.actual().escena, boton.position + _letreros.position + Vector2(148, 150), Niveles.actual().hoguera)
+	Transicion.ir(get_tree(), Niveles.actual().escena, boton.position + _letreros.position + Vector2(148, 150))
 
 
 func _alternar_musica() -> void:

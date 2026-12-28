@@ -18,17 +18,19 @@ func _campamento(i: int) -> Edificio:
 
 func comprar() -> void:
 	var ui = juego.ui
-	var antes: int = ui.dinero
+	var antes: int = ui.carne
 	# 1. recuperar escuadrones caidos
 	for e: Escuadron in juego._escuadrones():
-		if e.caido and ui.dinero >= ui.precio_reponer(e.campamento.indice):
-			ui.dinero -= ui.precio_reponer(e.campamento.indice)
+		if e.caido and ui.carne >= ui.precio_reponer(e.campamento.indice):
+			ui.carne -= ui.precio_reponer(e.campamento.indice)
 			e.caido = false
-	# 2. construir en orden
+	# 2. construir en orden, con huesos: si no llega para la siguiente choza, ahorra
 	for i: int in orden:
-		if not _campamento(i) and ui.dinero >= ui.COSTES[i]:
+		if not _campamento(i):
+			if ui.huesos < ui.precio_choza(i):
+				break
 			juego._construir(i)
-	# 3. lo mas barato entre niveles y mejoras; a igual precio, primero nivel
+	# 3. con la carne, lo mas barato entre grupos y mejoras; a igual precio, primero un grupo
 	while true:
 		var mejor := []
 		for i: int in orden:
@@ -38,18 +40,18 @@ func comprar() -> void:
 			if e.coste_nivel() > 0:
 				mejor.append([e.coste_nivel() * 0.7, e.coste_nivel(), e, -1])
 			for k in 3:
-				if e.mejoras[k] < Edificio.MEJORA_MAX:
+				if e.nivel > 0 and e.mejoras[k] < Edificio.MEJORA_MAX:
 					mejor.append([ui.precio_mejora(e.mejoras[k]) + k * 0.1, ui.precio_mejora(e.mejoras[k]), e, k])
-		mejor = mejor.filter(func(m: Array) -> bool: return m[1] <= ui.dinero)
+		mejor = mejor.filter(func(m: Array) -> bool: return m[1] <= ui.carne)
 		if mejor.is_empty():
 			break
 		mejor.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-		ui.dinero -= mejor[0][1]
+		ui.carne -= mejor[0][1]
 		if mejor[0][3] < 0:
 			mejor[0][2].subir_nivel()
 		else:
 			mejor[0][2].mejoras[mejor[0][3]] += 1
-	gasto += antes - ui.dinero
+	gasto += antes - ui.carne
 	juego._colocar_aliados()
 
 func meta() -> Vector2:

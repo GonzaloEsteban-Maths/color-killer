@@ -4,8 +4,7 @@ extends Control
 
 const TRIBU := Color("8cc8f5")
 const ENEMIGO := Color("ff5a3c")
-const MARCO := Color("91603e")
-const FONDO := Color("211c21")
+const FONDO := Piezas.TINTA
 
 var _juego: Node2D
 var _camara: Camera2D
@@ -19,6 +18,14 @@ func preparar(juego: Node2D, camara: Camera2D, terreno: Vector2, suelo: Image) -
 	_camara = camara
 	_terreno = terreno
 	_dibujo = ImageTexture.create_from_image(suelo)
+	get_viewport().size_changed.connect(_recolocar)
+	_recolocar()
+
+
+## Abajo a la izquierda del mapa.
+func _recolocar() -> void:
+	var libre: Rect2 = _juego.ui.franja()
+	position = ((Vector2(20, libre.end.y - size.y - 14)) / 2).floor() * 2
 
 
 func _process(_delta: float) -> void:
@@ -36,23 +43,24 @@ func _gui_input(evento: InputEvent) -> void:
 func _draw() -> void:
 	if not _dibujo:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size).grow(4), FONDO)
-	draw_rect(Rect2(Vector2.ZERO, size).grow(3), MARCO, false, 2)
+	draw_style_box(Piezas.estilo("piedra"), Rect2(Vector2.ZERO, size).grow(10))
+	draw_rect(Rect2(Vector2.ZERO, size).grow(2), FONDO)
 	draw_texture_rect(_dibujo, Rect2(Vector2.ZERO, size), false)
 	for e: Edificio in _juego.edificios.get_children():
 		if e.vida > 0:
-			_punto(e.position, 6.0 if e == _juego.hoguera else 4.0, TRIBU)
+			_punto(e.position, 8.0 if e == _juego.hoguera else 6.0, TRIBU)
 	for grupo: String in ["aliados", "enemigos"]:
 		for u: Unidad in get_tree().get_nodes_in_group(grupo):
 			if not u is Edificio:
-				_punto(u.position, 4.0 if u.datos.radio > 20 else 3.0, TRIBU if u.datos.aliado else ENEMIGO)
+				_punto(u.position, 6.0 if u.datos.radio > 20 else 4.0, TRIBU if u.datos.aliado else ENEMIGO)
 	var vista: Rect2 = _camara.vista()
-	draw_rect(Rect2(vista.position / _terreno * size, vista.size / _terreno * size), Color.WHITE, false, 1)
+	var ventana := Rect2(vista.position / _terreno * size, vista.size / _terreno * size).intersection(Rect2(Vector2.ZERO, size))
+	draw_rect(ventana.grow(-1), Piezas.CREMA, false, 2)
 
 
 func _punto(donde: Vector2, lado: float, color: Color) -> void:
 	if not Rect2(Vector2.ZERO, _terreno).has_point(donde):
 		return
-	var p := donde / _terreno * size
-	draw_rect(Rect2(p - Vector2.ONE * (lado / 2 + 0.7), Vector2.ONE * (lado + 1.4)), FONDO)
+	var p := (donde / _terreno * size / 2).round() * 2
+	draw_rect(Rect2(p - Vector2.ONE * (lado / 2 + 2), Vector2.ONE * (lado + 4)), FONDO)
 	draw_rect(Rect2(p - Vector2.ONE * lado / 2, Vector2.ONE * lado), color)

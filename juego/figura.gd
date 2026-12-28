@@ -23,6 +23,8 @@ var _rango := 0
 
 ## Los dibujos y sus datos se preparan una sola vez por carpeta.
 static var _listos := {}
+## Las hojas que se estan cargando en segundo plano.
+static var _pedidos := {}
 
 
 ## terreno: funcion que dice cuantos pixeles sube el suelo en un punto del mapa.
@@ -147,6 +149,23 @@ func _hacia(angulo: float) -> int:
 	return 0 if dueno is Edificio else posmod(roundi(angulo / (PI / 4)) - 2, 8)
 
 
+## Empieza a cargar una figura en segundo plano, para que cuando salga ya este lista y el juego no de un tiron.
+static func adelantar(carpeta: String) -> void:
+	if _listos.has(carpeta):
+		return
+	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(carpeta + "/datos.json"))
+	for nombre: String in datos.animaciones:
+		for hoja: String in ["%s/%s.png" % [carpeta, nombre], "%s/sombra_%s.png" % [carpeta, nombre]]:
+			if hoja not in _pedidos and ResourceLoader.exists(hoja):
+				ResourceLoader.load_threaded_request(hoja)
+				_pedidos[hoja] = true
+
+
+## La hoja que ya se pidio, o la que toque cargar ahora.
+static func _hoja(ruta: String) -> Texture2D:
+	return ResourceLoader.load_threaded_get(ruta) if _pedidos.erase(ruta) else load(ruta)
+
+
 static func _preparar(carpeta: String) -> Dictionary:
 	if not _listos.has(carpeta):
 		_listos[carpeta] = _cargar(carpeta)
@@ -167,7 +186,7 @@ static func _montar(prefijo: String, datos: Dictionary) -> SpriteFrames:
 	var celda := Vector2(datos.celda[0], datos.celda[1])
 	var dibujos := SpriteFrames.new()
 	for nombre: String in datos.animaciones:
-		var hoja: Texture2D = load(prefijo + nombre + ".png")
+		var hoja: Texture2D = _hoja(prefijo + nombre + ".png")
 		for fila in int(hoja.get_height() / celda.y):
 			var clave := "%s_%d" % [nombre, fila]
 			dibujos.add_animation(clave)

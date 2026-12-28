@@ -18,28 +18,35 @@ const PAPELES := [
 	"Magia con daño en área",
 	"Pocos, pero aguantan muchísimo",
 ]
-const TINTA := Color("211c21")
-const ORO := Color("ffd574")
-const CREMA := Color("fff1cf")
-const VERDE := Color("7fd15a")
-const ROJO := Color("ff8f7a")
+const TINTA := Piezas.TINTA
+const ORO := Piezas.ORO
+const CREMA := Piezas.CREMA
+const VERDE := Piezas.VERDE
+const ROJO := Piezas.ROJO
 
 ## Nombre y efecto por nivel de cada mejora, segun el Spec.
 const MEJORAS := [["Armas", "+25 % daño"], ["Resistencia", "+30 % vida"], ["Instinto", "+15 % ritmo"]]
 
-## Franja de la ventana donde se ve el mapa.
-const MAPA_ARRIBA := 44.0
-const MAPA_ABAJO := 584.0
+## Lo que tapan del mapa la franja de arriba y la de abajo.
+const MAPA_ARRIBA := 48.0
+const ALTO_ZOCALO := 156.0
+## El panel de abajo mide siempre lo mismo y va centrado, en su propia pagina. Sus medidas se cuentan desde su esquina.
+const PANEL := Vector2(1256, 160)
 ## Casillas de la cuadricula.
 const COLUMNAS := 5
 const FILAS := 3
-const REJILLA := Vector2(482, 590)
-const ANCHO := 470
-const ALTO := 124
-const RETRATO := Rect2(12,604,96,96)
+const REJILLA := Vector2(624, 14)
+const ANCHO := 628
+const ALTO := 140
+## Los retratos son de 64 x 64 y los iconos, de 32 x 32: siempre al doble, como todo.
+const RETRATO := Rect2(8, 20, 128, 128)
+## El trozo de un icono que cabe en las casillas pequenas.
+const CARA_ICONO := Rect2(6, 4, 20, 20)
 var pista: Label
 var vacio: Label
 
+## Un hueso y un trozo de carne: van junto al saldo y al precio de cada compra.
+const RECURSOS := preload("res://disenos/interfaz/piezas/recursos.png")
 const ICONOS := preload("res://disenos/interfaz/iconos.png")
 const RETRATOS := preload("res://disenos/interfaz/retratos.png")
 ## Primer icono de cada clase en iconos.png. Las tropas empiezan en 0.
@@ -56,6 +63,8 @@ const FILA_HEROE := 13
 const ICONOS_CARTA := [19, 24, 14]
 const FILA_MATRIARCA := 18
 const FILA_LOBO := 19
+const FILA_HOGUERA_DEBIL := 20
+const FILA_HOGUERA_APAGADA := 21
 
 signal elegido(indice: int)
 signal escuadron_elegido(escuadron: Escuadron)
@@ -115,11 +124,18 @@ var ver_mejoras := false
 var botones_mejora: Array[Button] = []
 ## Una casilla por escuadron posible: cada columna es un tipo de tropa.
 var casillas: Array[Button] = []
+var friso: TextureRect
+var zocalo: TextureRect
+## Todo lo de abajo cuelga de aqui.
+var panel: Control
+## Los huesos y, a su lado, la carne.
 var saldo: Label
+var saldo_carne: Label
 var contador: Label
 var aviso: Label
 var inicio: Button
 var ritmo: Button
+var _boton_menu: Button
 var musica: Musica
 var titulo: Label
 var rango: Label
@@ -144,68 +160,101 @@ var _carta := ""
 func _ready() -> void:
 	for nombre in EDIFICIOS:
 		tiendas.append(load("res://disenos/edificios/campamento_%s.png" % nombre))
-	_fondo(Rect2(0, 0, 960, MAPA_ARRIBA))
-	_fondo(Rect2(0, MAPA_ABAJO, 960, 720 - MAPA_ABAJO))
+	friso = _franja(preload("res://disenos/interfaz/piezas/friso.png"))
+	zocalo = _franja(preload("res://disenos/interfaz/piezas/zocalo.png"))
 	_montar_arriba()
+	panel = Control.new()
+	panel.size = PANEL
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
 	_montar_informacion()
 	_montar_rejilla()
+	get_viewport().size_changed.connect(_recolocar)
+	_recolocar()
 	actualizar("Prepara tus defensas")
 
 
+func _franja(dibujo: Texture2D) -> TextureRect:
+	var f := TextureRect.new()
+	f.texture = dibujo
+	f.stretch_mode = TextureRect.STRETCH_TILE
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(f)
+	return f
+
+
+## El tamano de la pantalla, en puntos.
+func pantalla() -> Vector2:
+	return get_viewport().get_visible_rect().size
+
+
+## Donde se ve el mapa sin nada encima.
+func franja() -> Rect2:
+	var mide := pantalla()
+	return Rect2(0, MAPA_ARRIBA, mide.x, mide.y - ALTO_ZOCALO - MAPA_ARRIBA)
+
+
+## Coloca cada cosa segun lo que mida la pantalla.
+func _recolocar() -> void:
+	var mide := (pantalla() / 2.0).floor() * 2.0
+	friso.size = Vector2(mide.x + 2, friso.texture.get_height())
+	zocalo.size = Vector2(mide.x + 2, zocalo.texture.get_height())
+	zocalo.position.y = mide.y - zocalo.size.y + 2
+	panel.position = Vector2(floorf((mide.x - PANEL.x) / 4.0) * 2.0, mide.y - PANEL.y)
+	inicio.position.x = mide.x - 442
+	ritmo.position.x = mide.x - 240
+	_boton_menu.position.x = mide.x - 128
+	aviso.size.x = mide.x - 442 - aviso.position.x - 12
+
 func _montar_arriba() -> void:
-	_panel(Rect2(4, 4, 300, 36))
-	saldo = _texto(Rect2(36, 4, 112, 36), 13, CREMA, HORIZONTAL_ALIGNMENT_LEFT)
-	saldo.draw.connect(func() -> void:
-		_recurso(saldo, Vector2(-14, 10), true)
-		_recurso(saldo, Vector2(-14, 26), false))
-	saldo.add_theme_constant_override("line_spacing", -2)
-	contador = _texto(Rect2(150, 4, 150, 36), 15)
-	_panel(Rect2(308, 4, 348, 36))
-	aviso = _texto(Rect2(308, 4, 348, 36), 15)
-	inicio = _boton(Rect2(660,4,144,36),"Iniciar oleada",Color("33664c"))
-	inicio.add_theme_font_size_override("font_size",15)
+	saldo = _texto(Rect2(44, 2, 60, 42), 21, ORO, HORIZONTAL_ALIGNMENT_LEFT)
+	saldo_carne = _texto(Rect2(124, 2, 60, 42), 21, ORO, HORIZONTAL_ALIGNMENT_LEFT)
+	saldo.draw.connect(_recurso.bind(saldo, Vector2(-26, 10), true))
+	saldo_carne.draw.connect(_recurso.bind(saldo_carne, Vector2(-26, 10), false))
+	contador = _texto(Rect2(192, 2, 178, 42), 19, CREMA, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	aviso = _texto(Rect2(376, 2, 400, 42), 18)
+	aviso.clip_text = true
+	inicio = _boton(Rect2(0, 4, 192, 40), "Iniciar oleada", "ocre")
+	inicio.add_theme_font_override("font", Piezas.TITULOS)
 	inicio.pressed.connect(iniciar.emit)
-	ritmo = _boton(Rect2(808, 4, 72, 36), "1×  ▶")
+	ritmo = _boton(Rect2(0, 4, 102, 40), "1×  ▶")
 	ritmo.pressed.connect(_cambiar_ritmo)
 	musica = Musica.new()
 	add_child(musica)
 	add_child(Ambiente.new())
-	var menu := _boton(Rect2(884, 4, 72, 36), "Menú")
-	menu.add_theme_font_size_override("font_size", 14)
-	menu.pressed.connect(Ajustes.yo.abrir)
-
+	_boton_menu = _boton(Rect2(0, 4, 118, 40), "Menú")
+	_boton_menu.pressed.connect(Ajustes.yo.abrir)
 
 func _montar_informacion() -> void:
-	_panel(Rect2(116,590,246,ALTO),Color("302529"),Color("856148"))
-	_panel(Rect2(6,590,108,ALTO),Color("39261e"),Color("be9059"))
-	_panel(RETRATO.grow(2),Color("201b20"),Color("aa8155"))
-	titulo = _texto(Rect2(124,592,230,21),14,ORO,HORIZONTAL_ALIGNMENT_LEFT)
+	Piezas.panel(panel, Rect2(144, 8, 346, 150), "piel")
+	Piezas.panel(panel, RETRATO.grow(8), "piedra")
+	titulo = _texto(Rect2(170, 24, 296, 26), 19, ORO, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
 	titulo.clip_text = true
-	rango = _texto(Rect2(124,613,230,18),12,CREMA,HORIZONTAL_ALIGNMENT_LEFT)
-	detalle = _texto(Rect2(124,650,232,60),12,CREMA,HORIZONTAL_ALIGNMENT_LEFT)
+	rango = _texto(Rect2(170, 47, 296, 18), 14, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
+	detalle = _texto(Rect2(170, 80, 300, 62), 14, CREMA, HORIZONTAL_ALIGNMENT_LEFT)
 	detalle.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	detalle.clip_text = true
-	detalle.max_lines_visible = 4
+	detalle.max_lines_visible = 3
 	detalle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detalle.add_theme_constant_override("line_spacing", -3)      # con -2, la cuarta linea no cabe y no se ve
+	detalle.add_theme_constant_override("line_spacing", -1)
+	for t: Label in [titulo, rango, detalle]:
+		t.reparent(panel, false)
 	lienzo = _pagina()
 	lienzo.draw.connect(_dibujar_informacion)
 
-
 func _montar_rejilla() -> void:
 	for i in 3:
-		var p := _boton(Rect2(369, REJILLA.y + i * 43, 106, 38), "")
-		p.add_theme_font_size_override("font_size", 13)
-		p.draw.connect(_marca_pestana.bind(p,i))
+		var p := _boton(Rect2(496, REJILLA.y + i * 48, 120, 44), "", "cuero")
+		p.add_theme_font_size_override("font_size", 16)
+		p.reparent(panel, false)
 		p.pressed.connect(pestana_elegida.emit.bind(i))
 		pestanas.append(p)
 	pagina_poblado = _pagina()
 	pagina_unidades = _pagina()
-	pista = _texto(Rect2(482,664,470,46),14,CREMA)
-	pista.draw.connect(_adornar_pista)
+	pista = _texto(Rect2(REJILLA + Vector2(0, 96), Vector2(ANCHO, 44)), 16, CREMA)
 	pista.reparent(pagina_poblado,false)
-	vacio = _texto(Rect2(482,590,470,124),15,CREMA)
-	vacio.add_theme_stylebox_override("normal",_estilo(Color("302529"),Color("856148")))
+	vacio = _texto(Rect2(REJILLA, Vector2(ANCHO, ALTO)), 17, CREMA)
+	vacio.add_theme_stylebox_override("normal", Piezas.estilo("hueco"))
 	vacio.text = "Aún no tienes tropas.\nElige una choza en Poblado y pulsa Reclutar."
 	vacio.reparent(pagina_unidades,false)
 	for n in COLUMNAS * FILAS:
@@ -214,7 +263,7 @@ func _montar_rejilla() -> void:
 		hueco.position = rect.position
 		hueco.size = rect.size
 		hueco.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hueco.add_theme_stylebox_override("panel",_estilo(Color("201a1e"),Color("493832")))
+		hueco.add_theme_stylebox_override("panel", Piezas.estilo("hueco"))
 		pagina_unidades.add_child(hueco)
 	vacio.move_to_front()
 	for i in TIPOS.size():
@@ -256,140 +305,64 @@ func _montar_rejilla() -> void:
 
 func _pagina() -> Control:
 	var p := Control.new()
+	p.size = PANEL
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(p)
+	panel.add_child(p)
 	return p
 
 func _casilla(columna: int, fila: int) -> Rect2:
-	return Rect2(REJILLA + Vector2(columna*95, fila*43), Vector2(90,38))
+	return Rect2(REJILLA + Vector2(columna * 126, fila * 48), Vector2(122, 44))
 
 func _icono(pagina: Control, columna: int, fila: int) -> Button:
 	var rect := _casilla(columna, fila)
 	if pagina == pagina_poblado:
 		if fila == 0:
-			rect = Rect2(REJILLA + Vector2(columna*95,0), Vector2(90,65))
+			rect = Rect2(REJILLA + Vector2(columna * 126, 0), Vector2(122, 92))
 		else:
-			rect = Rect2(REJILLA + Vector2(columna*158,70),Vector2(154,54))
+			rect = Rect2(REJILLA + Vector2(columna * 210, 96), Vector2(206, 44))
 	var b := _boton(rect, "")
-	b.reparent(pagina)
+	b.reparent(pagina, false)
 	return b
 
 ## Casilla de la fila de un campamento. Son cuatro, mas anchas que las tarjetas, para que quepa el retrato.
 func _ficha(columna: int) -> Button:
-	var b := _boton(Rect2(REJILLA + Vector2(columna*119,0), Vector2(113,65)), "")
-	b.reparent(pagina_poblado)
+	var b := _boton(Rect2(REJILLA + Vector2(columna * 158, 0), Vector2(152, 92)), "")
+	b.reparent(pagina_poblado, false)
 	return b
 
-func _fondo(rect: Rect2) -> void:
-	var f := ColorRect.new()
-	f.position = rect.position
-	f.size = rect.size
-	f.color = Color("21191b")
-	f.draw.connect(_tallar.bind(f))
-	add_child(f)
+func _texto(rect: Rect2, tam: int, color := CREMA, lado := HORIZONTAL_ALIGNMENT_CENTER, letra: Font = null) -> Label:
+	return Piezas.texto(self, rect, tam, color, lado, letra)
 
-## Vetas cortas, costuras y remaches dibujados una vez en cada franja.
-func _tallar(f: ColorRect) -> void:
-	var azar := RandomNumberGenerator.new()
-	azar.seed = 821
-	var alto := int(f.size.y)
-	for n in alto * 5:
-		var p := Vector2(azar.randi_range(0,959), azar.randi_range(0,alto))
-		f.draw_line(p,p+Vector2(azar.randi_range(4,42),azar.randi_range(-1,1)), Color("f6ae6410"),1)
-	var y := 1 if alto > 50 else alto - 3
-	f.draw_rect(Rect2(0,y,960,2),Color("91603e"))
-	for x in range(5,960,14):
-		f.draw_line(Vector2(x,y+2),Vector2(x+4,y-1),Color("d8aa6a"),1.5)
-
-func _marca_pestana(b: Button, i: int) -> void:
-	if i == pestana:
-		for x in [5,101]:
-			_dibujar_estrellas(b,Vector2(x,19),1,3)
-
-func _adornar_pista() -> void:
-	for lado in [-1,1]:
-		var borde := Vector2(235 + lado * 220,23)
-		var punta := borde - Vector2(lado * 48,0)
-		pista.draw_line(borde,punta,Color("be9560"),2)
-		for n in 3:
-			var base := borde - Vector2(lado * n * 4,0)
-			for y in [-4,4]:
-				pista.draw_line(base,base + Vector2(lado*4,y),Color("c68a59"),2)
-		pista.draw_colored_polygon([punta+Vector2(0,-5),punta+Vector2(-lado*11,0),punta+Vector2(0,5)],Color("cfbd98"))
-
-func _estilo(fondo: Color, borde: Color) -> StyleBoxFlat:
-	var e := StyleBoxFlat.new()
-	e.bg_color = fondo
-	e.border_color = borde
-	e.set_border_width_all(1)
-	e.border_width_bottom = 3
-	e.set_corner_radius_all(7)
-	e.corner_radius_top_right = 4
-	e.shadow_color = Color("100c1090")
-	e.shadow_size = 2
-	e.shadow_offset = Vector2(0,1)
-	return e
-
-func _panel(rect: Rect2, fondo := TINTA, borde := Color("ac7851")) -> void:
-	var p := Panel.new()
-	p.position = rect.position
-	p.size = rect.size
-	p.add_theme_stylebox_override("panel", _estilo(fondo, borde))
-	add_child(p)
-
-func _texto(rect: Rect2, tam: int, color := CREMA, lado := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
-	var t := Label.new()
-	t.position = rect.position
-	t.size = rect.size
-	t.horizontal_alignment = lado
-	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", tam)
-	t.add_theme_color_override("font_color", color)
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(t)
-	return t
-
-func _boton(rect: Rect2, texto: String, fondo := Color("44312b")) -> Button:
-	var b := Button.new()
-	b.position = rect.position
-	b.size = rect.size
-	b.text = texto
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_color_override("font_color", CREMA)
-	b.add_theme_color_override("font_disabled_color", Color("bdb6b0"))
-	b.add_theme_stylebox_override("normal", _estilo(fondo, Color("98684b")))
-	b.add_theme_stylebox_override("hover", _estilo(fondo.lightened(0.15), ORO))
-	b.add_theme_stylebox_override("pressed", _estilo(Color("755133"), ORO))
-	b.add_theme_stylebox_override("disabled", _estilo(Color("353135"), Color("5f5a60")))
-	b.pressed.connect(func() -> void: Sonidos.sonar(get_tree(), "clic"))
-	add_child(b)
-	return b
+func _boton(rect: Rect2, texto: String, material := "piedra") -> Button:
+	return Piezas.boton(self, rect, texto, material)
 
 func _marcar(b: Button, elegida: bool) -> void:
-	b.add_theme_stylebox_override("normal", _estilo(Color("78452a") if elegida else Color("42302b"), ORO if elegida else Color("98684b")))
-
+	Piezas.marcar(b, elegida)
 
 # ---- Dibujo de las casillas ----
 
-func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE) -> void:
+func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE, trozo := Rect2(0, 0, 32, 32)) -> void:
 	if iconos_tropa and n < ICONO_CAMPAMENTO:
-		donde.draw_texture_rect_region(iconos_tropa, rect, Rect2(n * 32, 0, 32, 32), tono)
+		donde.draw_texture_rect_region(iconos_tropa, rect, Rect2(trozo.position + Vector2(n * 32, 0), trozo.size), tono)
 		return
 	if iconos_campamento and n >= ICONO_CAMPAMENTO and n < ICONO_NIVEL:
-		donde.draw_texture_rect_region(iconos_campamento, rect, Rect2((n - ICONO_CAMPAMENTO) * 32, 0, 32, 32), tono)
+		donde.draw_texture_rect_region(iconos_campamento, rect, Rect2(trozo.position + Vector2((n - ICONO_CAMPAMENTO) * 32, 0), trozo.size), tono)
 		return
-	donde.draw_texture_rect_region(ICONOS, rect, Rect2(n * 32, 0, 32, 32), tono)
+	donde.draw_texture_rect_region(ICONOS, rect, Rect2(trozo.position + Vector2(n * 32, 0), trozo.size), tono)
 
-func pintar_retrato(donde: CanvasItem, fila: int, rect: Rect2) -> void:
+## Para las casillas pequenas, solo el centro del icono: encogerlo mezclaria tamanos de pixel.
+func _pintar_mini(donde: CanvasItem, n: int, p: Vector2, tono := Color.WHITE) -> void:
+	_pintar_icono(donde, n, Rect2(p, CARA_ICONO.size * 2), tono, CARA_ICONO)
+
+func pintar_retrato(donde: CanvasItem, fila: int, rect: Rect2, trozo := Rect2(0, 0, 64, 64)) -> void:
 	if fila in retratos_propios:
 		var propio: Array = retratos_propios[fila]
 		# Con 8 fotogramas respira, parpadea y habla; con menos, es una vuelta de un segundo.
 		var n: int = propio[2]
 		var foto := _fotograma(fila) if n == 8 else Time.get_ticks_msec() * n / 1040 % n
-		donde.draw_texture_rect_region(propio[0], rect, Rect2(foto * 64, propio[1] * 64, 64, 64))
+		donde.draw_texture_rect_region(propio[0], rect, Rect2(trozo.position + Vector2(foto * 64, propio[1] * 64), trozo.size))
 		return
-	donde.draw_texture_rect_region(RETRATOS, rect, Rect2(_fotograma(fila) * 64, fila * 64, 64, 64))
+	donde.draw_texture_rect_region(RETRATOS, rect, Rect2(trozo.position + Vector2(_fotograma(fila) * 64, fila * 64), trozo.size))
 
 func fila_heroe(id: String) -> int:
 	return FILA_HEROE + HEROES.find(id)
@@ -405,90 +378,71 @@ func pintar_carta(donde: CanvasItem, id: String, rect: Rect2) -> void:
 	if id in HEROES:
 		pintar_retrato(donde, fila_heroe(id), rect)
 		return
-	donde.draw_rect(rect, Color("17131a"))
-	_pintar_icono(donde, numero_icono(id), rect.grow(-rect.size.x / 8))
+	donde.draw_texture_rect_region(bendiciones.PINTURAS, rect, Rect2(bendiciones.pintura(id).get_center() - rect.size / 4, rect.size / 2))
 
-func icono_carta(id: String) -> AtlasTexture:
-	var icono := AtlasTexture.new()
-	icono.atlas = ICONOS
-	icono.region = Rect2(numero_icono(id) * 32, 0, 32, 32)
-	return icono
+func _letra(b: Button, texto: String, x: int, y: int, ancho: int, tam: int, color: Color, lado := HORIZONTAL_ALIGNMENT_CENTER, letra: Font = Piezas.LETRA) -> void:
+	b.draw_string_outline(letra, Vector2(x, y), texto, lado, ancho, tam, 4, TINTA)
+	b.draw_string(letra, Vector2(x, y), texto, lado, ancho, tam, color)
 
-func _letra(b: Button, texto: String, x: int, y: int, ancho: int, tam: int, color: Color) -> void:
-	var fuente := b.get_theme_font("font")
-	b.draw_string(fuente,Vector2(x,y),texto,HORIZONTAL_ALIGNMENT_CENTER,ancho,tam,color)
-
-## Los mismos dibujos junto al saldo y al precio de cada compra.
-func _recurso(b: Control, p: Vector2, hueso: bool) -> void:
-	var marfil := Color("ffedc5")
-	if hueso:
-		b.draw_line(p + Vector2(-5, 3), p + Vector2(5, -3), marfil, 3)
-		for lado in [-1, 1]:
-			b.draw_circle(p + Vector2(6, -2) * lado, 2.2, marfil)
-			b.draw_circle(p + Vector2(4, -5) * lado, 2.2, marfil)
-	else:
-		b.draw_line(p + Vector2(-6, 5), p, marfil, 3)
-		b.draw_circle(p + Vector2(-6, 5), 2, marfil)
-		b.draw_circle(p + Vector2(2, -1), 6, Color("a43631"))
-		b.draw_circle(p + Vector2(3, -2), 5, Color("f07551"))
-		b.draw_circle(p + Vector2(4, -3), 2, marfil)
-
+func _recurso(donde: CanvasItem, esquina: Vector2, hueso: bool) -> void:
+	donde.draw_texture_rect_region(RECURSOS, Rect2(esquina, Vector2(22, 22)), Rect2(0 if hueso else 22, 0, 22, 22))
 
 func _dibujar_tarjeta(b: Button, i: int) -> void:
 	var hecho := i in construidos
-	var tono := Color("d2c4b8") if b.disabled else CREMA
-	_pintar_icono(b, ICONO_CAMPAMENTO+i, Rect2(5,5,36,36), Color(1,1,1,0.5) if b.disabled else Color.WHITE)
+	var tono := Piezas.TENUE if b.disabled else CREMA
+	_pintar_icono(b, ICONO_CAMPAMENTO + i, Rect2(6, 4, 64, 64), Color(1, 1, 1, 0.5) if b.disabled else Color.WHITE)
 	var precio := precio_choza(i)
-	var texto := str(precio) if precio else "Gratis"
 	if hecho:
-		texto = "%d / %d" % [construidos[i].nivel, Edificio.NIVEL_MAX]
+		_letra(b, "%d / %d" % [construidos[i].nivel, Edificio.NIVEL_MAX], 66, 42, 52, 18, VERDE)
 	elif precio:
-		_recurso(b, Vector2(49, 23), true)
-	_letra(b,texto,58 if precio else 39,28,30 if precio else 49,12,VERDE if hecho else ORO if huesos >= precio else ROJO)
-	_letra(b,NOMBRES[i],0,55,90,12,tono)
+		_recurso(b, Vector2(82, 12), true)
+		_letra(b, str(precio), 66, 54, 52, 18, ORO if huesos >= precio else ROJO)
+	else:
+		_letra(b, "Gratis", 66, 42, 52, 16, ORO)
+	_letra(b, NOMBRES[i], 0, 83, 122, 15, tono, HORIZONTAL_ALIGNMENT_CENTER, Piezas.TITULOS)
 
 func _dibujar_grupo(b: Button, n: int) -> void:
 	if not is_instance_valid(edificio) or n >= edificio.escuadrones.size():
 		return
 	var e := edificio.escuadrones[n]
 	var i := edificio.indice
-	var cara := Rect2(4,3,56,56)
-	pintar_retrato(b,i,cara)
+	var cara := Rect2(6, 6, 80, 78)
+	pintar_retrato(b, i, cara, Rect2(12, 6, 40, 39))
 	if e.caido:
-		b.draw_rect(cara,Color("17131ab0"))
-	b.draw_rect(cara,ORO if escuadron == e else Color("98684b"),false,2 if escuadron == e else 1)
-	_dibujar_estrellas(b,Vector2(10,53),e.rango(),3)
+		b.draw_rect(cara, Color("17131ab0"))
+	b.draw_rect(cara, ORO if escuadron == e else TINTA, false, 2)
+	_dibujar_estrellas(b, Vector2(16, 76), e.rango())
 	if e.caido:
-		_letra(b,"Reponer",61,26,50,12,ROJO)
-		_recurso(b, Vector2(72, 40), false)
-		_letra(b,str(precio_reponer(i)),80,45,31,13,ROJO if b.disabled else ORO)
+		_letra(b, "Reponer", 86, 34, 64, 14, ROJO)
+		_recurso(b, Vector2(90, 44), false)
+		_letra(b, str(precio_reponer(i)), 112, 62, 36, 17, ROJO if b.disabled else ORO)
 	else:
-		_letra(b,"%d %s" % [CANTIDADES[i],"tropa" if CANTIDADES[i] == 1 else "tropas"],61,26,50,11,Color("cdb99c"))
-		_letra(b,"Mover" if e.desplegado() else "Colocar",61,44,50,12,CREMA if e.desplegado() else VERDE)
+		_letra(b, str(CANTIDADES[i]), 86, 34, 64, 20, CREMA)
+		_letra(b, "tropa" if CANTIDADES[i] == 1 else "tropas", 86, 50, 64, 13, Piezas.TENUE)
+		_letra(b, "Mover" if e.desplegado() else "Colocar", 86, 74, 64, 14, CREMA if e.desplegado() else VERDE)
 
 func _dibujar_nivel() -> void:
 	var b := boton_nivel
-	_pintar_icono(b,edificio.indice,Rect2(9,5,32,32),Color(1,1,1,0.5) if b.disabled else Color.WHITE)
-	_recurso(b, Vector2(56, 22), false)
-	_letra(b,str(edificio.coste_nivel()),65,28,40,14,ROJO if b.disabled else ORO)
-	_letra(b,"Reclutar",0,55,113,12,Color("d2c4b8") if b.disabled else CREMA)
+	_pintar_icono(b, edificio.indice, Rect2(12, 4, 64, 64), Color(1, 1, 1, 0.5) if b.disabled else Color.WHITE)
+	_recurso(b, Vector2(102, 12), false)
+	_letra(b, str(edificio.coste_nivel()), 80, 54, 64, 20, ROJO if b.disabled else ORO)
+	_letra(b, "Reclutar", 0, 82, 152, 15, Piezas.TENUE if b.disabled else CREMA)
 
 func _dibujar_boton_mejoras() -> void:
-	_pintar_icono(boton_mejoras,ICONO_NIVEL+1,Rect2(20,5,32,32))
-	var s := -1.0 if ver_mejoras else 1.0
-	var c := Vector2(74,22)
-	boton_mejoras.draw_colored_polygon([c+Vector2(-7,-4*s),c+Vector2(7,-4*s),c+Vector2(0,5*s)],ORO)
-	_letra(boton_mejoras,"Mejoras",0,55,113,12,CREMA)
+	_pintar_icono(boton_mejoras, ICONO_NIVEL + 1, Rect2(18, 4, 64, 64))
+	var s := -1 if ver_mejoras else 1
+	for k in 6:      # una flecha a pixeles, hacia abajo o hacia arriba
+		boton_mejoras.draw_rect(Rect2(100 + k * 2, 36 + (k * 2 - 6) * s, 24 - k * 4, 2), ORO)
+	_letra(boton_mejoras, "Mejoras", 0, 82, 152, 15, CREMA)
 
 func _dibujar_mejora(b: Button, k: int) -> void:
-	var fuente := b.get_theme_font("font")
-	_pintar_icono(b,ICONO_NIVEL+1+k,Rect2(3,9,30,30),Color(1,1,1,0.5) if b.disabled else Color.WHITE)
-	b.draw_string(fuente,Vector2(37,18),MEJORAS[k][0],HORIZONTAL_ALIGNMENT_LEFT,76,12,CREMA)
-	_recurso(b, Vector2(112, 13), false)
-	b.draw_string(fuente,Vector2(121,18),str(_coste_mejora(k)),HORIZONTAL_ALIGNMENT_RIGHT,26,13,ROJO if b.disabled else ORO)
-	b.draw_string(fuente,Vector2(37,34),_efecto_mejora(k),HORIZONTAL_ALIGNMENT_LEFT,114,11,Color("cdb99c"))
+	_pintar_mini(b, ICONO_NIVEL + 1 + k, Vector2(4, 2), Color(1, 1, 1, 0.5) if b.disabled else Color.WHITE)
+	_letra(b, MEJORAS[k][0], 48, 17, 96, 14, CREMA, HORIZONTAL_ALIGNMENT_LEFT)
+	_recurso(b, Vector2(144, 0), false)
+	_letra(b, str(_coste_mejora(k)), 150, 18, 48, 16, ROJO if b.disabled else ORO, HORIZONTAL_ALIGNMENT_RIGHT)
+	_letra(b, _efecto_mejora(k), 48, 32, 152, 12, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
 	for n in Edificio.MEJORA_MAX:
-		b.draw_rect(Rect2(37 + n * 37,42,34,3),ORO if n < edificio.mejoras[k] else Color("211a1b"))
+		b.draw_rect(Rect2(48 + n * 50, 36, 46, 2), ORO if n < edificio.mejoras[k] else TINTA)
 
 ## Lo que cambia en cada tropa al comprar la siguiente: "Daño 15 → 19".
 func _efecto_mejora(k: int) -> String:
@@ -507,48 +461,51 @@ func _dibujar_escuadron(b: Button, n: int) -> void:
 		_dibujar_heroe(b, _heroe_en(n))
 		return
 	var i := e.campamento.indice
-	_pintar_icono(b,i,Rect2(3,3,30,30), Color("ff9783") if e.caido else Color.WHITE)
-	if is_same(e,mirado) or escuadron == e:
-		b.draw_rect(Rect2(2,2,86,33),ORO,false,1)
-	_dibujar_estrellas(b,Vector2(7,6),e.rango(),2.5)
+	_marcar(b, is_same(e, mirado) or escuadron == e)
+	_pintar_mini(b, i, Vector2(4, 2), Color("ff9783") if e.caido else Color.WHITE)
+	_dibujar_estrellas(b, Vector2(12, 36), e.rango())
 	if e.caido:
-		_letra(b,"Reponer",31,15,58,11,ROJO)
-		_recurso(b, Vector2(46, 25), false)
-		_letra(b,str(precio_reponer(i)),54,29,34,12,ORO)
+		_letra(b, "Reponer", 46, 17, 72, 13, ROJO)
+		_recurso(b, Vector2(52, 20), false)
+		_letra(b, str(precio_reponer(i)), 74, 37, 40, 15, ORO)
 	elif e.desplegado():
 		var total := 0.0
 		var vidas := _vidas_de(e)
 		for v in vidas:
 			total += v.x / v.y
-		_letra(b,"%d / %d" % [vidas.size(),CANTIDADES[i]],32,17,56,12,CREMA)
-		_barra(b,Rect2(37,24,44,5),total / CANTIDADES[i])
+		_letra(b, "%d / %d" % [vidas.size(), CANTIDADES[i]], 46, 21, 72, 15, CREMA)
+		_barra(b, Rect2(52, 28, 60, 6), total / CANTIDADES[i])
 	else:
-		_letra(b,"Colocar",31,22,57,12,VERDE)
+		_letra(b, "Colocar", 46, 28, 72, 15, VERDE)
 
 func _dibujar_heroe(b: Button, id: String) -> void:
 	if id.is_empty():
 		return
 	var u := _unidad_heroe(id)
-	_pintar_icono(b,numero_icono(id),Rect2(3,3,30,30))
-	_letra(b,id.capitalize() if u else "Colocar",31,17 if u else 22,57,12,ORO)
+	_marcar(b, u != null and (is_same(u, mirado) or escuadron == u.get_meta("heroe")))
+	_pintar_mini(b, numero_icono(id), Vector2(4, 2))
+	_letra(b, id.capitalize() if u else "Colocar", 46, 21 if u else 28, 72, 15, ORO)
 	if u:
-		if is_same(u,mirado) or escuadron == u.get_meta("heroe"):
-			b.draw_rect(Rect2(2,2,86,33),ORO,false,1)
-		_dibujar_estrellas(b,Vector2(7,6),u.get_meta("heroe").rango(),2.5)
-		_barra(b,Rect2(37,24,44,5),u.vida/u.datos.vida)
+		_dibujar_estrellas(b, Vector2(12, 36), u.get_meta("heroe").rango())
+		_barra(b, Rect2(52, 28, 60, 6), u.vida / u.datos.vida)
 
-func _barra(donde: CanvasItem, rect: Rect2, parte: float) -> void:
-	donde.draw_rect(rect.grow(1), Color("0f0c10"))
-	var color := VERDE if parte > 0.5 else ORO if parte > 0.25 else Color("e0533d")
-	donde.draw_rect(Rect2(rect.position, Vector2(rect.size.x * clampf(parte, 0, 1), rect.size.y)), color)
+## Sin color, va del verde al rojo segun lo que quede.
+func _barra(donde: CanvasItem, rect: Rect2, parte: float, color := Color.TRANSPARENT) -> void:
+	donde.draw_rect(rect.grow(2), Color("0f0c10"))
+	if color.a == 0:
+		color = Color("7fae4a") if parte > 0.5 else ORO if parte > 0.25 else Color("e0533d")
+	var lleno := Rect2(rect.position, Vector2(roundf(rect.size.x * clampf(parte, 0, 1) / 2) * 2, rect.size.y))
+	donde.draw_rect(lleno, color)
+	donde.draw_rect(Rect2(lleno.position, Vector2(lleno.size.x, 2)), color.lightened(0.35))
 
-## Un rombo dorado por cada ascenso.
-func _dibujar_estrellas(donde: CanvasItem, p: Vector2, cuantas: int, r: float) -> void:
+## Un rombo dorado por cada ascenso, dibujado a pixeles. p es el centro del primero.
+func _dibujar_estrellas(donde: CanvasItem, p: Vector2, cuantas: int) -> void:
 	for n in cuantas:
-		var c := p + Vector2(n * r * 2.6, 0)
-		for forma: Array in [[r + 1.5, TINTA], [r, ORO]]:
-			var g: float = forma[0]
-			donde.draw_colored_polygon([c + Vector2(0, -g), c + Vector2(g, 0), c + Vector2(0, g), c + Vector2(-g, 0)], forma[1])
+		var c := p + Vector2(n * 16, 0)
+		for forma: Array in [[4, TINTA], [2, ORO]]:
+			for k in range(-forma[0], forma[0] + 1):
+				var ancho: int = (forma[0] - absi(k)) * 4 + 2
+				donde.draw_rect(Rect2(c + Vector2(-ancho / 2.0, k * 2 - 1), Vector2(ancho, 2)), forma[1])
 
 func dibujar_tienda(donde: CanvasItem, centro: Vector2, i: int) -> void:
 	donde.draw_texture_rect(tiendas[i], Rect2(centro - Vector2(24, 24), Vector2(48, 48)), false)
@@ -579,6 +536,8 @@ func _se_puede_mirar() -> bool:
 func _que_ensenar() -> Variant:
 	if menu and menu.senalado() >= 0:
 		return menu.senalado()
+	if activa and puede_adelantar and inicio.is_hovered():
+		return "adelantar"
 	if pestana == 0:
 		for i in tarjetas.size():
 			if tarjetas[i].is_hovered():
@@ -617,11 +576,13 @@ func _informar(que: Variant) -> void:
 	_carta = ""
 	_vida = Vector2.ZERO
 	rango.text = ""
-	titulo.add_theme_font_size_override("font_size",14)
+	titulo.add_theme_font_size_override("font_size", 18)
 	if que is int:
 		_informar_campamento(que)
 	elif que is String and que.begins_with("carta "):
 		_informar_carta(que.trim_prefix("carta "))
+	elif que is String and que == "adelantar":
+		_informar_adelanto()
 	elif que is String:
 		_informar_mejora(que)
 	elif que is Escuadron:
@@ -652,7 +613,7 @@ func _informar_carta(id: String) -> void:
 		clase += 1
 	_carta = id
 	titulo.text = bendiciones.CARTAS[id][0]
-	titulo.add_theme_font_size_override("font_size",12 if titulo.text.length() > 26 else 14)
+	titulo.add_theme_font_size_override("font_size", 15 if titulo.text.length() > 24 else 18)
 	rango.text = ["Toda la partida", "Un solo uso", "Héroe"][clase]
 	detalle.text = bendiciones.CARTAS[id][1]
 	if clase == 2 and id not in bendiciones.agotadas:
@@ -678,9 +639,9 @@ func _informar_campamento(i: int) -> void:
 func _informar_edificio(e: Edificio) -> void:
 	_vida = Vector2(maxf(0, e.vida), e.datos.vida)
 	if e == hoguera:
-		_fila_retrato = FILA_HOGUERA
+		_fila_retrato = FILA_HOGUERA_APAGADA if e.vida <= 0 else FILA_HOGUERA_DEBIL if e.vida < e.datos.vida / 2.0 else FILA_HOGUERA
 		titulo.text = "Gran hoguera"
-		rango.text = "Defensa de la aldea"
+		rango.text = "Se ha apagado" if e.vida <= 0 else "Defensa de la aldea"
 		detalle.text = "Flechas · %d daño / %s s · Alcance %d\nAtaca al enemigo más cercano.\nSi se apaga, pierdes." % [e.datos.dano, String.num(e.datos.pausa,1).trim_suffix(".0"), e.datos.alcance]
 		return
 	_fila_retrato = FILA_CAMPAMENTO + e.indice
@@ -692,6 +653,12 @@ func _informar_edificio(e: Edificio) -> void:
 		detalle.text = "Recluta un grupo por %d de carne.\n%s" % [Edificio.CARNE_GRUPO[e.indice], PAPELES[e.indice]]
 	elif not activa and desplegados < e.escuadrones.size():
 		detalle.text += "\nArrastra sus tropas al mapa" if e == edificio else "\nPulsa el campamento para colocarlos"
+
+func _informar_adelanto() -> void:
+	_fila_retrato = FILA_ENEMIGO.velocirraptor
+	titulo.text = "Adelantar la oleada %d" % (ronda + 1)
+	rango.text = "Al vencer, +%d huesos y +%d de carne" % [EXTRA_HUESOS, EXTRA_CARNE]
+	detalle.text = "Llega ya otra manada, sin curar a tus tropas."
 
 func _informar_mejora(que: String) -> void:
 	_fila_retrato = FILA_CAMPAMENTO + edificio.indice
@@ -755,17 +722,16 @@ func _dibujar_informacion() -> void:
 		pintar_retrato(lienzo, _fila_retrato, RETRATO)
 	else:
 		pintar_carta(lienzo, _carta, RETRATO)
-	_dibujar_estrellas(lienzo, Vector2(60 - max(0, _estrellas - 1)*5, 707), _estrellas, 4)
+	lienzo.draw_rect(RETRATO.grow(1), TINTA, false, 2)
+	_dibujar_estrellas(lienzo, Vector2(72 - maxi(0, _estrellas - 1) * 8, 140), _estrellas)
 	if _vida.y > 0:
-		_barra(lienzo, Rect2(125, 636, 132, 6), _vida.x / _vida.y)
-		lienzo.draw_string(titulo.get_theme_font("font"), Vector2(270, 643), "%d / %d" % [_vida.x, _vida.y], HORIZONTAL_ALIGNMENT_RIGHT, 84, 12, CREMA)
+		_barra(lienzo, Rect2(172, 69, 180, 6), _vida.x / _vida.y)
+		lienzo.draw_string(Piezas.LETRA, Vector2(362, 77), "%d / %d" % [_vida.x, _vida.y], HORIZONTAL_ALIGNMENT_RIGHT, 100, 14, CREMA)
 	for n in _miembros.size():
-		var r := Rect2(124 + n * 47, 688, 42, 21)
+		var p := Vector2(170 + n * 60, 110)
 		var v := _miembros[n]
-		lienzo.draw_rect(r, Color("44312b") if v.x > 0 else Color("17131a"))
-		lienzo.draw_rect(r, Color("98684b") if v.x > 0 else Color("4a382f"), false, 1)
-		_pintar_icono(lienzo, _icono_miembro, Rect2(r.position + Vector2(1, 0), Vector2(19, 19)), Color.WHITE if v.x > 0 else Color(1, 1, 1, 0.2))
-		_barra(lienzo, Rect2(r.position + Vector2(20, 8), Vector2(19, 4)), v.x / v.y)
+		_pintar_icono(lienzo, _icono_miembro, Rect2(p, Vector2(28, 28)), Color.WHITE if v.x > 0 else Color(0.3, 0.3, 0.3, 0.6), Rect2(9, 4, 14, 14))
+		_barra(lienzo, Rect2(p + Vector2(32, 14), Vector2(20, 4)), v.x / v.y)
 
 ## Las personas y los animales respiran, parpadean y hablan un momento al seleccionarlos; el resto se mueve sin parar.
 func _fotograma(fila: int) -> int:
@@ -780,7 +746,7 @@ func _fotograma(fila: int) -> int:
 # ---- Estado ----
 
 func en_mapa(p: Vector2) -> bool:
-	return p.y >= MAPA_ARRIBA and p.y < MAPA_ABAJO and not tapado.has_point(p) and not (menu and menu.visible and menu.get_rect().has_point(p))
+	return franja().has_point(p) and not tapado.has_point(p) and not (menu and menu.visible and menu.get_rect().has_point(p))
 
 func dejar_de_mirar() -> void:
 	mirado = null
@@ -848,7 +814,8 @@ func _cambiar_ritmo() -> void:
 	ritmo.text = "%d×  ▶" % velocidad
 
 func contar_recursos() -> void:
-	saldo.text = "Huesos   %d\nCarne   %d" % [huesos, carne]
+	saldo.text = str(huesos)
+	saldo_carne.text = str(carne)
 
 func actualizar(mensaje: String) -> void:
 	aviso.text = mensaje
@@ -881,7 +848,7 @@ func actualizar(mensaje: String) -> void:
 			botones_grupo[n].disabled = edificio.escuadrones[n].caido and carne < precio_reponer(edificio.indice)
 	boton_nivel.visible = edificio != null and edificio.coste_nivel() >= 0
 	if boton_nivel.visible:
-		boton_nivel.position = REJILLA + Vector2(edificio.escuadrones.size() * 119, 0)
+		boton_nivel.position = REJILLA + Vector2(edificio.escuadrones.size() * 158, 0)
 		boton_nivel.disabled = cerrado or carne < edificio.coste_nivel()
 		boton_nivel.queue_redraw()
 	boton_mejoras.visible = edificio != null and edificio.mejoras.min() < Edificio.MEJORA_MAX
@@ -895,8 +862,6 @@ func actualizar(mensaje: String) -> void:
 		bendiciones.refrescar()
 	inicio.disabled = activa or bendiciones != null and bendiciones.apuntando != ""
 	inicio.text = "Jugar otra vez" if fin else "En combate" if activa else "Iniciar oleada"
-	inicio.tooltip_text = ""
 	if activa and not fin and puede_adelantar:
 		inicio.disabled = bendiciones != null and bendiciones.apuntando != ""
 		inicio.text = "Adelantar +15 %"
-		inicio.tooltip_text = "Llama a la oleada %d sin curar a tus tropas. Al vencer, +%d huesos y +%d de carne." % [ronda + 1, EXTRA_HUESOS, EXTRA_CARNE]

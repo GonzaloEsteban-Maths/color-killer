@@ -40,7 +40,7 @@ func _todo() -> void:
 					juego.cartas.aplicar(t + Vector2.from_angle(k * 0.7) * k * 0.6)
 					if juego.cartas.apuntando == "":
 						break
-		var dinero: int = ui.dinero
+		var antes := {"huesos": ui.huesos, "carne": ui.carne}
 		r.comprar()
 		await process_frame
 		r.desplegar()
@@ -76,7 +76,7 @@ func _todo() -> void:
 		if n == 1:
 			puestos = juego._escuadrones().map(func(e: Escuadron) -> String: return str(e.puesto))
 		var caidos: int = juego._escuadrones().filter(func(e: Escuadron) -> bool: return e.caido).size()
-		oleadas.append({"n": n, "dinero_antes": dinero, "sin_gastar": ui.dinero - (150 if not ui.fin else 0), "aliados": aliados, "enemigos": enemigos,
+		oleadas.append({"n": n, "antes": antes, "despues": {"huesos": ui.huesos, "carne": ui.carne}, "aliados": aliados, "enemigos": enemigos,
 			"dura_s": t / 60.0, "contacto_s": contacto / 60.0, "hoguera": maxf(0, juego.hoguera.vida), "caidos": caidos, "atascada": ui.activa})
 		if ui.activa:
 			break

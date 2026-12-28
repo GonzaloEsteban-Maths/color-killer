@@ -1,6 +1,8 @@
 extends RefCounted
 ## Ordenes individuales y de grupo durante el combate de los dos mapas RTS.
 
+const BOTON := Vector2(196, 40)
+
 var juego
 var seleccion := {}
 var inicio := Vector2.INF
@@ -15,14 +17,23 @@ func _init(nivel) -> void:
 	juego = nivel
 	var textos := ["Avanzar y atacar", "Mantener posición", "Patrullar"]
 	for i in textos.size():
-		var boton: Button = juego.ui._boton(Rect2(228 + i * 176, 538, 172, 38), textos[i])
+		var boton: Button = juego.ui._boton(Rect2(Vector2.ZERO, BOTON), textos[i])
 		boton.pressed.connect(_elegir.bind(i + 1))
 		boton.hide()
 		botones.append(boton)
-	aviso = juego.ui._texto(Rect2(210, 508, 560, 28), 15)
-	aviso.add_theme_color_override("font_outline_color", Color("211510"))
-	aviso.add_theme_constant_override("outline_size", 6)
+	aviso = juego.ui._texto(Rect2(0, 0, 480, 32), 16)
+	aviso.add_theme_stylebox_override("normal", Piezas.estilo("hueco"))
 	aviso.hide()
+
+
+## En el centro, pegados al borde de abajo del mapa.
+func _colocar() -> void:
+	var libre: Rect2 = juego.ui.franja()
+	var ancho := botones.size() * (BOTON.x + 8) - 8
+	var esquina := Vector2(floorf((libre.size.x - ancho) / 4) * 2, floorf(libre.end.y / 2) * 2 - BOTON.y - 8)
+	for i in botones.size():
+		botones[i].position = esquina + Vector2(i * (BOTON.x + 8), 0)
+	aviso.position = esquina + Vector2((ancho - aviso.size.x) / 2, -34)
 
 
 func disponible() -> bool:
@@ -41,6 +52,8 @@ func actualizar() -> void:
 	if seleccion.is_empty():
 		_cancelar()
 	var mostrar := disponible() and not seleccion.is_empty()
+	if mostrar:
+		_colocar()
 	for i in botones.size():
 		botones[i].visible = mostrar
 		if mostrar:

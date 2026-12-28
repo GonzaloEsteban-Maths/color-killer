@@ -2,7 +2,8 @@
 
     blender --background --factory-startup --python iconos_fieras.py
 
-Crea en disenos/interfaz/ retratos_fieras.png (64x64, una fila por retrato). La hoguera tiene 6 fotogramas. Los demas, 8:
+Crea en disenos/interfaz/ retratos_fieras.png (64x64, una fila por retrato). La hoguera tiene 6 fotogramas, y al final
+hay dos filas mas: la hoguera con poco fuego y, en un solo fotograma, apagada. Los demas, 8:
 4 respirando, 1 parpadeo y 3 rugiendo. La Matriarca aun no tiene modelo: es el velocirraptor con corona de plumas,
 cicatriz y collar de colmillos.
 """
@@ -27,14 +28,14 @@ def encuadrar(arm, punto, giro):
 def mallas(): return [o for o in bpy.context.scene.collection.objects if o.type == 'MESH']
 
 
-def hoguera():
+def hoguera(como='fuerte', cuantos=6, noche='1a1522 2a1c26 40242a 5a3029'):
     e, _, arm = preparar('hoguera', 64, 14.5, (32, 34), 16)
     encuadrar(arm, (0, 0, 1.45), 0)
-    accion = bpy.data.actions['fuerte']; arm.animation_data.action = accion; arm.animation_data.action_slot = accion.slots[0]
-    mats, base, fotos = R.preparar_materiales(mallas()), fondo(64, 46, cielo('1a1522 2a1c26 40242a 5a3029')), []
-    for k in range(6):
+    accion = bpy.data.actions[como]; arm.animation_data.action = accion; arm.animation_data.action_slot = accion.slots[0]
+    mats, base, fotos = R.preparar_materiales(mallas()), fondo(64, 46, cielo(noche)), []
+    for k in range(cuantos):
         e.frame_set(k); f = foto(mats); fotos.append(np.where(f[..., 3:] > 0, f, base))
-    return np.concatenate(fotos + [base * 0] * 2, 1)
+    return np.concatenate(fotos + [base * 0] * (8 - cuantos), 1)
 
 
 def fiera(modelo, escala, punto, giro, ojo, radio, fondo_de, adornos=None, angulo=8, abre_mas=1):
@@ -74,6 +75,7 @@ if __name__ == '__main__':
     filas = [hoguera(),
              fiera('velocirraptor', 64, RAPTOR + V((0, -.12, -.10)), 58, ojo, .036, SELVA),
              fiera('triceratops', 24, TRICE + V((0, -.42, .16)), 48, TRICE + V((.33, -.42, .06)), .062, SELVA, angulo=-6),
-             fiera('velocirraptor', 60, RAPTOR + V((0, -.08, -.04)), 58, ojo, .036, cielo('2c1220 44182a 621f30 802c36'), corona)]
+             fiera('velocirraptor', 60, RAPTOR + V((0, -.08, -.04)), 58, ojo, .036, cielo('2c1220 44182a 621f30 802c36'), corona),
+             hoguera('debil', noche='171420 211a26 33222a 442a2c'), hoguera('apagada', 1, '14131a 1b1a22 23222b 2c2b34')]
     R.guardar_png(os.path.join(AQUI, '..', 'interfaz', 'retratos_fieras.png'), np.concatenate(filas, 0))
     print('HECHO')

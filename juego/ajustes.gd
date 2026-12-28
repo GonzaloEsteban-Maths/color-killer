@@ -4,10 +4,9 @@ extends CanvasLayer
 
 signal cerrado
 
-const TINTA := Color("211c21")
-const ORO := Color("ffd574")
-const CREMA := Color("fff1cf")
-const CAJA := Rect2(150, 48, 660, 624)
+const ORO := Piezas.ORO
+const CREMA := Piezas.CREMA
+const CAJA := Vector2(660, 640)
 ## Canal -> [nombre, volumen inicial, sonido de muestra]. El volumen de la musica lo lleva musica.gd.
 const CANALES := {
 	"Master": ["Volumen general", 100.0, "construir"],
@@ -29,6 +28,7 @@ static var borde := true
 
 var _paginas: Array[Control] = []
 var _pestanas: Array[Button] = []
+var _caja: Panel
 var _barras := {}
 var _cifras := {}
 var _teclas := {}
@@ -45,6 +45,7 @@ var _esperando := []
 
 func _enter_tree() -> void:
 	yo = self
+	Pantalla.vigilar(get_window())
 	for canal: String in CANALES:
 		if AudioServer.get_bus_index(canal) < 0:
 			AudioServer.add_bus()
@@ -60,17 +61,17 @@ func _ready() -> void:
 	velo.color = Color(0.05, 0.03, 0.04, 0.72)
 	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(velo)
-	var caja := Panel.new()
-	caja.position = CAJA.position
-	caja.size = CAJA.size
-	caja.add_theme_stylebox_override("panel", _estilo(TINTA, Color("be9059")))
-	add_child(caja)
-	_texto(caja, Rect2(0, 10, 660, 40), "Ajustes", 26, ORO)
+	var caja := Piezas.panel(self, Rect2(Vector2.ZERO, CAJA), "piel")
+	caja.mouse_filter = Control.MOUSE_FILTER_STOP
+	_caja = caja
+	get_viewport().size_changed.connect(_centrar)
+	_centrar()
+	_texto(caja, Rect2(0, 14, 660, 42), "Ajustes", 30, ORO).add_theme_font_override("font", Piezas.TITULOS)
 	for i in 3:
-		var b := _boton(caja, Rect2(24 + i * 205, 58, 202, 38), ["Controles", "Sonido", "Efectos"][i], _ver.bind(i))
+		var b := _boton(caja, Rect2(24 + i * 205, 58, 202, 38), ["Controles", "Sonido", "Efectos"][i], _ver.bind(i), "cuero")
 		_pestanas.append(b)
 		var p := Control.new()
-		p.size = CAJA.size
+		p.size = CAJA
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caja.add_child(p)
 		_paginas.append(p)
@@ -78,10 +79,14 @@ func _ready() -> void:
 	_montar_sonido(_paginas[1])
 	_montar_efectos(_paginas[2])
 	_aviso = _texto(caja, Rect2(24, 528, 612, 28), "", 14, ORO)
-	_boton(caja, Rect2(24, 566, 200, 40), "Continuar", cerrar, Color("33664c"))
+	_boton(caja, Rect2(24, 566, 200, 40), "Continuar", cerrar, "ocre")
 	_boton_salir = _boton(caja, Rect2(230, 566, 200, 40), "", _salir)
 	_boton(caja, Rect2(436, 566, 200, 40), "Restablecer", _restablecer)
 	_ver(0)
+
+
+func _centrar() -> void:
+	_caja.position = Pantalla.centrar(_caja, CAJA)
 
 
 # ---- Abrir y cerrar ----
@@ -280,7 +285,7 @@ func _ver(cual: int) -> void:
 		_aviso.text = ""
 	for i in _paginas.size():
 		_paginas[i].visible = i == cual
-		_pestanas[i].add_theme_stylebox_override("normal", _estilo(Color("78452a") if i == cual else Color("42302b"), ORO if i == cual else Color("98684b")))
+		Piezas.marcar(_pestanas[i], i == cual)
 	_rotular()
 
 
@@ -351,43 +356,13 @@ func guardar() -> void:
 		m.guardar()
 
 
-func _estilo(fondo: Color, linea: Color) -> StyleBoxFlat:
-	var e := StyleBoxFlat.new()
-	e.bg_color = fondo
-	e.border_color = linea
-	e.set_border_width_all(1)
-	e.border_width_bottom = 3
-	e.set_corner_radius_all(7)
-	return e
-
-
-func _boton(padre: Control, rect: Rect2, texto: String, accion: Callable, fondo := Color("44312b")) -> Button:
-	var b := Button.new()
-	b.position = rect.position
-	b.size = rect.size
-	b.text = texto
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 16)
-	b.add_theme_color_override("font_color", CREMA)
-	b.add_theme_stylebox_override("normal", _estilo(fondo, Color("98684b")))
-	b.add_theme_stylebox_override("hover", _estilo(fondo.lightened(0.15), ORO))
-	b.add_theme_stylebox_override("pressed", _estilo(Color("755133"), ORO))
-	b.pressed.connect(func() -> void:
-		Sonidos.sonar(get_tree(), "clic")
-		accion.call())
-	padre.add_child(b)
+func _boton(padre: Control, rect: Rect2, texto: String, accion: Callable, material := "piedra") -> Button:
+	var b := Piezas.boton(padre, rect, texto, material)
+	b.pressed.connect(accion)
 	return b
 
-
 func _texto(padre: Control, rect: Rect2, texto: String, tam: int, color: Color, lado := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
-	var t := Label.new()
-	t.position = rect.position
-	t.size = rect.size
+	var t := Piezas.texto(padre, rect, tam, color, lado)
 	t.text = texto
-	t.horizontal_alignment = lado
-	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", tam)
-	t.add_theme_color_override("font_color", color)
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	padre.add_child(t)
 	return t
+

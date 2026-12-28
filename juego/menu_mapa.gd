@@ -4,9 +4,9 @@ extends Panel
 
 signal escogido(indice: int)
 
-const FILA := Vector2(218, 38)
-const MARGEN := 6.0
-const CABECERA := 24.0
+const FILA := Vector2(276, 46)
+const MARGEN := 18.0
+const CABECERA := 46.0
 
 var ui
 ## Funcion que dice donde se ve ahora el sitio en la ventana.
@@ -17,8 +17,8 @@ var _filas: Array[Button] = []
 func preparar(interfaz) -> void:
 	ui = interfaz
 	ui.add_child(self)
-	add_theme_stylebox_override("panel", ui._estilo(Color("241c1f"), Color("be9059")))
-	var cabecera: Label = ui._texto(Rect2(MARGEN, 2, FILA.x, CABECERA), 13, ui.ORO)
+	add_theme_stylebox_override("panel", Piezas.estilo("piel"))
+	var cabecera: Label = ui._texto(Rect2(MARGEN, 14, FILA.x, CABECERA - 14), 18, ui.ORO, HORIZONTAL_ALIGNMENT_CENTER, Piezas.TITULOS)
 	cabecera.text = "¿Qué construyes aquí?"
 	cabecera.reparent(self, false)
 	for i in ui.TIPOS.size():
@@ -32,13 +32,13 @@ func preparar(interfaz) -> void:
 
 func abrir(donde: Callable) -> void:
 	_donde = donde
-	var y := CABECERA + 3
+	var y := CABECERA + 4
 	for i in _filas.size():
 		_filas[i].visible = i not in ui.construidos
 		if _filas[i].visible:
 			_filas[i].position = Vector2(MARGEN, y)
-			y += FILA.y + 3
-	size = Vector2(FILA.x + MARGEN * 2, y + 4)
+			y += FILA.y + 2
+	size = Vector2(FILA.x + MARGEN * 2, y + 20)
 	show()
 	_process(0)
 
@@ -57,24 +57,28 @@ func _process(_delta: float) -> void:
 		return
 	var sitio: Vector2 = _donde.call()
 	# A la derecha del «+», o a la izquierda si no cabe. Siempre dentro de la franja del mapa.
-	var x := sitio.x + 30 if sitio.x + 30 + size.x < 956 else sitio.x - 30 - size.x
-	position = Vector2(x, sitio.y - size.y / 2).clamp(Vector2(4, ui.MAPA_ARRIBA + 6), Vector2(956, ui.MAPA_ABAJO - 6) - size).round()
+	var cabe: Rect2 = ui.franja().grow(-8)
+	var x := sitio.x + 54 if sitio.x + 54 + size.x < cabe.end.x else sitio.x - 54 - size.x
+	position = (Vector2(x, sitio.y - size.y / 2).clamp(cabe.position, cabe.end - size) / 2).round() * 2
 	for i in _filas.size():
 		_filas[i].disabled = ui.huesos < ui.precio_choza(i)
 		_filas[i].queue_redraw()
 
 
 func _dibujar(b: Button, i: int) -> void:
-	var letra := b.get_theme_font("font")
 	var cerrado := b.disabled
-	ui._pintar_icono(b, ui.ICONO_CAMPAMENTO + i, Rect2(4, 2, 32, 32), Color(1, 1, 1, 0.4) if cerrado else Color.WHITE)
-	b.draw_string(letra, Vector2(42, 16), ui.NOMBRES[i], HORIZONTAL_ALIGNMENT_LEFT, 110, 13, Color("a89f9a") if cerrado else ui.CREMA)
+	ui._pintar_mini(b, ui.ICONO_CAMPAMENTO + i, Vector2(6, 2), Color(1, 1, 1, 0.4) if cerrado else Color.WHITE)
+	ui._letra(b, ui.NOMBRES[i], 54, 21, 130, 16, Color("a89f9a") if cerrado else ui.CREMA, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	ui._letra(b, "%d de carne" % Edificio.CARNE_GRUPO[i], 54, 37, 110, 13, Color("8f8780") if cerrado else Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
 	var precio: int = ui.precio_choza(i)
-	b.draw_string(letra, Vector2(42, 30), "%d de carne" % Edificio.CARNE_GRUPO[i], HORIZONTAL_ALIGNMENT_LEFT, 88, 11, Color("cdb99c"))
-	b.draw_string(letra, Vector2(114, 17 if cerrado else 23), "%d huesos" % precio if precio else "Gratis", HORIZONTAL_ALIGNMENT_RIGHT, 76 if cerrado else 94, 12, ui.ROJO if cerrado else ui.ORO)
+	var tono: Color = ui.ROJO if cerrado else ui.ORO
+	if precio == 0:
+		ui._letra(b, "Gratis", 160, 30, 104, 17, tono, HORIZONTAL_ALIGNMENT_RIGHT)
+	else:
+		ui._recurso(b, Vector2(174 if cerrado else 202, 2 if cerrado else 12), true)
+		ui._letra(b, str(precio), 160, 21 if cerrado else 30, 76 if cerrado else 104, 18, tono, HORIZONTAL_ALIGNMENT_RIGHT)
 	if cerrado:
-		b.draw_string(letra, Vector2(112, 31), "Faltan %d" % (precio - ui.huesos), HORIZONTAL_ALIGNMENT_RIGHT, 78, 11, ui.ROJO)
-		var c := Vector2(203, 18)      # candado
-		b.draw_arc(c + Vector2(0, -3), 4, PI, TAU, 10, Color("cdbd98"), 2)
-		b.draw_rect(Rect2(c + Vector2(-6, -2), Vector2(12, 9)), Color("cdbd98"))
-		b.draw_rect(Rect2(c + Vector2(-1, 1), Vector2(2, 4)), Color("353135"))
+		ui._letra(b, "Faltan %d" % (precio - ui.huesos), 140, 38, 96, 13, ui.ROJO, HORIZONTAL_ALIGNMENT_RIGHT)
+		for trozo: Rect2 in [Rect2(246, 20, 18, 14), Rect2(248, 12, 4, 8), Rect2(258, 12, 4, 8), Rect2(250, 10, 10, 4)]:      # candado
+			b.draw_rect(trozo, Color("cdbd98"))
+		b.draw_rect(Rect2(254, 24, 2, 6), Piezas.TINTA)

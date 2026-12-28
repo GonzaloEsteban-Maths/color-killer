@@ -1,6 +1,6 @@
 # Efectos visuales: medidas y propuesta
 
-Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, los impactos, la sangre al recibir golpes y al morir, y las estelas**) y el arreglo de los tirones.
+Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, los impactos, la sangre al recibir golpes y al morir, y las estelas**), el decorado que se mueve y el arreglo de los tirones.
 
 ## En pocas palabras
 
@@ -181,6 +181,51 @@ Medidas alternadas, en la velocidad lenta y con la calidad al máximo. 3 repetic
 | Oleada 10 real | 10,63 ms | 10,77 ms | 10,94 ms |
 
 Con 100 unidades, el 1 % más lento pasa de 56,7 a 54,5 FPS con esta sangre; sin ningún efecto es 58,0. Todos los efectos juntos salen aquí un 2,2 % más caros que ninguno; en la tanda anterior, un 4,6 %. Esa diferencia es lo que varía el portátil: el coste real está en ese margen.
+
+## El decorado que se mueve (29 de diciembre de 2026)
+
+No son efectos de combate: no pasan por el gestor, no los pone ninguna unidad y no cambian la pelea. La persona pidió arreglar la identidad visual y delegó las decisiones; aquí están sus fichas.
+
+| | Agua | Humo | Pterosaurio |
+|---|---|---|---|
+| **Qué se ve** | Destellos de 3 a 7 píxeles que bajan con la corriente. En la nieve, brillos quietos sobre el hielo | Bocanadas que suben de la gran hoguera y del fuego de los campamentos. Si la hoguera se apaga, el humo es negro | Cruza el mapa muy alto, aleteando y planeando, con su sombra en el suelo |
+| **Cuándo** | Siempre | Siempre | Cada 18 a 34 segundos |
+| **Cantidad** | Uno como mucho por cada trozo de 26 × 11 píxeles (15 × 7 en el vado) | 7 bocanadas en la hoguera y 3 por campamento: 19 como mucho | Uno |
+| **Técnica** | `juego/agua.gdshader`, sobre el dibujo del suelo | `juego/vida_mapa.gd`, un solo nodo a 12 dibujos por segundo | El mismo nodo |
+| **En una oleada masiva** | Igual | Igual | Igual |
+| **Más barato** | Menos pasos por segundo | Solo la gran hoguera | Quitar la sombra |
+
+**Lo que cuestan.** Los tres juntos, contra apagarlos (`sin=agua,humo`), en la selva, con el cargador puesto y en la velocidad lenta. Mediana de 3 repeticiones alternadas:
+
+| Fotograma medio | Sin ellos | Con ellos |
+|---|---:|---:|
+| Mapa vacío | 3,61 ms | 3,73 ms |
+| 100 unidades | 10,86 ms | 10,83 ms |
+| 500 unidades | 47,1 ms | 47,5 ms |
+
+En la de 100 unidades se compara una sola repetición, porque en las otras dos el portátil cambió de velocidad.
+
+### Lo que cuesta toda la identidad visual nueva
+
+Medido antes de juntarla con la economía de huesos y carne, las órdenes y la carrera de los dinosaurios.
+
+Incluye los dinosaurios y edificios grandes, la interfaz, la pantalla panorámica y el decorado. Se compara la versión `a68a064` con la nueva, cada una con su vista más alejada:
+
+| Fotograma medio | Antes | Después |
+|---|---:|---:|
+| Mapa vacío | 4,84 ms | 3,72 ms |
+| 100 unidades | 11,8 ms | 10,8 ms |
+| 500 unidades | 44,9 ms | 47,5 ms |
+| Oleada 10 real | 11,2 ms | 9,8 ms |
+| Oleada 10 real, 1 % más lento | 28,1 FPS | 25,6 FPS |
+| Memoria de vídeo con 100 unidades | 518 MB | 637 MB |
+| Memoria de vídeo en la oleada 10 | 737 MB | 1.038 MB |
+
+Con 500 unidades cuesta más la pelea, no el dibujo: cada dinosaurio ocupa más sitio y tiene más vecinos que mirar. La memoria sube porque sus dibujos son mayores.
+
+Mediana de 3 repeticiones en la velocidad lenta; con 100 unidades, solo una del «después», porque en las otras el portátil cambió de velocidad. La vista más alejada ya no es la misma: antes cabía más mapa, y eso explica parte de la mejora.
+
+**Tirón al acabar la oleada 10.** Los dibujos nuevos de Sarka se cargaban de golpe y el juego se paraba entre 0,40 y 0,54 segundos. Ahora se cargan en segundo plano (`Figura.adelantar`) y el peor fotograma de ese momento se queda en unos 90 ms (2 repeticiones). Los raptores y los triceratops se cargan al abrir el mapa.
 
 ## El arreglo de los tirones
 

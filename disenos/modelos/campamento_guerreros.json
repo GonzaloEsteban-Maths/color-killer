@@ -1,9 +1,13 @@
 {
-  "modelo": "campamento_guerreros.blend",
-  "celda": [128,160],
-  "apoyo": [56,104],
-  "direcciones": 1,
-  "animaciones": {
-    "reposo": {"fotogramas": 4, "velocidad": 4}
+ "modelo": "campamento_guerreros.blend",
+ "escala": 1.6,
+ "celda": [168, 168],
+ "apoyo": [80, 103],
+ "direcciones": 1,
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 4,
+   "velocidad": 4
   }
+ }
 }

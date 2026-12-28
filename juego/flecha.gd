@@ -21,6 +21,7 @@ func _physics_process(delta: float) -> void:
 	rotation = global_position.angle_to_point(objetivo.global_position)
 	global_position = global_position.move_toward(objetivo.global_position, VELOCIDAD * delta)
 	if global_position.distance_to(objetivo.global_position) <= objetivo.datos.radio * 0.5:
+		Relato.pego("hoguera", mini(hoguera.datos.dano, int(objetivo.vida)))
 		objetivo.recibir_dano(hoguera.datos.dano)
 		queue_free()
 

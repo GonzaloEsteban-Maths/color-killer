@@ -13,6 +13,7 @@ const FIGURAS := {
 	"velocirraptor": "res://disenos/unidades/velocirraptor",
 	"sarka": "res://disenos/unidades/sarka",
 	"triceratops": "res://disenos/unidades/triceratops",
+	"cuerno_rojo": "res://disenos/unidades/cuerno_rojo",
 	"hoguera": "res://disenos/edificios/hoguera",
 }
 ## Los heroes que ya tienen dibujos propios. Los demas usan los de una tropa: ver _vestir_heroe.
@@ -21,18 +22,28 @@ const HEROES := {"bruk": "res://disenos/unidades/bruk", "ruk": "res://disenos/un
 	"uma": "res://disenos/unidades/uma"}
 ## Los lobos que invoca Ruk: son guerreros por dentro.
 const LOBO := "res://disenos/unidades/lobo"
-const ALTOS_HEROE := {"bruk": 38.0, "ruk": 32.0, "gorak": 32.0, "zara": 28.0, "uma": 28.0}
+const ALTOS_HEROE := {"bruk": 46.0, "ruk": 32.0, "gorak": 32.0, "zara": 28.0, "uma": 28.0}
 const ALTO_LOBO := 16.0
 ## Los campamentos que ya tienen dibujos nuevos, en el orden de las tarjetas.
 const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://disenos/edificios/campamento_lanceros",
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
 	"res://disenos/edificios/campamento_jinetes"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
+const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
+## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
+## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
+const RADIOS := {"velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
+## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py.
+const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
+## Las chozas grandes estan mas separadas y ya no hacen de escudo: las manadas llegan antes a la hoguera. Con esta vida la
+## partida cuesta lo mismo que con las chozas juntas y 1000 (medido con audit/simular.gd).
+const VIDA_HOGUERA := 1800
+## Lo que ocupa un campamento en el suelo.
+const PLANTA := Vector2(78, 60)
 ## Tropas y animales se ven algo mas claros que el suelo, para que destaquen.
 const BRILLO_TROPAS := Color(1.2, 1.2, 1.2)
-const TAMANO_HEROE := 1.3
 const FASE_JEFA := 11
+const RONDA_CUERNO := 5
 const ENTRADA_JEFA := 1
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
@@ -43,8 +54,10 @@ const SUBIDA_MAXIMA := 52
 
 ## Los enemigos avanzan en filas de esta anchura, repartidos por todo el sendero.
 const POR_FILA := 5
-const ENTRE_COLUMNAS := 17.0
-const ENTRE_FILAS := 34.0
+const ENTRE_COLUMNAS := 20.0
+const ENTRE_FILAS := 40.0
+## Los triceratops van detras y de dos en dos: no caben mas.
+const ENTRE_GRANDES := Vector2(72, 46)
 const VELOCIDAD_MANADA := 2.2
 ## Columna y retraso de cada uno dentro de su fila: un grupo suelto, no un desfile.
 const DESORDEN := [Vector2(2, 0), Vector2(0, 19), Vector2(4, 11), Vector2(1, 6), Vector2(3, 24)]
@@ -70,6 +83,8 @@ func _ready() -> void:
 	Niveles.elegido = numero
 	nivel = Niveles.actual()
 	claro = nivel.mapa.centro
+	sitios = SITIOS_GRANDES
+	radio_sitio = 28.0
 	zonas = nivel.mapa.zonas
 	_leer_mapa()
 	if ResourceLoader.exists(carpeta + "paso.png"):
@@ -87,8 +102,10 @@ func _ready() -> void:
 	$Mapa.texture = load(carpeta + "suelo.png")
 	$Mapa.scale = Vector2.ONE * Figura.ESCALA
 	$Mapa.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	_animar_agua()
 	_sombrear()
 	_plantar()
+	_dar_vida()
 	$Camara.terreno = _tamano
 	$Camara.ir_a(claro)
 	Efectos.montar(self, _visto, $Mapa, _vidas)
@@ -97,6 +114,9 @@ func _ready() -> void:
 	_ordenes = Ordenes.new(self)
 	ui.fase_extra = true
 	ui.actualizar("Coloca la choza de guerreros gratis")
+	# Los dibujos de los dinosaurios son grandes. Se cargan al abrir el mapa, para que la primera oleada no de un tiron.
+	for fiera: String in ["velocirraptor", "triceratops"]:
+		Figura._preparar(FIGURAS[fiera])
 
 
 func _process(delta: float) -> void:
@@ -123,6 +143,8 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.FILA_ENEMIGO.velocirraptor] = [fieras, 1, 8]
 	ui.retratos_propios[ui.FILA_ENEMIGO.triceratops] = [fieras, 2, 8]
 	ui.retratos_propios[ui.FILA_MATRIARCA] = [fieras, 3, 8]
+	ui.retratos_propios[ui.FILA_HOGUERA_DEBIL] = [fieras, 4, 6]
+	ui.retratos_propios[ui.FILA_HOGUERA_APAGADA] = [fieras, 5, 1]
 	var heroes := load("res://disenos/interfaz/retratos_heroes.png")
 	ui.retratos_propios[ui.fila_heroe("bruk")] = [heroes, 0, 8]
 	ui.retratos_propios[ui.fila_heroe("ruk")] = [heroes, 1, 8]
@@ -132,16 +154,42 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.fila_heroe("uma")] = [heroes, 5, 8]
 
 
-## El trazado lo calcula disenos/modelos/modelar_mapa.py. El claro del poblado mide lo mismo que en el juego.
+## El trazado lo calcula disenos/modelos/modelar_mapa.py. El claro es mas ancho que en el modo antiguo: hasta detras de las tiendas.
 func _leer_mapa() -> void:
 	var mapa: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(carpeta + "mapa.json"))
 	_tamano = Vector2(mapa.tamano[0], mapa.tamano[1])
 	_piezas = mapa.piezas
 	_apoyos = mapa.apoyos
 	var centro := Vector2(mapa.centro[0], mapa.centro[1])
-	zonas = zonas.map(func(zona: Array) -> Array: return zona.map(func(p: Vector2) -> Vector2: return p - claro + centro))
+	var borde := PackedVector2Array(zonas[0].map(func(p: Vector2) -> Vector2: return (p - claro) * 1.14 + centro))
+	for sitio: Vector2 in sitios:
+		for k in 8:
+			borde.append(centro + sitio + Vector2.from_angle(k * TAU / 8) * PLANTA * 0.6)
+	zonas = [Array(Geometry2D.convex_hull(borde))]
 	claro = centro
 	rutas = mapa.rutas.map(func(ruta: Array) -> Array: return ruta.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1])))
+
+
+func _animar_agua() -> void:
+	var agua := ShaderMaterial.new()
+	agua.shader = preload("res://juego/agua.gdshader")
+	if numero == 1:      # el rio del valle esta helado
+		agua.set_shader_parameter("brillo", Color("eef7f8"))
+		agua.set_shader_parameter("corre", 0.0)
+		agua.set_shader_parameter("ritmo", 5.0)
+	$Mapa.material = agua
+
+
+## El suelo del poblado va justo encima del mapa, y el humo y lo que vuela, por encima de todo menos de las barras de vida.
+func _dar_vida() -> void:
+	var poblado := preload("res://juego/poblado.gd").new()
+	poblado.name = "Poblado"
+	poblado.preparar(self, numero)
+	$Mapa.add_sibling(poblado)
+	var vida := preload("res://juego/vida_mapa.gd").new()
+	vida.name = "VidaMapa"
+	vida.preparar(self, _tamano)
+	_mundo.add_sibling(vida)
 
 
 ## Las sombras del mapa van con las de las tropas: donde se juntan no se oscurece dos veces.
@@ -171,6 +219,13 @@ func _vestir(u: Unidad) -> void:
 	if not u is Edificio:
 		u.en_meseta = u.datos.aliado and _en_cima(u.position)
 		u.terreno = _cimas if u.en_meseta else _terreno
+	var talla: float = RADIOS.get(_que_es(u), 0.0)
+	if talla:
+		u.datos = u.datos.duplicate()
+		u.datos.radio = talla
+	if u.tipo == "hoguera":
+		u.datos.vida = VIDA_HOGUERA
+		u.vida = VIDA_HOGUERA
 	var dibujos: String = LOBO if u.has_meta("invocado") else FIGURAS.get(u.get_meta("aspecto", u.tipo), "")
 	if u.tipo == "campamento" and u.indice < CAMPAMENTOS.size():
 		dibujos = CAMPAMENTOS[u.indice]
@@ -190,20 +245,22 @@ func _vestir(u: Unidad) -> void:
 		u.child_entered_tree.connect(f.disparar.unbind(1))
 
 
+## El nombre con el que se busca su tamano: el del heroe, el del jefe o el de su clase.
+func _que_es(u: Unidad) -> String:
+	return u.get_meta("id_heroe", u.get_meta("aspecto", u.tipo))
+
+
 ## Si es un heroe con dibujos propios y estan todos hechos.
 func _renovado(u: Unidad) -> bool:
 	var suyos: String = HEROES.get(u.get_meta("id_heroe", ""), "")
 	return not suyos.is_empty() and FileAccess.file_exists(suyos + "/datos.json") and ResourceLoader.exists(suyos + "/morir.png")
 
 
-## El heroe se ve solo con el dibujo nuevo. Si aun no tiene el suyo, es el de una tropa, mas grande y tenido de su color.
+## El heroe se ve solo con el dibujo nuevo. Si aun no tiene el suyo, es el de una tropa, tenido de su color.
 ## Su aro lo pinta _dibujar_aros.
 func _vestir_heroe(u: Unidad, f: Figura) -> void:
 	if not _renovado(u):
-		f.scale *= TAMANO_HEROE
-		f.sombra.scale = f.scale
 		f.self_modulate = BRILLO_TROPAS * Color.WHITE.lerp(_color_heroe(u), 0.45)
-		u.set_meta("tamano", TAMANO_HEROE)
 	u.ready.connect(func() -> void:
 		u.self_modulate.a = 0.0
 		if u.montura:
@@ -284,6 +341,7 @@ func _alzar_disparos(delta: float) -> void:
 		alto = lerpf(d.get_meta("alto", alto), alto, minf(1.0, delta * 6.0))
 		d.set_meta("alto", alto)
 		if d is Sprite2D:
+			d.scale = Vector2.ONE * Figura.ESCALA
 			d.offset = Vector2(0, -alto).rotated(-d.rotation) / d.scale
 		else:
 			d.alzada = alto
@@ -322,6 +380,7 @@ func empezar() -> void:
 	ui.ronda += 1
 	_adelantadas += 1
 	_preparar_oleada()
+	_apuntar_oleada(desde)
 	for i in range(desde, _unidades.get_child_count()):
 		var enemigo: Unidad = _unidades.get_child(i)
 		enemigo.activa = true
@@ -331,37 +390,37 @@ func empezar() -> void:
 func _preparar_oleada() -> void:
 	# La eleccion de carta tras la quinta y la decima es obligatoria.
 	ui.puede_adelantar = ui.ronda < FASE_JEFA - 1 and ui.ronda != 5
+	if ui.puede_adelantar:
+		_adelantar_jefe(ui.ronda + 1)
 	if ui.ronda == FASE_JEFA:
 		_llegar_jefa()
 	else:
 		super()
 
 
-func _destacar(u: Unidad, nombre: String, vida: int, tamano: float) -> void:
+## Un jefe: con nombre, su vida encima y un dibujo hecho a su tamano. Nunca se estira el de otro.
+func _destacar(u: Unidad, nombre: String, vida: int) -> void:
 	_jefe = u
 	u.set_meta("nombre", nombre)
-	u.set_meta("tamano", tamano)
 	u.datos = u.datos.duplicate()
 	u.datos.vida = roundi(vida * nivel.vida)
 	u.vida = u.datos.vida
-	u.datos.radio *= tamano
-	var figura: Figura = u.get_meta("figura")
-	figura.scale *= tamano
-	figura.sombra.scale = figura.scale
-	figura.self_modulate = BRILLO_TROPAS if u.has_meta("aspecto") else Color(1.5, 0.9, 0.7)
 
+
+func _radio_de(e: Escuadron) -> float:
+	return RADIOS.get(e.heroe, super(e))
 
 func _llegar_jefa() -> void:
 	# La Matriarca de la selva lucha sola, sin activar la llamada de la partida clasica.
 	var ruta: Array[Vector2] = []
 	ruta.assign(rutas[ENTRADA_JEFA])
 	var salida: Vector2 = ruta.pop_front()
-	var matriarca := _enemigo("velocirraptor", salida, ruta, "sarka" if numero == 0 else "")
+	var matriarca := _enemigo("velocirraptor", salida, ruta, "sarka")
 	matriarca.puede_correr = true
 	matriarca.set_meta("ruta", ENTRADA_JEFA)
 	matriarca.set_meta("retrato", ui.FILA_MATRIARCA)
 	matriarca.set_meta("rango", "Jefa final")
-	_destacar(matriarca, "Sarka, la Matriarca", 8000, 2.5)
+	_destacar(matriarca, "Sarka, la Matriarca", 8000)
 	# Su zarpazo y su sangre, tan grandes como ella.
 	matriarca.set_meta("tamano_efectos", 2.5)
 	matriarca.datos.velocidad = 1.2
@@ -369,12 +428,23 @@ func _llegar_jefa() -> void:
 
 
 ## En manada: varias filas a lo ancho del sendero. Cada dinosaurio sigue su propia linea, paralela a la del centro.
+## Cuerno Rojo va solo, por el centro.
 func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var camino: Array = rutas[caminos[i % caminos.size()]]
+	var oleada: Array = OLEADAS[ui.ronda - 1]
+	var es_cuerno: bool = ui.ronda == RONDA_CUERNO and tipo == "triceratops" and i == oleada[0] and not ensayo
 	var k: int = i / caminos.size()
 	var fila := k / POR_FILA
 	var sitio: Vector2 = DESORDEN[(k + fila * 2) % POR_FILA]
 	var lado := (sitio.x - (POR_FILA - 1) / 2.0) * ENTRE_COLUMNAS + sin(i * 2.4) * 4.0
+	var atras := fila * ENTRE_FILAS + sitio.y
+	if tipo == "triceratops":
+		var delante := 0.0
+		if i >= oleada[0] and not ensayo:
+			k = (i - oleada[0]) / caminos.size()
+			delante = ceilf(float(oleada[0]) / caminos.size() / POR_FILA) * ENTRE_FILAS + 20.0 if oleada[0] else 0.0
+		lado = 0.0 if es_cuerno else (k % 2 - 0.5) * ENTRE_GRANDES.y
+		atras = delante + k / 2 * ENTRE_GRANDES.x + k % 2 * 16.0
 	var ruta: Array[Vector2] = []
 	for n in camino.size():
 		var avance: Vector2 = camino[maxi(n - 1, 0)].direction_to(camino[mini(n + 1, camino.size() - 1)])
@@ -382,19 +452,17 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 		ruta.append(camino[n] + avance.orthogonal() * lado * clampf((camino.size() - 1 - n) / 6.0, 0.0, 1.0))
 	var salida: Vector2 = ruta.pop_front()
 	var fuera := ruta[0].direction_to(salida)
-	var donde := salida + fuera * (fila * ENTRE_FILAS + sitio.y)
-	var enemigo := _enemigo(tipo, donde, ruta)
+	var enemigo := _enemigo(tipo, salida + fuera * atras, ruta, "cuerno_rojo" if es_cuerno else "")
 	enemigo.puede_correr = true
 	enemigo.set_meta("ruta", caminos[i % caminos.size()])
 	# En oleadas mixtas todos mantienen el mismo paso sin cambiar los datos compartidos.
 	if ui.ronda == FASE_JEFA:
 		return
-	var oleada: Array = OLEADAS[ui.ronda - 1]
 	if oleada[0] > 0 and oleada[1] > 0:
 		enemigo.datos = enemigo.datos.duplicate()
 		enemigo.datos.velocidad = VELOCIDAD_MANADA
-	if ui.ronda == 5 and tipo == "triceratops" and i == oleada[0]:
-		_destacar(enemigo, "Cuerno Rojo", 800, 1.5)
+	if es_cuerno:
+		_destacar(enemigo, "Cuerno Rojo", 800)
 		enemigo.set_meta("rango", "Minijefe")
 		enemigo.datos.multiplicador_embestida = 3
 
@@ -402,10 +470,9 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 func _ganar_oleada() -> void:
 	if ensayo or ui.ronda < FASE_JEFA:
 		super()
+		_adelantar_jefe(ui.ronda)
 		return
-	ui.fin = true
-	_anunciar("victoria")
-	_terminar("¡Victoria! " + _premiar_oleadas())
+	_vencer()
 
 
 func _terminar(texto: String) -> void:
@@ -414,7 +481,14 @@ func _terminar(texto: String) -> void:
 	super(texto)
 
 
-## El suelo con sus arboles y rocas, reducido para el minimapa.
+## Los dibujos de un jefe se cargan en segundo plano antes de que llegue, para que no de un tiron.
+func _adelantar_jefe(ronda: int) -> void:
+	var cual: String = {RONDA_CUERNO: "cuerno_rojo", FASE_JEFA: "sarka"}.get(ronda, "")
+	if cual:
+		Figura.adelantar(FIGURAS[cual])
+
+
+## El suelo con sus arboles y rocas, reducido para el minimapa a los pixeles de la interfaz.
 func _mapa_pequeno() -> Image:
 	var foto: Image = $Mapa.texture.get_image()
 	foto.convert(Image.FORMAT_RGBA8)
@@ -423,9 +497,9 @@ func _mapa_pequeno() -> Image:
 			var pieza: Image = p.texture.get_image()
 			pieza.convert(Image.FORMAT_RGBA8)
 			foto.blend_rect(pieza, Rect2i(Vector2i.ZERO, pieza.get_size()), Vector2i(p.position / Figura.ESCALA + p.offset))
-	foto.resize(int(_minimapa.size.x) * 2, int(_minimapa.size.y) * 2, Image.INTERPOLATE_TRILINEAR)
+	foto.convert(Image.FORMAT_RGB8)      # el suelo marca el agua con la transparencia
+	foto.resize(int(_minimapa.size.x) / 2, int(_minimapa.size.y) / 2, Image.INTERPOLATE_TRILINEAR)
 	return foto
-
 
 func limites() -> Rect2:
 	return Rect2(Vector2.ZERO, _tamano)
@@ -483,7 +557,7 @@ func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
 
 
 func _cuerpo(u: Unidad) -> Rect2:
-	var medio: float = u.datos.radio * 0.8
+	var medio: float = PLANTA.x * 0.4 if u.tipo == "campamento" else u.datos.radio * 0.8
 	var alto := _alto(u)
 	return Rect2(_pies(u) - Vector2(medio, alto), Vector2(medio * 2, alto))
 
@@ -491,10 +565,7 @@ func _cuerpo(u: Unidad) -> Rect2:
 func _alto(u: Unidad) -> float:
 	if u.has_meta("invocado"):
 		return ALTO_LOBO
-	if u.get_meta("aspecto", "") == "sarka":
-		# La corona y el abanico de la cola sobresalen al caminar hacia el sur.
-		return 30.0 * u.get_meta("tamano")
-	return ALTOS_HEROE.get(u.get_meta("id_heroe", ""), ALTOS.get(u.tipo, u.datos.radio)) * u.get_meta("tamano", 1.0)
+	return ALTOS_HEROE.get(u.get_meta("id_heroe", ""), ALTOS.get(_que_es(u), u.datos.radio))
 
 
 ## Donde se ven los pies: en una meseta, mas arriba.
@@ -502,10 +573,8 @@ func _pies(u: Unidad) -> Vector2:
 	return _visto(u.position)
 
 
-## El campamento nuevo se dibuja de 4 x 4 casillas. Para el combate sigue ocupando lo mismo.
 func _huella(p: Vector2) -> Rect2:
-	return Rect2(p - Vector2(24, 24), Vector2(48, 48))
-
+	return Rect2(p - Vector2(PLANTA.x / 2, PLANTA.y * 0.56), PLANTA)
 
 func _dibujar_aros() -> void:
 	for u: Unidad in _unidades.get_children():
@@ -565,19 +634,12 @@ func _dibujar_huella(pie: Vector2, hacia: Vector2, pulso: float) -> void:
 
 func _dibujar_jefe(u: Unidad) -> void:
 	var escala: float = 1.0 / $Camara.zoom.x
-	var centro := _pies(u) - Vector2(0, _alto(u) + 10 * escala)
-	_vidas.draw_set_transform(centro, 0, Vector2.ONE * escala)
-	var ancho := 148 if u.tipo == "velocirraptor" else 116
-	var caja := Rect2(-ancho / 2.0, -23, ancho, 30)
-	var oro := Color("ffc464")
-	_vidas.draw_rect(caja.grow(1), Color("211317"))
-	_vidas.draw_rect(caja, oro, false, 1)
-	_vidas.draw_string(ThemeDB.fallback_font, Vector2(caja.position.x,-8), u.get_meta("nombre"),
-		HORIZONTAL_ALIGNMENT_CENTER, ancho, 13, Color("fff1cb"))
-	var barra := Rect2(caja.position.x + 4, -4, ancho - 8, 8)
-	_vidas.draw_rect(barra, Color("54232a"))
-	barra.size.x *= clampf(u.vida / u.datos.vida, 0, 1)
-	_vidas.draw_rect(barra, Color("d63830"))
-	barra.size.y = 2
-	_vidas.draw_rect(barra, Color("ff9460"))
+	_vidas.draw_set_transform(_pies(u) - Vector2(0, _alto(u) + 12 * escala), 0, Vector2.ONE * escala)
+	var ancho := 230 if u.tipo == "velocirraptor" else 180
+	var caja := Rect2(-ancho / 2.0, -46, ancho, 54)
+	_vidas.draw_style_box(Piezas.estilo("cuero"), caja)
+	_vidas.draw_string_outline(Piezas.TITULOS, Vector2(caja.position.x, -23), u.get_meta("nombre"), HORIZONTAL_ALIGNMENT_CENTER, ancho, 17, 4, Piezas.TINTA)
+	_vidas.draw_string(Piezas.TITULOS, Vector2(caja.position.x, -23), u.get_meta("nombre"), HORIZONTAL_ALIGNMENT_CENTER, ancho, 17, Piezas.CREMA)
+	ui._barra(_vidas, Rect2(caja.position.x + 16, -14, ancho - 32, 8), u.vida / u.datos.vida, Color("d63830"))
 	_vidas.draw_set_transform(Vector2.ZERO)
+

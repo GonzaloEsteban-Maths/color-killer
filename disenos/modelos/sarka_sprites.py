@@ -13,7 +13,7 @@ with open(os.path.join(aqui, 'sarka.json')) as archivo:
 salida = os.path.join(aqui, '..', 'unidades', 'sarka')
 os.makedirs(salida, exist_ok=True)
 ancho, alto = ficha['celda']
-escala = R.PIXELES_POR_METRO * R.MUESTRAS
+escala = R.PIXELES_POR_METRO * R.MUESTRAS * ficha.get('escala', 1)
 forma = (alto*R.MUESTRAS, ancho*R.MUESTRAS)
 sol = np.array(R.SOL.normalized())
 relleno = np.array([-.55, -1, .75])

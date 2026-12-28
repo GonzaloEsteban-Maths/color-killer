@@ -1,9 +1,13 @@
 {
-  "modelo": "campamento_lanzapiedras.blend",
-  "celda": [152,160],
-  "apoyo": [56,104],
-  "direcciones": 1,
-  "animaciones": {
-    "reposo": {"fotogramas": 4, "velocidad": 4}
+ "modelo": "campamento_lanzapiedras.blend",
+ "escala": 1.6,
+ "celda": [232, 168],
+ "apoyo": [88, 94],
+ "direcciones": 1,
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 4,
+   "velocidad": 4
   }
+ }
 }

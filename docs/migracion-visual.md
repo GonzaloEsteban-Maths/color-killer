@@ -263,7 +263,8 @@ Opciones para cada uno:
 |---|---|---|---|
 | `sonidos/musica_bosques.ogg` y `musica_oasis.ogg` | Alexandr Zhelanov, *Tribal Music* | CC BY 4.0: hay que nombrarlo | `juego/musica.gd`. Se le cita en el menú de música |
 | Efectos de `sonidos/`, salvo los propios | Varios autores de OpenGameArt y Kenney, detallados en `sonidos/LICENCIAS.md` | CC0, dominio público | `juego/sonidos.gd`, `musica.gd` y `efectos_poder.gd` |
-| `disenos/menu/letra/FingerPaint-Regular.ttf` | Tipografía Finger Paint | OFL, incluida en `OFL.txt` | `juego/menu.gd` |
+| `disenos/menu/letra/FingerPaint-Regular.ttf` | Tipografía Finger Paint | OFL, incluida en `OFL.txt` | Títulos, en `juego/piezas.gd` |
+| `disenos/letras/AveriaSansLibre-Bold.ttf` | Tipografía Averia Sans Libre, de Dan Sayers | OFL, incluida en `disenos/letras/OFL.txt` | El resto de los textos, en `juego/piezas.gd` |
 
 No se han vuelto a comprobar las páginas originales de los sonidos.
 
@@ -468,9 +469,8 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 
 ### Pendiente para la fase 4
 
-- **Héroes y especiales:** la Matriarca.
 - **Edificios:** el aspecto de los niveles 2 y 3.
-- **Mapas:** nieve y volcán.
+- **Mapas:** ninguno. El volcán es del modo antiguo y está abandonado.
 - **Otros:** proyectiles, efectos de poderes, retratos con el color de la tribu y cambio definitivo del juego principal.
 - **Por decidir:** si se reajusta el equilibrio al mapa grande y cómo se ve una tropa que queda detrás de un árbol. Aquí queda tapada.
 

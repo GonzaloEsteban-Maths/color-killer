@@ -7,7 +7,8 @@ extends SceneTree
 ## solo de velocidad, asi que solo se comparan medidas con un ritmo parecido, hechas seguidas y alternando antes y despues.
 ## Sin --fixed-fps se mide a tiempo real. Otras opciones:
 ##   nivel=nivel_nevado   otro mapa (por defecto nivel_oblicuo, la selva)
-##   sin=vidas,figuras,interfaz,minimapa,fisica   apaga partes, para saber cuanto cuesta cada una
+##   sin=vidas,figuras,interfaz,minimapa,fisica,agua,humo   apaga partes, para saber cuanto cuesta cada una
+##                        (humo: tambien el pterosaurio, que lo dibuja el mismo nodo)
 ##   efectos=no           sin el gestor de efectos
 ##   quita=disparo        sin los efectos de ese aviso: golpe, herida, muerte, disparo o llegada
 ##   sangre=no            sin la sangre de las muertes
@@ -165,6 +166,8 @@ func _apagar() -> void:
 				for f: Node in juego._mundo.get_children() + juego._sombras.get_children():
 					f.process_mode = Node.PROCESS_MODE_DISABLED
 			"sombras": juego._sombras.hide()
+			"agua": juego.get_node("Mapa").material = null
+			"humo": juego.get_node("VidaMapa").hide(); juego.get_node("VidaMapa").process_mode = Node.PROCESS_MODE_DISABLED
 			"fisica":
 				for u: Node in juego._unidades.get_children():
 					u.set_physics_process(false)

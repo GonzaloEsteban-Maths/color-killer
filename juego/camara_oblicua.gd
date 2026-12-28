@@ -1,21 +1,14 @@
 extends "res://juego/camara.gd"
 ## Camara de juego de estrategia: se mueve llevando el raton al borde de la pantalla, ademas de con WASD, las flechas
-## o arrastrando. Tiene niveles de zoom fijos.
+## o arrastrando. Solo tiene aumentos exactos: cada pixel del dibujo ocupa 1, 2 o 3 del monitor. Con uno intermedio, unos
+## pixeles saldrian mas grandes que otros y la imagen temblaria al moverse. Para ver lejos esta el minimapa.
 
-## Lo que ocupa en la pantalla cada pixel del dibujo. Los menores de 1 son las vistas alejadas.
-const NIVELES := [0.5, 0.75, 1.0, 2.0]
-## Lo cerca del borde que tiene que estar el raton, en puntos de la ventana de 960 x 720.
+const NIVELES := [1, 2, 3]
+## Lo cerca del borde que tiene que estar el raton, en puntos de la pantalla.
 const BORDE := 10.0
-## Lo que mide el mapa, en unidades del juego.
-var terreno := MAPA
-var nivel := 1
+var nivel := 0
 ## Donde estaria la camara sin ajustarla a pixeles enteros.
 var _libre := Vector2.ZERO
-
-
-func _ready() -> void:
-	get_viewport().size_changed.connect(_encuadrar)
-	_encuadrar()
 
 
 func _process(delta: float) -> void:
@@ -47,7 +40,7 @@ func acercar(cuanto: float) -> void:
 
 
 func mover(cuanto: Vector2) -> void:
-	var medio := MAPA / zoom.x / 2
+	var medio := _franja().size / zoom.x / 2
 	_libre = (_libre + cuanto).clamp(medio, (terreno - medio).max(medio))
 	# La esquina de la vista cae en un pixel entero: si no, la imagen temblaria.
 	var fino := zoom.x * _estirado()
@@ -61,16 +54,13 @@ func ir_a(punto: Vector2) -> void:
 
 ## El trozo de mapa que se ve ahora.
 func vista() -> Rect2:
-	return Rect2(_libre - MAPA / zoom.x / 2, MAPA / zoom.x)
-
+	var mide := _franja().size / zoom.x
+	return Rect2(_libre - mide / 2, mide)
 
 func _encuadrar() -> void:
 	zoom = Vector2.ONE * 2.0 * NIVELES[nivel] / _estirado()
-	# De lejos hay que mezclar pixeles vecinos: si no, unos desaparecerian y otros no.
-	get_parent().texture_filter = TEXTURE_FILTER_LINEAR if NIVELES[nivel] < 1 else TEXTURE_FILTER_NEAREST
-	offset.y = SUBIDA / zoom.y
+	offset.y = _subida() / zoom.y
 	mover(Vector2.ZERO)
-
 
 func _estirado() -> float:
 	return get_viewport().get_final_transform().get_scale().x
