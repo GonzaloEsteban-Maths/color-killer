@@ -436,7 +436,8 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 - **Campamento de jinetes:** `modelar_jinetes.py`. Tienda lanuda con un cráneo de mamut sobre la puerta, cerca de troncos, heno y abrevadero.
 - **Jinete de mamut:** `modelar_mamut.py`. Mamut lanudo con manta azul y jinete con lanza. Se alza y da el pisotón en el fotograma 3. Al morir, el jinete sale despedido. Su celda es de 208 × 192, por la sombra de los colmillos.
 - **Render de cada pareja:** unos 9 minutos en un portátil con 8 GB de memoria, de tres en tres.
-- **En la escena:** ya se pueden construir los cinco campamentos. Los iconos del panel son los antiguos.
+- **En la escena:** ya se pueden construir los cinco campamentos.
+- **Iconos y retratos de los campamentos:** `iconos_campamentos.py` los saca de los mismos modelos, vistos más de frente. Solo se usan en la escena nueva; el juego principal conserva los suyos. Los de las tropas siguen siendo los antiguos.
 - **Persecución, también en el juego principal:** una tropa que persigue a un enemigo ya no lo deja porque se aleje. Solo cambia si se le acerca otro. Los tiempos por oleada de la tabla de arriba son anteriores a este cambio.
 
 ### Tercera versión del mapa: 8 direcciones y más textura

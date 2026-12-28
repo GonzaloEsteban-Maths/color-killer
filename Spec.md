@@ -134,7 +134,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 
 - El panel está abajo, al estilo de *StarCraft*: un retrato animado, la información de lo seleccionado y una cuadrícula de casillas iguales con iconos.
 - Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. No son los dibujos del mapa. Están en `disenos/interfaz/`.
-- Entre oleadas, los escuadrones se despliegan y se mueven arrastrándolos con el ratón, desde su casilla o por el mapa. También se puede hacer con dos clics.
+- Entre oleadas, los escuadrones se despliegan y se mueven arrastrándolos con el ratón, desde su casilla o por el mapa. También se puede hacer con dos clics. Mientras se colocan, la tecla R gira el grupo un octavo de vuelta (Mayúsculas + R, al revés) y las tropas quedan mirando hacia ese lado.
 - Durante la oleada se puede pulsar cualquier tropa, edificio o enemigo para ver su información.
 
 La interfaz tiene dos menús separados, **Poblado** y **Unidades**:

@@ -5,6 +5,8 @@ extends RefCounted
 var campamento: Edificio
 ## Sitio del mapa que defiende. Vector2.INF: esta en reserva, sin desplegar.
 var puesto := Vector2.INF
+## Hacia donde mira el grupo, en radianes. 0 es a la derecha.
+var giro := 0.0
 ## Cayo entero en combate: hay que volver a comprarlo.
 var caido := false
 signal ascenso

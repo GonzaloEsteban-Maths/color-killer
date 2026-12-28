@@ -53,6 +53,8 @@ func _ready() -> void:
 	_unidades.child_entered_tree.connect(_vestir)
 	edificios.child_entered_tree.connect(_vestir)
 	_aros.draw.connect(_dibujar_aros)
+	ui.iconos_campamento = load("res://disenos/interfaz/iconos_campamentos.png")
+	ui.retratos_campamento = load("res://disenos/interfaz/retratos_campamentos.png")
 	super()
 	$Mapa.texture = load(MAPA + "suelo.png")
 	$Mapa.scale = Vector2.ONE * Figura.ESCALA
@@ -133,7 +135,7 @@ func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
 	var i := e.campamento.indice
 	var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
 	for j: int in ui.CANTIDADES[i]:
-		var punto := _hueco(p, i, j)
+		var punto := _hueco(p, i, j, _giro_de(e))
 		if _en_claro(punto, radio) or not Rect2(Vector2.ZERO, _tamano).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
 		if _subida(punto) > SUBIDA_LLANO:

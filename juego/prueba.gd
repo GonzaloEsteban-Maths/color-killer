@@ -31,6 +31,8 @@ var _arrastrando := false
 var _inicio_arrastre := Vector2.ZERO
 ## Del raton al centro del escuadron, para que no salte al cogerlo por un lado.
 var _desfase := Vector2.ZERO
+## Giro del escuadron que se esta colocando. No es suyo hasta que se despliega.
+var _giro := 0.0
 ## Donde esta el raton en la ventana.
 var _raton := Vector2.ZERO
 
@@ -177,7 +179,8 @@ func _elegir_escuadron(e: Escuadron) -> void:
 		ui.actualizar("Prepara tus defensas")
 	else:
 		ui.escuadron = e
-		ui.actualizar("Elige su sitio · Esc cancela")
+		_giro = e.giro
+		ui.actualizar("Elige su sitio · R gira · Esc cancela")
 
 ## El raton ha bajado sobre un escuadron: puede ser un clic o el principio de un arrastre.
 func _coger(e: Escuadron, donde: Vector2, desfase: Vector2) -> void:
@@ -206,8 +209,9 @@ func _input(evento: InputEvent) -> void:
 			cartas.apuntando = ""
 			ui.edificio = null
 			ui.escuadron = _cogido
+			_giro = _cogido.giro
 			ui.mirado = _cogido
-			ui.actualizar("Suelta para colocarlo")
+			ui.actualizar("Suelta para colocarlo · R gira")
 	elif evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_LEFT and not evento.pressed:
 		if _arrastrando:
 			_acabar_arrastre(evento)
@@ -261,15 +265,29 @@ func _unhandled_input(evento: InputEvent) -> void:
 		return
 	if evento.is_action_pressed("ui_cancel") and not ui.fin:
 		_cancelar() if not ui.activa else ui.dejar_de_mirar()
+	elif evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_R:
+		if ui.escuadron and not ui.activa and not ui.fin:
+			_girar(-1 if evento.shift_pressed else 1)
 	elif evento is InputEventMouseButton and evento.pressed:
 		if evento.button_index == MOUSE_BUTTON_LEFT:
 			var p := _en_mapa(evento)
-			if ui.escuadron and not _tropa_en(p):
+			if ui.escuadron and (not _tropa_en(p) or _girado_encima(p)):
 				_desplegar(p)
 			else:
 				_pinchar(p, evento.position)
 		elif evento.button_index == MOUSE_BUTTON_RIGHT and not ui.activa and not ui.fin:
 			_cancelar()
+
+## Un octavo de vuelta, a un lado o al otro.
+func _girar(lado: int) -> void:
+	_giro = wrapf(_giro + lado * PI / 4, -PI, PI)
+
+## Un clic sobre el propio escuadron lo recoloca si antes se ha girado; si no, solo lo suelta.
+func _girado_encima(p: Vector2) -> bool:
+	return _tropa_en(p).get_meta("escuadron", null) == ui.escuadron and not is_equal_approx(_giro, ui.escuadron.giro)
+
+func _giro_de(e: Escuadron) -> float:
+	return _giro if e == ui.escuadron else e.giro
 
 func _punto_raton() -> Vector2:
 	return get_canvas_transform().affine_inverse() * _raton
@@ -335,7 +353,7 @@ func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
 	var i := e.campamento.indice
 	var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
 	for j: int in ui.CANTIDADES[i]:
-		var punto := _hueco(p, i, j)
+		var punto := _hueco(p, i, j, _giro_de(e))
 		if _en_claro(punto, radio) or not Rect2(0,0,960,540).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
 		for u: Unidad in _unidades.get_children():
@@ -350,21 +368,22 @@ func _desplegar(p: Vector2) -> void:
 		return
 	var e: Escuadron = ui.escuadron
 	e.puesto = p
+	e.giro = _giro
 	Sonidos.sonar(get_tree(), "desplegar")
 	_colocar_aliados()
 	_cancelar()
 	ui.mirado = e
 	ui.actualizar("Escuadrón desplegado")
 
-## Los grupos grandes se reparten en filas de tres, con la ultima centrada.
-func _hueco(p: Vector2, i: int, j: int) -> Vector2:
+## Los grupos grandes se reparten en filas de tres, con la ultima centrada. Todo gira alrededor del centro.
+func _hueco(p: Vector2, i: int, j: int, giro: float) -> Vector2:
 	var cantidad: int = ui.CANTIDADES[i]
 	if cantidad <= 3:
-		return p + Vector2(0, (j - (cantidad - 1) * 0.5) * 22)
+		return p + Vector2(0, (j - (cantidad - 1) * 0.5) * 22).rotated(giro)
 	var fila := floori(j / 3.0)
 	var filas := ceili(cantidad / 3.0)
 	var ancho := mini(3, cantidad - fila * 3)
-	return p + Vector2(j % 3 - (ancho - 1) * 0.5, fila - (filas - 1) * 0.5) * 22
+	return p + (Vector2(j % 3 - (ancho - 1) * 0.5, fila - (filas - 1) * 0.5) * 22).rotated(giro)
 
 func _dibujar_zona() -> void:
 	if ui.activa or ui.fin:
@@ -403,7 +422,12 @@ func _dibujar_despliegue() -> void:
 	var i: int = ui.escuadron.campamento.indice
 	var tono := Color("ff6060") if _pega_desplegar(ui.escuadron, punto) else Color("87ff94")
 	for j: int in ui.CANTIDADES[i]:
-		suelo.draw_circle(_hueco(punto, i, j),Unidad.TIPOS[ui.TIPOS[i]].radio,tono,false,2)
+		var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
+		var centro := _hueco(punto, i, j, _giro)
+		suelo.draw_circle(centro, radio, tono, false, 2)
+		# Una punta de flecha dice hacia donde mirara.
+		var punta := PackedVector2Array([Vector2(radio + 6, 0), Vector2(radio + 1, -4), Vector2(radio + 1, 4)])
+		suelo.draw_colored_polygon(Transform2D(_giro, centro) * punta, tono)
 
 func empezar() -> void:
 	if cartas.eleccion.visible or cartas.apuntando != "":
@@ -533,7 +557,7 @@ func _colocar_aliados() -> void:
 
 func _sacar_tropa(e: Escuadron, j: int) -> void:
 	var i := e.campamento.indice
-	_crear_tropa(e, _hueco(e.puesto, i, j))
+	_crear_tropa(e, _hueco(e.puesto, i, j, e.giro))
 
 func _crear_tropa(e: Escuadron, punto: Vector2) -> Unidad:
 	var i := e.campamento.indice
@@ -545,6 +569,7 @@ func _crear_tropa(e: Escuadron, punto: Vector2) -> Unidad:
 	u.datos.dano_base = u.datos.dano
 	e.ascenso.connect(u.aplicar_rango)
 	_unidades.add_child(u)
+	u.rotation = e.giro      # al entrar en la escena, todas miran a la derecha
 	u.aplicar_rango()
 	return u
 
