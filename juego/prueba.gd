@@ -1,11 +1,6 @@
 extends Node2D
 ## Una partida por oleadas: levantar el poblado, desplegar escuadrones y proteger la gran hoguera.
 
-const MAPA := preload("res://juego/claros.gd")
-const CENTRO := MAPA.CENTRO
-const ZONAS := MAPA.ZONAS
-const RUTAS := MAPA.RUTAS
-
 ## [velocirraptores, triceratops, entradas]. Provisional: solo usa los dos dinosaurios ya dibujados.
 const OLEADAS := [
 	[4, 0, [0]], [7, 0, [1]], [10, 0, [0, 1]], [10, 1, [2]], [15, 1, [0, 2]],
@@ -15,11 +10,14 @@ const OLEADAS := [
 ## Provisional: premio por superar una oleada, ademas de lo que da cada dinosaurio.
 const PREMIO_OLEADA := 150
 ## Sitio reservado para cada campamento, en el mismo orden que las tarjetas de construccion.
-const SITIOS := [
-	CENTRO + Vector2(-60, -53), CENTRO + Vector2(26, -59),
-	CENTRO + Vector2(79, 3), CENTRO + Vector2(10, 61),
-	CENTRO + Vector2(-70, 26),
-]
+## Se cuenta desde la hoguera.
+const SITIOS := [Vector2(-60, -53), Vector2(26, -59), Vector2(79, 3), Vector2(10, 61), Vector2(-70, 26)]
+
+## Lo que cambia de un nivel a otro: donde esta la hoguera, el claro y los caminos.
+var nivel := Niveles.actual()
+var claro: Vector2 = nivel.mapa.centro
+var zonas: Array = nivel.mapa.zonas
+var rutas: Array = nivel.mapa.rutas
 
 var cartas := preload("res://juego/bendiciones.gd").new()
 var jefa: Unidad
@@ -45,6 +43,7 @@ var _raton := Vector2.ZERO
 func _ready() -> void:
 	# Al jugar otra vez, que no siga sonando el final de la partida anterior.
 	Sonidos.callar_anuncio()
+	$Mapa.texture = nivel.dibujo
 	_vidas.draw.connect(_dibujar_vidas)
 	suelo.draw.connect(_dibujar_zona)
 	ui.iniciar.connect(empezar)
@@ -54,11 +53,12 @@ func _ready() -> void:
 	ui.nivel_pedido.connect(_subir_nivel)
 	ui.mejora_pedida.connect(_mejorar)
 	ui.pestana_elegida.connect(_abrir_pestana)
+	ui.salida_pedida.connect(_elegir_nivel)
 	add_child(cartas)
 	ui.bendiciones = cartas
 	cartas.preparar(self)
 	ui.rondas = OLEADAS.size()
-	hoguera = Edificio.levantar("hoguera", CENTRO)
+	hoguera = Edificio.levantar("hoguera", claro)
 	hoguera.caida.connect(_perder.unbind(1))
 	edificios.add_child(hoguera)
 	ui.hoguera = hoguera
@@ -294,7 +294,7 @@ func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
 		ui.mirado = u
 		return
 	for e: Edificio in edificios.get_children():
-		if e.vida > 0 and (p.distance_to(CENTRO) < e.datos.radio if e == hoguera else _huella(e.position).has_point(p)):
+		if e.vida > 0 and (p.distance_to(claro) < e.datos.radio if e == hoguera else _huella(e.position).has_point(p)):
 			_elegir_edificio(e)
 			return
 	if ui.activa or ui.fin:
@@ -307,7 +307,7 @@ func _huella(p: Vector2) -> Rect2:
 	return Rect2(p - Vector2(18, 18), Vector2(36, 36))
 
 func _en_claro(p: Vector2, radio: float) -> bool:
-	for zona in ZONAS:
+	for zona in zonas:
 		if Geometry2D.is_point_in_polygon(p, PackedVector2Array(zona)):
 			return true
 		for i in zona.size():
@@ -318,7 +318,7 @@ func _en_claro(p: Vector2, radio: float) -> bool:
 func _construir(i: int) -> void:
 	if ui.dinero < ui.COSTES[i] or i in ui.construidos:
 		return
-	var nuevo := Edificio.levantar("campamento", SITIOS[i], i)
+	var nuevo := Edificio.levantar("campamento", claro + SITIOS[i], i)
 	edificios.add_child(nuevo)
 	ui.dinero -= ui.COSTES[i]
 	_actualizar_poblado()
@@ -373,7 +373,7 @@ func _dibujar_zona() -> void:
 	for i in SITIOS.size():
 		if i in ui.construidos:
 			continue
-		var centro: Vector2 = SITIOS[i]
+		var centro: Vector2 = claro + SITIOS[i]
 		var elegido: bool = ui.pestana == 0 and ui.tarjetas[i].is_hovered()
 		var color := Color("ffdb68") if elegido else Color("e4c594a0")
 		if elegido:
@@ -388,7 +388,7 @@ func _dibujar_zona() -> void:
 
 ## El claro, donde no se puede desplegar, y el escuadron en verde o rojo segun quepa.
 func _dibujar_despliegue() -> void:
-	for zona in ZONAS:
+	for zona in zonas:
 		var borde := PackedVector2Array(zona)
 		suelo.draw_colored_polygon(borde, Color(0.18,0.12,0.08,0.25))
 		borde.append(borde[0])
@@ -419,14 +419,18 @@ func empezar() -> void:
 	_lanzar()
 	_anunciar("inicio")
 
+func _elegir_nivel() -> void:
+	Niveles.eligiendo = true
+	Transicion.ir(get_tree(), "res://juego/menu.tscn", Vector2(480, 360), Vector2(480, 360))
+
 func _llegar_jefa() -> void:
 	var ruta: Array[Vector2] = []
-	ruta.assign(RUTAS[1])
+	ruta.assign(rutas[1])
 	jefa = _enemigo("velocirraptor", ruta[0], ruta)
 	jefa.set_meta("ruta",1)
 	jefa.datos = jefa.datos.duplicate()
-	jefa.datos.vida = 2000
-	jefa.vida = 2000
+	jefa.datos.vida = roundi(2000 * nivel.vida)
+	jefa.vida = jefa.datos.vida
 	jefa.datos.radio = 23.0
 	jefa.scale = Vector2.ONE * 1.5
 	jefa.self_modulate = Color("ff856b")
@@ -437,7 +441,7 @@ func _llegar_jefa() -> void:
 ## El dinosaurio numero i de una oleada, repartido en filas entre los caminos por los que llega.
 func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var ruta: Array[Vector2] = []
-	ruta.assign(RUTAS[caminos[i % caminos.size()]])
+	ruta.assign(rutas[caminos[i % caminos.size()]])
 	var salida: Vector2 = ruta.pop_front()
 	var fuera := ruta[0].direction_to(salida)
 	var fila: int = i / caminos.size()
@@ -451,7 +455,7 @@ func _lanzar() -> void:
 	for u: Unidad in _unidades.get_children():
 		u.activa = true
 		if u.datos.aliado:
-			u.rotation = CENTRO.angle_to_point(u.position)
+			u.rotation = claro.angle_to_point(u.position)
 	ui.activa = true
 	if cartas.adquiridas.size() > 0:
 		ui.pestana = 2
@@ -544,6 +548,10 @@ func _crear_tropa(e: Escuadron, punto: Vector2) -> Unidad:
 func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> Unidad:
 	var u := Unidad.crear(tipo, donde)
 	u.ruta = ruta.duplicate()
+	if nivel.vida != 1.0:
+		u.datos = u.datos.duplicate()
+		u.datos.vida = roundi(u.datos.vida * nivel.vida)
+		u.vida = u.datos.vida
 	u.caida.connect(_cobrar)
 	_unidades.add_child(u)
 	return u
@@ -572,7 +580,7 @@ func _dibujar_vidas() -> void:
 		return
 	# Flechas rojas: por donde llegara la siguiente oleada.
 	for i: int in OLEADAS[ui.ronda - 1][2]:
-		var ruta: Array = RUTAS[i]
+		var ruta: Array = rutas[i]
 		var borde: Vector2 = ruta[5]
 		var hacia := borde.direction_to(ruta[7])
 		var lado := hacia.orthogonal() * 8

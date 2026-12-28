@@ -60,6 +60,8 @@ signal nivel_pedido
 signal mejora_pedida(cual: int)
 signal pestana_elegida(cual: int)
 signal iniciar
+## El jugador deja la partida para escoger otro nivel.
+signal salida_pedida
 var dinero := 800
 var ronda := 1
 var rondas := 10
@@ -109,6 +111,7 @@ var menu_musica: Panel
 var barra_musica: HSlider
 var texto_musica: Label
 var callar_musica: Button
+var boton_salir: Button
 var titulo: Label
 var rango: Label
 var detalle: Label
@@ -158,7 +161,7 @@ func _montar_arriba() -> void:
 func _montar_menu_musica() -> void:
 	menu_musica = Panel.new()
 	menu_musica.position = Vector2(716, MAPA_ARRIBA + 4)
-	menu_musica.size = Vector2(240, 132)
+	menu_musica.size = Vector2(240, 168)
 	menu_musica.add_theme_stylebox_override("panel", _estilo(TINTA, ORO))
 	add_child(menu_musica)
 	texto_musica = _texto(Rect2(10, 6, 220, 24), 15, ORO)
@@ -175,7 +178,10 @@ func _montar_menu_musica() -> void:
 	# La licencia de la musica pide nombrar a su autor.
 	var autor := _texto(Rect2(6, 94, 228, 34), 11)
 	autor.text = "«Tribal Music», de Alexandr Zhelanov\nLicencia CC-BY 4.0"
-	for c: Control in [texto_musica, callar_musica, autor]:
+	boton_salir = _boton(Rect2(16, 132, 208, 28), "Cambiar de nivel")
+	boton_salir.add_theme_font_size_override("font_size", 14)
+	boton_salir.pressed.connect(_salir)
+	for c: Control in [texto_musica, callar_musica, autor, boton_salir]:
 		c.reparent(menu_musica, false)
 	menu_musica.add_child(barra_musica)
 	menu_musica.hide()
@@ -751,8 +757,16 @@ func _cambiar_ritmo() -> void:
 func _abrir_menu_musica() -> void:
 	menu_musica.visible = not menu_musica.visible
 	_marcar(boton_musica, menu_musica.visible)
+	boton_salir.text = "Cambiar de nivel"
 	if not menu_musica.visible:
 		musica.guardar()
+
+## Con la partida a medias hay que pulsar dos veces, para no perderla sin querer.
+func _salir() -> void:
+	if fin or boton_salir.text.begins_with("¿"):
+		salida_pedida.emit()
+	else:
+		boton_salir.text = "¿Seguro? Pierdes la partida"
 
 func _cambiar_volumen(cuanto: float) -> void:
 	musica.poner_volumen(cuanto)
@@ -763,8 +777,7 @@ func _callar_musica() -> void:
 	_rotular_musica()
 
 func _rotular_musica() -> void:
-	var muda := Musica.callada or Musica.volumen <= 0
-	boton_musica.text = "Silencio" if muda else "Música"
+	boton_musica.text = "Menú"
 	texto_musica.text = "Volumen de la música: %d %%" % Musica.volumen
 	callar_musica.text = "Poner la música" if Musica.callada else "Quitar la música"
 

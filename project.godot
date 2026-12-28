@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Tower defense del Paleolítico"
-run/main_scene="res://juego/prueba.tscn"
+config/name="Primal Defense"
+run/main_scene="res://juego/menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [display]

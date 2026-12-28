@@ -248,7 +248,7 @@ func aplicar(p: Vector2) -> void:
 		if indice < 0:
 			return
 		var recorrido := Curve2D.new()
-		var puntos: Array = juego.RUTAS[indice].duplicate()
+		var puntos: Array = juego.rutas[indice].duplicate()
 		puntos.reverse()
 		for punto in puntos:
 			recorrido.add_point(punto)
@@ -269,8 +269,8 @@ func _objetivo(p: Vector2, lista: Array, margen := 8.0) -> Unidad:
 func _ruta(p: Vector2) -> int:
 	var distancia := 24.0
 	var indice := -1
-	for i in juego.RUTAS.size():
-		var puntos: Array = juego.RUTAS[i]
+	for i in juego.rutas.size():
+		var puntos: Array = juego.rutas[i]
 		for k in range(1,puntos.size()):
 			var d := p.distance_to(Geometry2D.get_closest_point_to_segment(p,puntos[k-1],puntos[k]))
 			if d < distancia:
@@ -349,8 +349,8 @@ func _draw() -> void:
 	var p := get_global_mouse_position()
 	if apuntando == "estampida":
 		var ruta := _ruta(p)
-		for i in juego.RUTAS.size():
-			draw_polyline(PackedVector2Array(juego.RUTAS[i]),Color("ffdf80cc") if i == ruta else Color("c29eff70"),7)
+		for i in juego.rutas.size():
+			draw_polyline(PackedVector2Array(juego.rutas[i]),Color("ffdf80cc") if i == ruta else Color("c29eff70"),7)
 	elif apuntando != "":
 		var radio := 90 if apuntando == "meteoritos" else 20
 		draw_circle(p,radio,Color("d9a5ff38"))

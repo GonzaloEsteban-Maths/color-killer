@@ -10,6 +10,9 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 ### General
 
+- El juego se llama **Primal Defense**.
+- Al abrirlo sale un menú de inicio de estilo rupestre: Jugar, Música y Salir. El ratón ilumina la pared como una antorcha y una mano pintada señala la opción elegida.
+- Al pulsar Jugar se camina por la cueva hasta otra pared, donde se elige el nivel. Hay tres, cada uno con su mapa: **la selva**, **el valle nevado** (río helado, los dinosaurios tienen 1,4 veces su vida) y **el volcán** (río de lava, 1,9 veces). Por ahora están todos abiertos; el desbloqueo se añadirá más adelante.
 - Juego de ordenador en 2D, hecho con Godot 4.8 (versión normal, sin C#).
 - Píxel art, visto completamente desde arriba.
 - Sin fecha límite: se avanza por versiones pequeñas que se puedan jugar.
@@ -27,7 +30,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 ### Mapa y poblado
 
-- Los enemigos llegan desde la esquina superior derecha por tres senderos curvos. Cada sendero cruza el río por un vado distinto y conduce a la hoguera de la esquina inferior izquierda.
+- En la selva, los enemigos llegan desde la esquina superior derecha por tres senderos curvos. Cada sendero cruza el río por un vado distinto y conduce a la hoguera de la esquina inferior izquierda.
 - El mapa se ve entero en la pantalla, porque puede haber ataques de 50 o 60 dinosaurios a la vez. El jugador puede acercar la cámara para ver los detalles.
 - El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.
 - Durante las oleadas, la hoguera dispara flechas al enemigo más cercano como última defensa. En la prueba dispara una vez por segundo, con 8 casillas de alcance y 20 de daño por impacto.
@@ -192,9 +195,7 @@ Se deja para después: varios niveles.
 
 ### Puede esperar
 
-- [ ] Nombre del juego.
 - [ ] Ventajas e inconvenientes de la noche.
-- [ ] Cuántos niveles hay y en qué se diferencian.
 - [ ] Si algo se conserva de una partida a otra.
 - [ ] Música y sonidos.
 - [ ] Quién hace qué en el equipo.
