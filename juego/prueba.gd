@@ -7,8 +7,7 @@ const OLEADAS := [
 	[18, 2, [1, 2]], [24, 2, [0, 1, 2]], [26, 4, [0, 1, 2]], [34, 5, [0, 1, 2]], [45, 8, [0, 1, 2]],
 	[48, 9, [0,1,2]], [52, 10, [0,1,2]], [56, 11, [0,1,2]], [60, 12, [0,1,2]], [42, 8, [0,1,2]],
 ]
-## Provisional: premio por superar una oleada, ademas de lo que da cada dinosaurio.
-const PREMIO_OLEADA := 150
+var _adelantadas := 0
 ## Sitio reservado para cada campamento, en el mismo orden que las tarjetas de construccion.
 ## Se cuenta desde la hoguera.
 const SITIOS := [Vector2(-60, -53), Vector2(26, -59), Vector2(79, 3), Vector2(10, 61), Vector2(-70, 26)]
@@ -105,18 +104,28 @@ func _process(delta: float) -> void:
 	if quedan == 0:
 		_ganar_oleada()
 
+func _premiar_oleadas() -> String:
+	var cantidad := 1 + _adelantadas
+	var huesos: int = ui.HUESOS_OLEADA * cantidad + ui.EXTRA_HUESOS * _adelantadas
+	var carne: int = ui.CARNE_OLEADA * cantidad + ui.EXTRA_CARNE * _adelantadas
+	if cartas.tiene("caza"):
+		carne = roundi(carne * 1.3)
+	ui.huesos += huesos
+	ui.carne += carne
+	return "+%d huesos · +%d de carne" % [huesos, carne]
+
+
 func _ganar_oleada() -> void:
 	if ensayo:
 		_terminar("Prueba terminada")
 	elif ui.ronda == OLEADAS.size():
 		ui.fin = true
 		_anunciar("victoria")
-		_terminar("¡Victoria! El poblado se salva")
+		_terminar("¡Victoria! " + _premiar_oleadas())
 	else:
 		ui.ronda += 1
-		ui.dinero += PREMIO_OLEADA
 		_anunciar("superada")
-		_terminar("¡Superada! Prepara la siguiente")
+		_terminar("¡Victoria! " + _premiar_oleadas())
 		if ui.ronda in [6, 11]:
 			cartas.ofrecer(ui.ronda - 1)
 
@@ -170,7 +179,7 @@ func _elegir_edificio(e: Edificio) -> void:
 			ui.pestana = 0
 			ui.edificio = e
 			ui.ver_mejoras = false
-			ui.actualizar("Coloca o mejora sus tropas")
+			ui.actualizar("Recluta con carne o mejora tus tropas")
 	ui.mirado = e
 
 func _elegir_escuadron(e: Escuadron) -> void:
@@ -183,8 +192,8 @@ func _elegir_escuadron(e: Escuadron) -> void:
 		var precio: int = ui.precio_reponer(e.campamento.indice)
 		_cancelar_en(campamento)
 		ui.mirado = e
-		if ui.dinero >= precio:
-			ui.dinero -= precio
+		if ui.carne >= precio:
+			ui.carne -= precio
 			e.caido = false
 			Sonidos.sonar(get_tree(), "desplegar")
 			_colocar_aliados()
@@ -253,10 +262,12 @@ func _acabar_arrastre(evento: InputEventMouseButton) -> void:
 
 func _subir_nivel() -> void:
 	var e: Edificio = ui.edificio
-	var precio := e.coste_nivel()
-	if precio < 0 or ui.dinero < precio:
+	if ui.activa or ui.fin or not is_instance_valid(e) or e.vida <= 0:
 		return
-	ui.dinero -= precio
+	var precio := e.coste_nivel()
+	if precio < 0 or ui.carne < precio:
+		return
+	ui.carne -= precio
 	e.subir_nivel()
 	Sonidos.sonar(get_tree(), "construir")
 	_actualizar_poblado()
@@ -264,10 +275,12 @@ func _subir_nivel() -> void:
 
 func _mejorar(cual: int) -> void:
 	var e: Edificio = ui.edificio
-	var precio: int = ui.precio_mejora(e.mejoras[cual])
-	if e.mejoras[cual] >= Edificio.MEJORA_MAX or ui.dinero < precio:
+	if ui.activa or ui.fin or not is_instance_valid(e) or e.vida <= 0:
 		return
-	ui.dinero -= precio
+	var precio: int = ui.precio_mejora(e.mejoras[cual])
+	if e.mejoras[cual] >= Edificio.MEJORA_MAX or ui.carne < precio:
+		return
+	ui.carne -= precio
 	e.mejoras[cual] += 1
 	Sonidos.sonar(get_tree(), "mejorar")
 	_colocar_aliados()
@@ -400,17 +413,22 @@ func _abrir_menu(sitio: int) -> void:
 	menu.abrir(func() -> Vector2: return get_canvas_transform() * _visto(claro + SITIOS[sitio]))
 
 func _construir(i: int, sitio := -1) -> void:
-	if ui.dinero < ui.COSTES[i] or i in ui.construidos:
+	var precio: int = ui.precio_choza(i)
+	if ui.activa or ui.fin or ui.huesos < precio or i in ui.construidos:
 		return
 	if sitio < 0:
 		sitio = _sitio_para(i)
+	if sitio < 0 or not _sitio_libre(sitio):
+		return
 	var nuevo := Edificio.levantar("campamento", claro + SITIOS[sitio], i)
 	edificios.add_child(nuevo)
-	ui.dinero -= ui.COSTES[i]
+	ui.huesos -= precio
+	if i not in ui.desbloqueadas:
+		ui.desbloqueadas.append(i)
 	_actualizar_poblado()
 	_elegir_edificio(nuevo)
 	Sonidos.sonar(get_tree(), "construir")
-	ui.actualizar("Campamento listo: coloca sus tropas")
+	ui.actualizar("Choza lista · Recluta con carne")
 
 ## Devuelve por que no cabe ahi el escuadron, o "" si cabe.
 func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
@@ -439,7 +457,9 @@ func _desplegar(p: Vector2) -> void:
 
 ## El grupo que se mueve al coger a esta unidad: su escuadron, o el heroe solo. Los animales invocados no tienen.
 func _grupo_de(u: Unidad) -> Escuadron:
-	return u.get_meta("escuadron", u.get_meta("heroe", null))
+	if u.has_meta("escuadron"):
+		return u.get_meta("escuadron")
+	return u.get_meta("heroe") if u.has_meta("heroe") else null
 
 ## Lo que ensena el panel de un grupo. De un heroe, su unidad, que es nueva cada vez que se recoloca.
 func _mirable(e: Escuadron) -> Variant:
@@ -626,7 +646,7 @@ func _actualizar_poblado() -> void:
 	ui.construidos.clear()
 	for e: Edificio in edificios.get_children():
 		if e != hoguera and e.vida > 0:
-			ui.construidos.append(e.indice)
+			ui.construidos[e.indice] = e
 
 ## Los escuadrones de todos los campamentos en pie.
 func _escuadrones() -> Array[Escuadron]:
@@ -697,15 +717,9 @@ func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2], aspecto := "")
 		u.datos = u.datos.duplicate()
 		u.datos.vida = roundi(u.datos.vida * nivel.vida)
 		u.vida = u.datos.vida
-	u.caida.connect(_cobrar)
 	_unidades.add_child(u)
 	return u
 
-
-func _cobrar(tipo: String) -> void:
-	var premio := 20 if tipo == "triceratops" else 6
-	ui.dinero += roundi(premio * 1.3) if cartas.tiene("caza") else premio
-	ui.contar_dinero()
 
 func _dibujar_vidas() -> void:
 	# Un aro alrededor de lo seleccionado.

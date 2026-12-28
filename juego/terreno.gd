@@ -71,6 +71,16 @@ func rodeo(quien: Node2D, destino: Vector2) -> float:
 	return quien.position.distance_to(destino) if _despejado(quien.position, destino) else _camino(quien, destino)[3]
 
 
+func alcanzable(desde: Vector2, hasta: Vector2) -> bool:
+	if not se_pisa(hasta):
+		return false
+	if _despejado(desde, hasta):
+		return true
+	var a := _casilla(desde)
+	var b := _casilla(hasta)
+	return not _reja.is_point_solid(a) and not _reja.is_point_solid(b) and not _reja.get_id_path(a, b).is_empty()
+
+
 func _camino(quien: Node2D, destino: Vector2) -> Array:
 	var clave := quien.get_instance_id()
 	var ahora := Engine.get_physics_frames()

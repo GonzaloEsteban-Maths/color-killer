@@ -12,12 +12,13 @@ const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "ji
 
 ## Que campamento es, en el mismo orden que las tarjetas de la interfaz.
 var indice := -1
-## Cada nivel da un escuadron mas.
+## Cada choza admite tres compras de escuadron, todas al mismo precio.
 const NIVEL_MAX := 3
-## Precios provisionales de los niveles 2 y 3.
-const COSTES_NIVEL := [120, 180]
+const CARNE_GRUPO := [100, 120, 150, 180, 250]
 const MEJORA_MAX := 3
-var nivel := 1
+var nivel: int:
+	get:
+		return escuadrones.size()
 ## Niveles de armas, resistencia e instinto: valen para todos sus escuadrones.
 var mejoras := [0, 0, 0]
 var escuadrones: Array[Escuadron] = []
@@ -30,19 +31,17 @@ static func levantar(nuevo_tipo: String, donde: Vector2, cual := -1) -> Edificio
 	e.datos = EDIFICIOS[nuevo_tipo]
 	e.vida = e.datos.vida
 	e.position = donde
-	if nuevo_tipo == "campamento":
-		e.escuadrones.append(Escuadron.new(e))
 	return e
 
 
-## Lo que cuesta el siguiente nivel, o -1 si ya no hay mas.
+## Carne para reclutar un grupo, o -1 si la choza esta llena.
 func coste_nivel() -> int:
-	return COSTES_NIVEL[nivel - 1] if nivel < NIVEL_MAX else -1
+	return CARNE_GRUPO[indice] if indice >= 0 and nivel < NIVEL_MAX else -1
 
 
 func subir_nivel() -> void:
-	nivel += 1
-	escuadrones.append(Escuadron.new(self))
+	if coste_nivel() >= 0:
+		escuadrones.append(Escuadron.new(self))
 
 
 ## Los numeros de una tropa con las mejoras compradas, con los porcentajes del Spec.

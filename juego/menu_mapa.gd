@@ -60,7 +60,7 @@ func _process(_delta: float) -> void:
 	var x := sitio.x + 30 if sitio.x + 30 + size.x < 956 else sitio.x - 30 - size.x
 	position = Vector2(x, sitio.y - size.y / 2).clamp(Vector2(4, ui.MAPA_ARRIBA + 6), Vector2(956, ui.MAPA_ABAJO - 6) - size).round()
 	for i in _filas.size():
-		_filas[i].disabled = ui.dinero < ui.COSTES[i]
+		_filas[i].disabled = ui.huesos < ui.precio_choza(i)
 		_filas[i].queue_redraw()
 
 
@@ -69,11 +69,11 @@ func _dibujar(b: Button, i: int) -> void:
 	var cerrado := b.disabled
 	ui._pintar_icono(b, ui.ICONO_CAMPAMENTO + i, Rect2(4, 2, 32, 32), Color(1, 1, 1, 0.4) if cerrado else Color.WHITE)
 	b.draw_string(letra, Vector2(42, 16), ui.NOMBRES[i], HORIZONTAL_ALIGNMENT_LEFT, 110, 13, Color("a89f9a") if cerrado else ui.CREMA)
-	var cuantas: int = ui.CANTIDADES[i]
-	b.draw_string(letra, Vector2(42, 30), "%d %s" % [cuantas, "tropa" if cuantas == 1 else "tropas"], HORIZONTAL_ALIGNMENT_LEFT, 110, 11, Color("857d7a") if cerrado else Color("cdb99c"))
-	b.draw_string(letra, Vector2(132, 17 if cerrado else 23), str(ui.COSTES[i]), HORIZONTAL_ALIGNMENT_RIGHT, 58 if cerrado else 76, 15, ui.ROJO if cerrado else ui.ORO)
+	var precio: int = ui.precio_choza(i)
+	b.draw_string(letra, Vector2(42, 30), "%d de carne" % Edificio.CARNE_GRUPO[i], HORIZONTAL_ALIGNMENT_LEFT, 88, 11, Color("cdb99c"))
+	b.draw_string(letra, Vector2(114, 17 if cerrado else 23), "%d huesos" % precio if precio else "Gratis", HORIZONTAL_ALIGNMENT_RIGHT, 76 if cerrado else 94, 12, ui.ROJO if cerrado else ui.ORO)
 	if cerrado:
-		b.draw_string(letra, Vector2(112, 31), "Faltan %d" % (ui.COSTES[i] - ui.dinero), HORIZONTAL_ALIGNMENT_RIGHT, 78, 11, ui.ROJO)
+		b.draw_string(letra, Vector2(112, 31), "Faltan %d" % (precio - ui.huesos), HORIZONTAL_ALIGNMENT_RIGHT, 78, 11, ui.ROJO)
 		var c := Vector2(203, 18)      # candado
 		b.draw_arc(c + Vector2(0, -3), 4, PI, TAU, 10, Color("cdbd98"), 2)
 		b.draw_rect(Rect2(c + Vector2(-6, -2), Vector2(12, 9)), Color("cdbd98"))

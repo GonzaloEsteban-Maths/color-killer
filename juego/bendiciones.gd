@@ -12,7 +12,7 @@ const CARTAS := {
 	"sangre": ["Sangre de mamut","Tus tropas ganan un 25 % de vida máxima."],
 	"furia": ["Furia primitiva","Tus tropas infligen un 20 % más de daño."],
 	"sabiduria": ["Sabiduría de los ancianos","Tus tropas ganan un 50 % más de experiencia."],
-	"caza": ["Cazadores expertos","Gana un 30 % más de monedas por dinosaurio abatido."],
+	"caza": ["Cazadores expertos","Gana un 30 % más de carne al superar oleadas."],
 	"espiritu": ["Espíritu indomable","Los escuadrones eliminados conservan la mitad de su experiencia."],
 	"meteoritos": ["Lluvia de meteoritos","Elige una zona. Tres meteoritos causan 100 de daño cada uno en un radio de 90."],
 	"rayo": ["Ira del cielo","Elige un enemigo. Recibe 450 de daño. El rayo salta a dos cercanos por 200 cada uno."],

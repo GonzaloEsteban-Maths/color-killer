@@ -128,11 +128,18 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 
 1. El jugador construye y se prepara sin prisa.
 2. Pulsa un botón y empieza el ataque.
-3. Las defensas, tropas y héroes luchan automáticamente. El jugador puede cambiar la velocidad entre 1×, 2× y 3× en cualquier momento, incluso durante una oleada. Hasta que termine la oleada, no puede construir, comprar mejoras, desplegar ni mover tropas.
+3. Las defensas, tropas y héroes luchan automáticamente. El jugador puede cambiar la velocidad entre 1×, 2× y 3× en cualquier momento. Durante una oleada no puede construir, comprar mejoras ni desplegar tropas nuevas.
+
+En la selva y el valle nevado, durante la oleada se puede seleccionar una unidad aliada con clic izquierdo o varias arrastrando un cuadro. El clic derecho ordena avanzar y atacar. También se puede elegir «Avanzar y atacar» y marcar un destino, «Mantener posición» para combatir sin perseguir o «Patrullar» y marcar dos puntos. Esc cancela la orden pendiente o quita la selección. Las tropas respetan paredes y rampas. Al terminar la oleada vuelven a los puestos de preparación.
 
 En la selva y el valle nevado, una huella de dinosaurio rojiza flota sobre cada camino por el que entrará la próxima oleada. Apunta hacia el poblado, pulsa cada 1,2 segundos y desaparece al comenzar el combate.
-4. Al cazar animales se consiguen recursos para construir más.
-5. Tras las oleadas 5 y 10 se elige una bendición. Durante el combate solo se puede ajustar la velocidad y usar poderes sobrenaturales.
+
+Los dinosaurios corren a triple velocidad por los tramos sin defensas. Recuperan su paso normal al acercarse a una tropa o edificio, teniendo en cuenta el alcance de los arqueros, y vuelven a correr cuando queda libre el camino. El ritmo de ataque no cambia.
+
+«Adelantar +15 %» llama a la siguiente manada durante el combate. Las tropas mantienen su vida y sus órdenes hasta que se despeja el mapa. Cada oleada adelantada suma 6 huesos y 18 de carne al premio conjunto. No se pueden saltar las pausas de bendiciones tras la quinta y la décima oleada. La jefa final llega sola.
+
+4. Se empieza con 0 huesos y 200 de carne. Cada oleada superada da 40 huesos y 120 de carne. Se cobra al vencer, sin pagos por bajas ni por derrotas. Las cantidades son provisionales.
+5. Tras las oleadas 5 y 10 se elige una bendición. Durante el combate se puede ajustar la velocidad, dar órdenes y usar poderes sobrenaturales.
 
 - **Derrota:** se pierde si cae el edificio central, la gran hoguera. Los demás edificios se pueden perder y reconstruir.
 - **Niveles:** el juego completo tiene varios niveles, con mapas distintos que se van desbloqueando.
@@ -157,16 +164,16 @@ En la selva y el valle nevado, una huella de dinosaurio rojiza flota sobre cada 
 
 La interfaz tiene dos menús separados, **Poblado** y **Unidades**:
 
-- **Poblado:** al pulsar un «+» del mapa sale un menú con los campamentos que faltan y su precio; los que no se pueden pagar salen con candado y lo que falta. El elegido se construye en ese sitio. También se puede comprar con su icono del panel. El escuadrón queda en reserva.
+- **Poblado:** al pulsar un «+» del mapa se ven las chozas disponibles, el coste en huesos y la carne que cuesta reclutar un grupo. Las que no se pueden pagar muestran un candado y lo que falta. También se puede construir desde el panel. El desbloqueo se paga una sola vez por partida y se conserva si destruyen la choza.
 - **Campamento seleccionado:** al pulsar un campamento, el panel de abajo enseña sus escuadrones, con el retrato del personaje, para colocarlos, moverlos o reponerlos, y la compra de otro escuadrón. Las mejoras solo salen al pulsar «Mejoras». Con «Poblado», Esc o un clic en el suelo se vuelve a los edificios.
 - **Unidades:** ver los escuadrones, desplegarlos en el mapa abierto, moverlos y reponer los que han caído.
 
 Reglas:
 
-1. Construir un campamento da un escuadrón de su tipo. Cada nivel que sube el campamento da otro más. El nivel 2 cuesta 120 monedas y el nivel 3, 180.
+1. Las chozas se construyen vacías. «Reclutar» compra un escuadrón con carne hasta un máximo de tres grupos por choza. Todos los grupos de un tipo cuestan lo mismo.
 2. Cada escuadrón es de un solo tipo de tropa. Empieza en reserva: no lucha hasta que el jugador lo despliega. Se puede empezar una oleada con escuadrones en reserva.
 3. Las bajas no vuelven durante la oleada.
-4. Si al acabar la oleada sobrevive al menos una tropa, el escuadrón se repone entero y gratis. Si cae entero, hay que volver a comprarlo.
+4. Si al acabar la oleada sobrevive al menos una tropa, el escuadrón se repone entero y gratis. Si cae entero, reponerlo cuesta la mitad de la carne de un grupo nuevo.
 
 ### Experiencia de las tropas
 
@@ -191,7 +198,7 @@ Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unida
 
 Al superar las oleadas 5 y 10 se ofrece una carta aleatoria de cada categoría. Se elige una de las tres. Ninguna carta obtenida vuelve a ofrecerse en la misma partida. No hay elección inicial. Las cartas se consultan en Bendiciones y se pierden al reiniciar.
 
-- **Tribu.** Sangre de mamut (+25 % de vida), Furia primitiva (+20 % de daño), Sabiduría de los ancianos (+50 % de experiencia), Cazadores expertos (+30 % de recompensa, redondeada por enemigo) y Espíritu indomable (conserva la mitad de la experiencia al perder el escuadrón). Se aplican al elegirlas y duran toda la partida.
+- **Tribu.** Sangre de mamut (+25 % de vida), Furia primitiva (+20 % de daño), Sabiduría de los ancianos (+50 % de experiencia), Cazadores expertos (+30 % de carne al vencer, redondeado sobre el total) y Espíritu indomable (conserva la mitad de la experiencia al perder el escuadrón). Se aplican al elegirlas y duran toda la partida.
 - **Poderes.** Se reservan hasta usarlos durante una oleada. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar la carta. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
 - **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se despliegan una sola vez, durante la preparación, desde Unidades o Bendiciones. Entre oleadas se mueven y se giran igual que los escuadrones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
 
@@ -207,9 +214,9 @@ Queda por decidir si la primera versión pasa de tres defensas y tres animales a
 
 ### Campamentos y tropas
 
-Cada campamento ocupa 3 × 3 casillas en la zona de construcción y da escuadrones de un solo tipo de tropa. Los cinco tipos de campamento están disponibles para comprar desde el principio. La columna "Unidades" es el tamaño de cada escuadrón.
+Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lanceros, arqueros, hechiceros y mamuts cuestan respectivamente 40, 80, 120 y 160 huesos al construirlos por primera vez. Se puede ahorrar para cualquier choza sin desbloquear las anteriores.
 
-| Tropa | Coste | Unidades | Vida por unidad | Ataque | Papel |
+| Tropa | Carne por grupo | Unidades | Vida por unidad | Ataque | Papel |
 |---|---:|---:|---:|---|---|
 | Guerreros con maza | 100 | 5 | 120 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
 | Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 5 | Atacan a distancia y alcanzan a los voladores |
@@ -219,7 +226,7 @@ Cada campamento ocupa 3 × 3 casillas en la zona de construcción y da escuadron
 
 ### Mejoras
 
-Se compran por campamento y valen para todos sus escuadrones. Cada mejora tiene 3 niveles. El primero cuesta 60, el segundo 120 y el tercero 180.
+Se compran con carne por campamento y valen para todos sus escuadrones. Cada mejora tiene 3 niveles. El primero cuesta 60, el segundo 120 y el tercero 180.
 
 | Mejora | Efecto por nivel |
 |---|---|
@@ -301,11 +308,11 @@ Se deja para después: varios niveles.
 - [ ] Qué 3 defensas hay y en qué se diferencian.
 - [ ] Cómo ganan experiencia las tropas, cuánta necesitan para subir de rango y qué mejora en cada uno.
 - [ ] Si la experiencia es de cada unidad o de todo el grupo, y si se pierde al caer.
-- [ ] Qué recursos hay: uno solo o varios, como carne, pieles y huesos.
+- [x] Los huesos desbloquean chozas y la carne permite reclutar, reponer y mejorar tropas.
 - [ ] Si se puede encerrar del todo el poblado con defensas.
 - [ ] Si la primera versión incluye otros edificios además del central.
 - [ ] Si la primera versión incluye alguna ronda de noche.
-- [ ] Precios provisionales: subir un campamento al nivel 2 cuesta 120 y al nivel 3, 180. Reponer un escuadrón caído cuesta la mitad que construir su campamento.
+- [ ] Ajustar tras las pruebas los costes en huesos y carne y los premios por oleada.
 - [ ] Nivel máximo de un campamento. Provisional: 3, es decir, 3 escuadrones.
 - [ ] Qué pasa con los escuadrones si destruyen su campamento. Provisional: se pierden con él al acabar la oleada.
 

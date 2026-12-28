@@ -57,6 +57,8 @@ var _jefe: Unidad
 ## En la selva las cimas no tienen rampas y forman una zona de paso independiente.
 var _terreno: Terreno
 var _cimas: Terreno
+const Ordenes = preload("res://juego/ordenes.gd")
+var _ordenes: Ordenes
 
 @onready var _aros: Node2D = $Aros
 @onready var _mundo: Node2D = $Mundo
@@ -92,12 +94,14 @@ func _ready() -> void:
 	Efectos.montar(self, _visto, $Mapa, _vidas)
 	_minimapa.preparar(self, $Camara, _tamano, _mapa_pequeno())
 	ui.rondas = FASE_JEFA
+	_ordenes = Ordenes.new(self)
 	ui.fase_extra = true
-	ui.actualizar("Construye y prepárate")
+	ui.actualizar("Coloca la choza de guerreros gratis")
 
 
 func _process(delta: float) -> void:
 	super(delta)
+	_ordenes.actualizar()
 	if ui.activa and cartas.apuntando == "" and is_instance_valid(_jefe) and _jefe.vida > 0:
 		ui.aviso.text = "%s  ·  %d / %d PV" % [_jefe.get_meta("nombre"), _jefe.vida, _jefe.datos.vida]
 	_aros.queue_redraw()
@@ -305,7 +309,28 @@ func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
 	return ""
 
 
+func empezar() -> void:
+	if not ui.activa:
+		super()
+		return
+	if ensayo or ui.fin or not ui.puede_adelantar or cartas.eleccion.visible or cartas.apuntando != "":
+		return
+	if get_tree().get_node_count_in_group("enemigos") == 0:
+		return
+	# Solo se activa la nueva manada. Se mantienen los ataques, bajas y ordenes en curso.
+	var desde := _unidades.get_child_count()
+	ui.ronda += 1
+	_adelantadas += 1
+	_preparar_oleada()
+	for i in range(desde, _unidades.get_child_count()):
+		var enemigo: Unidad = _unidades.get_child(i)
+		enemigo.activa = true
+	ui.actualizar("¡Llega otra manada!")
+
+
 func _preparar_oleada() -> void:
+	# La eleccion de carta tras la quinta y la decima es obligatoria.
+	ui.puede_adelantar = ui.ronda < FASE_JEFA - 1 and ui.ronda != 5
 	if ui.ronda == FASE_JEFA:
 		_llegar_jefa()
 	else:
@@ -332,6 +357,7 @@ func _llegar_jefa() -> void:
 	ruta.assign(rutas[ENTRADA_JEFA])
 	var salida: Vector2 = ruta.pop_front()
 	var matriarca := _enemigo("velocirraptor", salida, ruta, "sarka" if numero == 0 else "")
+	matriarca.puede_correr = true
 	matriarca.set_meta("ruta", ENTRADA_JEFA)
 	matriarca.set_meta("retrato", ui.FILA_MATRIARCA)
 	matriarca.set_meta("rango", "Jefa final")
@@ -358,6 +384,7 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var fuera := ruta[0].direction_to(salida)
 	var donde := salida + fuera * (fila * ENTRE_FILAS + sitio.y)
 	var enemigo := _enemigo(tipo, donde, ruta)
+	enemigo.puede_correr = true
 	enemigo.set_meta("ruta", caminos[i % caminos.size()])
 	# En oleadas mixtas todos mantienen el mismo paso sin cambiar los datos compartidos.
 	if ui.ronda == FASE_JEFA:
@@ -378,7 +405,13 @@ func _ganar_oleada() -> void:
 		return
 	ui.fin = true
 	_anunciar("victoria")
-	_terminar("¡Victoria! El poblado se salva")
+	_terminar("¡Victoria! " + _premiar_oleadas())
+
+
+func _terminar(texto: String) -> void:
+	_adelantadas = 0
+	ui.puede_adelantar = false
+	super(texto)
 
 
 ## El suelo con sus arboles y rocas, reducido para el minimapa.
@@ -400,6 +433,19 @@ func limites() -> Rect2:
 
 func dentro_del_mapa(p: Vector2, margen := 0.0) -> bool:
 	return Rect2(Vector2.ZERO, _tamano).grow(-margen).has_point(p) and (margen == 0 or _se_pisa(p))
+
+
+func _input(evento: InputEvent) -> void:
+	super(evento)
+	if _ordenes and _ordenes.arrastre(evento):
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(evento: InputEvent) -> void:
+	if _ordenes and _ordenes.pulsar(evento):
+		get_viewport().set_input_as_handled()
+	else:
+		super(evento)
 
 
 func _raton_en_mapa() -> bool:
@@ -465,12 +511,14 @@ func _dibujar_aros() -> void:
 	for u: Unidad in _unidades.get_children():
 		if u.vida > 0 and u.has_meta("id_heroe"):
 			_aros.draw_arc(_pies(u), u.datos.radio + 5, 0, TAU, 32, _color_heroe(u), 2)
-		if u.vida > 0 and is_same(u.get_meta("escuadron", u), ui.mirado):
+		var elegida := _ordenes.seleccion.has(u) if ui.activa and u.datos.aliado else is_same(u.get_meta("escuadron", u), ui.mirado)
+		if u.vida > 0 and elegida:
 			_aros.draw_arc(_pies(u), u.datos.radio + 2, 0, TAU, 32, Color("9dff8a") if u.datos.aliado else Color("ff7a5c"), 1.5)
 
 
 ## Como en prueba.gd, pero con la barra encima de la cabeza y sin los aros, que van bajo los pies.
 func _dibujar_vidas() -> void:
+	_ordenes.dibujar(_vidas)
 	for u: Unidad in _unidades.get_children() + edificios.get_children():
 		if u == _jefe and u.vida > 0:
 			_dibujar_jefe(u)

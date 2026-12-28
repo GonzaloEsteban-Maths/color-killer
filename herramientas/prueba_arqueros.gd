@@ -19,6 +19,7 @@ func _probar() -> void:
 	root.add_child(juego)
 	await process_frame
 	var campamento := Edificio.levantar("campamento", juego.claro, 2)
+	campamento.subir_nivel()
 	juego.edificios.add_child(campamento)
 	var grupo: Escuadron = campamento.escuadrones[0]
 	juego.ui._informar_escuadron(grupo)
@@ -32,6 +33,7 @@ func _probar() -> void:
 	_comprobar(juego._pega_desplegar(grupo, Vector2(820, 520)) == "", "Despliegue en camino")
 	for indice in juego.ui.TIPOS.size():
 		var tienda := Edificio.levantar("campamento", juego.claro, indice)
+		tienda.subir_nivel()
 		_comprobar(juego._pega_desplegar(tienda.escuadrones[0], Vector2(820, 680)) == "", juego.ui.NOMBRES[indice])
 		tienda.free()
 	if not OS.get_cmdline_user_args().has("solo_mapa"):

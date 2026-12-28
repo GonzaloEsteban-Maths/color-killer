@@ -88,6 +88,9 @@ var origen_fuego: Unidad
 var terreno: Terreno
 ## En las mesetas sin rampas se dispara sin bajar a perseguir enemigos.
 var en_meseta := false
+## Solo para las manadas RTS. La carrera afecta al paso, nunca a los ataques.
+var puede_correr := false
+var corriendo := false
 ## Como se mueve entre las demas.
 var mov := Movimiento.new(self)
 
@@ -97,6 +100,10 @@ func congelar(segundos: float) -> void:
 	modulate = Color("7cdfff")
 ## Sitio que defiende una tropa: vuelve a el cuando no ve enemigos.
 var puesto := Vector2.ZERO
+enum Orden { AUTOMATICA, AVANZAR, MANTENER, PATRULLAR }
+var orden_marcha := Orden.AUTOMATICA
+var meta_marcha := Vector2.INF
+var otra_meta := Vector2.INF
 
 ## Los dibujos se preparan una sola vez por tipo y se comparten.
 static var _dibujos_listos := {}
@@ -227,6 +234,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _andar(paso: Vector2) -> void:
+	if orden_marcha == Orden.MANTENER:
+		return
 	position = terreno.frenar(position, position + paso) if terreno else position + paso
 
 
@@ -369,8 +378,45 @@ func _al_acabar_animacion() -> void:
 		frame = 0
 
 
+func ordenar(tipo_orden: Orden, meta := Vector2.INF, vuelta := Vector2.INF) -> void:
+	orden_marcha = tipo_orden
+	meta_marcha = meta
+	otra_meta = vuelta
+	_presa = null
+	_repaso_camino = 0.0
+	_ultimo_destino = Vector2.INF
+	mov.parar()
+	if meta.is_finite():
+		mov.orden_nueva(position.direction_to(meta))
+	elif animation == "caminar":
+		stop()
+
+
+func _marchar(rival: Unidad) -> Vector2:
+	if orden_marcha == Orden.MANTENER:
+		return Vector2.INF
+	if position.distance_to(meta_marcha) <= 6.0:
+		if orden_marcha == Orden.AVANZAR:
+			ordenar(Orden.MANTENER)
+			return Vector2.INF
+		var anterior := meta_marcha
+		meta_marcha = otra_meta
+		otra_meta = anterior
+		_repaso_camino = 0.0
+	# Los tiradores ya disparan al entrar en alcance. Los de melee interceptan
+	# solo a enemigos cercanos por delante y luego retoman la marcha.
+	if rival and not datos.has("alcance"):
+		var hacia := position.direction_to(meta_marcha)
+		var distancia := rival.position - position
+		if distancia.length() < 60 and distancia.dot(hacia) > 0 and distancia.dot(hacia) <= position.distance_to(meta_marcha):
+			return rival.position
+	return meta_marcha
+
+
 func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
+		if orden_marcha != Orden.AUTOMATICA:
+			return _marchar(rival)
 		# Quien esta en lo alto no baja a por un enemigo que pasa al pie de la pared: tendria que dar mucha vuelta.
 		if not en_meseta and rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
 			_presa = rival
@@ -420,13 +466,23 @@ func _elegir_rival(delta: float) -> Unidad:
 
 
 func _rival_mas_cercano() -> Unidad:
+	corriendo = false
 	if is_instance_valid(bloqueado_por) and bloqueado_por.en_meseta == en_meseta and bloqueado_por.vida > 0 and position.distance_to(bloqueado_por.position) < 60:
 		return bloqueado_por
+	corriendo = puede_correr
 	var mejor: Unidad = null
+	var distancia := INF
 	for u: Unidad in get_tree().get_nodes_in_group("enemigos" if datos.aliado else "aliados"):
+		var d := position.distance_squared_to(u.position)
+		if corriendo:
+			# Una casilla de margen hasta la siguiente revision, incluso ante arqueros en alto.
+			var freno := maxf(VISTA_ALIADO, u.datos.get("alcance", 0) * CASILLA) + CASILLA
+			if d <= freno * freno:
+				corriendo = false
 		if en_meseta != u.en_meseta and not datos.has("alcance"):
 			continue
-		if mejor == null or position.distance_squared_to(u.position) < position.distance_squared_to(mejor.position):
+		if d < distancia:
+			distancia = d
 			mejor = u
 	return mejor
 

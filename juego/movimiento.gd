@@ -92,6 +92,9 @@ func _init(de: Unidad) -> void:
 ## rival: donde esta aquel con quien pelea, para que las companeras no la aparten de el.
 func avanzar(rumbo: Vector2, delta: float, rival := Vector2.INF) -> void:
 	var maxima: float = _u.datos.velocidad * Unidad.CASILLA
+	if _u.corriendo:
+		maxima *= 3.0
+	velocidad = velocidad.limit_length(maxima)
 	_buscar_cerca()
 	hacia = rumbo.normalized()
 	peleando = rival != Vector2.INF
