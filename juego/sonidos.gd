@@ -24,17 +24,26 @@ const GRUPOS := {
 	"lobo_ataque": {"pausa": 300, "archivos": {"lobo_ataque_1.wav": 0.35, "lobo_ataque_2.wav": 0.33, "lobo_ataque_3.wav": 0.33}},
 	"lobo_dolor": {"pausa": 200, "archivos": {"lobo_dolor_1.wav": 0.65, "lobo_dolor_2.wav": 0.75}},
 	"lobo_aullido": {"pausa": 1000, "archivos": {"lobo_aullido.mp3": 0.5}},
+	"gorak": {"pausa": 500, "siempre": true, "archivos": {"heroe_gorak.wav": 0.5}},
+	"zara": {"pausa": 500, "siempre": true, "archivos": {"heroe_zara.wav": 0.4}},
+	"uma": {"pausa": 500, "siempre": true, "archivos": {"heroe_uma.wav": 0.25}},
+	"bruk": {"pausa": 500, "siempre": true, "archivos": {"heroe_bruk.wav": 0.45}},
 	"mordisco": {"pausa": 150, "archivos": {"mordisco_1.ogg": 0.35}},
-	"raptor_ataque": {"pausa": 250, "archivos": {"raptor_ataque_1.ogg": 0.3, "raptor_ataque_2.ogg": 0.27}},
-	"raptor_dolor": {"pausa": 200, "archivos": {"raptor_dolor_1.ogg": 0.4, "raptor_dolor_2.ogg": 0.3}},
+	"raptor_acecho": {"pausa": 1800, "archivos": {
+		"raptor_grito_1.wav": 0.32, "raptor_grito_2.wav": 0.32, "raptor_gorjeo_1.wav": 0.3, "raptor_gorjeo_2.wav": 0.3}},
+	"raptor_ataque": {"pausa": 250, "archivos": {
+		"raptor_ataque_1.wav": 0.3, "raptor_ataque_2.wav": 0.28, "raptor_ataque_3.wav": 0.3, "raptor_ataque_4.wav": 0.28}},
+	"raptor_mordisco": {"pausa": 150, "archivos": {"raptor_mordisco_1.wav": 0.28, "raptor_mordisco_2.wav": 0.28}},
+	"raptor_dolor": {"pausa": 200, "archivos": {"raptor_dolor_1.wav": 0.3, "raptor_dolor_2.wav": 0.3, "raptor_dolor_3.wav": 0.3}},
+	"raptor_muerte": {"pausa": 250, "archivos": {"raptor_muerte_1.wav": 0.36, "raptor_muerte_2.wav": 0.36}},
 	"triceratops_ataque": {"pausa": 500, "archivos": {"triceratops_ataque_1.ogg": 0.42, "triceratops_ataque_2.ogg": 0.5}},
 	"triceratops_dolor": {"pausa": 350, "archivos": {"triceratops_dolor_1.ogg": 0.45, "triceratops_dolor_2.ogg": 0.38}},
 }
 
 ## Los momentos importantes de la partida: archivo y volumen. Suenan siempre, de uno en uno.
 const ANUNCIOS := {
-	"inicio": ["inicio_oleada.wav", 0.55],
-	"superada": ["oleada_superada.ogg", 1.5],
+	"inicio": ["inicio_oleada.wav", 0.22],
+	"superada": ["oleada_superada.wav", 0.24],
 	"victoria": ["victoria.ogg", 0.45],
 	"derrota": ["derrota.ogg", 1.0],
 }

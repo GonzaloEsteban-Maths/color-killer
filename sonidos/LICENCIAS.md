@@ -12,14 +12,14 @@ La música es CC-BY 4.0: también es libre, pero **hay que nombrar siempre a su 
 | `orbe_1.wav` | Basic Spell Impacts, dentro de [150 Combat Sound Effects](https://opengameart.org/node/195932), recortado | lentikula |
 | `orbe_2.wav` | Healing Spell Impacts, dentro de [150 Combat Sound Effects](https://opengameart.org/node/195932), recortado | lentikula |
 | `piedra_1.ogg` | [Impact](https://opengameart.org/content/impact) | qubodup |
-| `raptor_ataque_2.ogg`, `raptor_dolor_1.ogg`, `raptor_dolor_2.ogg`, `triceratops_ataque_2.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
-| `pisoton_1.ogg`, `raptor_ataque_1.ogg`, `triceratops_ataque_1.ogg`, `triceratops_dolor_1.ogg`, `triceratops_dolor_2.ogg` | [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2) | rubberduck |
+| `triceratops_ataque_2.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
+| `pisoton_1.ogg`, `triceratops_ataque_1.ogg`, `triceratops_dolor_1.ogg`, `triceratops_dolor_2.ogg` | [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2) | rubberduck |
+| `raptor_*.wav` (grito, gorjeo, ataque, mordisco, dolor y muerte) | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) y [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2), varios mezclados y con el tono cambiado | rubberduck |
 | `lobo_ataque_1.wav` a `lobo_ataque_3.wav` | [Dog Snarl Grunt Grumble](https://opengameart.org/content/dog-snarl-grunt-grumble), cortado en tres | qubodup |
 | `lobo_dolor_1.wav` y `lobo_dolor_2.wav` | [Dog sounds](https://opengameart.org/content/dog-sounds), más agudo | pauliuw |
 | `lobo_aullido.mp3` | [Wolf Monster Sound](https://opengameart.org/node/118896) | CaveboyTup |
 | `mordisco_1.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
-| `inicio_oleada.wav` | [War Horns](https://opengameart.org/node/153572), un trozo mezclado con [Prehistoric Drum Loop](https://opengameart.org/content/prehistoric-drum-loop) | Eldritch Grim y hornpipe2 |
-| `oleada_superada.ogg` | [Win Jingle](https://opengameart.org/content/win-jingle), versión de guitarra | Fupi |
+| `inicio_oleada.wav`, `oleada_superada.wav` y `heroe_*.wav` | Propios, creados con `generar_sonidos.js` | Hechos para este juego |
 | `victoria.ogg` | [Just a random fanfare](https://opengameart.org/content/just-a-random-fanfare) | Spring Spring |
 | `derrota.ogg` | [Game Over](https://opengameart.org/content/game-over) | Kistol |
 | `construir_1.wav`, `mejorar_1.wav`, `destruido_1.wav` | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), varios golpes mezclados | rubberduck |

@@ -108,6 +108,7 @@ func _physics_process(delta: float) -> void:
 				u.activa = true
 				u.caida.connect(_registrar.bind(u))
 				cartas.destello(position,Color("75ffad"),60)
+				Sonidos.sonar(get_tree(), "uma")
 				espera_habilidad = 12.0
 		return
 	if identidad == "ruk":
@@ -148,6 +149,7 @@ func _physics_process(delta: float) -> void:
 			if position.distance_to(rival.position)>65:
 				return
 			cartas.destello(position,Color("ffd481"),80)
+			Sonidos.sonar(get_tree(), "gorak")
 			for u in enemigos:
 				if position.distance_to(u.position)<80:
 					u.congelar(1.7)
@@ -155,6 +157,7 @@ func _physics_process(delta: float) -> void:
 			espera_habilidad = 7
 		"zara":
 			cartas.destello(rival.position,Color("ff693d"),60)
+			Sonidos.sonar(get_tree(), "zara")
 			for u in enemigos:
 				if rival.position.distance_to(u.position)<60:
 					_acreditar(_golpear(u,70))
@@ -163,6 +166,8 @@ func _physics_process(delta: float) -> void:
 			var direccion := position.direction_to(rival.position)
 			position = (position+direccion*minf(60,position.distance_to(rival.position))).clamp(Vector2(20,20),Vector2(940,520))
 			cartas.destello(position,Color("ffe38e"),55)
+			Sonidos.sonar(get_tree(), "bruk")
+			Sonidos.sonar(get_tree(), "triceratops_ataque")
 			for u in enemigos:
 				if position.distance_to(u.position)<55:
 					u.position += direccion * 35

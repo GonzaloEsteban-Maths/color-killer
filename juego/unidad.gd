@@ -32,6 +32,7 @@ const CERCA_DEL_PUNTO := 30.0
 const SONIDO_ARMA := {
 	"guerrero_maza_1": "maza", "lancero_1": "jabalina", "lanzapiedras_1": "piedra",
 	"hechicero_1": "orbe", "jinete_mamut_1": "pisoton", "lobo": "mordisco",
+	"velocirraptor": "raptor_mordisco",
 }
 ## Rugido al atacar y queja al recibir un golpe, con los milisegundos que cada uno descansa.
 const RUGIDOS := {
@@ -43,6 +44,10 @@ const QUEJAS := {
 	"velocirraptor": ["raptor_dolor", 900], "triceratops": ["triceratops_dolor", 1500],
 }
 const QUEJA_HUMANA := ["quejido", 900]
+## Ultimo grito al morir. Quien no tiene uno propio solo se queja.
+const MUERTES := {"velocirraptor": "raptor_muerte"}
+## Gritos y gorjeos mientras camina hacia el poblado, y los segundos (minimo y maximo) entre uno y otro.
+const ACECHOS := {"velocirraptor": ["raptor_acecho", 4.0, 9.0]}
 
 ## Truco del modo desarrollador: ni las tropas ni los edificios pierden vida.
 static var inmortales := false
@@ -77,6 +82,8 @@ var _primer_golpe := true
 var _sombra: AnimatedSprite2D
 var _proximo_rugido := 0
 var _proxima_queja := 0
+## El primero llega pronto, para que se note que ya vienen.
+var _proximo_acecho := randf_range(1.0, 3.0)
 
 
 static func crear(nuevo_tipo: String, donde: Vector2) -> Unidad:
@@ -152,13 +159,15 @@ func _physics_process(delta: float) -> void:
 	_girar_hacia(position + direccion, delta)
 	if animation != "dano" or not is_playing():
 		play("caminar")
+	_acechar(delta)
 
 
 func recibir_dano(cantidad: float) -> void:
 	if vida <= 0 or inmortales and datos.aliado:
 		return
 	vida -= cantidad
-	_quejarse()
+	if vida > 0 or not MUERTES.has(_suena_a()) or not Sonidos.sonar(get_tree(), MUERTES[_suena_a()]):
+		_quejarse()
 	if vida <= 0:
 		speed_scale = 1.0
 		caida.emit(tipo)
@@ -180,6 +189,16 @@ func _quejarse() -> void:
 	var ahora := Time.get_ticks_msec()
 	if ahora >= _proxima_queja and Sonidos.sonar(get_tree(), queja[0]):
 		_proxima_queja = ahora + queja[1]
+
+
+func _acechar(delta: float) -> void:
+	var acecho: Array = ACECHOS.get(_suena_a(), [])
+	if acecho.is_empty():
+		return
+	_proximo_acecho -= delta
+	if _proximo_acecho <= 0:
+		_proximo_acecho = randf_range(acecho[1], acecho[2])
+		Sonidos.sonar(get_tree(), acecho[0])
 
 
 func _rugir() -> void:

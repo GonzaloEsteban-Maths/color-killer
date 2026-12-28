@@ -108,7 +108,7 @@ func _ganar_oleada() -> void:
 			cartas.ofrecer(ui.ronda - 1)
 
 func _anunciar(momento: String) -> void:
-	ui.musica.apartarse(Sonidos.anunciar(get_tree(), momento))
+	ui.musica.cambiar("oleada" if momento == "inicio" else "gestion", momento)
 
 func _perder() -> void:
 	_anunciar("derrota")
