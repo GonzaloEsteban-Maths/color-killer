@@ -118,6 +118,7 @@ func elegir(id: String) -> void:
 	if not eleccion.visible or not id in opciones:
 		return
 	adquiridas.append(id)
+	Sonidos.sonar(get_tree(), "bendicion")
 	eleccion.hide()
 	juego._colocar_aliados()
 	ui.pestana = 2
@@ -211,6 +212,7 @@ func aplicar(p: Vector2) -> void:
 		grupo.puesto = p
 		heroes[id] = grupo
 		_crear_heroe(id)
+		Sonidos.sonar(get_tree(), "heroe_llega")
 	elif not ui.activa:
 		return
 	elif id == "lluvia":
@@ -302,6 +304,7 @@ func _crear_heroe(id: String) -> void:
 
 func _caer(_tipo: String,id: String) -> void:
 	heroes.erase(id)
+	Sonidos.sonar(get_tree(), "heroe_muere")
 	refrescar()
 
 func finalizar() -> void:

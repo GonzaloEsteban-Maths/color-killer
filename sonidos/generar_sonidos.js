@@ -1,4 +1,4 @@
-// Crea los avisos de la oleada y las habilidades de los heroes:  node sonidos/generar_sonidos.js
+// Crea los avisos de la oleada, los ascensos, las bendiciones y los sonidos de los heroes:  node sonidos/generar_sonidos.js
 // Son sonidos propios, hechos desde cero. Para cambiarlos, toca las notas de abajo.
 import { writeFileSync } from 'node:fs';
 
@@ -115,3 +115,23 @@ golpe(bruk, .29, .8, .15);
 soplo(bruk, 0, .4, .3, p => 400 + 900 * p, p => p);
 soplo(bruk, .29, .6, 1, p => 1800 - 1200 * p, p => Math.min(1, p / .01) * (1 - p) ** 3);
 guardar('heroe_bruk.wav', bruk);
+
+// Ascenso de un escuadron: redoble corto y tres notas de madera que acaban arriba.
+const ascenso = lienzo(1.6);
+tambor(ascenso, 0, .35); tambor(ascenso, .1, .45);
+[440, 587.33, 880].forEach((nota, i) => madera(ascenso, .1 + i * .1, nota, .4));
+madera(ascenso, .3, 587.33, .25);
+guardar('ascenso.wav', ascenso);
+
+// Bendicion elegida: un soplo de los espiritus, flautas que se van sumando y un brillo de madera al final.
+const bendicion = lienzo(2.8);
+soplo(bendicion, 0, 1.6, .25, p => 600 + 2200 * p, p => Math.sin(Math.PI * p) ** 2);
+flauta(bendicion, 0, 2.2, 293.66, .26); flauta(bendicion, .3, 2, 440, .24); flauta(bendicion, .6, 1.8, 587.33, .2);
+[587.33, 739.99, 880, 1174.66].forEach((nota, i) => madera(bendicion, .7 + i * .13, nota, .2));
+guardar('bendicion.wav', bendicion);
+
+// Muere un heroe: tres notas de flauta que bajan, con tambores de despedida.
+const muere = lienzo(2.8);
+tambor(muere, 0, .6); tambor(muere, .6, .5); golpe(muere, 1.2, .4, .2);
+flauta(muere, 0, .8, 440, .4); flauta(muere, .55, .85, 349.23, .4); flauta(muere, 1.15, 1.5, 293.66, .42);
+guardar('heroe_muere.wav', muere);

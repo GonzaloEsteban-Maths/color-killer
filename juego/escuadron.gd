@@ -40,6 +40,13 @@ func progreso() -> String:
 
 func _init(de: Edificio) -> void:
 	campamento = de
+	ascenso.connect(_celebrar)
+
+
+## Suena una vez por escuadron, no por cada tropa. En modo desarrollador el rango tambien puede volver a cero.
+func _celebrar() -> void:
+	if rango() > 0:
+		Sonidos.sonar(Engine.get_main_loop(), "ascenso")
 
 
 func desplegado() -> bool:

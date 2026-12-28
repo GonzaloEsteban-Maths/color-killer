@@ -19,7 +19,8 @@ La música es CC-BY 4.0: también es libre, pero **hay que nombrar siempre a su 
 | `lobo_dolor_1.wav` y `lobo_dolor_2.wav` | [Dog sounds](https://opengameart.org/content/dog-sounds), más agudo | pauliuw |
 | `lobo_aullido.mp3` | [Wolf Monster Sound](https://opengameart.org/node/118896) | CaveboyTup |
 | `mordisco_1.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
-| `inicio_oleada.wav`, `oleada_superada.wav` y `heroe_*.wav` | Propios, creados con `generar_sonidos.js` | Hechos para este juego |
+| `inicio_oleada.wav`, `oleada_superada.wav`, `ascenso.wav`, `bendicion.wav` y `heroe_*.wav` | Propios, creados con `generar_sonidos.js` | Hechos para este juego |
+| `invocar_heroe.wav` | [Monster Spawn / Rune / Summon sound](https://opengameart.org/content/monster-spawn-rune-summon-sound-obscure) y `magical_3` de [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx), recortados y mezclados con un golpe propio | DaGameKnower (Slastraf) y JaggedStone |
 | `victoria.ogg` | [Just a random fanfare](https://opengameart.org/content/just-a-random-fanfare) | Spring Spring |
 | `derrota.ogg` | [Game Over](https://opengameart.org/content/game-over) | Kistol |
 | `construir_1.wav`, `mejorar_1.wav`, `destruido_1.wav` | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx), varios golpes mezclados | rubberduck |

@@ -28,6 +28,10 @@ const GRUPOS := {
 	"zara": {"pausa": 500, "siempre": true, "archivos": {"heroe_zara.wav": 0.4}},
 	"uma": {"pausa": 500, "siempre": true, "archivos": {"heroe_uma.wav": 0.25}},
 	"bruk": {"pausa": 500, "siempre": true, "archivos": {"heroe_bruk.wav": 0.45}},
+	"ascenso": {"pausa": 400, "siempre": true, "archivos": {"ascenso.wav": 0.3}},
+	"bendicion": {"pausa": 500, "siempre": true, "archivos": {"bendicion.wav": 0.3}},
+	"heroe_llega": {"pausa": 300, "siempre": true, "archivos": {"invocar_heroe.wav": 0.35}},
+	"heroe_muere": {"pausa": 500, "siempre": true, "archivos": {"heroe_muere.wav": 0.25}},
 	"mordisco": {"pausa": 150, "archivos": {"mordisco_1.ogg": 0.35}},
 	"raptor_acecho": {"pausa": 1800, "archivos": {
 		"raptor_grito_1.wav": 0.32, "raptor_grito_2.wav": 0.32, "raptor_gorjeo_1.wav": 0.3, "raptor_gorjeo_2.wav": 0.3}},
