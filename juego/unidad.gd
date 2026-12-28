@@ -13,6 +13,7 @@ const FOTOGRAMA_GOLPE := 3
 ## La velocidad de los aliados no esta en el Spec: es provisional.
 ## "escala" encoge el dibujo para que una persona se vea pequena al lado de un mamut.
 signal caida(tipo_caido: String)
+signal ascendida
 
 const TIPOS := {
 	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "jabalina"},
@@ -327,6 +328,7 @@ func aplicar_rango() -> void:
 	if vida <= 0 or not is_inside_tree():
 		return
 	var grupo: Escuadron = get_meta("heroe") if has_meta("heroe") else get_meta("escuadron")
+	var antes := rango
 	rango = grupo.rango()
 	var proporcion := vida / float(datos.vida)
 	datos.vida = roundi(datos.vida_base * grupo.factor())
@@ -342,6 +344,8 @@ func aplicar_rango() -> void:
 	if animando:
 		play(accion)
 	set_frame_and_progress(fotograma, progreso)
+	if rango > antes:
+		ascendida.emit()
 
 
 func _cargar_dibujos() -> SpriteFrames:

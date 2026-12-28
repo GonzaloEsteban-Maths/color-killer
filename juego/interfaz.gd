@@ -124,9 +124,11 @@ var _vida := Vector2.ONE
 var _miembros: Array[Vector2] = []
 var _icono_miembro := 0
 var _estrellas := 0
-## Dibujos propios de los campamentos. Si estan vacios, salen los de iconos.png y retratos.png.
+## Dibujos propios de una escena, en lugar de los de iconos.png y retratos.png.
+var iconos_tropa: Texture2D
 var iconos_campamento: Texture2D
-var retratos_campamento: Texture2D
+## Fila de retratos.png -> [hoja, fila en esa hoja, fotogramas]
+var retratos_propios := {}
 ## Si se ensena una carta, su dibujo ocupa el sitio del retrato.
 var _carta := ""
 
@@ -372,15 +374,21 @@ func _marcar(b: Button, elegida: bool) -> void:
 # ---- Dibujo de las casillas ----
 
 func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE) -> void:
+	if iconos_tropa and n < ICONO_CAMPAMENTO:
+		donde.draw_texture_rect_region(iconos_tropa, rect, Rect2(n * 32, 0, 32, 32), tono)
+		return
 	if iconos_campamento and n >= ICONO_CAMPAMENTO and n < ICONO_NIVEL:
 		donde.draw_texture_rect_region(iconos_campamento, rect, Rect2((n - ICONO_CAMPAMENTO) * 32, 0, 32, 32), tono)
 		return
 	donde.draw_texture_rect_region(ICONOS, rect, Rect2(n * 32, 0, 32, 32), tono)
 
 func pintar_retrato(donde: CanvasItem, fila: int, rect: Rect2) -> void:
-	if retratos_campamento and fila >= FILA_CAMPAMENTO and fila < FILA_HOGUERA:
-		# Estos tienen 4 fotogramas en vez de 8.
-		donde.draw_texture_rect_region(retratos_campamento, rect, Rect2(_fotograma(fila) / 2 * 64, (fila - FILA_CAMPAMENTO) * 64, 64, 64))
+	if fila in retratos_propios:
+		var propio: Array = retratos_propios[fila]
+		# Con 8 fotogramas respira, parpadea y habla; con menos, es una vuelta de un segundo.
+		var n: int = propio[2]
+		var foto := _fotograma(fila) if n == 8 else Time.get_ticks_msec() * n / 1040 % n
+		donde.draw_texture_rect_region(propio[0], rect, Rect2(foto * 64, propio[1] * 64, 64, 64))
 		return
 	donde.draw_texture_rect_region(RETRATOS, rect, Rect2(_fotograma(fila) * 64, fila * 64, 64, 64))
 

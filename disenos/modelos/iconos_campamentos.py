@@ -32,22 +32,23 @@ def dibujar(nombre, lado, escala, apoyo, fotogramas):
     return np.concatenate(fotos, 1)
 
 
-def fondo(lado, horizonte):
+def fondo(lado, horizonte, cielo=CIELO):
     """Cielo con halo, como en los demas retratos, y una franja de tierra."""
     j, i = np.mgrid[:lado, :lado]; trama = ((i + j) & 1) * .35
     luz = 1 - np.hypot(i - lado * .4, j - lado * .35) / lado
-    px = np.array(CIELO)[np.clip((luz * 4 + trama).astype(int), 0, 3)]
+    px = np.array(cielo)[np.clip((luz * 4 + trama).astype(int), 0, 3)]
     tierra = j > horizonte + ((i - lado / 2) / lado) ** 2 * 10
     px[tierra] = np.array(SUELO)[(j > horizonte + 8).astype(int)][tierra]
     return np.dstack([px, np.full((lado, lado), 255)]).astype(np.uint8)
 
 
-iconos = [dibujar(n, 32, 6.7, (15, 26), 1) for n in CAMPAMENTOS]
-retratos = []
-for n in CAMPAMENTOS:
-    hoja, base = dibujar(n, 64, 13.4, (30, 52), 4), np.tile(fondo(64, 42), (1, 4, 1))
-    retratos.append(np.where(hoja[..., 3:] > 0, hoja, base))
-salida = os.path.join(AQUI, '..', 'interfaz')
-R.guardar_png(os.path.join(salida, 'iconos_campamentos.png'), np.concatenate(iconos, 1))
-R.guardar_png(os.path.join(salida, 'retratos_campamentos.png'), np.concatenate(retratos, 0))
-print('HECHO')
+if __name__ == '__main__':
+    iconos = [dibujar(n, 32, 6.7, (15, 26), 1) for n in CAMPAMENTOS]
+    retratos = []
+    for n in CAMPAMENTOS:
+        hoja, base = dibujar(n, 64, 13.4, (30, 52), 4), np.tile(fondo(64, 42), (1, 4, 1))
+        retratos.append(np.where(hoja[..., 3:] > 0, hoja, base))
+    salida = os.path.join(AQUI, '..', 'interfaz')
+    R.guardar_png(os.path.join(salida, 'iconos_campamentos.png'), np.concatenate(iconos, 1))
+    R.guardar_png(os.path.join(salida, 'retratos_campamentos.png'), np.concatenate(retratos, 0))
+    print('HECHO')

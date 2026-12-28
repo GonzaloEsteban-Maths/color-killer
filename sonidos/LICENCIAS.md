@@ -14,7 +14,7 @@ La música es CC-BY 4.0: también es libre, pero **hay que nombrar siempre a su 
 | `piedra_1.ogg` | [Impact](https://opengameart.org/content/impact) | qubodup |
 | `triceratops_ataque_2.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
 | `pisoton_1.ogg`, `triceratops_ataque_1.ogg`, `triceratops_dolor_1.ogg`, `triceratops_dolor_2.ogg` | [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2) | rubberduck |
-| `raptor_*.wav` (grito, gorjeo, ataque, mordisco, dolor y muerte) | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) y [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2), varios mezclados y con el tono cambiado | rubberduck |
+| `raptor_*.wav` (grito, gorjeo, ataque, mordisco, dolor y muerte) | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) y [80 CC0 creature SFX #2](https://opengameart.org/content/80-cc0-creture-sfx-2), más graves y mezclados con `generar_raptor.py` | rubberduck |
 | `lobo_ataque_1.wav` a `lobo_ataque_3.wav` | [Dog Snarl Grunt Grumble](https://opengameart.org/content/dog-snarl-grunt-grumble), cortado en tres | qubodup |
 | `lobo_dolor_1.wav` y `lobo_dolor_2.wav` | [Dog sounds](https://opengameart.org/content/dog-sounds), más agudo | pauliuw |
 | `lobo_aullido.mp3` | [Wolf Monster Sound](https://opengameart.org/node/118896) | CaveboyTup |

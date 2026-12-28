@@ -53,8 +53,9 @@ func _ready() -> void:
 	_unidades.child_entered_tree.connect(_vestir)
 	edificios.child_entered_tree.connect(_vestir)
 	_aros.draw.connect(_dibujar_aros)
+	ui.iconos_tropa = load("res://disenos/interfaz/iconos_tropas.png")
 	ui.iconos_campamento = load("res://disenos/interfaz/iconos_campamentos.png")
-	ui.retratos_campamento = load("res://disenos/interfaz/retratos_campamentos.png")
+	_poner_retratos()
 	super()
 	$Mapa.texture = load(MAPA + "suelo.png")
 	$Mapa.scale = Vector2.ONE * Figura.ESCALA
@@ -76,6 +77,20 @@ func _process(delta: float) -> void:
 	_aros.queue_redraw()
 	if _raton_en_mapa():
 		ui.bajo_raton = _tropa_en(_punto_raton())
+
+
+## Los heroes y los lobos aun usan los antiguos.
+func _poner_retratos() -> void:
+	var tropas := load("res://disenos/interfaz/retratos_tropas.png")
+	var tiendas := load("res://disenos/interfaz/retratos_campamentos.png")
+	var fieras := load("res://disenos/interfaz/retratos_fieras.png")
+	for i in ui.TIPOS.size():
+		ui.retratos_propios[i] = [tropas, i, 8]
+		ui.retratos_propios[ui.FILA_CAMPAMENTO + i] = [tiendas, i, 4]
+	ui.retratos_propios[ui.FILA_HOGUERA] = [fieras, 0, 6]
+	ui.retratos_propios[ui.FILA_ENEMIGO.velocirraptor] = [fieras, 1, 8]
+	ui.retratos_propios[ui.FILA_ENEMIGO.triceratops] = [fieras, 2, 8]
+	ui.retratos_propios[ui.FILA_MATRIARCA] = [fieras, 3, 8]
 
 
 ## El trazado lo calcula disenos/modelos/modelar_selva.py. El claro del poblado mide lo mismo que en el juego.

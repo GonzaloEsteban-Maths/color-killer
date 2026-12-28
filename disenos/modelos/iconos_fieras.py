@@ -1,0 +1,79 @@
+"""Dibuja los retratos de la gran hoguera, el velocirraptor, el triceratops y la Matriarca a partir de sus modelos.
+
+    blender --background --factory-startup --python iconos_fieras.py
+
+Crea en disenos/interfaz/ retratos_fieras.png (64x64, una fila por retrato). La hoguera tiene 6 fotogramas. Los demas, 8:
+4 respirando, 1 parpadeo y 3 rugiendo. La Matriarca aun no tiene modelo: es el velocirraptor con corona de plumas,
+cicatriz y collar de colmillos.
+"""
+import math, os, sys
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
+import bpy, numpy as np
+from mathutils import Matrix, Vector as V
+import renderizar as R
+import taller as T
+from iconos_campamentos import fondo
+from iconos_tropas import cielo, foto, material, pegar, preparar
+
+SELVA = cielo('1c2a22 27392b 354d35 48643f')
+RAPTOR, TRICE = V((0, -.80, 1.58)), V((0, -1.18, 1.38))      # donde tienen la cabeza en modelar_raptor.py y modelar_triceratops.py
+
+
+def encuadrar(arm, punto, giro):
+    """Gira el modelo y lleva ese punto al centro del retrato."""
+    G = Matrix.Rotation(math.radians(giro), 3, 'Z'); arm.rotation_euler.z = math.radians(giro); arm.location = -(G @ V(punto))
+
+
+def mallas(): return [o for o in bpy.context.scene.collection.objects if o.type == 'MESH']
+
+
+def hoguera():
+    e, _, arm = preparar('hoguera', 64, 14.5, (32, 34), 16)
+    encuadrar(arm, (0, 0, 1.45), 0)
+    accion = bpy.data.actions['fuerte']; arm.animation_data.action = accion; arm.animation_data.action_slot = accion.slots[0]
+    mats, base, fotos = R.preparar_materiales(mallas()), fondo(64, 46, cielo('1a1522 2a1c26 40242a 5a3029')), []
+    for k in range(6):
+        e.frame_set(k); f = foto(mats); fotos.append(np.where(f[..., 3:] > 0, f, base))
+    return np.concatenate(fotos + [base * 0] * 2, 1)
+
+
+def fiera(modelo, escala, punto, giro, ojo, radio, fondo_de, adornos=None, angulo=8):
+    """ojo: sitio del ojo izquierdo. Se le anaden pupila y parpado."""
+    e, _, arm = preparar(modelo, 64, escala, (32, 32), angulo)
+    encuadrar(arm, punto, giro)
+    ad, accion = arm.animation_data, bpy.data.actions['reposo']
+    negro, parpados = material('negro', 'pelo', 0.0), []
+    for s in (-1, 1):
+        c = V((ojo.x * s, ojo.y, ojo.z))
+        pegar(arm, 'cabeza', c + V((radio * .75 * s, -radio * .35, 0)), (radio * .45, radio * .42, radio * .95), negro)
+        parpados.append(pegar(arm, 'cabeza', c, (radio * 1.45,) * 3, bpy.data.materials['piel']))
+    if adornos: adornos(arm)
+    mats, base, fotos = R.preparar_materiales(mallas()), fondo(64, 99, fondo_de), []
+    for k, (cerrado, abre) in enumerate([(0, 0)] * 4 + [(1, 0), (0, .35), (0, .65), (0, .45)]):
+        ad.action = accion; ad.action_slot = accion.slots[0]; e.frame_set(k if k < 4 else 0); ad.action = None
+        b = arm.pose.bones['boca']; b.matrix = b.matrix @ Matrix.Rotation(-abre, 4, 'X'); bpy.context.view_layer.update()
+        for o in parpados: o.hide_render = not cerrado
+        f = foto(mats); fotos.append(np.where(f[..., 3:] > 0, f, base))
+    return np.concatenate(fotos, 1)
+
+
+def corona(arm):
+    marfil = bpy.data.materials.new('marfil'); marfil['paleta'] = 'hueso'
+    T.MATS.clear(); T.piezas.clear(); T.MATS.update({'lomo': bpy.data.materials['lomo'], 'hueso': marfil})
+    for k in range(6):
+        for s in (-1, 1):
+            a = RAPTOR + V((.05 * s, -.06 + k * .045, .15 - k * .02)); T.cuerno([a, a + V((.05 * s, .10 + k * .03, .24 - k * .02)), a + V((.10 * s, .24 + k * .05, .40 - k * .06))], .06, 'lomo' if k % 2 else 'hueso', 'cabeza', 6)
+    for s in (-1, 1): T.manguera([(RAPTOR + V((.085 * s, -.19, .15)), .012), (RAPTOR + V((.150 * s, -.15, .06)), .016), (RAPTOR + V((.125 * s, -.19, -.03)), .012)], 'hueso', 'cabeza', 5)
+    for k in range(9):
+        a = math.radians(-110 + k * 27.5); p = V((0, -.69, 1.36)) + V((math.sin(a) * .15, -math.cos(a) * .13, -.05 * math.cos(a))); T.cuerno([p, p + V((math.sin(a) * .06, -math.cos(a) * .06, -.13))], .04, 'hueso', 'cuello', 5)
+    for o in T.piezas: o.modifiers.new('esqueleto', 'ARMATURE').object = arm; o.parent = arm
+
+
+if __name__ == '__main__':
+    ojo = RAPTOR + V((.115, -.13, .075))
+    filas = [hoguera(),
+             fiera('velocirraptor', 64, RAPTOR + V((0, -.12, -.10)), 58, ojo, .036, SELVA),
+             fiera('triceratops', 24, TRICE + V((0, -.42, .16)), 48, TRICE + V((.33, -.42, .06)), .062, SELVA, angulo=-6),
+             fiera('velocirraptor', 60, RAPTOR + V((0, -.08, -.04)), 58, ojo, .036, cielo('2c1220 44182a 621f30 802c36'), corona)]
+    R.guardar_png(os.path.join(AQUI, '..', 'interfaz', 'retratos_fieras.png'), np.concatenate(filas, 0))
+    print('HECHO')

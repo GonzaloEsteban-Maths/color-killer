@@ -35,11 +35,11 @@ const GRUPOS := {
 	"mordisco": {"pausa": 150, "archivos": {"mordisco_1.ogg": 0.35}},
 	"raptor_acecho": {"pausa": 1800, "archivos": {
 		"raptor_grito_1.wav": 0.32, "raptor_grito_2.wav": 0.32, "raptor_gorjeo_1.wav": 0.3, "raptor_gorjeo_2.wav": 0.3}},
-	"raptor_ataque": {"pausa": 250, "archivos": {
+	"raptor_ataque": {"pausa": 400, "archivos": {
 		"raptor_ataque_1.wav": 0.3, "raptor_ataque_2.wav": 0.28, "raptor_ataque_3.wav": 0.3, "raptor_ataque_4.wav": 0.28}},
 	"raptor_mordisco": {"pausa": 150, "archivos": {"raptor_mordisco_1.wav": 0.28, "raptor_mordisco_2.wav": 0.28}},
-	"raptor_dolor": {"pausa": 200, "archivos": {"raptor_dolor_1.wav": 0.3, "raptor_dolor_2.wav": 0.3, "raptor_dolor_3.wav": 0.3}},
-	"raptor_muerte": {"pausa": 250, "archivos": {"raptor_muerte_1.wav": 0.36, "raptor_muerte_2.wav": 0.36}},
+	"raptor_dolor": {"pausa": 300, "archivos": {"raptor_dolor_1.wav": 0.3, "raptor_dolor_2.wav": 0.3, "raptor_dolor_3.wav": 0.3}},
+	"raptor_muerte": {"pausa": 400, "archivos": {"raptor_muerte_1.wav": 0.36, "raptor_muerte_2.wav": 0.36}},
 	"triceratops_ataque": {"pausa": 500, "archivos": {"triceratops_ataque_1.ogg": 0.42, "triceratops_ataque_2.ogg": 0.5}},
 	"triceratops_dolor": {"pausa": 350, "archivos": {"triceratops_dolor_1.ogg": 0.45, "triceratops_dolor_2.ogg": 0.38}},
 }

@@ -18,6 +18,8 @@ var _terreno: Callable
 var _apoyo: Vector2
 var _quieto := 0.0
 var _disparando := false
+var _carpeta := ""
+var _rango := 0
 
 ## Los dibujos y sus datos se preparan una sola vez por carpeta.
 static var _listos := {}
@@ -28,9 +30,8 @@ static func vestir(u: Unidad, carpeta: String, terreno: Callable) -> Figura:
 	var f := Figura.new()
 	f.dueno = u
 	f._terreno = terreno
-	if not _listos.has(carpeta):
-		_listos[carpeta] = _cargar(carpeta)
-	var listo: Dictionary = _listos[carpeta]
+	f._carpeta = carpeta
+	var listo := _preparar(carpeta)
 	f._apoyo = listo.apoyo
 	f.sprite_frames = listo.dibujos
 	f.sombra.sprite_frames = listo.sombras
@@ -56,7 +57,26 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if dueno.is_node_ready():
+		if dueno.rango != _rango:
+			_cambiar_rango()
 		_copiar(delta)
+
+
+## El aspecto de cada rango esta en su carpeta: lancero_1, lancero_2 y lancero_3. La sombra es siempre la del primero.
+func _cambiar_rango() -> void:
+	_rango = dueno.rango
+	var carpeta := "%s_%d" % [_carpeta.trim_suffix("_1"), _rango + 1]
+	if not _carpeta.ends_with("_1") or not FileAccess.file_exists(carpeta + "/datos.json") or not ResourceLoader.exists(carpeta + "/morir.png"):
+		return
+	var accion := animation
+	var antes := frame
+	var progreso := frame_progress
+	var animando := is_playing()
+	sprite_frames = _preparar(carpeta).dibujos
+	animation = accion
+	if animando:
+		play(accion)
+	set_frame_and_progress(antes, progreso)
 
 
 func retirar() -> void:
@@ -124,12 +144,18 @@ func _hacia(angulo: float) -> int:
 	return 0 if dueno is Edificio else posmod(roundi(angulo / (PI / 4)) - 2, 8)
 
 
+static func _preparar(carpeta: String) -> Dictionary:
+	if not _listos.has(carpeta):
+		_listos[carpeta] = _cargar(carpeta)
+	return _listos[carpeta]
+
+
 static func _cargar(carpeta: String) -> Dictionary:
 	var datos: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(carpeta + "/datos.json"))
 	return {
 		"apoyo": Vector2(datos.apoyo[0], datos.apoyo[1]),
 		"dibujos": _montar(carpeta + "/", datos),
-		"sombras": _montar(carpeta + "/sombra_", datos),
+		"sombras": _montar(carpeta + "/sombra_", datos) if ResourceLoader.exists("%s/sombra_%s.png" % [carpeta, datos.animaciones.keys()[0]]) else null,
 	}
 
 

@@ -435,9 +435,10 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 - **Hechicero:** `modelar_guerrero.py -- hechicero`. Túnica azul, pelo blanco, cuernos y bastón. El cristal tiene su propio hueso y crece antes de soltar el orbe.
 - **Campamento de jinetes:** `modelar_jinetes.py`. Tienda lanuda con un cráneo de mamut sobre la puerta, cerca de troncos, heno y abrevadero.
 - **Jinete de mamut:** `modelar_mamut.py`. Mamut lanudo con manta azul y jinete con lanza. Se alza y da el pisotón en el fotograma 3. Al morir, el jinete sale despedido. Su celda es de 208 × 192, por la sombra de los colmillos.
+- **Rangos:** los mismos programas, con `rango2` o `rango3` detrás. El intermedio lleva hombreras de hueso y diadema con plumas; el avanzado, casco con cuernos, cresta y capa larga. El mamut gana placas de hueso y, al final, faldón azul y banderas. Se dibujan con `--sin-sombra`: usan la del básico.
 - **Render de cada pareja:** unos 9 minutos en un portátil con 8 GB de memoria, de tres en tres.
 - **En la escena:** ya se pueden construir los cinco campamentos.
-- **Iconos y retratos de los campamentos:** `iconos_campamentos.py` los saca de los mismos modelos, vistos más de frente. Solo se usan en la escena nueva; el juego principal conserva los suyos. Los de las tropas siguen siendo los antiguos.
+- **Iconos y retratos de campamentos y tropas:** `iconos_campamentos.py` e `iconos_tropas.py` los sacan de los mismos modelos, vistos más de frente. Solo se usan en la escena nueva; el juego principal conserva los suyos. Los ojos y la boca de las tropas se añaden solo para el retrato. `iconos_fieras.py` hace los retratos de la hoguera, los dinosaurios y la Matriarca, que de momento es el velocirraptor con corona, cicatriz y collar. Los de héroes y lobos siguen siendo los antiguos.
 - **Persecución, también en el juego principal:** una tropa que persigue a un enemigo ya no lo deja porque se aleje. Solo cambia si se le acerca otro. Los tiempos por oleada de la tabla de arriba son anteriores a este cambio.
 
 ### Tercera versión del mapa: 8 direcciones y más textura
@@ -450,7 +451,6 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 
 ### Pendiente para la fase 4
 
-- **Rangos:** el intermedio y el avanzado se ven igual que el básico.
 - **Héroes y especiales:** los cinco héroes, los lobos y la Matriarca.
 - **Edificios:** el aspecto de los niveles 2 y 3.
 - **Mapas:** nieve y volcán.

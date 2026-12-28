@@ -5,6 +5,9 @@
     blender --background --factory-startup --python modelar_guerrero.py -- lanzapiedras (crea lanzapiedras_1.blend)
     blender --background --factory-startup --python modelar_guerrero.py -- hechicero    (crea hechicero_1.blend)
 
+Con rango2 o rango3 detras (por ejemplo: -- lancero rango3) sale el aspecto intermedio o avanzado: lancero_3.blend.
+El intermedio lleva hombreras de hueso y plumas; el avanzado, casco con cuernos, cresta y capa larga. El arma tambien crece.
+
 El lancero tiene el mismo cuerpo, con jabalina en vez de maza, dos de repuesto a la espalda y sus propias posturas.
 El lanzapiedras lleva una honda cargada y una bolsa de piedras a la espalda.
 El hechicero tiene tunica larga, pelo blanco, cuernos y un baston con un cristal que crece al lanzar el hechizo.
@@ -15,6 +18,7 @@ import bpy, math, os, random, sys
 from mathutils import Matrix, Vector as V
 
 LANCERO, HONDA, MAGO = ('lancero' in sys.argv, 'lanzapiedras' in sys.argv, 'hechicero' in sys.argv)
+RANGO = 3 if 'rango3' in sys.argv else 2 if 'rango2' in sys.argv else 1
 VARA = LANCERO or MAGO      # llevan el arma de pie, a su lado
 random.seed(4)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -181,6 +185,47 @@ else:
         a = k * math.tau / 5 + .3; q = V((math.cos(a), 0, math.sin(a)))
         bola(p(.82 + (k % 2) * .13) + q * .165, (.105, .11, .105), 'piedra', 'maza', detalle=1)
 
+# ---- Lo que ganan al subir de rango ----
+if RANGO > 1:
+    alto = RANGO == 3
+    for s in (-1, 1):                                       # hombreras de hueso con puas
+        bola((.38 * s, .02, 1.47), (.23, .23, .14) if alto else (.19, .20, .12), 'hueso', 'torso', (0, .4 * s, 0), 2)
+        for k in range(3 if alto else 2):
+            y = .13 - k * (.13 if alto else .20); pincho((.44 * s, y, 1.52), ((.66 if alto else .60) * s, y * 1.3, 1.72 if alto else 1.64), .065, 'hueso', 'torso')
+    if alto:                                                # capa hasta las corvas
+        for k in range(7):
+            x = (k - 3) * .105; tubo((x, .20, 1.44), (x * 1.45, .38 - abs(k - 3) * .02, .98), .085, .095, 'manto', 'torso', 6, False)
+            tubo((x * 1.45, .38 - abs(k - 3) * .02, .98), (x * 1.75, .44 - abs(k - 3) * .02, .52 + (k % 2) * .07), .095, .06, 'manto', 'torso', 6)
+if RANGO == 2 and not MAGO:
+    tubo((0, -.05, 1.70), (0, -.05, 1.745), .195, .19, 'hueso', 'cabeza', 12)      # diadema con dos plumas
+    for s in (-1, 1): pincho((.09 * s, .02, 1.74), (.20 * s, .12, 2.10), .06, 'pintura', 'cabeza')
+if RANGO == 3 and not MAGO:
+    bola((0, -.06, 1.74), (.21, .21, .16), 'hueso', 'cabeza', detalle=2); bola((0, -.27, 1.73), (.09, .12, .05), 'hueso', 'cabeza', detalle=2)
+    for s in (-1, 1): tubo((.15 * s, -.05, 1.77), (.36 * s, -.05, 1.86), .07, .055, 'hueso', 'cabeza', 7); pincho((.36 * s, -.05, 1.86), (.42 * s, -.12, 2.10), .055, 'hueso', 'cabeza')
+    for k in range(5): pincho((0, -.16 + k * .07, 1.86 - k * .02), (0, -.06 + k * .13, 2.14 - k * .05), .065, 'pintura', 'cabeza')
+if RANGO > 1:
+    m = 1.5 if RANGO == 3 else 1.0
+    if LANCERO:                                             # punta mas grande, con barbas, y cintas azules
+        tubo(p(.94), p(1.06), .05, .11 * m, 'hueso', 'maza', 6, False); pincho(p(1.06), p(1.36 + .10 * m), .11 * m, 'hueso', 'maza')
+        for s in (-1, 1): pincho(p(1.05, .06 * s), p(.86, (.12 + .07 * m) * s), .05, 'hueso', 'maza'); pincho(p(.74, .04 * s), p(.44, .14 * s), .05, 'pintura', 'maza')
+    elif HONDA:                                             # la piedra crece y lleva puas
+        bola(p(.62, 0, .02), (.15 + .035 * m,) * 3, 'piedra', 'piedra', detalle=2, rugoso=.04)
+        for k in range(4 + 2 * (RANGO - 2)):
+            a = k * math.tau / (4 + 2 * (RANGO - 2)); q = V((math.cos(a), 0, math.sin(a))); pincho(p(.62, 0, .02) + q * .13, p(.62, 0, .02) + q * (.22 + .06 * m), .05, 'hueso', 'piedra')
+    elif MAGO:                                              # cristales: en el baston, los hombros y los cuernos
+        for k in range(3 + 2 * (RANGO - 2)):
+            a = k * math.tau / (3 + 2 * (RANGO - 2)); q = V((math.cos(a), 0, math.sin(a))); pincho(p(.86) + q * .08, p(1.02) + q * (.24 + .06 * m), .05, 'cristal', 'maza')
+        for s in (-1, 1): pincho((.36 * s, .04, 1.52), (.42 * s, .08, 1.80 + .10 * (RANGO - 2)), .075, 'cristal', 'torso')
+        if RANGO == 3:
+            for s in (-1, 1):
+                a, b = V((.24 * s, .00, 1.98)), V((.46 * s, .04, 2.20)); tubo(a, b, .045, .04, 'hueso', 'cabeza', 6)
+                for q in (V((.27 * s, -.02, 2.24)), V((.42 * s, .00, 2.07)), b): bola(q, (.055, .055, .075), 'cristal', 'cabeza', detalle=1)
+            tubo((0, -.05, 1.76), (0, -.05, 1.81), .19, .185, 'pintura', 'cabeza', 12); bola((0, -.25, 1.78), (.05, .04, .06), 'cristal', 'cabeza', detalle=1)
+    else:                                                   # puas de hueso en la maza; al final, cabeza de piedra
+        if RANGO == 3: bola(p(.92), (.25, .24, .25), 'piedra', 'maza', detalle=2, rugoso=.05); tubo(p(.60), p(.68), .15, .17, 'pintura', 'maza')
+        for k in range(8):
+            a = k * math.tau / 4 + (k > 3) * .8; q = V((math.cos(a), 0, math.sin(a))); d = .70 + (k > 3) * .24; pincho(p(d) + q * .13, p(d + .04) + q * (.28 + .06 * m), .06, 'hueso', 'maza')
+
 bpy.ops.object.select_all(action='DESELECT')
 for o in piezas: o.select_set(True)
 bpy.context.view_layer.objects.active = piezas[0]
@@ -295,6 +340,6 @@ for k, (cae, z, sube, q) in enumerate((
     postura(k, (0, .05, z), pies=RODILLAS, todo=Matrix.Translation((0, 0, sube)) @ Matrix.Translation((0, .05, z)) @ Matrix.Rotation(cae, 4, 'X') @ Matrix.Translation((0, -.05, -z)), **q)
 accion_final = bpy.data.actions['reposo']; arm.animation_data.action = accion_final; arm.animation_data.action_slot = accion_final.slots[0]
 
-destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lancero_1.blend' if LANCERO else 'lanzapiedras_1.blend' if HONDA else 'hechicero_1.blend' if MAGO else 'guerrero_maza_1.blend')
+destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), ('lancero' if LANCERO else 'lanzapiedras' if HONDA else 'hechicero' if MAGO else 'guerrero_maza') + f'_{RANGO}.blend')
 bpy.ops.wm.save_as_mainfile(filepath=destino, compress=True)
 print('HECHO', len(cuerpo.data.polygons), 'caras', [a.name for a in bpy.data.actions])

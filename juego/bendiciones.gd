@@ -344,6 +344,7 @@ func _crear_heroe(id: String) -> void:
 	u.caida.connect(_caer.bind(id))
 	juego._unidades.add_child(u)
 	u.aplicar_rango()
+	u.ascendida.connect(juego.celebrar.bind(u))
 
 func _caer(_tipo: String,id: String) -> void:
 	heroes.erase(id)

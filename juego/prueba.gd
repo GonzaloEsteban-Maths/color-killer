@@ -577,7 +577,18 @@ func _crear_tropa(e: Escuadron, punto: Vector2) -> Unidad:
 	_unidades.add_child(u)
 	u.rotation = e.giro      # al entrar en la escena, todas miran a la derecha
 	u.aplicar_rango()
+	u.ascendida.connect(celebrar.bind(u))      # despues: aparecer ya ascendida no se celebra
 	return u
+
+## Tambien lo usan los heroes.
+func celebrar(u: Unidad) -> void:
+	Ascenso.mostrar(u, _vidas, _pies, _alto(u))
+
+func _pies(u: Unidad) -> Vector2:
+	return u.position
+
+func _alto(u: Unidad) -> float:
+	return u.datos.radio
 
 
 func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2]) -> Unidad:

@@ -82,7 +82,7 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 - **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
 - **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. Solo decoran, y no se pueden desplegar tropas encima.
 - **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos son anchos, de unas 8 casillas, para que quepa una manada. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
-- **Panel e iconos:** se mantienen el panel de madera de abajo, los retratos y los iconos. El menú de inicio rupestre tampoco cambia.
+- **Panel e iconos:** se mantiene el panel de madera de abajo. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos de tropas y campamentos. Faltan los de los héroes y los lobos, que aún no tienen modelo. El menú de inicio rupestre no cambia.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
 
 #### Luz
@@ -133,7 +133,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 ### Poblado y escuadrones
 
 - El panel está abajo, al estilo de *StarCraft*: un retrato animado, la información de lo seleccionado y una cuadrícula de casillas iguales con iconos.
-- Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. No son los dibujos del mapa. Están en `disenos/interfaz/`.
+- Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. No son los dibujos del mapa, aunque los nuevos salen de los mismos modelos, vistos de cerca. Están en `disenos/interfaz/`.
 - Entre oleadas, los escuadrones se despliegan y se mueven arrastrándolos con el ratón, desde su casilla o por el mapa. También se puede hacer con dos clics. Mientras se colocan, la tecla R gira el grupo un octavo de vuelta (Mayúsculas + R, al revés) y las tropas quedan mirando hacia ese lado.
 - Durante la oleada se puede pulsar cualquier tropa, edificio o enemigo para ver su información.
 
@@ -152,7 +152,7 @@ Reglas:
 ### Experiencia de las tropas
 
 - La experiencia se comparte entre los miembros de cada escuadrón. Si sobrevive al menos uno, en la siguiente oleada vuelve el grupo completo con su experiencia. Si caen todos, el escuadrón pierde la experiencia y al reponerlo vuelve al rango básico.
-- Los tres rangos son básico, intermedio y avanzado. Al ascender, las tropas cambian de aspecto y mejoran su vida y daño.
+- Los tres rangos son básico, intermedio y avanzado. Al ascender, las tropas cambian de aspecto y mejoran su vida y daño. Un destello dorado, con un rombo por rango, marca el momento.
 - Valores de prueba. Cada punto de vida que se quita a un enemigo da un punto de experiencia. El rango intermedio se alcanza con 200 puntos y mejora la vida y el daño un 20 %. El avanzado se alcanza con 600 puntos y mejora ambos un 40 % en total.
 - Es independiente de las mejoras que se compran para el campamento.
 

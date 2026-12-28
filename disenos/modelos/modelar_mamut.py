@@ -1,6 +1,7 @@
 """Modela el jinete de mamut y lo anima. Crea jinete_mamut_1.blend.
 
     blender --background --factory-startup --python modelar_mamut.py
+    blender --background --factory-startup --python modelar_mamut.py -- rango2      (o rango3: jinete_mamut_2 y _3.blend)
 
 Mamut lanudo de unos 4,5 m, con manta azul, colmillos enormes y un jinete del tamano de los demas guerreros, con lanza.
 Al atacar se alza sobre las patas de atras y da un pisoton. Al morir, el jinete sale despedido.
@@ -10,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import taller as T
 from taller import V, Matrix, FRENTE, ARRIBA, bola, tubo, manguera, cuerno, malla, marco, doblar, accion, poner
 
+RANGO = 3 if 'rango3' in sys.argv else 2 if 'rango2' in sys.argv else 1
 T.empezar({'lana': ('cuero', .6, 5), 'fleco': ('pelo', .5, 7), 'hueso': ('hueso', .15, 6), 'azul': ('azul', .3, 8), 'piel': ('piel', .25, 9), 'pelo': ('pelo', .6, 14),
            'cuero': ('sendero', .4, 9), 'ojo': ('pelo', 0, 1, 0)})
 C, NUCA = V((0, 0, 1.65)), V((0, -1.10, 1.98))
@@ -98,6 +100,26 @@ for l, s in LADOS.items():
     tubo(r, r - ARRIBA * M2, .115, .10, 'hueso', 'jpierna_' + l); bola(r - ARRIBA * M2 + V((0, -.10, -.02)), (.10, .18, .08), 'cuero', 'jpierna_' + l, detalle=2)
 p = H['lanza'][0]; z = lambda d: p + ARRIBA * d
 tubo(z(-.75), z(1.05), .04, .04, 'cuero', 'lanza', 7); tubo(z(.84), z(1.0), .07, .07, 'azul', 'lanza', 7); manguera([(z(1.04), .05), (z(1.16), .115), (z(1.55), .01)], 'hueso', 'lanza', 6)
+# ---- Lo que ganan al subir de rango: armadura de hueso y, al final, craneo en la frente, faldon azul y banderas ----
+if RANGO > 1:
+    m = 1.35 if RANGO == 3 else 1.0
+    for s in (-1, 1):
+        bola(j(.36 * s, .02, .66), (.20 * m, .20, .12), 'hueso', 'jinete', (0, .4 * s, 0), 2)
+        for k in range(2): cuerno([j(.42 * s, .08 - k * .16, .70), j((.52 + .06 * m) * s, .10 - k * .20, .84)], .065, 'hueso', 'jinete', 6)
+        for k in range(3):                                  # placas con pua en los hombros del mamut
+            c = en_lomo(-.70 - k * .13, s * (.55 + k * .42), .03); u = V((c.x, 0, c.z - 1.9)).normalized()
+            bola(c, (.15 * m, .13, .15 * m), 'hueso', 'cuerpo', detalle=2); cuerno([c, c + u * .16 * m, c + u * .30 * m + V((0, -.06, 0))], .08, 'hueso', 'cuerpo', 6)
+        a = n + V((.27 * s, -.55, -.30)); q = a + V((.34 * s, -.68, -.50)); w = a + V((.36 * s, -1.08, -.26))
+        manguera([(q.lerp(w, t), .135) for t in (.15, .55)], 'azul', 'cabeza', 9)
+    bola(n + V((0, -.52, .42)), (.25 * m, .18, .24 * m), 'hueso', 'cabeza', detalle=2)      # placa en la frente
+    for x in (-.14, 0, .14): cuerno([n + V((x, -.60, .52)), n + V((x * 1.3, -.72, .70)), n + V((x * 1.6, -.70, .78 + .10 * m))], .06, 'hueso', 'cabeza', 6)
+if RANGO == 3:
+    for s in (-1, 1):
+        for x in (-1, 1): bola(n + V((.11 * x, -.70, .40)), (.05, .05, .06), 'ojo', 'cabeza', detalle=1)
+        pts = [en_lomo(y, s * a, .15) for y in (.95, .52, .10, -.32, -.62) for a in (1.05, 1.50)] ; pts = [q for k in range(0, 10, 2) for q in (pts[k], pts[k + 1], V((pts[k + 1].x * 1.10, pts[k + 1].y, .72 + (k % 4) * .06)))]
+        malla(pts, [(c * 3 + f, c * 3 + f + 1, c * 3 + f + 4, c * 3 + f + 3) for c in range(4) for f in range(2)], 'azul', 'cuerpo')
+        p = V((.42 * s, .62, 2.30)); t = p + V((.16 * s, .22, 1.75)); tubo(p, t, .045, .035, 'cuero', 'cuerpo', 6); bola(t, (.07, .07, .09), 'hueso', 'cuerpo', detalle=1)
+        malla([t + V((0, 0, -.06)), t + V((.04 * s, .62, -.16)), t + V((0, .50, -.40)), t + V((.02 * s, .60, -.66)), t + V((-.03 * s, -.02, -.72))], [(0, 1, 2, 3, 4)], 'azul', 'cuerpo')
 T.unir('jinete_mamut')
 
 X, Y, Z = (lambda a: Matrix.Rotation(-a, 3, 'X')), (lambda a: Matrix.Rotation(a, 3, 'Y')), (lambda a: Matrix.Rotation(a, 3, 'Z'))
@@ -159,4 +181,4 @@ for k, (z, cae, s, q) in enumerate((
     e = min(1, cae); G = Matrix.Translation(V((.15 * e, 0, z + .06 * e))) @ Matrix.Rotation(cae * .95, 4, 'Y') @ Matrix.Translation(V((0, 0, -z)))
     if s: q.update(suelto=s, manos={'d': (-.75, -.15, .55), 'i': (.75, -.10, .60)}, lanza=(-.3, -1, .1), inclina=0)
     postura(k, (0, 0, z), pies={l: (x * (1.1 + .15 * e), y * (1.12 + .10 * e), .10 * e) for l, (x, y, _) in SUELO.items()}, cola=.2 * e, todo=G, **q)
-T.guardar('jinete_mamut_1', 'reposo')
+T.guardar(f'jinete_mamut_{RANGO}', 'reposo')
