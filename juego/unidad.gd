@@ -65,6 +65,8 @@ var ardiendo := 0.0
 var impulso := 0.0
 var bloqueado_por: Unidad
 var origen_fuego: Unidad
+## Solo en los mapas con paredes que no se cruzan.
+var terreno: Terreno
 
 func congelar(segundos: float) -> void:
 	hielo = maxf(hielo,segundos)
@@ -145,7 +147,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var rival := _rival_mas_cercano()
 	if rival and position.distance_to(rival.position) <= maxf(datos.radio + rival.datos.radio + 2.0, datos.get("alcance",0) * CASILLA):
-		position += _separacion() * datos.velocidad * CASILLA * delta * 0.5
+		_andar(_separacion() * datos.velocidad * CASILLA * delta * 0.5)
 		_girar_hacia(rival.position, delta)
 		if _espera <= 0:
 			_atacar(rival)
@@ -157,12 +159,24 @@ func _physics_process(delta: float) -> void:
 		if animation == "caminar":
 			stop()
 		return
+	if terreno:
+		destino = terreno.guiar(self, destino)
 	var direccion := (position.direction_to(destino) + _separacion()).limit_length(1.0)
-	position += direccion * datos.velocidad * CASILLA * delta
+	_andar(direccion * datos.velocidad * CASILLA * delta)
 	_girar_hacia(position + direccion, delta)
 	if animation != "dano" or not is_playing():
 		play("caminar")
 	_acechar(delta)
+
+
+func _andar(paso: Vector2) -> void:
+	position = terreno.frenar(position, position + paso) if terreno else position + paso
+
+
+## Un salto o un empujon largo, a pasitos para no atravesar paredes.
+func _empujar(salto: Vector2) -> void:
+	for i in 12:
+		_andar(salto / 12)
 
 
 func recibir_dano(cantidad: float) -> void:
@@ -284,7 +298,8 @@ func _al_acabar_animacion() -> void:
 
 func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
-		if rival and position.distance_to(rival.position) < VISTA_ALIADO:
+		# Quien esta en lo alto no baja a por un enemigo que pasa al pie de la pared: tendria que dar mucha vuelta.
+		if rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
 			_presa = rival
 		if is_instance_valid(_presa) and _presa.vida > 0:
 			return _presa.position

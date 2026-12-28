@@ -164,12 +164,14 @@ func _physics_process(delta: float) -> void:
 			espera_habilidad = 6
 		"bruk":
 			var direccion := position.direction_to(rival.position)
-			position = (position+direccion*minf(60,position.distance_to(rival.position))).clamp(Vector2(20,20),Vector2(940,520))
+			_empujar(direccion*minf(60,position.distance_to(rival.position)))
+			var borde: Rect2 = cartas.juego.limites().grow(-20)
+			position = position.clamp(borde.position,borde.end)
 			cartas.destello(position,Color("ffe38e"),55)
 			Sonidos.sonar(get_tree(), "bruk")
 			Sonidos.sonar(get_tree(), "triceratops_ataque")
 			for u in enemigos:
 				if position.distance_to(u.position)<55:
-					u.position += direccion * 35
+					u._empujar(direccion * 35)
 					_acreditar(_golpear(u,80))
 			espera_habilidad = 8

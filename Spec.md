@@ -80,7 +80,7 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 - **Superficies:** cada zona es de un solo material de la paleta. El volumen lo dan los tres tonos y un relieve suave, sin texturas dibujadas aparte.
 - **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera es lo que más destaca del poblado.
 - **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
-- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. Solo decoran, y no se pueden desplegar tropas encima.
+- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. Solo decoran, y no se pueden desplegar tropas encima, salvo que sea la meseta del poblado.
 - **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos son anchos, de unas 8 casillas, para que quepa una manada. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
 - **Panel e iconos:** se mantiene el panel de madera de abajo. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos de tropas y campamentos. Faltan los de los héroes y los lobos, que aún no tienen modelo. El menú de inicio rupestre no cambia.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
@@ -122,6 +122,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 
 ### Mapa y poblado
 
+- En el valle nevado, el poblado está en alto y solo se puede subir por **dos rampas anchas**, una al oeste y otra al sur. Nadie puede cruzar las paredes. Las tropas se pueden desplegar arriba, en las rampas y abajo.
 - En la selva, los enemigos llegan desde la esquina superior derecha por tres senderos curvos. Cada sendero cruza el río por un vado distinto y conduce a la hoguera de la esquina inferior izquierda.
 - Con los dibujos nuevos, el mapa es mucho más grande que la pantalla: el jugador lo recorre con la cámara y puede acercarla más. Los enemigos llegan en manada, repartidos a lo ancho del sendero, y no en fila. En el juego principal, hasta que acabe el cambio, el mapa se sigue viendo entero. Puede haber ataques de 50 o 60 dinosaurios a la vez.
 - El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.

@@ -1,11 +1,13 @@
-"""El mapa grande de la selva, pensado para dibujos en 8 direcciones: senderos, rio y mesetas solo van en horizontal,
+"""Los mapas grandes, pensados para dibujos en 8 direcciones: senderos, rio y mesetas solo van en horizontal,
 en vertical o en diagonal de 45 grados, igual que miran las tropas.
 
-    blender --background --factory-startup --python modelar_selva.py -- carpeta piezas    (arboles, plantas, troncos y rocas: unos 2 minutos)
-    blender --background --factory-startup --python modelar_selva.py -- carpeta mapa      (suelo, sombras, alturas y trazado)
+    blender --background --factory-startup --python modelar_mapa.py -- selva piezas    (arboles, plantas y rocas: menos de un minuto)
+    blender --background --factory-startup --python modelar_mapa.py -- selva mapa      (suelo, sombras, alturas y trazado)
 
+En vez de selva puede ser nieve. Al final se puede poner otra carpeta de salida, para probar.
 El trazado se cambia aqui, con puntos en unidades del juego (una casilla son 12). El suelo se pinta punto a punto con los tonos de
-"suelo" de paleta.json, mas apagados que los de las tropas. Las sombras van aparte: el juego las une con las de las tropas.
+"suelo" o "suelo_nieve" de paleta.json, mas apagados que los de las tropas. Las sombras van aparte: el juego las une con las de las tropas.
+Si la base esta en alto, solo se sube por las rampas, y paso.png dice por donde se puede andar.
 """
 import json, math, os, sys, time
 import numpy as np
@@ -13,16 +15,17 @@ import bpy
 from mathutils import Vector as V
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 args = sys.argv[sys.argv.index('--') + 1:]
-sys.argv = ['x', '--', args[0], 'nada']                 # para que modelar_vado solo preste sus funciones
+sys.argv = ['x', '--', '.', 'nada']                 # para que modelar_vado solo preste sus funciones
 import modelar_vado as T
 import renderizar as R
-fuera, orden = os.path.abspath(args[0]), args[1]
+MAPA, orden = args[0], args[1]; NIEVE = MAPA == 'nieve'
+fuera = os.path.abspath(args[2] if len(args) > 2 else os.path.join(AQUI, '../mapas', MAPA + '_oblicua'))
 inicio = time.time()
 
 ANCHO, ALTO, E, M = 1920, 1080, 2, R.PIXELES_POR_METRO
 NIVEL = round(3.0 * T.COSENO * M)                       # lo que sube en pantalla cada meseta de 3 metros, en pixeles
 SOMBRA = (45, 16)                                       # lo que se aleja la sombra de algo de 3 metros, con el sol de renderizar.py
-SENDA, RIO, CENTRO, RADIO_CLARO = 46, 44, (310, 790), 200
+SENDA, RIO, CENTRO, RADIO_CLARO = 46, 44, (1590, 580) if NIEVE else (310, 790), 200
 
 # ---- Trazado: cada tramo va en una de las 8 direcciones ----
 PUNTOS = [
@@ -44,6 +47,25 @@ MESETAS = [      # (nivel, contorno)
     (1, [(-90, 1040), (200, 1040), (260, 1100), (260, 1190), (-90, 1190)]),
     (2, [(1500, 1190), (1500, 1080), (1560, 1020), (1650, 1020), (1900, 770), (2030, 770), (2030, 1190)])]
 
+BASE, RAMPAS = [], []             # poblado en alto, y sus rampas: (pie, cabeza, medio ancho)
+if NIEVE:
+    PUNTOS = [
+        [(-60, 150), (300, 150), (420, 270), (760, 270), (1070, 580), CENTRO],
+        [(-60, 460), (140, 460), (340, 660), (680, 660), (760, 580), CENTRO],
+        [(-60, 880), (240, 880), (370, 1010), (700, 1010), (760, 950), (1080, 950), (1140, 1010), (1530, 1010), (1590, 950), CENTRO]]
+    CAUCE = [(580, -90), (580, 360), (500, 440), (500, 760), (560, 820), (560, 1190)]
+    BASE = [(1358, 484), (1494, 348), (1686, 348), (1822, 484), (1822, 676), (1686, 812), (1494, 812), (1358, 676)]
+    RAMPAS = [((1230, 580), (1358, 580), 74), ((1590, 935), (1590, 812), 74)]
+    MESETAS = [(1, BASE),
+        (1, [(-90, -90), (240, -90), (240, 60), (210, 90), (-90, 90)]), (1, [(330, -90), (500, -90), (500, 190), (428, 190), (330, 92)]),
+        (1, [(660, -90), (1250, -90), (1250, 120), (1162, 208), (660, 208)]), (1, [(870, 292), (1190, 292), (1230, 332), (1230, 450), (1190, 490), (1068, 490)]),
+        (1, [(-90, 232), (266, 232), (386, 352), (425, 352), (425, 560), (395, 590), (358, 590), (168, 400), (-90, 400)]),
+        (1, [(650, 352), (726, 352), (892, 518), (734, 518), (650, 602)]), (1, [(-90, 542), (106, 542), (306, 742), (430, 742), (430, 914), (396, 948), (268, 820), (-90, 820)]),
+        (1, [(650, 806), (794, 662), (1170, 662), (1210, 702), (1210, 850), (1172, 888), (734, 888), (674, 948), (650, 948)]),
+        (1, [(1760, 920), (1800, 880), (2030, 880), (2030, 1190), (1720, 1190), (1720, 960)]), (1, [(-90, 962), (206, 962), (434, 1190), (-90, 1190)]),
+        (1, [(1330, -90), (2030, -90), (2030, 230), (1440, 230), (1330, 120)]),
+        (2, [(1500, -90), (2030, -90), (2030, 120), (1560, 120), (1500, 60)]), (2, [(880, 740), (1100, 740), (1130, 770), (1130, 810), (1100, 840), (880, 840), (850, 810), (850, 770)])]
+
 def camino(p, radio=26):
     """Redondea un poco cada esquina y devuelve un punto cada 26 unidades."""
     p = [np.array(q, float) for q in p]; s = [p[0]]
@@ -54,9 +76,10 @@ def camino(p, radio=26):
     return np.stack([np.interp(k, l, s[:, 0]), np.interp(k, l, s[:, 1])], -1)
 
 # ---- Plantas y restos, ademas de los arboles y las rocas de modelar_vado.py ----
-CELDAS = {'arbol': ([176, 176], [88, 144]), 'palmera': ([176, 176], [88, 144]), 'roca': ([80, 72], [40, 48])}      # las demas, de 80 x 80
+GRANDE = ([176, 176], [88, 144]); CELDAS = {'arbol': GRANDE, 'palmera': GRANDE, 'pino': GRANDE, 'seco': GRANDE, 'roca': ([80, 72], [40, 48])}      # las demas, de 80 x 80
 celda_de = lambda n: CELDAS.get(n.rsplit('_', 1)[0], ([80, 80], [40, 56]))
 PIEZAS = list(T.PIEZAS) + ['palmera_1', 'palmera_2', 'helecho_1', 'helecho_2', 'arbusto_1', 'arbusto_2', 'junco_1', 'junco_2', 'tronco_1', 'tocon_1', 'huesos_1']
+if NIEVE: PIEZAS = ['pino_1', 'pino_2', 'pino_3', 'pino_4', 'seco_1', 'seco_2', 'pena_1', 'pena_2', 'pena_3', 'mata_1', 'mata_2', 'hielo_1', 'hielo_2', 'junco_1', 'junco_2', 'tronco_1', 'tocon_1', 'huesos_1', 'colmillos_1']
 def fronda(pts, caras, p, ang, largo, sube, cae, ancho, n=9):
     """Una hoja larga y arqueada con hojuelas a los lados."""
     d, lado = V((math.cos(ang), math.sin(ang), 0)), V((-math.sin(ang), math.cos(ang), 0))
@@ -70,11 +93,40 @@ def hacer(nombre):
     if nombre in T.PIEZAS: return T.hacer_pieza(nombre)
     clase, num = nombre.rsplit('_', 1); num = int(num); rng = np.random.default_rng(sum(map(ord, nombre)))
     hoja, corteza, hueso, musgo = (T.material(*m) for m in (('hoja', 'follaje', 0, 1), ('corteza', 'cuero', .7, 7), ('hueso', 'hueso', .3, 9), ('verdin', 'musgo', .3, 6)))
-    pts, caras, leno, vetas = [], [], [], []
+    pts, caras, leno, vetas = [], [], [], []; blanco, copos = [], []          # blanco: la nieve posada encima
+    if NIEVE: nieve, hoja = T.material('nieve', 'nieve', 0, 1), T.material('aguja', 'pino', 0, 1)
     if clase == 'palmera':
         alto = 3.0 + num * .5; curva = [V((.35 * math.sin(t * 2.2) * (1 if num == 1 else -1), 0, alto * t)) for t in np.linspace(0, 1, 9)]
         for k, (a, b) in enumerate(zip(curva, curva[1:])): T.rama(leno, vetas, a, b, .23 - k * .012, .17 - k * .012)
         for k in range(15): fronda(pts, caras, curva[-1], k * 2.4 + rng.uniform(-.2, .2), rng.uniform(1.4, 1.9), rng.uniform(.3, 1.4), rng.uniform(1.2, 1.9), .27)
+    elif clase == 'pino':
+        alto = (4.3, 5.0, 3.6, 4.7)[num - 1]; T.rama(leno, vetas, V((0, 0, -.1)), V((0, 0, alto * .8)), .2, .07); pisos = 6
+        for p in range(pisos):
+            t = p / (pisos - 1); z, r = alto * (.2 + .74 * t), (1.45 - 1.15 * t) * alto / 4.6; giro = rng.uniform(0, 6.28)
+            for k in range(12 - p):
+                a = giro + k * 6.283 / (12 - p) + rng.uniform(-.12, .12); q = r * rng.uniform(.85, 1.1); fronda(pts, caras, V((0, 0, z)), a, q, .12, .75 * r, .21, 6)
+                if rng.random() < .62: fronda(blanco, copos, V((0, 0, z + .09)), a + rng.uniform(-.1, .1), q * rng.uniform(.6, .9), .12, .7 * r, .15, 5)
+        T.rama(blanco, copos, V((0, 0, alto * .93)), V((0, 0, alto * 1.04)), .09, .01, 5)
+    elif clase == 'seco':
+        for o in T.arbol(rng, corteza, hoja, .8 + num * .12)[1:]: bpy.data.objects.remove(o)
+    elif clase == 'pena':
+        T.roca(rng, T.material('piedra', 'roca', .5, 4), nieve, ((.8, .62, .8), (.55, .5, .45), (1.0, .72, 1.1))[num - 1])
+        o = bpy.context.object
+        for c in o.data.polygons: c.material_index = int(c.normal.z > .55)
+    elif clase == 'mata':
+        for k in range(17): fronda(pts, caras, V((0, 0, .1)), k * 2.4, rng.uniform(.4, .75) * (.8 + .2 * num), rng.uniform(.7, 1.3), rng.uniform(.5, 1.0), .12, 5)
+        for k in range(11): fronda(blanco, copos, V((0, 0, .2)), k * 2.4 + .3, rng.uniform(.35, .6), rng.uniform(.8, 1.3), rng.uniform(.5, .9), .13, 5)
+    elif clase == 'hielo':
+        cristal = T.material('cristal', 'agua', 0, 1)
+        for k in range(6 + num):
+            a = k * 2.4; d = rng.uniform(.05, .45); p = V((math.cos(a) * d, math.sin(a) * d * .7, -.05)); h = rng.uniform(.5, 1.25) * (1.15 - d); c = p + V((math.cos(a) * .3 * h, math.sin(a) * .2 * h, h))
+            T.rama(pts, caras, p, p.lerp(c, .75), .15, .12, 5); T.rama(pts, caras, p.lerp(c, .75), c, .12, .005, 5)
+        hoja = cristal
+    elif clase == 'colmillos':
+        for s in (-1, 1):
+            q = [V((s * .2, .1, 0)), V((s * .5, -.05, .35)), V((s * .62, -.1, .8)), V((s * .5, -.1, 1.2)), V((s * .22, -.1, 1.42))]
+            for i in range(4): T.rama(leno, vetas, q[i], q[i + 1], .13 - i * .028, .105 - i * .028, 7)
+        T.rama(leno, vetas, V((-.35, .15, .1)), V((.35, .15, .12)), .26, .24, 8); corteza = hueso
     elif clase == 'helecho':
         for k in range(11): fronda(pts, caras, V((0, 0, .05)), k * 2.4 + rng.uniform(-.2, .2), rng.uniform(.7, 1.0) * (1.2 - .25 * num + .1), rng.uniform(.8, 1.5), rng.uniform(.9, 1.4), .15, 7)
     elif clase == 'arbusto':
@@ -90,9 +142,10 @@ def hacer(nombre):
         a, b = V((-1.15, .25, .26)), V((1.1, -.3, .24)); T.rama(leno, vetas, b, a, .24, .29, 9); T.rama(leno, vetas, V((.1, 0, .3)), V((.35, .3, .85)), .09, .04)
         for _ in range(40):
             t = rng.uniform(.15, .85); p = a.lerp(b, t) + V((rng.uniform(-.1, .1), rng.uniform(-.12, .12), .26)); q = len(pts); g = .13; pts += [p + V((-g, -g, -.03)), p + V((g, -g, -.03)), p + V((g, g, .02)), p + V((-g, g, .02))]; caras.append((q, q + 1, q + 2, q + 3))
-        hoja = musgo
+        hoja = nieve if NIEVE else musgo
     elif clase == 'tocon':
         T.rama(leno, vetas, V((0, 0, -.05)), V((0, 0, .55)), .42, .33, 9)
+        if NIEVE: T.rama(blanco, copos, V((0, 0, .52)), V((0, 0, .66)), .37, .25, 9)
         for k in range(5): T.rama(leno, vetas, V((0, 0, .15)), V((math.cos(k * 1.26) * .75, math.sin(k * 1.26) * .75, -.04)), .15, .04)
     elif clase == 'huesos':
         for k in range(5):
@@ -103,13 +156,14 @@ def hacer(nombre):
         T.rama(leno, vetas, V((-.8, 0, .07)), V((.75, 0, .07)), .07, .06, 6); corteza = hueso
     if leno: T.malla('leno', leno, vetas, corteza)
     if pts: T.malla('hojas', pts, caras, hoja, False)
+    if blanco: T.malla('blanco', blanco, copos, nieve, False)
 
 if orden == 'piezas':
     for nombre in PIEZAS:
         T.escena(*celda_de(nombre)); hacer(nombre); mats = R.preparar_materiales([o for o in bpy.data.objects if o.type == 'MESH'])
         a = R.acabados(*T.dos_capas(mats), solo_a=True)[0]
         if a[[0, -1], :, 3].any() or a[:, [0, -1], 3].any(): print('AVISO', nombre, 'toca el borde')
-        a[..., :3] = np.rint(a[..., :3] * (.80, .84, .86)); R.guardar_png(f'{fuera}/{nombre}.png', a)      # la vegetacion se queda detras de las tropas
+        a[..., :3] = np.rint(a[..., :3] * ((.92, .94, .96) if NIEVE else (.80, .84, .86))); R.guardar_png(f'{fuera}/{nombre}.png', a)      # la vegetacion se queda detras de las tropas
     print(f'HECHO piezas, {time.time() - inicio:.0f} s'); sys.exit()
 
 # ---- El lienzo: el mapa y un margen, para lo que entra desde fuera. Cada valor es familia * 8 + tono ----
@@ -144,14 +198,26 @@ RUTAS = [camino(p) for p in PUNTOS]
 senda = reja(lambda x, y: np.min([a_tramos(x, y, r) for r in RUTAS], 0)); claro = reja(lambda x, y: octogono(x, y) - RADIO_CLARO)
 rio = reja(lambda x, y: a_tramos(x, y, camino(CAUCE, 40)))
 borde = [reja(lambda x, y, k=k: np.max([dentro(x, y, p) for n, p in MESETAS if n == k], 0), 4) for k in (1, 2)]
+base = np.zeros((H, W), bool); rampa, vedado, subida = base.copy(), claro, None
+for (px, py), (qx, qy), semi in RAMPAS:
+    largo = math.hypot(qx - px, qy - py); dx, dy = (qx - px) / largo, (qy - py) / largo
+    a, b = reja(lambda x, y: (x - px) * dx + (y - py) * dy, 4), reja(lambda x, y: np.abs((y - py) * dx - (x - px) * dy) - semi, 4)      # a lo largo y a lo ancho
+    zona_rampa = np.max([b, -a, a - largo - 14], 0); rampa |= zona_rampa < 0; claro = np.minimum(claro, np.max([b, -a - 14, a - largo - 60], 0) + 1)
+    subida = np.where(zona_rampa < 0, a / largo, 0 if subida is None else subida)
 bulto = (ruido(26) - .5) * 5 + (ruido(9) - .5) * 1.6
 nivel = sum((b + bulto > 0).astype(np.uint8) for b in borde)
+if BASE: base = (reja(lambda x, y: dentro(x, y, BASE), 4) > -9) & (nivel > 0); vedado = np.minimum(claro, -reja(lambda x, y: dentro(x, y, BASE)) + 4)
+else: vedado = claro
+rampa &= ~base; plano = (nivel == 0) | base
+altura = (nivel * NIVEL).astype(np.uint8)                # lo que sube cada punto en pantalla, en pixeles
+if RAMPAS: altura[rampa] = np.rint(np.clip(subida[rampa], 0, 1) * NIVEL)
 mancha, media, menuda, grano = nube(260), nube(76), nube(22), azar.random((H, W), dtype=np.float32)
 pisado = np.minimum(senda - SENDA, claro) + (media - .5) * 16 + (menuda - .5) * 9            # negativo: sendero
+if RAMPAS: pisado[rampa] = np.minimum(pisado[rampa], -12)
 orilla = rio - RIO + (media - .5) * 9 + (menuda - .5) * 4                                    # negativo: agua
 
 F = {n: i for i, n in enumerate(('hierba', 'alta', 'tierra', 'sendero', 'agua', 'vado', 'roca'))}
-SUELO = json.load(open(os.path.join(AQUI, 'paleta.json'), encoding='utf8'))['suelo']; COLOR = np.zeros((64, 3), np.uint8)
+SUELO = json.load(open(os.path.join(AQUI, 'paleta.json'), encoding='utf8'))['suelo_nieve' if NIEVE else 'suelo']; COLOR = np.zeros((64, 3), np.uint8)
 for n, i in F.items(): COLOR[i * 8:i * 8 + 6] = [R.rgb(t) for t in SUELO[n]]
 print(f'trazado, {time.time() - inicio:.0f} s', flush=True)
 
@@ -162,10 +228,10 @@ def zona(f, donde, valor, *cortes):
 lienzo = np.zeros((H, W), np.uint8); trama = (np.indices((H, W)).sum(0) % 2) * .035; todo = np.ones((H, W), bool)
 v = media * .6 + menuda * .4 + trama
 zona('hierba', todo, v, .40, .63)
-zona('alta', nivel > 0, v, .40, .62)
+zona('alta', (nivel > 0) & ~base, v, .40, .62)
 calva = (mancha * .7 + media * .3 + (menuda - .5) * .16 < .37) & (nivel == 0) | (pisado < 8 + (menuda - .5) * 10) | (orilla < 15 + (media - .5) * 16)
-zona('tierra', calva & (nivel == 0), v, .41, .62)
-es_senda = (pisado < 0) & (nivel == 0)
+zona('tierra', calva & plano, v, .41, .62)
+es_senda = (pisado < 0) & plano
 zona('sendero', es_senda, v + np.clip(-pisado, 0, 20) * .004, .45, .60)
 surco = es_senda & (np.abs(np.abs(senda + (media - .5) * 26) - 15) < 2.6) & (menuda > .47); lienzo[surco] = F['sendero'] * 8 + 1          # rodadas del paso de las manadas
 agua = (orilla < 0) & (nivel == 0); vado = agua & (np.minimum(senda - SENDA, claro) + (media - .5) * 34 + (menuda - .5) * 26 < 3)
@@ -173,13 +239,18 @@ onda = nube(40) * .5 + ruido(14) * .3 + np.repeat(ruido(6)[::3], 3, 0)[:H] * .2
 zona('agua', agua, onda * .5 + np.clip((orilla + 30) / 30, 0, 1) * .5, .40, .72)
 zona('vado', vado, onda * .5 + menuda * .5, .42, .62)
 
+if NIEVE:                                               # rio helado: placas, grietas claras y nieve amontonada en la orilla
+    placa = nube(90); grieta = np.min([np.abs(nube(k) - .5) for k in (110, 64)], 0)
+    lienzo[agua & ~vado & (grieta < .010)] = F['agua'] * 8 + 5; lienzo[agua & ~vado & (np.abs(grieta - .016) < .006)] = F['agua'] * 8
+    lienzo[vado & (grieta < .008)] = F['vado'] * 8; b = agua & ~vado & ((orilla > -9 - media * 26) | (placa > .60)); zona('vado', b, media * .5 + menuda * .5, .40, .55)
+
 # ---- Bordes: la hierba tiene grosor y la orilla, espuma ----
 hierba = lienzo // 8 <= F['alta']; seco = ~agua
 for k, t in ((1, 0), (2, 0), (3, 1)):                   # sombra que la hierba deja en la tierra de debajo
-    b = ~hierba & mover(hierba, 0, k) & seco & (nivel == 0); lienzo[b] = lienzo[b] // 8 * 8 + t
-b = hierba & ~mover(hierba, 0, -2) & (nivel == 0); lienzo[b] = lienzo[b] // 8 * 8 + 3
+    b = ~hierba & mover(hierba, 0, k) & seco & plano; lienzo[b] = lienzo[b] // 8 * 8 + t
+b = hierba & ~mover(hierba, 0, -2) & plano; lienzo[b] = lienzo[b] // 8 * 8 + 3
 b = es_senda & ~mover(es_senda, 1, 3) & seco; lienzo[b] = F['tierra'] * 8            # el sendero esta hundido: canto oscuro arriba
-for k in range(1, 7): b = agua & mover(seco, 1, k); lienzo[b & ~vado] = F['agua'] * 8 + (k > 4)
+for k in range(1, 1 if NIEVE else 7): b = agua & mover(seco, 1, k); lienzo[b & ~vado] = F['agua'] * 8 + (k > 4)
 b = agua & ~mover(agua, 0, -2) | agua & ~mover(agua, 2, 0) | agua & ~mover(agua, -2, 0); lienzo[b & (menuda > .42)] = F['agua'] * 8 + 5
 b = agua & ~vado & mover(vado, 0, 3); lienzo[b & (menuda > .46)] = F['agua'] * 8 + 4
 
@@ -204,15 +275,22 @@ def sembrar(cuantos, dibujos, sirve, familia=None, llano=True):
             if not llano or lienzo[y + dy, x + dx] // 8 == f: lienzo[y + dy, x + dx] = (f if familia is None else F[familia]) * 8 + t
 hierba = lienzo // 8 <= F['alta']; tierra = lienzo // 8 == F['tierra']; centro = pisado < -9
 corro = nube(120)
-sembrar(15000, MATAS, hierba & (corro > .47)); sembrar(5000, MATAS, hierba); sembrar(5200, ALTAS, hierba & (corro > .57))
-sembrar(4200, TREBOL, hierba & (corro < .46)); sembrar(420, FLORES, hierba & (mancha > .52) & (corro < .52)); sembrar(900, SECAS, hierba, 'tierra', False)
-sembrar(3400, CHINAS, tierra); sembrar(1300, GRIETAS, tierra); sembrar(900, RAMAS, tierra); sembrar(1500, SECAS, tierra); sembrar(1500, MATAS, tierra & (corro > .5), 'hierba', False)
-camino_seco = es_senda & ~agua; sembrar(2600, CHINAS, camino_seco & ~centro); sembrar(1500, CHINAS, camino_seco & centro); sembrar(1700, GRIETAS, camino_seco); sembrar(700, SECAS, camino_seco)
-sembrar(1500, MATAS, camino_seco & ~centro & (corro > .5), 'hierba', False); sembrar(230, CANTOS, camino_seco & ~centro, 'roca', False)
-sembrar(1700, RAYAS, agua & ~vado); sembrar(900, RAYAS, vado); sembrar(170, CANTOS, vado, 'roca', False); sembrar(420, CANTOS, (np.abs(orilla) < 9) & (nivel == 0) & ~es_senda, 'roca', False)
-sembrar(620, CANTOS, tierra & (corro > .52), 'roca', False)
+if not NIEVE:
+    sembrar(15000, MATAS, hierba & (corro > .47)); sembrar(5000, MATAS, hierba); sembrar(5200, ALTAS, hierba & (corro > .57))
+    sembrar(4200, TREBOL, hierba & (corro < .46)); sembrar(420, FLORES, hierba & (mancha > .52) & (corro < .52)); sembrar(900, SECAS, hierba, 'tierra', False)
+    sembrar(3400, CHINAS, tierra); sembrar(1300, GRIETAS, tierra); sembrar(900, RAMAS, tierra); sembrar(1500, SECAS, tierra); sembrar(1500, MATAS, tierra & (corro > .5), 'hierba', False)
+    camino_seco = es_senda & ~agua; sembrar(2600, CHINAS, camino_seco & ~centro); sembrar(1500, CHINAS, camino_seco & centro); sembrar(1700, GRIETAS, camino_seco); sembrar(700, SECAS, camino_seco)
+    sembrar(1500, MATAS, camino_seco & ~centro & (corro > .5), 'hierba', False); sembrar(230, CANTOS, camino_seco & ~centro, 'roca', False)
+    sembrar(1700, RAYAS, agua & ~vado); sembrar(900, RAYAS, vado); sembrar(170, CANTOS, vado, 'roca', False); sembrar(420, CANTOS, (np.abs(orilla) < 9) & (nivel == 0) & ~es_senda, 'roca', False)
+    sembrar(620, CANTOS, tierra & (corro > .52), 'roca', False)
+else:
+    camino_seco = es_senda & ~agua; VENTISCA = [hoja('..444444..', '4443333444', '..111111..'), hoja('.44444.', '1111.11'), hoja('444444444...', '..111111111.')]; BRILLO = [hoja('5'), hoja('5.', '.5'), hoja('.5.', '555', '.5.')]
+    sembrar(5200, VENTISCA, hierba & (corro > .44)); sembrar(6500, BRILLO, hierba); sembrar(5200, SECAS, hierba & (corro < .50), 'tierra', False); sembrar(1500, MATAS, hierba & (corro < .47), 'tierra', False)
+    sembrar(2600, CHINAS, hierba, 'tierra', False); sembrar(420, CANTOS, hierba, 'roca', False); sembrar(3400, CHINAS, tierra); sembrar(1300, GRIETAS, tierra); sembrar(900, RAMAS, tierra); sembrar(1500, SECAS, tierra)
+    sembrar(2600, CHINAS, camino_seco & ~centro); sembrar(1500, CHINAS, camino_seco & centro); sembrar(1700, GRIETAS, camino_seco); sembrar(700, SECAS, camino_seco); sembrar(230, CANTOS, camino_seco & ~centro & ~rampa, 'roca', False)
+    sembrar(1500, VENTISCA, camino_seco & ~centro & (corro > .48), 'hierba', False); sembrar(800, GRIETAS, agua); sembrar(700, BRILLO, agua); sembrar(420, CANTOS, (np.abs(orilla) < 9) & (nivel == 0) & ~es_senda, 'roca', False)
 # Briznas que asoman sobre el borde del sendero.
-sembrar(5200, MATAS, hierba & ~mover(hierba, 0, 6) & (nivel == 0), 'hierba', False)
+sembrar(5200, MATAS, hierba & ~mover(hierba, 0, 6) & plano, 'hierba', False)
 # Huellas de tres dedos a lo largo de los senderos, giradas segun el tramo.
 for r in RUTAS:
     for a, b in zip(r[4:-9], r[5:]):
@@ -223,14 +301,18 @@ for r in RUTAS:
                 for k in (0, 1, 2, 3, 4, 5) if giro == 0 else (1, 2, 3, 4):
                     x, y = (p + q * k).round().astype(int)
                     if 0 < x < W and 0 < y < H and es_senda[y, x] and not agua[y, x]: lienzo[y, x] = F['sendero'] * 8 + (0 if k > 3 else 1)
+# Rampas: escalones de tierra pisada de lado a lado, para que se vea que suben.
+if RAMPAS:
+    tramo = subida * 128 * E + (media - .5) * 16 + (menuda - .5) * 5; r = tramo % 23
+    for desde, hasta, t in ((0, 2.4, 0), (2.4, 5, 1), (20, 23, 5), (17, 20, 3)): b = rampa & (r >= desde) & (r < hasta) & (ruido(18) > .24); lienzo[b] = F['sendero'] * 8 + t
 print(f'texturas, {time.time() - inicio:.0f} s', flush=True)
 
 # ---- Pie de las paredes y canto de piedra de las mesetas ----
 cerca = np.zeros((H, W), bool)
-for k in range(1, 8): cerca |= (mover(nivel, 0, k) > nivel) & (menuda + k * .035 < .72)
+for k in range(1, 8): cerca |= (mover(altura, 0, k).astype(int) > altura + 8.) & (menuda + k * .035 < .72)
 lienzo[cerca] = F['tierra'] * 8 + (grano[cerca] > .8); sembrar(2600, CANTOS, cerca, 'roca', False)
-sobre = nivel > 0
-for dx, dy, t in ((3, 0, 4), (0, 3, 4), (-3, 0, 3), (0, -3, 5)): b = sobre & (mover(nivel, dx, dy) < nivel) & (menuda + (media - .5) * .5 > .37); lienzo[b] = F['roca'] * 8 + t
+sobre = altura > 6
+for dx, dy, t in ((3, 0, 4), (0, 3, 4), (-3, 0, 3), (0, -3, 5)): b = sobre & (mover(altura, dx, dy) < altura - 6.) & (menuda + (media - .5) * .5 > .37); lienzo[b] = F['roca'] * 8 + t
 
 # ---- Arboles y plantas ----
 bn = np.max([borde[0], borde[1]], 0); cercania = np.min(np.abs(borde), 0); bosque = nube(250); sitios = []
@@ -241,22 +323,31 @@ def plantar(cuantos, clases, radio, alto, prueba, intentos=9000):
         x, y = int(azar.integers(20, ANCHO - 20)), int(azar.integers(30, ALTO - 2)); i, j = y * E + MG, x * E + MG
         if not prueba(i, j) or any((x - s[1]) ** 2 + ((y - s[2]) * 1.2) ** 2 < (radio + s[4]) ** 2 for s in sitios): continue
         n = int(nivel[i, j]); ii = slice(max(0, i - (alto * E + n * NIVEL)), i + 6, 6); jj = slice(j - int(radio * 2.2), j + int(radio * 2.2) + 1, 6)
-        if np.minimum(senda[ii, jj] - SENDA, claro[ii, jj]).min() < 7: continue
+        if np.minimum(senda[ii, jj] - SENDA, vedado[ii, jj]).min() < 7: continue
         sitios.append((str(azar.choice(clases)), x, y, n, radio)); puestos += 1
         if puestos >= cuantos: break
     return puestos
 arboles = ['arbol_1', 'arbol_2', 'arbol_3', 'arbol_4']; libre = lambda i, j: cercania[i, j] > 13 and orilla[i, j] > 13
 fondo = lambda i, j: libre(i, j) and nivel[max(0, i - 70), j] <= nivel[i, j]             # sin pegarse por delante a una pared
-cuenta = [plantar(230, arboles, 14, 56, lambda i, j: fondo(i, j) and bosque[i, j] > (.44 if nivel[i, j] else .55), 14000),
-    plantar(60, ['palmera_1', 'palmera_2'], 12, 56, lambda i, j: fondo(i, j) and (orilla[i, j] < 60 or bosque[i, j] < .47)),
-    plantar(60, ['roca_1', 'roca_2', 'roca_3'], 10, 16, libre), plantar(75, ['junco_1', 'junco_2'], 7, 16, lambda i, j: -5 < orilla[i, j] < 9 and nivel[i, j] == 0),
-    plantar(170, ['helecho_1', 'helecho_2'], 7, 12, libre), plantar(120, ['arbusto_1', 'arbusto_2'], 8, 14, libre),
-    plantar(18, ['tronco_1'], 14, 12, libre), plantar(16, ['tocon_1'], 9, 12, libre), plantar(7, ['huesos_1'], 11, 12, lambda i, j: libre(i, j) and nivel[i, j] == 0)]
+if NIEVE:
+    oculto = np.zeros((H, W), bool)                     # detras de una pared o de una rampa: ahi un arbol se veria encima
+    for d in range(12, 2 * NIVEL + 4, 4): oculto |= mover(altura.astype(int), 0, -d) - altura > d - 6
+    libre = lambda i, j: cercania[i, j] > 13 and orilla[i, j] > 13 and not oculto[i, j]
+    cuenta = [plantar(270, ['pino_1', 'pino_2', 'pino_3', 'pino_4'], 13, 62, lambda i, j: fondo(i, j) and bosque[i, j] > (.42 if nivel[i, j] else .52), 16000),
+        plantar(30, ['seco_1', 'seco_2'], 14, 56, fondo), plantar(75, ['pena_1', 'pena_2', 'pena_3'], 10, 16, libre), plantar(130, ['mata_1', 'mata_2'], 8, 12, libre),
+        plantar(34, ['hielo_1', 'hielo_2'], 9, 16, lambda i, j: -9 < orilla[i, j] < 12 and nivel[i, j] == 0), plantar(40, ['junco_1', 'junco_2'], 7, 16, lambda i, j: -5 < orilla[i, j] < 9 and nivel[i, j] == 0),
+        plantar(18, ['tronco_1'], 14, 12, libre), plantar(16, ['tocon_1'], 9, 12, libre), plantar(6, ['huesos_1'], 11, 12, lambda i, j: libre(i, j) and nivel[i, j] == 0), plantar(5, ['colmillos_1'], 12, 18, lambda i, j: libre(i, j) and nivel[i, j] == 0)]
+else:
+    cuenta = [plantar(230, arboles, 14, 56, lambda i, j: fondo(i, j) and bosque[i, j] > (.44 if nivel[i, j] else .55), 14000),
+        plantar(60, ['palmera_1', 'palmera_2'], 12, 56, lambda i, j: fondo(i, j) and (orilla[i, j] < 60 or bosque[i, j] < .47)),
+        plantar(60, ['roca_1', 'roca_2', 'roca_3'], 10, 16, libre), plantar(75, ['junco_1', 'junco_2'], 7, 16, lambda i, j: -5 < orilla[i, j] < 9 and nivel[i, j] == 0),
+        plantar(170, ['helecho_1', 'helecho_2'], 7, 12, libre), plantar(120, ['arbusto_1', 'arbusto_2'], 8, 14, libre),
+        plantar(18, ['tronco_1'], 14, 12, libre), plantar(16, ['tocon_1'], 9, 12, libre), plantar(7, ['huesos_1'], 11, 12, lambda i, j: libre(i, j) and nivel[i, j] == 0)]
 print('piezas', cuenta, f'{time.time() - inicio:.0f} s', flush=True)
 
 # ---- Sombras: las mesetas barren el suelo en la direccion del sol y cada pieza tumba su propia silueta ----
 umbra = np.zeros((H, W), bool)
-for k in range(1, 91): umbra |= mover(nivel, round(SOMBRA[0] * k / 45), round(SOMBRA[1] * k / 45)) > nivel + k / 45 - 1e-6
+for k in range(1, 91): umbra |= mover(altura, round(SOMBRA[0] * k / 45), round(SOMBRA[1] * k / 45)) > altura + k * NIVEL / 45 - 1e-3
 def silueta(nombre):
     """Donde cae la sombra de cada punto del dibujo, sin agujeros sueltos."""
     im = bpy.data.images.load(f'{fuera}/{nombre}.png'); w, h = im.size; a = np.array(im.pixels[:]).reshape(h, w, 4)[::-1, :, 3] > .5; ax, ay = celda_de(nombre)[1]
@@ -271,9 +362,10 @@ for n, x, y, z, _ in sitios:
 # ---- De la planta a la pantalla: lo alto se ve mas arriba y ensena su pared ----
 salto = np.zeros((H, W), np.uint8); alto = np.zeros((H, W), np.uint8)
 for s in range(2 * NIVEL + 1):
-    n = nivel[s:]; b = n * NIVEL >= s; salto[:H - s][b] = s; alto[:H - s][b] = n[b] * NIVEL
+    n = altura[s:]; b = n >= s; salto[:H - s][b] = s; alto[:H - s][b] = n[b]
 filas, cols = np.arange(H)[:, None], np.arange(W)[None]; planta = np.minimum(filas + salto, H - 1)
 suelo, sombra, pared = lienzo[planta, cols], umbra[planta, cols], salto < alto
+pared &= ~(rampa[planta, cols] & (alto - salto < 4)); cima = np.where(salto >= NIVEL, alto, np.minimum(alto, NIVEL)).astype(int) - salto      # cima: lo que falta hasta arriba
 # Pared: hiladas de bloques desiguales, con mas o menos luz segun hacia donde mira.
 h = np.where(salto >= NIVEL, salto - NIVEL, salto).astype(int); pie = (filas + salto).astype(np.float32)
 cuesta = np.roll(pie, -7, 1) - np.roll(pie, 7, 1); cuesta[np.abs(cuesta) > 40] = 0
@@ -283,10 +375,10 @@ suma = np.array([5, 31, 14, 40])[hilada]; largo = np.array([71, 53, 62, 44])[hil
 baja = np.r_[0, tope[:3]][hilada]; suerte = ((pieza * 7919 + hilada * 104729) % 97) / 97
 tono = cara + (suerte > .72) - (suerte < .2) + (menuda > .66) - (menuda < .33)
 tono = np.where((tope[hilada] - hh < 2.2) & (junta > .42), tono + 1, tono); tono = np.where((resto < 1.8) | (hh - baja < 1.4) & (junta > .48), 0, tono); tono = np.where((resto > 1.8) & (resto < 3.4), tono + 1, tono)
-tono = np.where(h < 5 + menuda * 5, np.minimum(tono, 1), tono); tono = np.where(h > NIVEL - 4, 5 - (cara == 1), tono)
+tono = np.where(h < 5 + menuda * 5, np.minimum(tono, 1), tono); tono = np.where(cima < 4, 5 - (cara == 1), tono)
 suelo = np.where(pared, F['roca'] * 8 + np.clip(tono, 0, 5), suelo).astype(np.uint8)
-cuelga = pared & (h > NIVEL - 3 - np.maximum(0, ruido(40) - .45) * 46 - ruido(5) * 9) & (ruido(60) > .36)            # hierba que cae por el borde
-suelo[cuelga] = (F['alta'] * 8 + np.where(cara == 1, 1, 2) + (menuda > .58) - (ruido(4) < .3))[cuelga]
+cuelga = pared & (cima < 3 + np.maximum(0, ruido(40) - .45) * 46 + ruido(5) * 9) & (ruido(60) > .36)            # hierba que cae por el borde
+suelo[cuelga] = (F['alta'] * 8 + np.where(cara == 1, 1, 2) + 2 * NIEVE + (menuda > .58) - (ruido(4) < .3))[cuelga]
 b = pared & ~cuelga & mover(cuelga, 0, 2); suelo[b] = F['roca'] * 8
 sombra &= ~pared
 
@@ -294,6 +386,13 @@ sombra &= ~pared
 corte = (slice(MG, H - MG), slice(MG, W - MG)); a = np.full((ALTO * E, ANCHO * E, 4), 255, np.uint8); a[..., :3] = COLOR[suelo[corte]]; R.guardar_png(f'{fuera}/suelo.png', a)
 a = np.zeros_like(a); a[..., :3] = 255; a[..., 3] = sombra[corte] * 255; R.guardar_png(f'{fuera}/sombras.png', a)
 g = np.full((ALTO // 4, ANCHO // 4, 4), 255, np.uint8); g[..., :3] = (nivel[corte][4::8, 4::8] * NIVEL)[..., None]; R.guardar_png(f'{fuera}/alturas.png', g)
+if RAMPAS:                                              # blanco: se puede andar. Ni paredes, ni otras mesetas, ni lo que queda escondido detras de una
+    pisable = plano.copy(); al = altura.astype(int)
+    for d in range(4, NIVEL + 4, 4): pisable &= mover(al, 0, -d) - al <= d + 4
+    for dx in (-12, 0, 12):                             # la franja es gruesa para que nadie se cuele en diagonal
+        for dy in (-12, 0, 12): pisable &= np.abs(mover(al, dx, dy) - al) < 12
+    g[..., :3] = (pisable[corte][4::8, 4::8] * 255)[..., None]; R.guardar_png(f'{fuera}/paso.png', g)
+    g[..., :3] = altura[corte][4::8, 4::8][..., None]; R.guardar_png(f'{fuera}/alturas.png', g)
 json.dump({'tamano': [ANCHO, ALTO], 'centro': CENTRO, 'rutas': [[[round(v) for v in p] for p in r] for r in RUTAS], 'apoyos': {n: celda_de(n)[1] for n in PIEZAS},
            'piezas': [{'n': n, 'x': x * E, 'y': y * E, 'sube': z * NIVEL} for n, x, y, z, _ in sitios]}, open(f'{fuera}/mapa.json', 'w'))
 print(f'HECHO mapa: {len(sitios)} piezas, {len(np.unique(suelo))} colores, {time.time() - inicio:.0f} s')

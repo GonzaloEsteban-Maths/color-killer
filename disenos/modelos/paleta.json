@@ -16,9 +16,11 @@
     "lomo":     {"tonos": ["C2402E", "F08A3C", "FF942E"], "contorno": "2A1A18"},
     "malva":    {"tonos": ["3F3C60", "6E6A94", "A29CC0"], "contorno": "16233F"},
     "fuego":    {"tonos": ["D9481F", "FF942E", "FFE27A"], "contorno": "6E2028"},
-    "magia":    {"tonos": ["2C8C7C", "49C9AE", "A6FFDC"], "contorno": "16233F"}
+    "magia":    {"tonos": ["2C8C7C", "49C9AE", "A6FFDC"], "contorno": "16233F"},
+    "nieve":    {"tonos": ["8FA3B8", "C3D0DA", "F0F5F6"], "contorno": "2C3A4C"},
+    "pino":     {"tonos": ["1E3336", "33504E", "587670"], "contorno": "16233F"}
   },
-  "_suelo": "Solo para el terreno de modelar_selva.py: seis tonos de oscuro a claro, mas apagados que los de las tropas.",
+  "_suelo": "Solo para el terreno de modelar_mapa.py: seis tonos de oscuro a claro, mas apagados que los de las tropas.",
   "suelo": {
     "hierba":  ["26301F", "323F28", "3C4B2E", "475836", "566840", "8D8F62"],
     "alta":    ["2C3320", "3C4529", "485231", "545F39", "657043", "96945F"],
@@ -27,5 +29,14 @@
     "agua":    ["14272E", "1A343C", "20424A", "2B545B", "427075", "7D9E9B"],
     "vado":    ["2B4A4E", "3C5F60", "486E6D", "567D79", "6F938C", "94AFA5"],
     "roca":    ["262224", "393435", "4D4745", "625A55", "7A7067", "948A7D"]
+  },
+  "suelo_nieve": {
+    "hierba":  ["8494A3", "9AA9B5", "AEBBC4", "BFCAD0", "D2DADD", "E9EEEE"],
+    "alta":    ["7C8CA0", "90A0B1", "A3B2C0", "B5C2CD", "C9D4DB", "E6ECEE"],
+    "tierra":  ["4A4A50", "5B5B60", "6C6B6E", "7D7B7C", "918E8C", "A8A5A0"],
+    "sendero": ["5E554F", "71675F", "82786E", "92887D", "A49A8E", "BDB5A9"],
+    "agua":    ["3F6379", "4F778C", "5F8A9E", "73A0B1", "93BBC7", "CFE3E7"],
+    "vado":    ["7F9FAE", "93B1BE", "A4C0CA", "B5CDD5", "CADCE1", "E8F1F2"],
+    "roca":    ["2F323C", "454954", "5C616C", "757B85", "939AA2", "DCE4E8"]
   }
 }

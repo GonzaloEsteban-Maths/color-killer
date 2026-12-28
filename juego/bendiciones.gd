@@ -270,14 +270,15 @@ func aplicar(p: Vector2) -> void:
 		var blanco := _objetivo(p,enemigos)
 		if not blanco:
 			return
-		var origen := blanco.position + Vector2(45,-580)
+		var origen: Vector2 = juego._visto(blanco.position) + Vector2(45,-580)
 		for i in 3:
 			var arco := PackedVector2Array([origen])
+			var fin: Vector2 = juego._visto(blanco.position)
 			for k in range(1,12):
-				arco.append(origen.lerp(blanco.position,k/12.0)+Vector2(randf_range(-11,11),randf_range(-7,7)))
-			arco.append(blanco.position)
+				arco.append(origen.lerp(fin,k/12.0)+Vector2(randf_range(-11,11),randf_range(-7,7)))
+			arco.append(fin)
 			efectos.append([blanco.position,Color("e1ccff"),32,0.55,"rayo",arco])
-			origen = blanco.position
+			origen = fin
 			enemigos.erase(blanco)
 			blanco.recibir_dano(450 if i==0 else 200)
 			blanco = _objetivo(blanco.position,enemigos,140)
@@ -392,15 +393,15 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var p := get_global_mouse_position()
 	if apuntando == "estampida":
-		var ruta := _ruta(p)
+		var ruta := _ruta(juego._punto_raton())
 		for i in juego.rutas.size():
-			draw_polyline(PackedVector2Array(juego.rutas[i]),Color("ffdf80cc") if i == ruta else Color("c29eff70"),7)
+			draw_polyline(PackedVector2Array(juego.rutas[i].map(juego._visto)),Color("ffdf80cc") if i == ruta else Color("c29eff70"),7)
 	elif apuntando != "":
 		var radio := 90 if apuntando == "meteoritos" else 20
 		draw_circle(p,radio,Color("d9a5ff38"))
 		draw_circle(p,radio,Color("fff3a4"),false,2)
 	for e in efectos:
-		var centro: Vector2 = e[0]
+		var centro: Vector2 = juego._visto(e[0])
 		var color: Color = e[1]
 		if e[4] == "rayo":
 			var brillo := clampf(e[3]*3,0,1)
@@ -428,12 +429,12 @@ func _draw() -> void:
 		draw_circle(centro,e[2],Color(color,0.16))
 		draw_circle(centro,e[2],color,false,2)
 	for m in marchas:
-		var pos: Vector2 = m.curva.sample_baked(m.avance)
+		var pos: Vector2 = juego._visto(m.curva.sample_baked(m.avance))
 		for k in range(1,12):
-			var huella: Vector2 = m.curva.sample_baked(maxf(0,m.avance-k*8))
+			var huella: Vector2 = juego._visto(m.curva.sample_baked(maxf(0,m.avance-k*8)))
 			for lado in [-1,1]:
 				draw_circle(huella+Vector2(sin(k*3.7)*7,lado*(12+k)),4+k,Color("cba3ff",0.28-k*0.022))
-		var giro := pos.angle_to_point(m.curva.sample_baked(m.avance+5))
+		var giro := pos.angle_to_point(juego._visto(m.curva.sample_baked(m.avance+5)))
 		var textura: Texture2D = preload("res://disenos/unidades/jinete_mamut_1.png")
 		var lado := textura.get_height()/4.0
 		for i in [-1,0,1]:

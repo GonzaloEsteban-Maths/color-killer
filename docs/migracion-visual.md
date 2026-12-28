@@ -376,7 +376,7 @@ Las imágenes finales están en `disenos/prueba_estilo/`. La escena no forma par
 | `disenos/modelos/taller.py` | Herramientas comunes para modelar |
 | `disenos/modelos/modelar_*.py` | Un programa por figura |
 | `juego/minimapa.gd` | El minimapa: puntos, recuadro de la vista y clics |
-| `disenos/modelos/modelar_selva.py` | El mapa grande: aquí se dibujan con puntos los senderos, el río y las mesetas. Ver "Tercera versión del mapa" |
+| `disenos/modelos/modelar_mapa.py` | El mapa grande: aquí se dibujan con puntos los senderos, el río y las mesetas. Ver "Tercera versión del mapa" |
 | `disenos/modelos/renderizar.py` | Con `--final` saca las hojas que usa el juego |
 
 No se ha cambiado ningún archivo del juego original ni ningún dibujo antiguo.
@@ -444,10 +444,22 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 ### Tercera versión del mapa: 8 direcciones y más textura
 
 - **Trazado nuevo:** todos los tramos van en una de las 8 direcciones.
-- **Suelo:** ya no se renderiza en Blender. `modelar_selva.py` lo pinta punto a punto en menos de un minuto. Las órdenes son `piezas` (árboles, plantas y rocas) y `mapa` (suelo, sombras, alturas y trazado). Lo dicho antes sobre los trozos de 6 GB ya no se aplica.
+- **Suelo:** ya no se renderiza en Blender. `modelar_mapa.py` lo pinta punto a punto en menos de un minuto. Las órdenes son `piezas` (árboles, plantas y rocas) y `mapa` (suelo, sombras, alturas y trazado). Lo dicho antes sobre los trozos de 6 GB ya no se aplica.
 - **Piezas nuevas:** palmeras, helechos, arbustos, juncos, troncos, tocones y huesos.
 - **Sombras:** van en `sombras.png` y se unen con las de las tropas.
 - **Prueba automática:** las oleadas se juegan sin errores ni atascos. Sin tropas se pierde en la oleada 2, como antes. Con cuatro escuadrones de nivel 1, uno de cada tipo, se pierde en la cuarta. Los tiempos por oleada de la tabla de arriba son del mapa anterior.
+
+### Segundo nivel: el valle nevado, con la base en alto
+
+**Para jugarlo:** abrir `juego/nivel_nevado.tscn` en Godot y pulsar F6. Aún no está en el menú.
+
+- **Trazado:** los enemigos llegan por la izquierda por tres senderos que cruzan un río helado. Dos se juntan en la rampa oeste y el otro sube por la rampa sur. El poblado está sobre una meseta de 3 metros, y cada rampa mide unas 12 casillas de ancho.
+- **Programa:** `modelar_mapa.py` hace los dos mapas: `selva` y `nieve`. La escena nevada es la de la selva con otra carpeta y otro número de nivel.
+- **`juego/terreno.gd`:** impide cruzar las paredes y busca el camino por las rampas. Solo actúa en los mapas con `paso.png`; la selva se juega igual que antes.
+- **Tropas en lo alto:** disparan hacia abajo, pero no bajan a por un enemigo si para ello tienen que dar mucho rodeo.
+- **Oleadas:** las mismas 10 y los mismos jefes que la selva, con 1,4 veces su vida: Cuerno Rojo tiene 1.120 y Sarka, 11.200.
+- **Pruebas automáticas:** 96 recorridos alrededor de la base sin cruzar paredes ni atascarse. Sin mejorar nada, con cinco escuadrones, se pierde en la oleada 3. Con 14 escuadrones y todas las mejoras se superan las 10 oleadas, pero Sarka gana. Esa prueba no usa héroes ni poderes. **Hay que decidir si se suaviza.**
+- **Héroes, en los dos mapas nuevos:** se ven con el dibujo nuevo, más grandes y con su color. Las monturas aún no tienen dibujo en diagonal. Los lobos y la estampida siguen con el antiguo.
 
 ### Pendiente para la fase 4
 

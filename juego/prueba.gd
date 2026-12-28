@@ -292,6 +292,9 @@ func _giro_de(e: Escuadron) -> float:
 func _punto_raton() -> Vector2:
 	return get_canvas_transform().affine_inverse() * _raton
 
+func limites() -> Rect2:
+	return Rect2(0, 0, 960, 540)
+
 func dentro_del_mapa(p: Vector2, margen := 0.0) -> bool:
 	return Rect2(0, 0, 960, 540).grow(-margen).has_point(p)
 
@@ -388,6 +391,10 @@ func _hueco(p: Vector2, i: int, j: int, giro: float) -> Vector2:
 	var ancho := mini(3, cantidad - fila * 3)
 	return p + (Vector2(j % 3 - (ancho - 1) * 0.5, fila - (filas - 1) * 0.5) * 22).rotated(giro)
 
+## Donde se ve en pantalla un punto del mapa. Cambia en los mapas con sitios altos.
+func _visto(p: Vector2) -> Vector2:
+	return p
+
 func _dibujar_zona() -> void:
 	if ui.activa or ui.fin:
 		return
@@ -395,11 +402,11 @@ func _dibujar_zona() -> void:
 		_dibujar_despliegue()
 		return
 	if ui.edificio:
-		suelo.draw_rect(_huella(ui.edificio.position).grow(3), Color("ffdc82"), false, 2)
+		suelo.draw_rect(_huella(_visto(ui.edificio.position)).grow(3), Color("ffdc82"), false, 2)
 	for i in SITIOS.size():
 		if i in ui.construidos:
 			continue
-		var centro: Vector2 = claro + SITIOS[i]
+		var centro := _visto(claro + SITIOS[i])
 		var elegido: bool = ui.pestana == 0 and ui.tarjetas[i].is_hovered()
 		var color := Color("ffdb68") if elegido else Color("e4c594a0")
 		if elegido:
@@ -415,7 +422,7 @@ func _dibujar_zona() -> void:
 ## El claro, donde no se puede desplegar, y el escuadron en verde o rojo segun quepa.
 func _dibujar_despliegue() -> void:
 	for zona in zonas:
-		var borde := PackedVector2Array(zona)
+		var borde := PackedVector2Array(zona.map(_visto))
 		suelo.draw_colored_polygon(borde, Color(0.18,0.12,0.08,0.25))
 		borde.append(borde[0])
 		suelo.draw_polyline(borde, Color("ffdc82"), 1)
@@ -426,7 +433,7 @@ func _dibujar_despliegue() -> void:
 	var tono := Color("ff6060") if _pega_desplegar(ui.escuadron, punto) else Color("87ff94")
 	for j: int in ui.CANTIDADES[i]:
 		var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
-		var centro := _hueco(punto, i, j, _giro)
+		var centro := _visto(_hueco(punto, i, j, _giro))
 		suelo.draw_circle(centro, radio, tono, false, 2)
 		# Una punta de flecha dice hacia donde mirara.
 		var punta := PackedVector2Array([Vector2(radio + 6, 0), Vector2(radio + 1, -4), Vector2(radio + 1, 4)])

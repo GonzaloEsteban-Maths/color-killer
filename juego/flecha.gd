@@ -2,6 +2,11 @@ extends Node2D
 ## La flecha viaja desde la hoguera y hace dano al alcanzar al enemigo.
 const VELOCIDAD := 300.0
 var objetivo: Unidad
+## Lo que sube el dibujo cuando vuela sobre un sitio alto.
+var alzada := 0.0:
+	set(valor):
+		alzada = valor
+		queue_redraw()
 
 func _ready() -> void:
 	z_index = 4
@@ -20,6 +25,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _draw() -> void:
+	draw_set_transform(Vector2(0, -alzada).rotated(-global_rotation))
 	draw_line(Vector2(-20,0), Vector2.ZERO, Color("42231b"), 4)
 	draw_line(Vector2(-18,0), Vector2.ZERO, Color("ffce70"), 2)
 	draw_colored_polygon([Vector2(4,0),Vector2(-4,-4),Vector2(-4,4)], Color("fff6d3"))

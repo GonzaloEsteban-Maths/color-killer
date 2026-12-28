@@ -1,7 +1,9 @@
 extends "res://juego/prueba.gd"
-## La selva: diez oleadas de manadas y un combate final contra la Matriarca.
+## Los niveles nuevos, la selva y el valle nevado: diez oleadas de manadas y un combate final contra la Matriarca.
 
-const MAPA := "res://disenos/mapas/selva_oblicua/"
+## Que mapa es y que numero tiene en niveles.gd. Los cambia la escena de cada nivel.
+@export var carpeta := "res://disenos/mapas/selva_oblicua/"
+@export var numero := 0
 const FIGURAS := {
 	"guerrero_maza_1": "res://disenos/unidades/guerrero_maza_1",
 	"lancero_1": "res://disenos/unidades/lancero_1",
@@ -20,12 +22,15 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "lanzapiedras_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
 ## Tropas y animales se ven algo mas claros que el suelo, para que destaquen.
 const BRILLO_TROPAS := Color(1.2, 1.2, 1.2)
+const TAMANO_HEROE := 1.3
 const FASE_JEFA := 11
 const ENTRADA_JEFA := 1
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
 ## Pixeles que puede subir el suelo donde se despliega. Mas ya es una pared o una meseta.
 const SUBIDA_LLANO := 3.0
+## Lo mas que se levanta el suelo en pantalla, en unidades del mapa: dos mesetas.
+const SUBIDA_MAXIMA := 52
 
 ## Los enemigos avanzan en filas de esta anchura, repartidos por todo el sendero.
 const POR_FILA := 5
@@ -40,6 +45,8 @@ var _tamano: Vector2
 var _piezas: Array
 var _apoyos: Dictionary
 var _jefe: Unidad
+## Solo en los mapas con la base en alto.
+var _terreno: Terreno
 
 @onready var _aros: Node2D = $Aros
 @onready var _mundo: Node2D = $Mundo
@@ -48,8 +55,14 @@ var _jefe: Unidad
 
 
 func _ready() -> void:
+	Niveles.elegido = numero
+	nivel = Niveles.actual()
+	claro = nivel.mapa.centro
+	zonas = nivel.mapa.zonas
 	_leer_mapa()
-	_alturas = (load(MAPA + "alturas.png") as Texture2D).get_image()
+	if ResourceLoader.exists(carpeta + "paso.png"):
+		_terreno = Terreno.new((load(carpeta + "paso.png") as Texture2D).get_image())
+	_alturas = (load(carpeta + "alturas.png") as Texture2D).get_image()
 	_unidades.child_entered_tree.connect(_vestir)
 	edificios.child_entered_tree.connect(_vestir)
 	_aros.draw.connect(_dibujar_aros)
@@ -57,7 +70,7 @@ func _ready() -> void:
 	ui.iconos_campamento = load("res://disenos/interfaz/iconos_campamentos.png")
 	_poner_retratos()
 	super()
-	$Mapa.texture = load(MAPA + "suelo.png")
+	$Mapa.texture = load(carpeta + "suelo.png")
 	$Mapa.scale = Vector2.ONE * Figura.ESCALA
 	$Mapa.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	_sombrear()
@@ -75,6 +88,8 @@ func _process(delta: float) -> void:
 	if ui.activa and cartas.apuntando == "" and is_instance_valid(_jefe) and _jefe.vida > 0:
 		ui.aviso.text = "%s  ·  %d / %d PV" % [_jefe.get_meta("nombre"), _jefe.vida, _jefe.datos.vida]
 	_aros.queue_redraw()
+	if _terreno:
+		_alzar_disparos(delta)
 	if _raton_en_mapa():
 		ui.bajo_raton = _tropa_en(_punto_raton())
 
@@ -93,9 +108,9 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.FILA_MATRIARCA] = [fieras, 3, 8]
 
 
-## El trazado lo calcula disenos/modelos/modelar_selva.py. El claro del poblado mide lo mismo que en el juego.
+## El trazado lo calcula disenos/modelos/modelar_mapa.py. El claro del poblado mide lo mismo que en el juego.
 func _leer_mapa() -> void:
-	var mapa: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAPA + "mapa.json"))
+	var mapa: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(carpeta + "mapa.json"))
 	_tamano = Vector2(mapa.tamano[0], mapa.tamano[1])
 	_piezas = mapa.piezas
 	_apoyos = mapa.apoyos
@@ -108,7 +123,7 @@ func _leer_mapa() -> void:
 ## Las sombras del mapa van con las de las tropas: donde se juntan no se oscurece dos veces.
 func _sombrear() -> void:
 	var s := Sprite2D.new()
-	s.texture = load(MAPA + "sombras.png")
+	s.texture = load(carpeta + "sombras.png")
 	s.centered = false
 	s.scale = Vector2.ONE * Figura.ESCALA
 	s.modulate = Color.BLACK
@@ -119,7 +134,7 @@ func _sombrear() -> void:
 func _plantar() -> void:
 	for pieza: Dictionary in _piezas:
 		var p := Sprite2D.new()
-		p.texture = load(MAPA + pieza.n + ".png")
+		p.texture = load(carpeta + pieza.n + ".png")
 		p.centered = false
 		p.scale = Vector2.ONE * Figura.ESCALA
 		p.position = Vector2(pieza.x, pieza.y) * Figura.ESCALA
@@ -129,24 +144,91 @@ func _plantar() -> void:
 
 ## Lo que aun no tiene dibujos nuevos, y solo se puede sacar con el panel de desarrollo, sale con los antiguos.
 func _vestir(u: Unidad) -> void:
-	var carpeta: String = FIGURAS.get(u.tipo, "")
-	if u.tipo == "campamento" and u.indice < CAMPAMENTOS.size():
-		carpeta = CAMPAMENTOS[u.indice]
-	if carpeta.is_empty():
+	if not u is Edificio:
+		u.terreno = _terreno
+	if u.has_meta("invocado"):
+		# Los lobos de Ruk llevan su propio dibujo, no el del guerrero que son por dentro.
+		u.ready.connect(func() -> void: u._sombra.hide())
 		return
-	var f := Figura.vestir(u, carpeta, _subida)
+	var dibujos: String = FIGURAS.get(u.tipo, "")
+	if u.tipo == "campamento" and u.indice < CAMPAMENTOS.size():
+		dibujos = CAMPAMENTOS[u.indice]
+	if dibujos.is_empty():
+		return
+	var f := Figura.vestir(u, dibujos, _subida)
 	u.set_meta("figura", f)
 	if not u is Edificio:
 		f.self_modulate = BRILLO_TROPAS
+	if u.has_meta("id_heroe"):
+		_vestir_heroe(u, f)
 	_mundo.add_child(f)
 	_sombras.add_child(f.sombra)
 	if u.tipo == "hoguera":
 		u.child_entered_tree.connect(f.disparar.unbind(1))
 
 
+## El heroe se ve solo con el dibujo nuevo: mas grande y tenido de su color. Su aro lo pinta _dibujar_aros.
+func _vestir_heroe(u: Unidad, f: Figura) -> void:
+	f.scale *= TAMANO_HEROE
+	f.sombra.scale = f.scale
+	f.self_modulate = BRILLO_TROPAS * Color.WHITE.lerp(_color_heroe(u), 0.45)
+	u.set_meta("tamano", TAMANO_HEROE)
+	u.ready.connect(func() -> void:
+		u.self_modulate.a = 0.0
+		if u.montura:
+			u.montura.hide())
+
+
+func _color_heroe(u: Unidad) -> Color:
+	return Color(u.FICHAS[u.get_meta("id_heroe")][6])
+
+
 func _subida(p: Vector2) -> float:
 	var c := (Vector2i(p) / PASO_ALTURAS).clamp(Vector2i.ZERO, _alturas.get_size() - Vector2i.ONE)
 	return _alturas.get_pixelv(c).r8
+
+
+func _se_pisa(p: Vector2) -> bool:
+	return _terreno.se_pisa(p) if _terreno else _subida(p) <= SUBIDA_LLANO
+
+
+func _visto(p: Vector2) -> Vector2:
+	return p - Vector2(0, _subida(p) * Figura.ESCALA)
+
+
+## El punto del mapa que se ve en un sitio de la pantalla. Si hay varios, el de delante, que es el que tapa a los demas.
+func _pisado(visto: Vector2) -> Vector2:
+	if not _terreno:
+		return visto
+	for y in range(SUBIDA_MAXIMA, 0, -1):
+		if _subida(visto + Vector2(0, y)) * Figura.ESCALA >= y - 0.5:
+			return visto + Vector2(0, y)
+	return visto
+
+
+func _punto_raton() -> Vector2:
+	return _pisado(super())
+
+
+func _en_mapa(evento: InputEventMouse) -> Vector2:
+	return _pisado(super(evento))
+
+
+## Flechas, piedras y jabalinas vuelan a la altura del suelo que tienen debajo, sin saltos en el borde de una pared.
+func _alzar_disparos(delta: float) -> void:
+	for u: Unidad in _unidades.get_children():
+		if u.has_meta("invocado") and u.get_child_count() > 1:
+			u.get_child(-1).position = Vector2(0, -_subida(u.position) * Figura.ESCALA).rotated(-u.rotation) / u.scale
+	for d: Node in hoguera.get_children() + get_children():
+		if not "alzada" in d and (not d is Sprite2D or d == $Mapa):
+			continue
+		var alto: float = _subida(d.global_position) * Figura.ESCALA
+		alto = lerpf(d.get_meta("alto", alto), alto, minf(1.0, delta * 6.0))
+		d.set_meta("alto", alto)
+		if d is Sprite2D:
+			d.offset = Vector2(0, -alto).rotated(-d.rotation) / d.scale
+		else:
+			d.alzada = alto
 
 
 ## Como en prueba.gd, pero con el tamano de este mapa y sin poder subirse a las mesetas.
@@ -157,7 +239,7 @@ func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
 		var punto := _hueco(p, i, j, _giro_de(e))
 		if _en_claro(punto, radio) or not Rect2(Vector2.ZERO, _tamano).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
-		if _subida(punto) > SUBIDA_LLANO:
+		if not _se_pisa(punto):
 			return "Ahí no se puede subir"
 		for u: Unidad in _unidades.get_children():
 			if (not u.has_meta("escuadron") or u.get_meta("escuadron") != e) and u.position.distance_to(punto) < radio + u.datos.radio:
@@ -177,8 +259,8 @@ func _destacar(u: Unidad, nombre: String, vida: int, tamano: float) -> void:
 	u.set_meta("nombre", nombre)
 	u.set_meta("tamano", tamano)
 	u.datos = u.datos.duplicate()
-	u.datos.vida = vida
-	u.vida = vida
+	u.datos.vida = roundi(vida * nivel.vida)
+	u.vida = u.datos.vida
 	u.datos.radio *= tamano
 	var figura: Figura = u.get_meta("figura")
 	figura.scale *= tamano
@@ -252,8 +334,12 @@ func _mapa_pequeno() -> Image:
 	return foto
 
 
+func limites() -> Rect2:
+	return Rect2(Vector2.ZERO, _tamano)
+
+
 func dentro_del_mapa(p: Vector2, margen := 0.0) -> bool:
-	return Rect2(Vector2.ZERO, _tamano).grow(-margen).has_point(p) and (margen == 0 or _subida(p) <= SUBIDA_LLANO)
+	return Rect2(Vector2.ZERO, _tamano).grow(-margen).has_point(p) and (margen == 0 or _se_pisa(p))
 
 
 func _raton_en_mapa() -> bool:
@@ -272,9 +358,10 @@ func _acabar_arrastre(evento: InputEventMouseButton) -> void:
 
 ## Se puede pulsar en los pies, como siempre, o en el cuerpo. Si hay varios, gana el que esta delante.
 func _tropa_en(p: Vector2) -> Unidad:
+	var visto := _visto(p) if _terreno else p
 	var mejor: Unidad = null
 	for u: Unidad in _unidades.get_children():
-		if u.vida > 0 and (u.position.distance_to(p) <= u.datos.radio or _cuerpo(u).has_point(p)):
+		if u.vida > 0 and (u.position.distance_to(p) <= u.datos.radio or _cuerpo(u).has_point(visto)):
 			if mejor == null or u.position.y > mejor.position.y:
 				mejor = u
 	return mejor
@@ -283,7 +370,7 @@ func _tropa_en(p: Vector2) -> Unidad:
 func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
 	if not _tropa_en(p):
 		for e: Edificio in edificios.get_children():
-			if e.vida > 0 and _cuerpo(e).has_point(p):
+			if e.vida > 0 and _cuerpo(e).has_point(_visto(p) if _terreno else p):
 				_elegir_edificio(e)
 				return
 	super(p, en_pantalla)
@@ -301,7 +388,7 @@ func _alto(u: Unidad) -> float:
 
 ## Donde se ven los pies: en una meseta, mas arriba.
 func _pies(u: Unidad) -> Vector2:
-	return u.position - Vector2(0, _subida(u.position) * Figura.ESCALA)
+	return _visto(u.position)
 
 
 ## El campamento nuevo se dibuja de 4 x 4 casillas. Para el combate sigue ocupando lo mismo.
@@ -311,6 +398,8 @@ func _huella(p: Vector2) -> Rect2:
 
 func _dibujar_aros() -> void:
 	for u: Unidad in _unidades.get_children():
+		if u.vida > 0 and u.has_meta("id_heroe"):
+			_aros.draw_arc(_pies(u), u.datos.radio + 5, 0, TAU, 32, _color_heroe(u), 2)
 		if u.vida > 0 and is_same(u.get_meta("escuadron", u), ui.mirado):
 			_aros.draw_arc(_pies(u), u.datos.radio + 2, 0, TAU, 32, Color("9dff8a") if u.datos.aliado else Color("ff7a5c"), 1.5)
 
