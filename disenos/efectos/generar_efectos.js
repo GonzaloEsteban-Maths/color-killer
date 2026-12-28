@@ -4,16 +4,18 @@
 //   8 a 11 estallido de magia · 12 chispa magica · 13 mota magica
 //   16 a 19 onda de choque en el suelo · 20 y 21 polvo · 22 y 23 piedras
 //   24 a 27 zarpazo · 28 a 31 pinchazo, hacia la derecha · 32 a 35 llamarada · 36 ascua · 37 astilla
+//   38 gota de sangre, que vuela hacia la derecha · 39 gota redonda · 40 a 42 manchas de sangre en el suelo
 // Lo pequeno (chispas, esquirlas, polvo, piedras...) esta dibujado a lo grande (cada pixel suyo ocupa 6): en el juego se ven muy pequenas.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-const LADO = 48, COLUMNAS = 8, FILAS = 5;
+const LADO = 48, COLUMNAS = 8, FILAS = 6;
 const W = LADO * COLUMNAS, H = LADO * FILAS, d = Buffer.alloc(W * H * 4);
 const rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
 // Los colores de hueso y fuego de disenos/modelos/paleta.json, y un blanco calido para el centro.
 const BLANCO = rgb('fffbe8'), HUESO = rgb('f0e6c8'), HUESO_MEDIO = rgb('cdbd98'), HUESO_SOMBRA = rgb('8f7f62');
 const FUEGO = [rgb('ffe27a'), rgb('ff942e'), rgb('d9481f')];
 const MAGIA = [rgb('e8fff4'), rgb('a6ffdc'), rgb('49c9ae'), rgb('2c8c7c')];
+const SANGRE = [rgb('c23a30'), rgb('9a2429'), rgb('6e2028')];
 const TIERRA = [rgb('d8c49c'), rgb('b5946c'), rgb('937551'), rgb('6b5236')], ROCA = [rgb('a89783'), rgb('7d6e5e'), rgb('4b4036')];
 const pon = (casilla, x, y, c) => {
   if (!c || x < 0 || y < 0 || x >= LADO || y >= LADO) return;
@@ -108,7 +110,7 @@ grande(7, ['........', '........', '........', '..hhmm..', '...mss..', '........
   return n < 2 && q < .35 ? BLANCO : q < .6 ? FUEGO[0] : q < .85 ? FUEGO[1] : FUEGO[2];
 }));
 
-Object.assign(letras, { 0: MAGIA[0], 1: MAGIA[1], 2: MAGIA[2], 3: MAGIA[3], 4: TIERRA[0], 5: TIERRA[1], 6: TIERRA[2], 7: ROCA[0], 8: ROCA[1], 9: ROCA[2] });
+Object.assign(letras, { 0: MAGIA[0], 1: MAGIA[1], 2: MAGIA[2], 3: MAGIA[3], 4: TIERRA[0], 5: TIERRA[1], 6: TIERRA[2], 7: ROCA[0], 8: ROCA[1], 9: ROCA[2], x: SANGRE[0], y: SANGRE[1], z: SANGRE[2] });
 grande(12, ['........', '........', '........', '3221100.', '.322110.', '........', '........', '........']);
 grande(13, ['........', '...1....', '..101...', '.10001..', '..101...', '...2....', '........', '........']);
 grande(20, ['........', '..444...', '.444455.', '44445555', '44555566', '.555666.', '........', '........']);
@@ -117,6 +119,17 @@ grande(22, ['........', '..777...', '.77788..', '.778889.', '.888999.', '..999..
 grande(23, ['........', '........', '..778...', '..7889..', '...899..', '........', '........', '........']);
 grande(36, ['........', '........', '...a....', '..aba...', '..nan...', '...r....', '........', '........']);
 grande(37, ['........', '........', '.....h..', '...hm...', '..ms....', '.s......', '........', '........']);
+
+grande(38, ['........', '........', '........', '.zyyxx..', '..zyyx..', '........', '........', '........']);
+grande(39, ['........', '........', '...xy...', '..xyyz..', '...yz...', '........', '........', '........']);
+// ---- Manchas: un charco aplastado de borde desigual y unas gotas sueltas. Pixeles de 3 ----
+[[1, 13, -14, 5], [4, 11, 15, -6], [8, 14, 12, 8]].forEach(([semilla, radio, gx, gy], n) => pinta(40 + n, (x, y) => {
+  x = Math.floor(x / 3) * 3 + 1.5; y = Math.floor(y / 3) * 3 + 1.5;
+  const a = Math.atan2(y * 1.8, x), borde = radio + Math.sin(a * 3 + semilla) * 3 + Math.sin(a * 5 + semilla * 2) * 2;
+  const d = Math.hypot(x, y * 1.8), suelta = Math.min(Math.hypot(x - gx, (y - gy) * 1.4), Math.hypot(x + gx * 1.1, (y + gy * 1.3) * 1.4) + 1);
+  if (suelta < 3.4) return SANGRE[2];
+  return d > borde ? null : d > borde - 3.5 ? SANGRE[2] : SANGRE[1];
+}));
 
 const trozo = (t, b) => { const c = Buffer.concat([Buffer.from(t), b]), o = Buffer.alloc(8 + c.length); o.writeUInt32BE(b.length); c.copy(o, 4); o.writeUInt32BE(zlib.crc32(c) >>> 0, 4 + c.length); return o; };
 const filas = Buffer.alloc((W * 4 + 1) * H), cab = Buffer.alloc(13);

@@ -48,8 +48,9 @@ func _pedir(tipo: String, veces: int, separados := 0.0) -> void:
 
 func _todo() -> void:
 	await _nuevo()
-	# Los aprobados: solo impactos. Quien lanza un proyectil lo tiene al llegar, y los demas al golpear.
-	var bien := Efectos.eventos.keys() == ["golpe", "llegada"] and Efectos.tipos.keys().all(func(t: String) -> bool: return t.begins_with("impacto_"))
+	# Los aprobados: impactos y sangre al morir. Quien lanza un proyectil lo tiene al llegar, y los demas al golpear.
+	var bien := Efectos.eventos.keys() == ["golpe", "llegada", "muerte"] and Efectos.tipos.keys().all(func(t: String) -> bool:
+		return t.begins_with("impacto_") or t.contains("_muerte") and Efectos.tipos[t].get("sangre", false))
 	for quien: String in Unidad.TIPOS.keys() + ["ruk", "gorak", "zara", "uma", "bruk", "lobo"]:
 		var lanza: bool = Unidad.TIPOS.get(quien, {}).has("proyectil")
 		bien = bien and Efectos.eventos.llegada.has(quien) == lanza and Efectos.eventos.golpe.has(quien) != lanza
@@ -59,12 +60,29 @@ func _todo() -> void:
 			await _nuevo()
 			Efectos.avisar(que, quien, Vector2(100, 100), Vector2.RIGHT)
 			await process_frame
-			var ficha: Dictionary = Efectos.tipos.get(Efectos.eventos[que][quien][0], {})
-			if e.emitidas != int(Efectos._cantidad(ficha)) or Efectos._duracion(ficha) > 0.6:
+			var suma := 0
+			var corto := true
+			for tipo: String in Efectos.eventos[que][quien]:
+				var ficha: Dictionary = Efectos.tipos[tipo]
+				suma += int(Efectos._cantidad(ficha))
+				corto = corto and Efectos._duracion(ficha) <= (10.0 if ficha.get("suelo", false) else 0.6)
+			if e.emitidas != suma or not corto:
 				_ver("sale entero y es corto: " + quien, false, e.emitidas)
 	await _nuevo()
-	Efectos.avisar("golpe", "lancero_1", Vector2(100, 100))
 	Efectos.avisar("muerte", "velocirraptor", Vector2(100, 100))
+	await process_frame
+	var habia := e.suelo.cuenta.vivas
+	Efectos.sangre = false
+	Efectos.avisar("muerte", "velocirraptor", Vector2(200, 100))
+	await process_frame
+	_ver("al quitar la sangre se van las manchas y no salen mas", habia == 1 and e.suelo.cuenta.vivas == 0 and e.emitidas == 9)
+	Efectos.sangre = true
+	Efectos.avisar("muerte", "velocirraptor", Vector2(200, 100))
+	await process_frame
+	_ver("al volver a ponerla salen otra vez", e.suelo.cuenta.vivas == 1 and e.emitidas == 18)
+	await _nuevo()
+	Efectos.avisar("golpe", "lancero_1", Vector2(100, 100))
+	Efectos.avisar("disparo", "lancero_1", Vector2(100, 100))
 	_ver("un aviso sin efecto no hace nada", e.pedidos == 0)
 	_ver("sin particulas no se dibuja nada", not e.aire.visible and not e.suelo.visible)
 	Efectos.tipos = FALSOS

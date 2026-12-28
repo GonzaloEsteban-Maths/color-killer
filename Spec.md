@@ -113,12 +113,12 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 
 ### Efectos visuales y fluidez
 
-- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Por ahora están aprobados y hechos los **impactos** de todas las unidades: cada una tiene el suyo, sin sangre.
+- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Por ahora están aprobados y hechos los **impactos** de todas las unidades: cada una tiene el suyo, sin sangre. También la **salpicadura al morir**: gotas y una mancha que se borra.
 - La fluidez y que se entienda la pelea van antes que lo espectacular. El objetivo son 60 imágenes por segundo.
 - Los efectos solo son dibujo: si se quitan o se reducen, el daño, los disparos y las muertes son los mismos.
 - La cantidad de efectos tiene un tope, haya las unidades que haya. Si el juego va lento, se reducen solos, primero los menos importantes.
 - La calidad máxima de los efectos se elige en Ajustes.
-- La sangre se podrá quitar del todo.
+- La sangre se puede quitar del todo en Ajustes.
 - Hoy la oleada normal más grande junta unas 100 unidades. Cuántas debe aguantar el juego está por decidir.
 
 Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/efectos-visuales.md).
@@ -311,7 +311,7 @@ Se deja para después: varios niveles.
 
 ### Hace falta para los efectos visuales
 
-- [ ] Qué efectos se hacen después de los impactos y en qué orden. Se aprueban de uno en uno.
+- [ ] Qué efectos se hacen después de los impactos y la salpicadura al morir, y en qué orden. Se aprueban de uno en uno.
 - [ ] Cuántas unidades a la vez tiene que aguantar el juego con fluidez.
 
 ### Puede esperar

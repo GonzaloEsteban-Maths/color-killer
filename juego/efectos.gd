@@ -72,6 +72,15 @@ const FICHAS := {
 		{"cantidad": 1, "dibujos": [8], "fotogramas": 4, "dura": [0.24, 0.3], "tamano": [30, 30], "velocidad": [0, 0], "alto": 9.0, "colores": [Color("c8ff8a")]},
 		{"cantidad": 8, "dibujos": [13], "dura": [0.4, 0.6], "tamano": [5, 3], "velocidad": [30, 90], "gravedad": -120.0, "alto": 9.0, "colores": [Color("c8ff8a")]},
 	]},
+	# Al morir: gotas que saltan y una mancha que se borra. Las de los animales grandes son mayores.
+	"sangre_muerte": {"prioridad": MEDIA, "grupo": "muerte", "sangre": true, "agrupa": 16.0, "cantidad": 8, "dibujos": [38], "apunta": true,
+		"dura": [0.3, 0.6], "tamano": [6, 4], "velocidad": [35, 95], "gravedad": 300.0, "alto": 9.0},
+	"sangre_muerte_grande": {"prioridad": MEDIA, "grupo": "muerte", "sangre": true, "agrupa": 16.0, "cantidad": 8, "dibujos": [38], "apunta": true,
+		"dura": [0.4, 0.6], "tamano": [9, 6], "velocidad": [50, 130], "gravedad": 300.0, "alto": 13.0},
+	"mancha_muerte": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "cantidad": 1, "dibujos": [40, 41, 42],
+		"dura": [3.0, 10.0], "tamano": [18, 20], "velocidad": [0, 0]},
+	"mancha_muerte_grande": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "cantidad": 1, "dibujos": [40, 41, 42],
+		"dura": [3.0, 10.0], "tamano": [34, 38], "velocidad": [0, 0]},
 }
 ## Que efectos salen con cada aviso y para quien: {"golpe": {"todos": [...], "triceratops": [...]}}.
 ## Avisos: golpe (quien lo da), muerte (quien cae), disparo (quien lo suelta) y llegada (quien lo solto).
@@ -85,6 +94,11 @@ const AVISOS := {
 		"zara": ["impacto_fuego"], "uma": ["impacto_espiritu"],
 	},
 	"llegada": {"lancero_1": ["impacto_jabalina"], "lanzapiedras_1": ["impacto_piedra"], "hechicero_1": ["impacto_orbe"]},
+	"muerte": {
+		"todos": ["sangre_muerte", "mancha_muerte"],
+		"jinete_mamut_1": ["sangre_muerte_grande", "mancha_muerte_grande"], "triceratops": ["sangre_muerte_grande", "mancha_muerte_grande"],
+		"bruk": ["sangre_muerte_grande", "mancha_muerte_grande"],
+	},
 }
 ## Lo que se usa de verdad. Las pruebas ponen aqui efectos inventados.
 static var tipos := FICHAS
@@ -121,9 +135,14 @@ const ESPERA_BAJAR := 0.5
 const ESPERA_SUBIR := 3.0
 const ESPERA_MAXIMA := 48.0
 
-## La calidad maxima se elige en Ajustes. La sangre se podra quitar ahi cuando la haya.
+## Las dos primeras se eligen en Ajustes.
 static var calidad_maxima := ULTRA
-static var sangre := true
+static var sangre := true:
+	set(valor):
+		sangre = valor
+		# Las manchas que ya hay se van al momento. En el suelo solo hay sangre.
+		if not sangre and is_instance_valid(actual):
+			actual.suelo.vaciar()
 static var automatica := true
 ## El de la partida que se esta jugando.
 static var actual: Efectos
@@ -181,6 +200,10 @@ class Cuenta:
 	func pasada(caduca: float) -> bool:
 		return caduca <= _cubo * CUBO
 
+	func vaciar() -> void:
+		vivas = 0
+		_caducan.fill(0)
+
 	func pasar(ahora: float) -> void:
 		var hasta := floori(ahora / CUBO)
 		_cubo = maxi(_cubo, hasta - CUBOS)
@@ -221,6 +244,11 @@ class Capa extends MultiMeshInstance2D:
 			multimesh.set_instance_transform_2d(i, Transform2D(Vector2(-1, 0.001), Vector2.ZERO, Vector2.ZERO))
 		hide()
 		return self
+
+	func vaciar() -> void:
+		cuenta.vaciar()
+		_caduca.fill(0)
+		hide()
 
 	## El hueco para una particula nueva, o -1. Las importantes le quitan el sitio a las que lo son menos.
 	func hueco(prioridad: int) -> int:

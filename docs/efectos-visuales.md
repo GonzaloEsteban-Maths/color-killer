@@ -1,6 +1,6 @@
 # Efectos visuales: medidas y propuesta
 
-Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, solo los impactos**) y el arreglo de los tirones.
+Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, los impactos y la salpicadura al morir**) y el arreglo de los tirones.
 
 ## En pocas palabras
 
@@ -9,6 +9,8 @@ Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de p
 - Los efectos se pueden hacer casi gratis si se dibujan todos juntos. Pero ningún sistema de efectos hará fluida una batalla de 2.000 unidades mientras la pelea cueste lo que cuesta.
 
 ## Normas
+
+Los pasos para añadir un efecto están en `AGENTS.md`, en «Cómo añadir un efecto visual».
 
 1. Cada tipo de efecto se propone con una ficha. No se hace hasta que se aprueba. El silencio no es un sí.
 2. Los efectos no cambian la pelea: el daño, los disparos, las muertes y los tiempos son los mismos con ellos y sin ellos.
@@ -20,7 +22,7 @@ Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de p
 - Godot 4.8, GDScript, 2D, con el modo de dibujo «Compatibility». El modo actual es el RTS: la selva y el valle nevado.
 - Cada unidad busca rival, anda y pega con su propio código (`unidad.gd` y `movimiento.gd`). Su dibujo y su sombra van aparte (`figura.gd`).
 - **El daño ya no depende del dibujo.** Jabalinas, piedras y orbes son solo un dibujo que vuela: el daño se hace al soltarlos. La excepción es la flecha de la hoguera, que hace daño al llegar.
-- Al morir, la unidad se cae y desaparece. No hay polvo, sangre ni manchas.
+- Al morir, la unidad se cae y desaparece.
 - Cada disparo crea un dibujo y lo borra al llegar. No se reutilizan.
 - **Se puede aprovechar:** las sombras ya se pintan en una sola capa, y los sonidos ya tienen un máximo a la vez, que es la misma idea que hace falta para los efectos.
 
@@ -74,7 +76,7 @@ Está en `juego/efectos.gd` y funciona en los dos mapas RTS. Las unidades solo a
 - **Su propio azar:** la pelea sale idéntica con efectos y sin ellos.
 - **Panel de desarrollo (F1):** debajo se ve la calidad, las partículas y los efectos descartados. También salen en los monitores de Godot.
 
-La calidad máxima se elige en Ajustes, pestaña Efectos. La opción de quitar la sangre ya funciona por dentro y se añadirá ahí cuando haya sangre.
+La calidad máxima y la sangre se eligen en Ajustes, pestaña Efectos. Al quitar la sangre, las manchas que ya hay desaparecen al momento.
 
 **Para comprobarlo:** `godot --headless --fixed-fps 60 --path . -s res://herramientas/prueba_efectos.gd`. Usa cuadrados blancos inventados que el juego no tiene.
 
@@ -125,6 +127,20 @@ La Matriarca usa el de su especie. La flecha de la hoguera y los poderes de las 
 Una sola llamada de dibujo más y 0,25 MB más de RAM. La memoria de vídeo no sube de forma apreciable. Dentro de los límites: +5 % de fotograma medio y 10 % en el 1 % más lento.
 
 Con 500 unidades el juego ya iba por debajo de 60 FPS sin efectos: eso no lo arregla ni lo empeora este cambio.
+
+### Salpicadura al morir (28 de diciembre de 2026, calidad propuesta)
+
+Todas las unidades que mueren, menos los edificios: 8 gotas que saltan (0,3 a 0,6 segundos) y 1 mancha en el suelo que se borra (3 a 10 segundos). Las de mamut, triceratops y Bruk son mayores. Como mucho hay 75 muertes y 150 manchas a la vez, y las muy juntas se unen en una.
+
+Medidas alternadas con y sin sangre (`sangre=no`), con los impactos puestos y en la velocidad rápida:
+
+| | Sin sangre | Con sangre |
+|---|---:|---:|
+| 500 muertes a la vez, fotograma medio (3 repeticiones) | 20,9 ms | 19,7 ms |
+| 500 muertes a la vez, 1 % más lento | 23,9 FPS | 24,9 FPS |
+| Oleada 10 real, fotograma medio (1 repetición) | 5,82 ms | 5,80 ms |
+
+La sangre no acelera el juego: esa diferencia es lo que varía el portátil de una medida a otra. Lo que se puede decir es que su coste no llega a notarse.
 
 ## El arreglo de los tirones
 

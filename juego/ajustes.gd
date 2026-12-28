@@ -38,6 +38,7 @@ var _boton_borde: Button
 var _boton_silencio: Button
 var _boton_fuera: Button
 var _boton_calidad: Button
+var _boton_sangre: Button
 ## [accion, 0 o 1] mientras se espera la tecla nueva.
 var _esperando := []
 
@@ -264,7 +265,10 @@ func _montar_efectos(p: Control) -> void:
 	_boton_calidad = _boton(p, Rect2(24, 118, 612, 40), "", func() -> void:
 		Efectos.calidad_maxima = posmod(Efectos.calidad_maxima - 1, Efectos.NOMBRES.size())
 		_rotular())
-	var nota := _texto(p, Rect2(24, 168, 612, 60), "Es el tope de chispas, polvo y destellos de la pelea. Si el juego va lento, bajan solos.\nNo cambia el daño ni el resultado de los combates.", 14, Color("cdb99a"))
+	_boton_sangre = _boton(p, Rect2(24, 164, 612, 40), "", func() -> void:
+		Efectos.sangre = not Efectos.sangre
+		_rotular())
+	var nota := _texto(p, Rect2(24, 214, 612, 60), "Si el juego va lento, los efectos bajan solos hasta que vuelve a ir bien.\nNada de esto cambia el daño ni el resultado de los combates.", 14, Color("cdb99a"))
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
@@ -288,7 +292,8 @@ func _restablecer() -> void:
 		_aviso.text = "Los controles vuelven a ser los de siempre."
 	elif _paginas[2].visible:
 		Efectos.calidad_maxima = Efectos.ULTRA
-		_aviso.text = "Los efectos vuelven a la calidad más alta."
+		Efectos.sangre = true
+		_aviso.text = "Los efectos vuelven a estar como al principio."
 	else:
 		silencio = false
 		callar_fuera = false
@@ -310,6 +315,7 @@ func _rotular() -> void:
 		_boton_borde.text = "Mover la cámara con el ratón en el borde: " + ("sí" if borde else "no")
 	if _boton_calidad:
 		_boton_calidad.text = "Calidad máxima de los efectos: " + Efectos.NOMBRES[Efectos.calidad_maxima].to_lower()
+		_boton_sangre.text = "Sangre: " + ("sí" if Efectos.sangre else "no")
 	if _boton_silencio:
 		_boton_silencio.text = "Silenciar todo: " + ("sí" if silencio else "no")
 		_boton_fuera.text = "Callar en segundo plano: " + ("sí" if callar_fuera else "no")
@@ -321,6 +327,7 @@ static func _leer() -> void:
 	Controles.leer(guardado)
 	borde = bool(guardado.get_value("controles", "raton_borde", true))
 	Efectos.calidad_maxima = clampi(int(guardado.get_value("efectos", "calidad", Efectos.ULTRA)), 0, Efectos.ULTRA)
+	Efectos.sangre = bool(guardado.get_value("efectos", "sangre", true))
 	silencio = bool(guardado.get_value("sonido", "silencio", false))
 	callar_fuera = bool(guardado.get_value("sonido", "callar_fuera", false))
 	for canal: String in CANALES:
@@ -334,6 +341,7 @@ func guardar() -> void:
 	Controles.escribir(guardado)
 	guardado.set_value("controles", "raton_borde", borde)
 	guardado.set_value("efectos", "calidad", Efectos.calidad_maxima)
+	guardado.set_value("efectos", "sangre", Efectos.sangre)
 	guardado.set_value("sonido", "silencio", silencio)
 	guardado.set_value("sonido", "callar_fuera", callar_fuera)
 	for canal: String in volumenes:

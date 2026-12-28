@@ -9,6 +9,7 @@ extends SceneTree
 ##   nivel=nivel_nevado   otro mapa (por defecto nivel_oblicuo, la selva)
 ##   sin=vidas,figuras,interfaz,minimapa,fisica   apaga partes, para saber cuanto cuesta cada una
 ##   efectos=no           sin el gestor de efectos
+##   sangre=no            sin la sangre de las muertes
 ##   efectos=relleno      cuadrados blancos inventados en cada golpe, disparo y muerte, para medir el gestor a tope
 ##   calidad=auto         deja que la calidad baje sola (por defecto, fija al maximo, para comparar lo mismo)
 ##   sonido=1             deja sonar la pelea (por defecto callada, para que el azar sea siempre el mismo)
@@ -104,6 +105,7 @@ func _abrir(caso: String) -> void:
 	juego = load("res://juego/%s.tscn" % opciones.nivel).instantiate()
 	root.add_child(juego)
 	Efectos.automatica = opciones.calidad == "auto"
+	Efectos.sangre = opciones.get("sangre", "") != "no"
 	if opciones.efectos == "no" and Efectos.actual:
 		Efectos.actual.free()
 	elif opciones.efectos == "relleno":
