@@ -5,8 +5,6 @@ extends AnimatedSprite2D
 
 ## Los dibujos llevan 2 pixeles por cada unidad del mapa.
 const ESCALA := 0.5
-## Al girar hay que pasarse un poco del limite entre dos direcciones, para que el dibujo no parpadee.
-const MARGEN := 0.12
 
 var dueno: Unidad
 var direccion := 0
@@ -17,6 +15,8 @@ var sombra := AnimatedSprite2D.new()
 var _terreno: Callable
 var _apoyo: Vector2
 var _quieto := 0.0
+## Segundos desde el ultimo cambio de direccion.
+var _sin_girar := 0.0
 var _disparando := false
 var _carpeta := ""
 var _rango := 0
@@ -111,9 +111,12 @@ func _copiar(delta: float) -> void:
 
 func _copiar_postura(delta: float) -> void:
 	if dueno.vida > 0:
-		var pasado := absf(angle_difference(dueno.rotation, (direccion + 2) * PI / 4))
-		if pasado > PI / 8 + MARGEN:
+		_sin_girar += delta
+		var pasado := absf(angle_difference(dueno.rotation, (direccion + 2) * Movimiento.SECTOR))
+		# Hay que pasarse un poco del limite entre dos direcciones, para que el dibujo no parpadee.
+		if pasado > Movimiento.SECTOR / 2 + Movimiento.HISTERESIS and _sin_girar >= Movimiento.PAUSA_GIRO:
 			direccion = _hacia(dueno.rotation)
+			_sin_girar = 0.0
 	if dueno.animation != "caminar":
 		_quieto = 0.0
 		pause()

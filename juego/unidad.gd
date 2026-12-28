@@ -28,6 +28,22 @@ const TIPOS := {
 const VISTA_ALIADO := 90.0
 ## Basta con pasar cerca de un punto de la ruta: si no, un grupo grande se atasca en el.
 const CERCA_DEL_PUNTO := 30.0
+## Si las demas la han desviado pero ya ha dejado atras el punto, tampoco vuelve a por el.
+const PUNTO_PASADO := 60.0
+## Quien ya pelea no deja de hacerlo porque la aparten estos pixeles.
+const MARGEN_PELEA := 3.0
+## Cada cuantos segundos mira si hay un rival mas cerca, y cuanto mas cerca tiene que estar para cambiar de rival.
+const REPASO_RIVAL := 0.15
+const VENTAJA_RIVAL := 6.0
+## A esta distancia de su puesto ya ha llegado, y desde esta otra va frenando.
+const LLEGADA := 3.0
+const FRENADA := 16.0
+## Una vez colocada, no vuelve a moverse hasta que la apartan todo esto.
+const MARGEN_SITIO := 14.0
+## Si su puesto ya esta ocupado, segundos que busca otro hueco al lado antes de conformarse.
+const PACIENCIA := 0.7
+## Cada cuantos segundos vuelve a preguntar por donde se rodea una pared.
+const REPASO_CAMINO := 0.1
 
 ## Que suena cuando el arma de cada tropa hace dano.
 const SONIDO_ARMA := {
@@ -67,6 +83,8 @@ var bloqueado_por: Unidad
 var origen_fuego: Unidad
 ## Solo en los mapas con paredes que no se cruzan.
 var terreno: Terreno
+## Como se mueve entre las demas.
+var mov := Movimiento.new(self)
 
 func congelar(segundos: float) -> void:
 	hielo = maxf(hielo,segundos)
@@ -82,6 +100,17 @@ var _espera := 0.0
 var _objetivo: Unidad
 ## Enemigo al que persigue un aliado: no lo deja hasta que muere, por lejos que se vaya.
 var _presa: Unidad
+## El rival mas cercano, que se repasa cada poco.
+var _rival: Unidad
+var _repaso := randf_range(0.0, REPASO_RIVAL)
+var _peleando := false
+## Donde se ha quedado al llegar, y el puesto al que iba.
+var _sitio := Vector2.INF
+var _puesto_del_sitio := Vector2.INF
+var _ultimo_destino := Vector2.INF
+## Siguiente punto del camino alrededor de las paredes.
+var _paso_siguiente := Vector2.INF
+var _repaso_camino := randf_range(0.0, REPASO_CAMINO)
 var _golpe_dado := false
 var _primer_golpe := true
 var _sombra: AnimatedSprite2D
@@ -140,14 +169,21 @@ func _physics_process(delta: float) -> void:
 		if hielo <= 0:
 			speed_scale = 1.0
 			modulate = Color.WHITE
+		mov.parar()
 		return
 	impulso -= delta
 	_espera -= delta * (1.3 if impulso > 0 else 1.0)
+	var rival := _elegir_rival(delta)
 	if animation == "atacar" and is_playing():
+		mov.avanzar(Vector2.ZERO, delta, rival.position if rival else Vector2.INF)
 		return
-	var rival := _rival_mas_cercano()
-	if rival and position.distance_to(rival.position) <= maxf(datos.radio + rival.datos.radio + 2.0, datos.get("alcance",0) * CASILLA):
-		_andar(_separacion() * datos.velocidad * CASILLA * delta * 0.5)
+	var alcance := 0.0
+	if rival:
+		alcance = maxf(datos.radio + rival.datos.radio + 2.0, datos.get("alcance",0) * CASILLA)
+	_peleando = rival != null and position.distance_to(rival.position) <= alcance + (MARGEN_PELEA if _peleando else 0.0)
+	if _peleando:
+		_ultimo_destino = Vector2.INF
+		mov.avanzar(Vector2.ZERO, delta, rival.position)
 		_girar_hacia(rival.position, delta)
 		if _espera <= 0:
 			_atacar(rival)
@@ -156,15 +192,31 @@ func _physics_process(delta: float) -> void:
 		return
 	var destino := _destino(rival)
 	if destino == Vector2.INF:
+		_ultimo_destino = Vector2.INF
+		mov.avanzar(Vector2.ZERO, delta)
 		if animation == "caminar":
 			stop()
 		return
+	var orden := destino.distance_to(_ultimo_destino) > CASILLA * 2
+	_ultimo_destino = destino
+	var ritmo := clampf(position.distance_to(puesto) / FRENADA, 0.3, 1.0) if datos.aliado and destino == puesto else 1.0
 	if terreno:
-		destino = terreno.guiar(self, destino)
-	var direccion := (position.direction_to(destino) + _separacion()).limit_length(1.0)
-	_andar(direccion * datos.velocidad * CASILLA * delta)
-	_girar_hacia(position + direccion, delta)
-	if animation != "dano" or not is_playing():
+		_repaso_camino -= delta
+		if orden or _repaso_camino <= 0 or position.distance_to(_paso_siguiente) < CASILLA / 2:
+			_repaso_camino = REPASO_CAMINO
+			_paso_siguiente = terreno.guiar(self, destino)
+		destino = _paso_siguiente
+	var rumbo := position.direction_to(destino) * ritmo
+	if orden:
+		mov.orden_nueva(rumbo)
+	mov.avanzar(rumbo, delta)
+	# Mira hacia donde quiere ir, nunca hacia donde la empujan.
+	if not mov.atascada and mov.mirada.length() > Movimiento.ZONA_MUERTA:
+		_girar_hacia(position + mov.mirada, delta)
+	if mov.atascada:
+		if animation == "caminar":
+			stop()
+	elif animation != "dano" or not is_playing():
 		play("caminar")
 	_acechar(delta)
 
@@ -302,16 +354,47 @@ func _destino(rival: Unidad) -> Vector2:
 		if rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
 			_presa = rival
 		if is_instance_valid(_presa) and _presa.vida > 0:
+			_sitio = Vector2.INF
 			return _presa.position
-		return puesto if position.distance_to(puesto) > 12.0 else Vector2.INF
+		return Vector2.INF if _colocada() else puesto
 	if rival and rival == bloqueado_por:
 		return rival.position
 	if not ruta.is_empty():
-		if position.distance_to(ruta[0]) < CERCA_DEL_PUNTO:
+		var falta := position.distance_to(ruta[0])
+		if falta < CERCA_DEL_PUNTO or falta < PUNTO_PASADO and ruta.size() > 1 and (position - ruta[0]).dot(ruta[1] - ruta[0]) > 0:
 			ruta.pop_front()
 		if not ruta.is_empty():
 			return ruta[0]
 	return rival.position if rival else Vector2.INF
+
+
+## Si ya esta en su puesto. Cuando otra lo ocupa, vale el hueco libre que haya encontrado al lado.
+func _colocada() -> bool:
+	# Mientras deja pasar a otra no vuelve a su puesto: si no, se empujarian las dos sin parar.
+	if mov.cediendo:
+		return true
+	if _sitio != Vector2.INF and _puesto_del_sitio == puesto and position.distance_to(_sitio) < MARGEN_SITIO:
+		return true
+	_sitio = Vector2.INF
+	var ocupado: bool = is_instance_valid(mov.delante) and mov.delante._sitio != Vector2.INF and mov.delante.puesto.distance_to(puesto) < datos.radio
+	if position.distance_to(puesto) > LLEGADA and not (ocupado and (mov.atascada or mov.tapada > PACIENCIA * (1.0 + position.distance_to(puesto) / (datos.radio * 3.0)))):
+		return false
+	_sitio = position
+	_puesto_del_sitio = puesto
+	return true
+
+
+## El rival no cambia a cada instante: entre dos igual de cerca, se queda con el que tenia.
+func _elegir_rival(delta: float) -> Unidad:
+	var vale := is_instance_valid(_rival) and _rival.vida > 0
+	_repaso -= delta
+	if vale and _repaso > 0:
+		return _rival
+	_repaso = REPASO_RIVAL
+	var nuevo := _rival_mas_cercano()
+	if not vale or nuevo == null or is_same(nuevo, bloqueado_por) or position.distance_to(nuevo.position) + VENTAJA_RIVAL < position.distance_to(_rival.position):
+		_rival = nuevo
+	return _rival
 
 
 func _rival_mas_cercano() -> Unidad:
@@ -324,19 +407,8 @@ func _rival_mas_cercano() -> Unidad:
 	return mejor
 
 
-## Empujoncito para que los companeros no se pongan unos encima de otros.
-func _separacion() -> Vector2:
-	var empuje := Vector2.ZERO
-	for u: Unidad in get_tree().get_nodes_in_group("aliados" if datos.aliado else "enemigos"):
-		var hueco: float = datos.radio + u.datos.radio
-		var distancia := position.distance_to(u.position)
-		if u != self and distancia < hueco:
-			empuje += u.position.direction_to(position) * (1.0 - distancia / hueco) * 1.8
-	return empuje
-
-
 func _girar_hacia(punto: Vector2, delta: float) -> void:
-	rotation = lerp_angle(rotation, position.angle_to_point(punto), minf(1.0, delta * 8.0))
+	rotation = rotate_toward(rotation, position.angle_to_point(punto), Movimiento.VELOCIDAD_GIRO * delta)
 
 
 func aplicar_rango() -> void:
