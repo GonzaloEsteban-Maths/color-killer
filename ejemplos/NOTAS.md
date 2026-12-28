@@ -10,6 +10,8 @@ Imágenes de referencia para decidir el aspecto del juego. Escribe debajo de cad
 
 ## 03_unidades (3-4): a distancia de juego y de cerca
 
+[Ptero-Bot de MEKAI GAMES](03_unidades/PteroBot_FREE/README.md) — Vuelo isométrico en ocho direcciones y sombra sobre el terreno. La ficha incluye el enlace a la muestra gratuita.
+
 ## 04_edificios (2-3): torres y base
 
 ## 05_actual (2-3): capturas de nuestro juego ahora
