@@ -17,5 +17,15 @@
     "malva":    {"tonos": ["3F3C60", "6E6A94", "A29CC0"], "contorno": "16233F"},
     "fuego":    {"tonos": ["D9481F", "FF942E", "FFE27A"], "contorno": "6E2028"},
     "magia":    {"tonos": ["2C8C7C", "49C9AE", "A6FFDC"], "contorno": "16233F"}
+  },
+  "_suelo": "Solo para el terreno de modelar_selva.py: seis tonos de oscuro a claro, mas apagados que los de las tropas.",
+  "suelo": {
+    "hierba":  ["26301F", "323F28", "3C4B2E", "475836", "566840", "8D8F62"],
+    "alta":    ["2C3320", "3C4529", "485231", "545F39", "657043", "96945F"],
+    "tierra":  ["2A2320", "372E28", "433931", "50453A", "625546", "766855"],
+    "sendero": ["4A4138", "5F5548", "6D6253", "786D5C", "897D69", "998C76"],
+    "agua":    ["14272E", "1A343C", "20424A", "2B545B", "427075", "7D9E9B"],
+    "vado":    ["2B4A4E", "3C5F60", "486E6D", "567D79", "6F938C", "94AFA5"],
+    "roca":    ["262224", "393435", "4D4745", "625A55", "7A7067", "948A7D"]
   }
 }

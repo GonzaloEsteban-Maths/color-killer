@@ -20,6 +20,8 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_jinetes"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
 const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "lanzapiedras_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
+## Tropas y animales se ven algo mas claros que el suelo, para que destaquen.
+const BRILLO_TROPAS := Color(1.2, 1.2, 1.2)
 const ULTIMA_OLEADA := 4
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
@@ -37,6 +39,7 @@ const DESORDEN := [Vector2(2, 0), Vector2(0, 19), Vector2(4, 11), Vector2(1, 6),
 var _alturas: Image
 var _tamano: Vector2
 var _piezas: Array
+var _apoyos: Dictionary
 
 @onready var _aros: Node2D = $Aros
 @onready var _mundo: Node2D = $Mundo
@@ -53,7 +56,8 @@ func _ready() -> void:
 	super()
 	$Mapa.texture = load(MAPA + "suelo.png")
 	$Mapa.scale = Vector2.ONE * Figura.ESCALA
-	$Mapa.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	$Mapa.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
+	_sombrear()
 	_plantar()
 	$Camara.terreno = _tamano
 	$Camara.ir_a(claro)
@@ -74,13 +78,24 @@ func _leer_mapa() -> void:
 	var mapa: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAPA + "mapa.json"))
 	_tamano = Vector2(mapa.tamano[0], mapa.tamano[1])
 	_piezas = mapa.piezas
+	_apoyos = mapa.apoyos
 	var centro := Vector2(mapa.centro[0], mapa.centro[1])
 	zonas = zonas.map(func(zona: Array) -> Array: return zona.map(func(p: Vector2) -> Vector2: return p - claro + centro))
 	claro = centro
 	rutas = mapa.rutas.map(func(ruta: Array) -> Array: return ruta.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1])))
 
 
-## Arboles y rocas sueltos, para que las tropas puedan pasar por detras.
+## Las sombras del mapa van con las de las tropas: donde se juntan no se oscurece dos veces.
+func _sombrear() -> void:
+	var s := Sprite2D.new()
+	s.texture = load(MAPA + "sombras.png")
+	s.centered = false
+	s.scale = Vector2.ONE * Figura.ESCALA
+	s.modulate = Color.BLACK
+	_sombras.add_child(s)
+
+
+## Arboles, plantas y rocas sueltos, para que las tropas puedan pasar por detras.
 func _plantar() -> void:
 	for pieza: Dictionary in _piezas:
 		var p := Sprite2D.new()
@@ -88,7 +103,7 @@ func _plantar() -> void:
 		p.centered = false
 		p.scale = Vector2.ONE * Figura.ESCALA
 		p.position = Vector2(pieza.x, pieza.y) * Figura.ESCALA
-		p.offset = (Vector2(-88, -144) if pieza.n.begins_with("arbol") else Vector2(-40, -48)) - Vector2(0, pieza.sube)
+		p.offset = -Vector2(_apoyos[pieza.n][0], _apoyos[pieza.n][1] + pieza.sube)
 		_mundo.add_child(p)
 
 
@@ -100,6 +115,8 @@ func _vestir(u: Unidad) -> void:
 	if carpeta.is_empty():
 		return
 	var f := Figura.vestir(u, carpeta, _subida)
+	if not u is Edificio:
+		f.self_modulate = BRILLO_TROPAS
 	_mundo.add_child(f)
 	_sombras.add_child(f.sombra)
 	if u.tipo == "hoguera":

@@ -1,8 +1,9 @@
 extends "res://juego/camara.gd"
 ## Camara de juego de estrategia: se mueve llevando el raton al borde de la pantalla, ademas de con WASD, las flechas
-## o arrastrando. Tiene tres niveles de zoom fijos: cada pixel del dibujo ocupa justo 1, 2 o 3 de la pantalla.
+## o arrastrando. Tiene niveles de zoom fijos.
 
-const NIVELES := 3
+## Lo que ocupa en la pantalla cada pixel del dibujo. Los menores de 1 son las vistas alejadas.
+const NIVELES := [0.5, 0.75, 1.0, 2.0]
 ## Lo cerca del borde que tiene que estar el raton, en puntos de la ventana de 960 x 720.
 const BORDE := 10.0
 ## Lo que mide el mapa, en unidades del juego.
@@ -40,7 +41,7 @@ static func _hacia_el_borde(raton: Vector2, ventana: Vector2) -> Vector2:
 func acercar(cuanto: float) -> void:
 	var raton := get_global_mouse_position()
 	var antes := zoom.x
-	nivel = clampi(nivel + (1 if cuanto > 1 else -1), 1, NIVELES)
+	nivel = clampi(nivel + (1 if cuanto > 1 else -1), 0, NIVELES.size() - 1)
 	_encuadrar()
 	mover((raton - _libre) * (1 - antes / zoom.x))
 
@@ -64,7 +65,9 @@ func vista() -> Rect2:
 
 
 func _encuadrar() -> void:
-	zoom = Vector2.ONE * 2.0 * nivel / _estirado()
+	zoom = Vector2.ONE * 2.0 * NIVELES[nivel] / _estirado()
+	# De lejos hay que mezclar pixeles vecinos: si no, unos desaparecerian y otros no.
+	get_parent().texture_filter = TEXTURE_FILTER_LINEAR if NIVELES[nivel] < 1 else TEXTURE_FILTER_NEAREST
 	offset.y = SUBIDA / zoom.y
 	mover(Vector2.ZERO)
 

@@ -372,11 +372,11 @@ Las imágenes finales están en `disenos/prueba_estilo/`. La escena no forma par
 |---|---|
 | `juego/nivel_oblicuo.gd` | Amplía `prueba.gd`: usa sus reglas y cambia el dibujo, el mapa y la llegada en manada |
 | `juego/figura.gd` | El dibujo en 8 direcciones que sigue a cada unidad |
-| `juego/camara_oblicua.gd` | La cámara de siempre, con tres zooms fijos y movimiento con el ratón en los bordes |
+| `juego/camara_oblicua.gd` | La cámara de siempre, con cuatro zooms fijos y movimiento con el ratón en los bordes |
 | `disenos/modelos/taller.py` | Herramientas comunes para modelar |
 | `disenos/modelos/modelar_*.py` | Un programa por figura |
 | `juego/minimapa.gd` | El minimapa: puntos, recuadro de la vista y clics |
-| `disenos/modelos/modelar_selva.py` | El mapa grande: aquí se dibujan con puntos los senderos, el río y las mesetas |
+| `disenos/modelos/modelar_selva.py` | El mapa grande: aquí se dibujan con puntos los senderos, el río y las mesetas. Ver "Tercera versión del mapa" |
 | `disenos/modelos/renderizar.py` | Con `--final` saca las hojas que usa el juego |
 
 No se ha cambiado ningún archivo del juego original ni ningún dibujo antiguo.
@@ -438,6 +438,14 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 - **Render de cada pareja:** unos 9 minutos en un portátil con 8 GB de memoria, de tres en tres.
 - **En la escena:** ya se pueden construir los cinco campamentos. Los iconos del panel son los antiguos.
 - **Persecución, también en el juego principal:** una tropa que persigue a un enemigo ya no lo deja porque se aleje. Solo cambia si se le acerca otro. Los tiempos por oleada de la tabla de arriba son anteriores a este cambio.
+
+### Tercera versión del mapa: 8 direcciones y más textura
+
+- **Trazado nuevo:** todos los tramos van en una de las 8 direcciones.
+- **Suelo:** ya no se renderiza en Blender. `modelar_selva.py` lo pinta punto a punto en menos de un minuto. Las órdenes son `piezas` (árboles, plantas y rocas) y `mapa` (suelo, sombras, alturas y trazado). Lo dicho antes sobre los trozos de 6 GB ya no se aplica.
+- **Piezas nuevas:** palmeras, helechos, arbustos, juncos, troncos, tocones y huesos.
+- **Sombras:** van en `sombras.png` y se unen con las de las tropas.
+- **Prueba automática:** las oleadas se juegan sin errores ni atascos. Sin tropas se pierde en la oleada 2, como antes. Con cuatro escuadrones de nivel 1, uno de cada tipo, se pierde en la cuarta. Los tiempos por oleada de la tabla de arriba son del mapa anterior.
 
 ### Pendiente para la fase 4
 

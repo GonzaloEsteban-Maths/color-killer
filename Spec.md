@@ -30,7 +30,7 @@ Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las t
 - **Vista:** ortográfica, sin perspectiva, inclinada **45°** y siempre desde el mismo lado. No gira. Las casillas siguen siendo cuadradas: no es una vista isométrica de rombos.
 - **Escala:** una casilla mide 1 metro y ocupa **24 píxeles** de dibujo. Son 2 píxeles de dibujo por cada unidad del juego.
 - **Tamaño del mapa:** 1920 × 1080 unidades, es decir, 160 × 90 casillas y 3840 × 2160 píxeles. Tiene cuatro veces la superficie de los mapas del juego principal, y en pantalla se ve solo una parte.
-- **Zoom:** tres niveles fijos. Cada píxel del dibujo ocupa justo 1, 2 o 3 píxeles de la pantalla. La cámara se mueve por píxeles enteros.
+- **Zoom:** cuatro niveles fijos. Cada píxel del dibujo ocupa 0,5, 0,75, 1 o 2 píxeles de la pantalla, y se empieza en 0,75. En las dos vistas alejadas, los píxeles vecinos se mezclan. La cámara se mueve por píxeles enteros.
 - **Movimiento:** como en un juego de estrategia, llevando el ratón al borde de la pantalla. También con WASD, las flechas o arrastrando.
 - **Minimapa:** abajo a la izquierda, sobre el mapa. Muestra las tropas y los edificios en azul, los enemigos en rojo y un recuadro con lo que se ve. Al pulsar en él, la cámara va a ese sitio.
 - **Profundidad:** lo que está más abajo en la pantalla queda delante y tapa lo que tiene detrás.
@@ -72,23 +72,23 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 - **Contorno:** 1 píxel alrededor de cada figura, oscuro y teñido: `#2A1A18` para colores cálidos, `#1C2413` para vegetación y `#16233F` para azul, malva y agua. Nunca negro puro. El suelo no lleva contorno.
 - **Límite:** 24 colores por unidad y 32 por edificio o terreno.
 - **Bandos:** el azul claro es solo de la tribu, en mantos, telas y pintura de guerra. El rojo es de los dinosaurios: los raptores llevan el lomo naranja y el triceratops, la cresta roja.
-- **Contraste:** el suelo es tranquilo y se queda casi siempre en el tono medio. Tropas y enemigos destacan sobre él.
+- **Contraste:** el terreno tiene su propia paleta, más oscura y apagada que la de las tropas: seis tonos por suelo, en el apartado `suelo` de `paleta.json`. Las tropas y los animales se aclaran un 20 % en el juego.
 
 #### Formas y superficies
 
 - **Siluetas gruesas:** se exageran armas, hombros, cuernos, garras y colmillos, pero no la cabeza de las personas. Cada figura se reconoce por su forma a la distancia normal de juego. Un detalle menor de 4 cm no se ve.
 - **Superficies:** cada zona es de un solo material de la paleta. El volumen lo dan los tres tonos y un relieve suave, sin texturas dibujadas aparte.
 - **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera es lo que más destaca del poblado.
-- **Terreno abierto y limpio:** grandes zonas de hierba y tierra, con pocas manchas y sin adornos que estorben. El campo de batalla queda despejado: los bosques van sobre las mesetas y en los bordes del mapa.
-- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con una pared de roca limpia en dos escalones y el borde claro. Nada de escombros ni desniveles a medias. Solo decoran, pero no se pueden desplegar tropas encima.
-- **Senderos y río:** los senderos son anchos, de unas 8 casillas, para que quepa una manada. Son curvos, con bordes suaves, y no se nota la cuadrícula.
+- **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
+- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. Solo decoran, y no se pueden desplegar tropas encima.
+- **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos son anchos, de unas 8 casillas, para que quepa una manada. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
 - **Panel e iconos:** se mantienen el panel de madera de abajo, los retratos y los iconos. El menú de inicio rupestre tampoco cambia.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
 
 #### Luz
 
 - Un solo sol, siempre **arriba a la izquierda**. Al girar una figura, la luz no gira con ella.
-- Las sombras caen hacia abajo a la derecha y son más largas cuanto más alto es el objeto. Son un dibujo aparte, negro (`#000000`) al 42 %, para que nunca tapen a otra figura.
+- Las sombras caen hacia abajo a la derecha y son más largas cuanto más alto es el objeto. Son un dibujo aparte, oscuro al 42 %. Las del mapa y las de las tropas se unen: donde se juntan no se oscurece dos veces.
 - El fuego brilla por sí mismo: no le afecta el sol.
 
 #### Archivos y animaciones
