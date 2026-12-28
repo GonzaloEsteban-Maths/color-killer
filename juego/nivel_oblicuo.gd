@@ -484,11 +484,35 @@ func _dibujar_vidas() -> void:
 	if ui.activa or ui.fin:
 		return
 	var entradas: Array = [ENTRADA_JEFA] if ui.ronda == FASE_JEFA else OLEADAS[ui.ronda - 1][2]
+	var pulso := 0.5 - 0.5 * cos(TAU * Time.get_ticks_msec() / 1200.0)
 	for i: int in entradas:
 		var ruta: Array = rutas[i]
 		var hacia: Vector2 = ruta[5].direction_to(ruta[7])
-		var lado := hacia.orthogonal() * 8
-		_vidas.draw_colored_polygon([ruta[5] + hacia * 32, ruta[5] + lado, ruta[5] - lado], Color("e0533d"))
+		_dibujar_huella(_visto(ruta[6]), hacia, pulso)
+
+
+## Aviso de la proxima oleada. Los tres dedos apuntan hacia el poblado.
+const HUELLA := [
+	Vector2(-17, -4), Vector2(-13, -9), Vector2(-5, -12),
+	Vector2(6, -15), Vector2(13, -14), Vector2(2, -6),
+	Vector2(15, -3), Vector2(21, 0), Vector2(15, 3),
+	Vector2(2, 6), Vector2(13, 14), Vector2(6, 15),
+	Vector2(-5, 12), Vector2(-13, 9), Vector2(-17, 4), Vector2(-17, -4)
+]
+
+
+func _dibujar_huella(pie: Vector2, hacia: Vector2, pulso: float) -> void:
+	var escala := clampf(1.0 / $Camara.zoom.x, 0.85, 1.6)
+	var centro := pie + Vector2.UP * (24.0 + 5.0 * pulso) * escala
+	_vidas.draw_set_transform(pie, 0, Vector2(1, 0.26) * escala)
+	_vidas.draw_circle(Vector2.ZERO, 15.0 - 2.0 * pulso, Color("24161399"))
+	_vidas.draw_set_transform(centro, hacia.angle(), Vector2.ONE * escala * (0.94 + 0.12 * pulso))
+	for radio in range(31, 15, -3):
+		_vidas.draw_circle(Vector2.ZERO, radio, Color(1, 0.15, 0.04, 0.025 + pulso * 0.045))
+	_vidas.draw_colored_polygon(HUELLA, Color("e74722").lerp(Color("ff8136"), pulso))
+	_vidas.draw_polyline(HUELLA, Color("451719"), 3.0, true)
+	_vidas.draw_polyline([Vector2(-13, -3), Vector2(-10, -6), Vector2(-4, -8), Vector2(3, -11)], Color("ffe198"), 2.0, true)
+	_vidas.draw_set_transform(Vector2.ZERO)
 
 
 func _dibujar_jefe(u: Unidad) -> void:

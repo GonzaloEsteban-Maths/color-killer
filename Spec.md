@@ -129,6 +129,8 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 1. El jugador construye y se prepara sin prisa.
 2. Pulsa un botón y empieza el ataque.
 3. Las defensas, tropas y héroes luchan automáticamente. El jugador puede cambiar la velocidad entre 1×, 2× y 3× en cualquier momento, incluso durante una oleada. Hasta que termine la oleada, no puede construir, comprar mejoras, desplegar ni mover tropas.
+
+En la selva y el valle nevado, una huella de dinosaurio rojiza flota sobre cada camino por el que entrará la próxima oleada. Apunta hacia el poblado, pulsa cada 1,2 segundos y desaparece al comenzar el combate.
 4. Al cazar animales se consiguen recursos para construir más.
 5. Tras las oleadas 5 y 10 se elige una bendición. Durante el combate solo se puede ajustar la velocidad y usar poderes sobrenaturales.
 
