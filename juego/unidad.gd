@@ -45,6 +45,9 @@ const PACIENCIA := 0.7
 ## Cada cuantos segundos vuelve a preguntar por donde se rodea una pared.
 const REPASO_CAMINO := 0.1
 
+## Lo que corren los proyectiles por segundo.
+const VUELO := 350.0
+
 ## Que suena cuando el arma de cada tropa hace dano.
 const SONIDO_ARMA := {
 	"guerrero_maza_1": "maza", "lancero_1": "jabalina", "lanzapiedras_1": "piedra",
@@ -319,6 +322,10 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 		cantidad = ceili(cantidad * 0.5)
 	var hacia := position.direction_to(rival.position)
 	Efectos.avisar("golpe", _quien(), rival.position - hacia * rival.datos.radio * 0.6, hacia, get_meta("tamano_efectos", 1.0))
+	if not rival is Edificio:
+		# El dano se hace al soltar el proyectil, pero la sangre espera a que llegue.
+		var tarda := position.distance_to(_objetivo.position) / VUELO if datos.has("proyectil") else 0.0
+		Efectos.avisar("herida", rival._quien(), rival.position, hacia, rival.get_meta("tamano_efectos", 1.0), tarda)
 	rival.recibir_dano(cantidad)
 	return efectivo
 
@@ -343,7 +350,7 @@ func _lanzar_proyectil(hasta: Vector2) -> void:
 	# Fuera del grupo de unidades, para que nadie lo confunda con una.
 	get_parent().get_parent().add_child(dibujo)
 	var hacia := position.direction_to(hasta)
-	var tarda := position.distance_to(hasta) / 350.0
+	var tarda := position.distance_to(hasta) / VUELO
 	Efectos.avisar("disparo", _quien(), dibujo.position, hasta - dibujo.position, 1.0, tarda)
 	var vuelo := dibujo.create_tween()
 	vuelo.tween_property(dibujo, "position", hasta, tarda)

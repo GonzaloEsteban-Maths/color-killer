@@ -48,9 +48,9 @@ func _pedir(tipo: String, veces: int, separados := 0.0) -> void:
 
 func _todo() -> void:
 	await _nuevo()
-	# Los aprobados: impactos, estelas y sangre al morir. Quien lanza un proyectil lo tiene al llegar, y los demas al golpear.
-	var bien := Efectos.eventos.keys() == ["golpe", "disparo", "llegada", "muerte"] and Efectos.tipos.keys().all(func(t: String) -> bool:
-		return t.begins_with("impacto_") or t.begins_with("estela_") or t.contains("_muerte") and Efectos.tipos[t].get("sangre", false))
+	# Los aprobados: impactos, estelas y sangre al recibir golpes y al morir. Quien lanza un proyectil lo tiene al llegar, y los demas al golpear.
+	var bien := Efectos.eventos.keys() == ["golpe", "disparo", "llegada", "herida", "muerte"] and Efectos.tipos.keys().all(func(t: String) -> bool:
+		return t.begins_with("impacto_") or t.begins_with("estela_") or (t.contains("_muerte") or t.contains("_herida")) and Efectos.tipos[t].get("sangre", false))
 	for quien: String in Unidad.TIPOS.keys() + ["ruk", "gorak", "zara", "uma", "bruk", "lobo"]:
 		var lanza: bool = Unidad.TIPOS.get(quien, {}).has("proyectil")
 		bien = bien and Efectos.eventos.llegada.has(quien) == lanza and Efectos.eventos.disparo.has(quien) == lanza and Efectos.eventos.golpe.has(quien) != lanza

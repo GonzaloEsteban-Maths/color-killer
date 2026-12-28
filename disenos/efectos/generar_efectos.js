@@ -5,7 +5,7 @@
 //   16 a 19 onda de choque en el suelo · 20 y 21 polvo · 22 y 23 piedras
 //   24 a 27 zarpazo · 28 a 31 pinchazo, hacia la derecha · 32 a 35 llamarada · 36 ascua · 37 astilla
 //   38 gota de sangre, que vuela hacia la derecha · 39 gota redonda · 40 a 42 manchas de sangre en el suelo
-//   43 raya de aire, a lo largo del vuelo
+//   43 raya de aire, a lo largo del vuelo · 44 a 47 chorro de sangre, hacia la derecha
 // Lo pequeno (chispas, esquirlas, polvo, piedras...) esta dibujado a lo grande (cada pixel suyo ocupa 6): en el juego se ven muy pequenas.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -133,6 +133,14 @@ grande(39, ['........', '........', '...xy...', '..xyyz..', '...yz...', '.......
 }));
 // ---- Raya de aire: fina por detras y algo mas gruesa por delante ----
 pinta(43, (x, y) => { const t = (x + 24) / 48, w = .8 + t * 2.4; return Math.abs(y) > w ? null : Math.abs(y) < w * .5 ? BLANCO : HUESO; });
+// ---- Chorro de sangre: un abanico de lenguas que avanza y se rompe en gotas. Pixeles de 3 ----
+[[0, 16], [0, 30], [12, 38], [25, 42]].forEach(([dentro, fuera], n) => pinta(44 + n, (x, y) => {
+  x = Math.floor(x / 3) * 3 + 1.5 + 21; y = Math.floor(y / 3) * 3 + 1.5;
+  const d = Math.hypot(x, y), a = Math.atan2(y, x), lengua = Math.cos(a * 9 + 1);
+  if (Math.abs(a) > .75 || d < dentro || d > fuera * (.78 + .22 * lengua)) return null;
+  if (n > 1 && lengua < (n === 2 ? -.1 : .45)) return null;
+  return d > fuera * .7 ? SANGRE[0] : d > fuera * .4 ? SANGRE[1] : SANGRE[2];
+}));
 
 const trozo = (t, b) => { const c = Buffer.concat([Buffer.from(t), b]), o = Buffer.alloc(8 + c.length); o.writeUInt32BE(b.length); c.copy(o, 4); o.writeUInt32BE(zlib.crc32(c) >>> 0, 4 + c.length); return o; };
 const filas = Buffer.alloc((W * 4 + 1) * H), cab = Buffer.alloc(13);

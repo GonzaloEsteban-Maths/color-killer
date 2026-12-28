@@ -1,6 +1,6 @@
 # Efectos visuales: medidas y propuesta
 
-Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, los impactos, la salpicadura al morir y las estelas**) y el arreglo de los tirones.
+Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, los impactos, la sangre al recibir golpes y al morir, y las estelas**) y el arreglo de los tirones.
 
 ## En pocas palabras
 
@@ -15,7 +15,7 @@ Los pasos para añadir un efecto están en `AGENTS.md`, en «Cómo añadir un ef
 1. Cada tipo de efecto se propone con una ficha. No se hace hasta que se aprueba. El silencio no es un sí.
 2. Los efectos no cambian la pelea: el daño, los disparos, las muertes y los tiempos son los mismos con ellos y sin ellos.
 3. Después de cada efecto se mide contra una oleada grande, antes de proponer el siguiente.
-4. Límites: como mucho un 5 % más de tiempo por fotograma y un 10 % peor en los peores momentos (1 % más lento), sin fugas de memoria.
+4. **Ya no hay un máximo de coste** (se quitó el 28 de diciembre de 2026; antes era un 5 % más por fotograma y un 10 % en el 1 % más lento). Se sigue midiendo y contando lo que cuesta cada efecto, y no puede haber fugas de memoria. Los topes de partículas y la calidad automática siguen puestos.
 
 ## Cómo está hecho el juego
 
@@ -124,7 +124,7 @@ Sarka usa el zarpazo y la sangre de los velocirraptores, 2,5 veces más grandes,
 | 500 muertes a la vez | 20,78 → 21,12 ms (+1,6 %) | 22,9 → 22,0 FPS (−4 %) | 364 |
 | Oleada 10 real | 5,73 → 5,84 ms (+1,9 %) | 45,7 → 46,1 FPS | 179 |
 
-Una sola llamada de dibujo más y 0,25 MB más de RAM. La memoria de vídeo no sube de forma apreciable. Dentro de los límites: +5 % de fotograma medio y 10 % en el 1 % más lento.
+Una sola llamada de dibujo más y 0,25 MB más de RAM. La memoria de vídeo no sube de forma apreciable. 
 
 Con 500 unidades el juego ya iba por debajo de 60 FPS sin efectos: eso no lo arregla ni lo empeora este cambio.
 
@@ -166,7 +166,21 @@ Contra ninguno (`efectos=no`), con la calidad fija al máximo, 4 repeticiones al
 | 100 unidades, 1 % más lento | 41,5 FPS | 39,0 FPS | −6 % |
 | 500 unidades, fotograma medio | 45,2 ms | 45,0 ms | no se nota |
 
-**El límite del 5 % está casi agotado.** Antes de añadir otro efecto que salga mucho hay que abaratar los que hay o el propio gestor.
+Estas medidas son de antes de la sangre al recibir golpes.
+
+### Sangre al recibir golpes (28 de diciembre de 2026)
+
+Un chorro corto y 5 gotas (6 en mamut, triceratops y Bruk) hacia donde empuja el golpe, de 0,24 a 0,55 segundos. Con un proyectil, sale cuando llega. Los edificios no sangran. Como mucho hay 100 a la vez, y se quita con la opción Sangre de Ajustes.
+
+Medidas alternadas, en la velocidad lenta y con la calidad al máximo. 3 repeticiones; 1 en la oleada real:
+
+| Fotograma medio | Sin efectos | Todos menos esta sangre | Todos |
+|---|---:|---:|---:|
+| 100 unidades | 11,73 ms | 11,97 ms | 11,99 ms |
+| 500 unidades | 45,1 ms | 45,7 ms | 45,7 ms |
+| Oleada 10 real | 10,63 ms | 10,77 ms | 10,94 ms |
+
+Con 100 unidades, el 1 % más lento pasa de 56,7 a 54,5 FPS con esta sangre; sin ningún efecto es 58,0. Todos los efectos juntos salen aquí un 2,2 % más caros que ninguno; en la tanda anterior, un 4,6 %. Esa diferencia es lo que varía el portátil: el coste real está en ese margen.
 
 ## El arreglo de los tirones
 

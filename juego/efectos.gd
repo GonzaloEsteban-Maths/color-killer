@@ -11,7 +11,7 @@ enum {MUY_BAJA, BAJA, MEDIA, ALTA, MUY_ALTA, CRITICA}
 enum {EMERGENCIA, BAJO, MEDIO, ALTO, ULTRA}
 
 ## La ficha de cada efecto aprobado. Lo que vale si no se pone:
-##   "prioridad": BAJA      "grupo": ""        impacto, muerte o estela: comparte ese tope
+##   "prioridad": BAJA      "grupo": ""        impacto, herida, muerte o estela: comparte ese tope
 ##   "suelo": false         "sangre": false    se quita al desactivar la sangre
 ##   "agrupa": 0.0          los que salen a la vez en casillas de este lado se juntan en uno mayor
 ##   "recorre": false       se reparte por el camino segun pasa el proyectil, en vez de salir de golpe
@@ -73,6 +73,15 @@ const FICHAS := {
 		{"cantidad": 1, "dibujos": [8], "fotogramas": 4, "dura": [0.24, 0.3], "tamano": [30, 30], "velocidad": [0, 0], "alto": 9.0, "colores": [Color("c8ff8a")]},
 		{"cantidad": 8, "dibujos": [13], "dura": [0.4, 0.6], "tamano": [5, 3], "velocidad": [30, 90], "gravedad": -120.0, "alto": 9.0, "colores": [Color("c8ff8a")]},
 	]},
+	# Al recibir un golpe: un chorro y gotas hacia donde empuja.
+	"sangre_herida": {"prioridad": BAJA, "grupo": "herida", "sangre": true, "agrupa": 10.0, "partes": [
+		{"cantidad": 1, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.24, 0.3], "tamano": [24, 28], "velocidad": [40, 40], "abanico": 0.6, "alto": 9.0},
+		{"cantidad": 5, "dibujos": [38], "apunta": true, "dura": [0.3, 0.5], "tamano": [9, 6], "velocidad": [50, 130], "abanico": 1.6, "gravedad": 300.0, "alto": 9.0},
+	]},
+	"sangre_herida_grande": {"prioridad": BAJA, "grupo": "herida", "sangre": true, "agrupa": 10.0, "partes": [
+		{"cantidad": 1, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.26, 0.32], "tamano": [38, 44], "velocidad": [50, 50], "abanico": 0.6, "alto": 13.0},
+		{"cantidad": 6, "dibujos": [38], "apunta": true, "dura": [0.35, 0.55], "tamano": [12, 8], "velocidad": [70, 170], "abanico": 1.6, "gravedad": 300.0, "alto": 13.0},
+	]},
 	# Al morir: gotas que saltan y una mancha que se borra. Las de los animales grandes son mayores.
 	"sangre_muerte": {"prioridad": MEDIA, "grupo": "muerte", "sangre": true, "agrupa": 16.0, "cantidad": 8, "dibujos": [38], "apunta": true,
 		"dura": [0.3, 0.6], "tamano": [6, 4], "velocidad": [35, 95], "gravedad": 300.0, "alto": 9.0},
@@ -91,7 +100,7 @@ const FICHAS := {
 		"dura": [0.2, 0.3], "tamano": [10, 4], "velocidad": [5, 20]},
 }
 ## Que efectos salen con cada aviso y para quien: {"golpe": {"todos": [...], "triceratops": [...]}}.
-## Avisos: golpe (quien lo da), muerte (quien cae), disparo (quien lo suelta) y llegada (quien lo solto).
+## Avisos: golpe (quien lo da), herida (quien lo recibe, si no es un edificio), muerte (quien cae), disparo (quien lo suelta) y llegada (quien lo solto).
 ## Quien dispara un proyectil hace el dano al soltarlo, asi que su impacto se dibuja en la llegada y no en el golpe.
 ## Los heroes van por su nombre ("gorak") y los lobos son "lobo", aunque por dentro sean guerreros.
 const AVISOS := {
@@ -103,6 +112,10 @@ const AVISOS := {
 	},
 	"disparo": {"lancero_1": ["estela_jabalina"], "lanzapiedras_1": ["estela_piedra"], "hechicero_1": ["estela_orbe"]},
 	"llegada": {"lancero_1": ["impacto_jabalina"], "lanzapiedras_1": ["impacto_piedra"], "hechicero_1": ["impacto_orbe"]},
+	"herida": {
+		"todos": ["sangre_herida"],
+		"jinete_mamut_1": ["sangre_herida_grande"], "triceratops": ["sangre_herida_grande"], "bruk": ["sangre_herida_grande"],
+	},
 	"muerte": {
 		"todos": ["sangre_muerte", "mancha_muerte"],
 		"jinete_mamut_1": ["sangre_muerte_grande", "mancha_muerte_grande"], "triceratops": ["sangre_muerte_grande", "mancha_muerte_grande"],
@@ -120,7 +133,7 @@ const CASILLA := 48.0
 # --- Topes. No dependen de cuantas unidades haya. ---
 const TOPE_AIRE := 1000
 const TOPE_SUELO := 150
-const TOPE_GRUPO := {"impacto": 100, "muerte": 75, "estela": 100}
+const TOPE_GRUPO := {"impacto": 100, "herida": 100, "muerte": 75, "estela": 100}
 ## Particulas nuevas y avisos distintos que se atienden en un fotograma.
 const POR_FOTOGRAMA := 200
 const POR_FOTOGRAMA_SUELO := 50
@@ -286,7 +299,7 @@ class Capa extends MultiMeshInstance2D:
 
 
 ## Lo llaman las unidades. Sin gestor o sin efectos para eso, no hace nada.
-## hacia es la direccion del golpe; en un disparo, el camino entero, y tarda lo que dura el vuelo. escala agranda los de un jefe.
+## hacia es la direccion del golpe; en un disparo, el camino entero. tarda son los segundos hasta que llega. escala agranda los de un jefe.
 static func avisar(que: String, quien: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, tarda := 0.0) -> void:
 	if actual == null or not eventos.has(que):
 		return
@@ -502,7 +515,7 @@ func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: boo
 	var lejos := sqrt(escala)
 	var alto := Vector2(0, parte.get("alto", 0.0) * lejos)
 	var donde: Vector2 = _visto.call(p[2]) - alto
-	var nace := _tiempo
+	var nace: float = _tiempo + p[7]
 	var angulo: float = p[3].angle()
 	for k in n:
 		if not capa.recicla and prioridad < MUY_ALTA and capa.cuenta.vivas >= capa.tope * CUPO[prioridad]:

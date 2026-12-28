@@ -9,7 +9,7 @@ extends SceneTree
 ##   nivel=nivel_nevado   otro mapa (por defecto nivel_oblicuo, la selva)
 ##   sin=vidas,figuras,interfaz,minimapa,fisica   apaga partes, para saber cuanto cuesta cada una
 ##   efectos=no           sin el gestor de efectos
-##   quita=disparo        sin los efectos de ese aviso: golpe, muerte, disparo o llegada
+##   quita=disparo        sin los efectos de ese aviso: golpe, herida, muerte, disparo o llegada
 ##   sangre=no            sin la sangre de las muertes
 ##   efectos=relleno      cuadrados blancos inventados en cada golpe, disparo y muerte, para medir el gestor a tope
 ##   calidad=auto         deja que la calidad baje sola (por defecto, fija al maximo, para comparar lo mismo)
