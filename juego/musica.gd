@@ -1,8 +1,8 @@
 class_name Musica
 extends AudioStreamPlayer
-## Musica suave de fondo: una pieza para preparar el poblado y otra para la oleada.
+## Una pieza para el menu, otra para preparar el poblado y otra para la oleada.
 
-const PISTAS := {"gestion": "musica_oasis.ogg", "oleada": "musica_bosques.ogg"}
+const PISTAS := {"menu": "musica_menu.ogg", "gestion": "musica_oasis.ogg", "oleada": "musica_bosques.ogg"}
 const SEGUNDOS_ENTRADA := 2.0
 const SEGUNDOS_SALIDA := 0.6
 ## Respiro entre el final del anuncio y la musica.
@@ -13,7 +13,7 @@ static var volumen := 50.0
 static var callada := false
 static var archivo := "user://musica.cfg"
 ## Por donde iba cada pieza, para seguir desde ahi cuando le vuelva a tocar.
-static var _segundos := {"gestion": 0.0, "oleada": 0.0}
+static var _segundos := {"menu": 0.0, "gestion": 0.0, "oleada": 0.0}
 
 var _fase := "gestion"
 var _cambio: Tween
@@ -22,6 +22,10 @@ var _nivel := 0.0:
 	set(valor):
 		_nivel = valor
 		volume_linear = _nivel * _fuerza()
+
+
+func _init(fase := "gestion") -> void:
+	_fase = fase
 
 
 func _ready() -> void:

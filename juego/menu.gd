@@ -35,7 +35,7 @@ func _ready() -> void:
 	# Al volver de una partida, que no siga a doble velocidad ni suene su final.
 	Engine.time_scale = 1.0
 	Sonidos.callar_anuncio()
-	musica = Musica.new()
+	musica = Musica.new("menu")
 	add_child(musica)
 	var pared := TextureRect.new()
 	pared.texture = CUEVA

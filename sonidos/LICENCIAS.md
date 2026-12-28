@@ -1,7 +1,9 @@
 # Sonidos y licencias
 
 Los efectos son de dominio público (CC0): se pueden usar, cambiar y compartir libremente.
-La música es CC-BY 4.0: también es libre, pero **hay que nombrar siempre a su autor** (está más abajo).
+La música de las partidas es CC-BY 4.0 y **hay que nombrar siempre a su autor** (está más abajo).
+
+La pieza instrumental del menú y de la selección de nivel (`musica_menu.ogg`) se generó para este juego con Sound de OpenAI y se editó para que se repita en bucle.
 
 | Archivo | Original | Autor |
 |---|---|---|
