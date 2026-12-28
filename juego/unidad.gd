@@ -77,6 +77,8 @@ static var _dibujos_listos := {}
 
 var _espera := 0.0
 var _objetivo: Unidad
+## Enemigo al que persigue un aliado: no lo deja hasta que muere, por lejos que se vaya.
+var _presa: Unidad
 var _golpe_dado := false
 var _primer_golpe := true
 var _sombra: AnimatedSprite2D
@@ -281,7 +283,9 @@ func _al_acabar_animacion() -> void:
 func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
 		if rival and position.distance_to(rival.position) < VISTA_ALIADO:
-			return rival.position
+			_presa = rival
+		if is_instance_valid(_presa) and _presa.vida > 0:
+			return _presa.position
 		return puesto if position.distance_to(puesto) > 12.0 else Vector2.INF
 	if rival and rival == bloqueado_por:
 		return rival.position

@@ -1,12 +1,16 @@
 """Modela el guerrero con maza, le pone esqueleto y lo anima. Crea guerrero_maza_1.blend.
 
     blender --background --factory-startup --python modelar_guerrero.py
+    blender --background --factory-startup --python modelar_guerrero.py -- lancero      (crea lancero_1.blend)
+
+El lancero tiene el mismo cuerpo, con jabalina en vez de maza, dos de repuesto a la espalda y sus propias posturas.
 
 Mide 1,8 m, pisa en (0, 0, 0) y mira hacia -Y, asi que su derecha es -X. La maza va en la mano derecha.
 """
-import bpy, math, os, random
+import bpy, math, os, random, sys
 from mathutils import Matrix, Vector as V
 
+LANCERO = 'lancero' in sys.argv
 random.seed(4)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
@@ -130,12 +134,20 @@ for l, s in LADOS.items():
     bola(t + V((0, -.08, -.035)), (.105, .18, .068), 'cuero', 'pie_' + l)
 # Maza enorme: tronco que engorda, con piedras encajadas y una atadura de hueso
 ej = V((0, -1, 0)); p = lambda d, x=0, z=0: MANO_D + ej * d + V((x, 0, z))
-tubo(p(-.20), p(.45), .045, .065, 'madera', 'maza'); tubo(p(.42), p(.92), .085, .175, 'madera', 'maza')
-bola(p(.98), (.18, .13, .18), 'madera', 'maza', rugoso=.04)
-tubo(p(.46), p(.54), .105, .115, 'hueso', 'maza')
-for k in range(5):
-    a = k * math.tau / 5 + .3; q = V((math.cos(a), 0, math.sin(a)))
-    bola(p(.82 + (k % 2) * .13) + q * .165, (.105, .11, .105), 'piedra', 'maza', detalle=1)
+def jabalina(a, b, hueso):   # palo con atadura azul y punta ancha de hueso en el extremo b
+    a, b = V(a), V(b); u = (b - a).normalized()
+    tubo(a, b, .038, .038, 'madera', hueso, 7); tubo(b - u * .20, b - u * .04, .062, .062, 'pintura', hueso, 7)
+    tubo(b, b + u * .10, .05, .09, 'hueso', hueso, 6, False); pincho(b + u * .10, b + u * .40, .09, 'hueso', hueso)
+if LANCERO:
+    jabalina(p(-.98), p(.92), 'maza')
+    for x in (-.05, .10): jabalina((x - .16, .30, .80), (x + .22, .34, 1.88), 'torso')
+else:
+    tubo(p(-.20), p(.45), .045, .065, 'madera', 'maza'); tubo(p(.42), p(.92), .085, .175, 'madera', 'maza')
+    bola(p(.98), (.18, .13, .18), 'madera', 'maza', rugoso=.04)
+    tubo(p(.46), p(.54), .105, .115, 'hueso', 'maza')
+    for k in range(5):
+        a = k * math.tau / 5 + .3; q = V((math.cos(a), 0, math.sin(a)))
+        bola(p(.82 + (k % 2) * .13) + q * .165, (.105, .11, .105), 'piedra', 'maza', detalle=1)
 
 bpy.ops.object.select_all(action='DESELECT')
 for o in piezas: o.select_set(True)
@@ -152,8 +164,8 @@ def doblar(a, b, l1, l2, polo):
     lado = (polo - u * polo.dot(u)).normalized()
     return a + u * x + lado * alto, a + u * largo
 
-def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False, todo=Matrix()):
-    """giro: de la cadera; inclina, vuelta y ladeo: del torso; cabeza: (vuelta, inclinacion); pies: {lado: (x, y, z, punta)}."""
+def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False, todo=Matrix(), lanzada=False):
+    """giro: de la cadera; inclina, vuelta y ladeo: del torso; cabeza: (vuelta, inclinacion); pies: {lado: (x, y, z, punta)}; lanzada: sin arma en la mano."""
     P = {}
     c = V(cadera); Rc = Matrix.Rotation(giro, 3, 'Z')
     P['cadera'] = marco(c, ARRIBA, Rc @ FRENTE)
@@ -179,16 +191,20 @@ def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabez
         base = b.matrix_local.inverted() @ todo @ P[b.name]
         pb.location, pb.rotation_quaternion = base.to_translation(), base.to_quaternion()
         pb.keyframe_insert('location', frame=k); pb.keyframe_insert('rotation_quaternion', frame=k)
+    if LANCERO:
+        pb = arm.pose.bones['maza']; pb.scale = (.001 if lanzada else 1,) * 3; pb.keyframe_insert('scale', frame=k)
 
 def accion(nombre):
     for pb in arm.pose.bones: pb.matrix_basis = Matrix()
     ad = arm.animation_data_create(); ac = bpy.data.actions.new(nombre); ac.use_fake_user = True; ad.action = ac
 
 QUIETOS = {'d': (-.27, .10, .10, 0), 'i': (.27, -.10, .10, 0)}
+# Donde lleva el arma al estar quieto y al andar: la maza, al hombro; la jabalina, de pie a su lado.
+MANO, ARMA = ((-.56, -.24, 1.12), (-.04, -.10, 1)) if LANCERO else ((-.37, -.28, 1.41), (-.12, .93, .38))
 accion('reposo')   # lleva la maza apoyada en el hombro derecho
 for k, r in enumerate((0, .5, 1, .5)):   # respira
     postura(k, (0, 0, .75 - .015 * r), 0, .15 + .02 * r, .10, cabeza=(0, .02 * r), pies=QUIETOS,
-            manos={'d': (-.37, -.28, 1.41 - .02 * r), 'i': (.60, -.16, .84 - .035 * r)}, maza=(-.12, .93, .38))
+            manos={'d': (MANO[0], MANO[1], MANO[2] - .02 * r), 'i': (.60, -.16, .84 - .035 * r)}, maza=ARMA)
 accion('caminar')
 def pie(f, s):
     f %= 1
@@ -197,10 +213,17 @@ def pie(f, s):
 for k in range(8):
     f = k / 8; o = math.sin(math.tau * f + math.pi / 2)
     postura(k, (0, 0, .735 + .022 * math.cos(2 * math.tau * f + math.pi)), .16 * o, .24, -.16 * o, .03 * math.sin(math.tau * f), cabeza=(0, .05),
-            pies={'d': pie(f + .5, -1), 'i': pie(f, 1)}, manos={'d': (-.37, -.28, 1.40 + .022 * math.cos(2 * math.tau * f + math.pi)), 'i': (.54, .02 + .30 * o, .90 + .06 * abs(o))}, maza=(-.12, .93, .38 + .04 * o))
+            pies={'d': pie(f + .5, -1), 'i': pie(f, 1)}, manos={'d': (MANO[0], MANO[1], MANO[2] - .01 + .022 * math.cos(2 * math.tau * f + math.pi)), 'i': (.54, .02 + .30 * o, .90 + .06 * abs(o))}, maza=(-.05, -.38 + .05 * o, 1) if LANCERO else (-.12, .93, .38 + .04 * o))
 accion('atacar')   # el golpe llega en el fotograma 3, como espera el juego
 ANCHO = {'d': (-.28, .22, .10, 0), 'i': (.26, -.30, .10, 0)}
-for k, q in enumerate((
+LANZAR = (   # apunta, echa el brazo atras y suelta: desde el fotograma 3 la jabalina ya vuela sola
+    dict(cadera=(0, .05, .74), inclina=.05, vuelta=-.30, manos={'d': (-.48, .02, 1.50), 'i': (.32, -.55, 1.30)}, maza=(.05, -1, .20)),
+    dict(cadera=(0, .12, .73), inclina=-.12, vuelta=-.55, manos={'d': (-.42, .34, 1.68), 'i': (.24, -.62, 1.42)}, maza=(.08, -1, .28)),
+    dict(cadera=(0, .00, .75), inclina=.08, vuelta=-.10, manos={'d': (-.34, -.16, 1.84), 'i': (.36, -.45, 1.15)}, maza=(.05, -1, .10)),
+    dict(cadera=(0, -.12, .70), inclina=.38, vuelta=.35, manos={'d': (-.16, -.76, 1.46), 'i': (.52, -.05, 1.00)}, lanzada=True),
+    dict(cadera=(0, -.14, .68), inclina=.45, vuelta=.45, manos={'d': (-.02, -.70, 1.02), 'i': (.54, .05, .95)}, lanzada=True),
+    dict(cadera=(0, -.03, .73), inclina=.22, vuelta=.10, manos={'d': (-.52, -.28, 1.14), 'i': (.56, -.12, .88)}, maza=(-.05, -.25, 1)))
+for k, q in enumerate(LANZAR if LANCERO else (
     dict(cadera=(0, .06, .74), inclina=.02, vuelta=-.25, manos={'d': (-.50, -.05, 1.38), 'i': (.48, -.32, 1.10)}, maza=(-.35, .55, 1)),
     dict(cadera=(0, .10, .75), inclina=-.18, vuelta=-.35, manos={'d': (-.26, .02, 1.86), 'i': None}, maza=(-.25, .95, .35)),
     dict(cadera=(0, -.02, .76), inclina=.10, vuelta=-.05, manos={'d': (-.16, -.34, 1.88), 'i': None}, maza=(-.10, -.25, 1)),
@@ -211,7 +234,7 @@ for k, q in enumerate((
 accion('dano')
 for k, a in enumerate((.6, 1, .4)):
     postura(k, (0, .10 * a, .75 - .03 * a), 0, .15 - .38 * a, .10 + .30 * a, cabeza=(.25 * a, -.25 * a), pies=QUIETOS,
-            manos={'d': (-.44, -.24 + .10 * a, 1.38), 'i': (.58, -.40 * a, .90 + .35 * a)}, maza=(-.30, .90, .38))
+            manos={'d': (-.44, -.24 + .10 * a, 1.12 if LANCERO else 1.38), 'i': (.58, -.40 * a, .90 + .35 * a)}, maza=(-.35 * a, .10, 1) if LANCERO else (-.30, .90, .38))
 accion('morir')   # dobla las rodillas, suelta la fuerza de los brazos y cae de espaldas
 RODILLAS = {'d': (-.26, .22, .12, .5), 'i': (.26, .10, .10, .2)}
 for k, (cae, z, sube, q) in enumerate((
@@ -224,6 +247,6 @@ for k, (cae, z, sube, q) in enumerate((
     postura(k, (0, .05, z), pies=RODILLAS, todo=Matrix.Translation((0, 0, sube)) @ Matrix.Translation((0, .05, z)) @ Matrix.Rotation(cae, 4, 'X') @ Matrix.Translation((0, -.05, -z)), **q)
 accion_final = bpy.data.actions['reposo']; arm.animation_data.action = accion_final; arm.animation_data.action_slot = accion_final.slots[0]
 
-destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guerrero_maza_1.blend')
+destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lancero_1.blend' if LANCERO else 'guerrero_maza_1.blend')
 bpy.ops.wm.save_as_mainfile(filepath=destino, compress=True)
 print('HECHO', len(cuerpo.data.polygons), 'caras', [a.name for a in bpy.data.actions])

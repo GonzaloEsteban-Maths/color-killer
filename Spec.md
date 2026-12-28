@@ -41,7 +41,7 @@ Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las t
 | Persona | 1,8 m de alto, unos 44 píxeles | 128 × 128 |
 | Velocirraptor | 3 m de largo | 128 × 128 |
 | Triceratops, mamut y Matriarca | 4,5-5 m de largo | 192 × 192 |
-| Campamento | 4 × 4 m y hasta 3 m de alto | 128 × 160 |
+| Campamento | 4 × 4 m y hasta 3 m de alto | 128 × 160 (lanceros, 152 × 160) |
 | Gran hoguera | 6 m de ancho | 192 × 192 |
 | Árbol | 4-6 m de alto | 176 × 176 |
 
@@ -125,6 +125,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 - En la selva, los enemigos llegan desde la esquina superior derecha por tres senderos curvos. Cada sendero cruza el río por un vado distinto y conduce a la hoguera de la esquina inferior izquierda.
 - Con los dibujos nuevos, el mapa es mucho más grande que la pantalla: el jugador lo recorre con la cámara y puede acercarla más. Los enemigos llegan en manada, repartidos a lo ancho del sendero, y no en fila. En el juego principal, hasta que acabe el cambio, el mapa se sigue viendo entero. Puede haber ataques de 50 o 60 dinosaurios a la vez.
 - El edificio central es una gran hoguera. Se va apagando según pierde vida: fuerte, débil y apagada. La animación está en `disenos/edificios/central_hoguera_fuego.png`.
+- Una tropa sale a por los enemigos que se acercan a menos de 7,5 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.
 - Durante las oleadas, la hoguera dispara flechas al enemigo más cercano como última defensa. En la prueba dispara una vez por segundo, con 8 casillas de alcance y 20 de daño por impacto.
 - El poblado tiene una única zona de construcción en el claro de la hoguera. Cada tipo de campamento tiene un sitio marcado y reservado. Si cae, se puede reconstruir en ese mismo sitio.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.

@@ -1,0 +1,9 @@
+{
+  "modelo": "campamento_lanceros.blend",
+  "celda": [152,160],
+  "apoyo": [56,104],
+  "direcciones": 1,
+  "animaciones": {
+    "reposo": {"fotogramas": 4, "velocidad": 4}
+  }
+}
