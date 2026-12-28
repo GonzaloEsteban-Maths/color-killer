@@ -278,7 +278,7 @@ func _buscar_cerca() -> void:
 			while i >= 0:
 				var otra := _todas[i]
 				var tope := radio + otra.mov.radio + 2.0
-				if sitio.distance_squared_to(otra.position) < tope * tope and otra != _u and otra.vida > 0:
+				if sitio.distance_squared_to(otra.position) < tope * tope and otra != _u and otra.vida > 0 and otra.en_meseta == _u.en_meseta:
 					_cerca.append(otra)
 				i = _siguiente[i]
 

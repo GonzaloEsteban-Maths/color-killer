@@ -23,14 +23,14 @@ var medidos := 300
 ## Se corta el caso si tarda mas que esto, y ya no se hacen los siguientes, que son mas pesados.
 const TOPE_SEGUNDOS := 60.0
 const TOPE_MEMORIA := 4_000_000_000
-const TODOS := ["guerrero_maza_1", "lancero_1", "guerrero_maza_1", "lanzapiedras_1", "guerrero_maza_1",
+const TODOS := ["guerrero_maza_1", "lancero_1", "guerrero_maza_1", "arquero_1", "guerrero_maza_1",
 	"hechicero_1", "guerrero_maza_1", "lancero_1", "jinete_mamut_1"]
 const FIERAS := ["velocirraptor", "velocirraptor", "velocirraptor", "velocirraptor", "velocirraptor", "velocirraptor", "triceratops"]
 ## Unidades, tropas que se usan y cosas especiales.
 const CASOS := {
 	"vacia": [0, TODOS], "basica": [100, TODOS], "media": [250, TODOS], "grande": [500, TODOS],
 	"muertes": [500, TODOS, "muertes"], "magica": [500, ["hechicero_1"]],
-	"proyectiles": [1000, ["lancero_1", "lanzapiedras_1"]],
+	"proyectiles": [1000, ["lancero_1", "arquero_1"]],
 	"masiva": [1000, TODOS], "extrema": [2000, TODOS],
 	"real": [0, TODOS, "real"], "resistencia": [150, TODOS, "resistencia"],
 }

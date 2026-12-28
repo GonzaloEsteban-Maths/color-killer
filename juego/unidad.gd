@@ -17,7 +17,7 @@ signal ascendida
 
 const TIPOS := {
 	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "jabalina"},
-	"lanzapiedras_1": {"aliado": true, "vida": 70, "dano": 35, "pausa": 3.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 8, "proyectil": "piedra", "area": 1.0},
+	"arquero_1": {"aliado": true, "vida": 70, "dano": 25, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 16, "proyectil": "flecha"},
 	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "area": 1.5},
 	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},
 	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
@@ -50,7 +50,7 @@ const VUELO := 350.0
 
 ## Que suena cuando el arma de cada tropa hace dano.
 const SONIDO_ARMA := {
-	"guerrero_maza_1": "maza", "lancero_1": "jabalina", "lanzapiedras_1": "piedra",
+	"guerrero_maza_1": "maza", "lancero_1": "jabalina", "arquero_1": "jabalina",
 	"hechicero_1": "orbe", "jinete_mamut_1": "pisoton", "lobo": "mordisco",
 	"velocirraptor": "raptor_mordisco",
 }
@@ -86,6 +86,8 @@ var bloqueado_por: Unidad
 var origen_fuego: Unidad
 ## Solo en los mapas con paredes que no se cruzan.
 var terreno: Terreno
+## En las mesetas sin rampas se dispara sin bajar a perseguir enemigos.
+var en_meseta := false
 ## Como se mueve entre las demas.
 var mov := Movimiento.new(self)
 
@@ -370,7 +372,7 @@ func _al_acabar_animacion() -> void:
 func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
 		# Quien esta en lo alto no baja a por un enemigo que pasa al pie de la pared: tendria que dar mucha vuelta.
-		if rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
+		if not en_meseta and rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
 			_presa = rival
 		if is_instance_valid(_presa) and _presa.vida > 0:
 			_sitio = Vector2.INF
@@ -418,10 +420,12 @@ func _elegir_rival(delta: float) -> Unidad:
 
 
 func _rival_mas_cercano() -> Unidad:
-	if is_instance_valid(bloqueado_por) and bloqueado_por.vida > 0 and position.distance_to(bloqueado_por.position) < 60:
+	if is_instance_valid(bloqueado_por) and bloqueado_por.en_meseta == en_meseta and bloqueado_por.vida > 0 and position.distance_to(bloqueado_por.position) < 60:
 		return bloqueado_por
 	var mejor: Unidad = null
 	for u: Unidad in get_tree().get_nodes_in_group("enemigos" if datos.aliado else "aliados"):
+		if en_meseta != u.en_meseta and not datos.has("alcance"):
+			continue
 		if mejor == null or position.distance_squared_to(u.position) < position.distance_squared_to(mejor.position):
 			mejor = u
 	return mejor
@@ -461,14 +465,20 @@ func _cargar_dibujos() -> SpriteFrames:
 		nombre_hoja = nombre_hoja.trim_suffix("_1") + "_" + str(rango + 1)
 	if _dibujos_listos.has(nombre_hoja):
 		return _dibujos_listos[nombre_hoja]
-	var hoja: Texture2D = load("res://disenos/unidades/%s.png" % nombre_hoja)
-	var lado := hoja.get_height() / 4.0
+	var hoja: Texture2D
+	if tipo != "arquero_1":
+		hoja = load("res://disenos/unidades/%s.png" % nombre_hoja)
 	var dibujos := SpriteFrames.new()
 	var fila := 0
 	for nombre: String in FILAS:
 		dibujos.add_animation(nombre)
 		dibujos.set_animation_loop(nombre, nombre == "caminar")
 		dibujos.set_animation_speed(nombre, 5.0 if nombre == "morir" else 10.0)
+		# El arquero usa directamente la fila que mira a la derecha del modelo de Blender.
+		if tipo == "arquero_1":
+			hoja = load("res://disenos/unidades/%s/%s.png" % [nombre_hoja, nombre])
+			fila = 6
+		var lado := hoja.get_height() / (8.0 if tipo == "arquero_1" else 4.0)
 		for columna: int in FILAS[nombre]:
 			var trozo := AtlasTexture.new()
 			trozo.atlas = hoja

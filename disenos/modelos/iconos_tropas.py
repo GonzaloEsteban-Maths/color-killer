@@ -18,7 +18,7 @@ cielo = lambda t: [R.rgb(c) for c in t.split()]
 CARAS = {
     'guerrero_maza_1': (62, (33, 120), 18, cielo('2b2024 3a2a2a 4c3630 5f4437')),
     'lancero_1': (62, (33, 120), 18, cielo('2b2024 422629 583031 6d3d38')),
-    'lanzapiedras_1': (62, (33, 120), 18, cielo('1c2430 26343f 334a56 44606b')),
+    'arquero_1': (62, (33, 120), 18, cielo('1c2430 26343f 334a56 44606b')),
     'hechicero_1': (52, (33, 118), 18, cielo('1f1a2c 2b233e 3a3052 4c4068')),
     'jinete_mamut_1': (20, (32, 85), 12, cielo('26303a 354650 4a6068 667d80')),
 }
@@ -53,15 +53,15 @@ def ojos_mamut(arm, blanco, negro):
     return ojos
 
 
-def levantar_honda(arm):
-    """En reposo la lleva colgando y no saldria en el retrato: aqui la ensena junto a la cabeza."""
-    giro = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))).to_4x4()      # el eje del arma, hacia arriba
-    for h in ('maza', 'piedra'):
-        arm.pose.bones[h].matrix = Matrix.Translation((-.40, -.30, 1.16)) @ giro
+def mostrar_arco(arm):
+    # Acercar el arco al rostro para que entre en el recorte de 64 pixeles.
+    giro = Matrix.Rotation(math.radians(-55), 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X')
+    for h in ('maza', 'flecha'):
+        arm.pose.bones[h].matrix = Matrix.Translation((-.39, -.36, 1.27)) @ giro
     bpy.context.view_layer.update()
 
 
-RETOQUES = {'lanzapiedras_1': levantar_honda}      # lo que se recoloca en cada fotograma del retrato
+RETOQUES = {'arquero_1': mostrar_arco}
 EXTRAS = {}                                        # piezas que solo salen en el retrato
 
 
@@ -100,7 +100,7 @@ def cara(nombre):
 def icono(nombre):
     """Solo el arma, en diagonal; del jinete, la cabeza del mamut de frente."""
     mamut = 'mamut' in nombre
-    grupos = MONTURA if mamut else ('maza', 'piedra', 'cristal')
+    grupos = MONTURA if mamut else ('maza', 'flecha', 'cristal')
     e, o, arm = preparar(nombre, 32, 20, (16, 16), 0)
     nums = {g.index for g in o.vertex_groups if g.name in grupos}
     fuera = [v.index for v in o.data.vertices if not any(g.group in nums for g in v.groups)]
@@ -114,6 +114,8 @@ def icono(nombre):
     o.parent = None; o.matrix_world = Matrix()
     ps = np.array([v.co for v in o.data.vertices]); c = V((ps.min(0) + ps.max(0)) / 2)
     if mamut: M, util = Matrix.Rotation(math.radians(-30), 4, 'X'), 29
+    elif nombre == 'arquero_1':
+        M, util = Matrix.Rotation(math.radians(-40), 4, 'Y') @ Matrix.Rotation(math.radians(90), 4, 'Z') @ Matrix.Rotation(math.radians(-90), 4, 'X'), 29
     else:      # apunta hacia arriba a la derecha; los palos largos se engordan para que se vean
         largo = ps[:, 1].ptp() if hasattr(ps, 'ptp') else np.ptp(ps[:, 1]); g = max(1, min(2.1, largo / .95))
         M, util = Matrix.Rotation(math.radians(45), 4, 'Y') @ Matrix.Rotation(math.radians(-90), 4, 'X') @ Matrix.Diagonal((g, 1, g, 1)), 29
@@ -126,6 +128,16 @@ def icono(nombre):
 
 if __name__ == '__main__':
     salida = os.path.join(AQUI, '..', 'interfaz')
-    R.guardar_png(os.path.join(salida, 'iconos_tropas.png'), np.concatenate([icono(n) for n in CARAS], 1))
-    R.guardar_png(os.path.join(salida, 'retratos_tropas.png'), np.concatenate([cara(n) for n in CARAS], 0))
+    for archivo, dibujar, eje in [('iconos_tropas.png', icono, 1), ('retratos_tropas.png', cara, 0)]:
+        ruta = os.path.join(salida, archivo)
+        if '--solo-arquero' in sys.argv:
+            # Conservar los dibujos de las otras tropas incluso si cambia el motor de render.
+            im = bpy.data.images.load(ruta)
+            im.colorspace_settings.name = 'Non-Color'
+            w, h = im.size
+            hoja = np.rint(np.array(im.pixels[:]).reshape(h, w, 4)[::-1] * 255).astype(np.uint8)
+            np.split(hoja, len(CARAS), eje)[list(CARAS).index('arquero_1')][:] = dibujar('arquero_1')
+        else:
+            hoja = np.concatenate([dibujar(n) for n in CARAS], eje)
+        R.guardar_png(ruta, hoja)
     print('HECHO')

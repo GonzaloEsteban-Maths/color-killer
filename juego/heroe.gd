@@ -104,7 +104,9 @@ func _physics_process(delta: float) -> void:
 			var grupo: Escuadron = baja[2]
 			if is_instance_valid(grupo.campamento) and grupo.campamento.vida > 0:
 				var u: Unidad = cartas.juego._crear_tropa(grupo,baja[1])
-				u.position = position
+				# Si hay una pared de por medio, reaparece en su puesto.
+				if not en_meseta and not u.en_meseta:
+					u.position = position
 				u.activa = true
 				u.caida.connect(_registrar.bind(u))
 				cartas.destello(position,Color("75ffad"),60)

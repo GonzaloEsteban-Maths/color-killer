@@ -82,7 +82,7 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 - **Superficies:** cada zona es de un solo material de la paleta. El volumen lo dan los tres tonos y un relieve suave, sin texturas dibujadas aparte.
 - **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera es lo que más destaca del poblado.
 - **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
-- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. Solo decoran, y no se pueden desplegar tropas encima, salvo que sea la meseta del poblado.
+- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. En la selva se pueden desplegar escuadrones enteros sobre las cuatro mesetas despejadas entre caminos. Las tropas a distancia disparan desde arriba sin bajar. Las paredes impiden el paso y el combate cuerpo a cuerpo entre alturas. En el valle se mantiene el acceso al poblado por las rampas.
 - **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos son anchos, de unas 8 casillas, para que quepa una manada. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
 - **Panel e iconos:** se mantiene el panel de madera de abajo. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos de tropas y campamentos. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos. El menú de inicio rupestre no cambia.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
@@ -113,7 +113,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 
 ### Efectos visuales y fluidez
 
-- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Por ahora están aprobados y hechos los **impactos** de todas las unidades: cada una tiene el suyo, sin sangre. También la **sangre al recibir golpes** y la **salpicadura al morir**: gotas y una mancha que se borra. Y las **estelas** de jabalinas, piedras y orbes.
+- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Están aprobados y hechos los **impactos** de las unidades anteriores a los Arqueros, la **sangre al recibir golpes**, la **salpicadura al morir** y las **estelas** de jabalinas y orbes. Los Arqueros disparan flechas sin estela ni efecto de impacto propio.
 - La fluidez y que se entienda la pelea van antes que lo espectacular. El objetivo son 60 imágenes por segundo.
 - Los efectos solo son dibujo: si se quitan o se reducen, el daño, los disparos y las muertes son los mismos.
 - La cantidad de efectos tiene un tope, haya las unidades que haya. Si el juego va lento, se reducen solos, primero los menos importantes.
@@ -211,7 +211,7 @@ Cada campamento ocupa 3 × 3 casillas en la zona de construcción y da escuadron
 |---|---:|---:|---:|---|---|
 | Guerreros con maza | 100 | 5 | 120 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
 | Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 5 | Atacan a distancia y alcanzan a los voladores |
-| Lanzapiedras | 150 | 2 | 70 | 35 cada 3 s, alcance 8, área de radio 1 | Atacan a grupos |
+| Arqueros | 150 | 2 | 70 | 25 cada 1,5 s, alcance 16 | Flechas contra un solo enemigo |
 | Hechiceros | 180 | 2 | 50 | 15 cada 2 s, alcance 5, área de radio 1,5 | Ralentizan un 30 % y alcanzan a los voladores |
 | Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
 

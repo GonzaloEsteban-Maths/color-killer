@@ -110,8 +110,8 @@ const AVISOS := {
 		"ruk": ["impacto_maza"], "gorak": ["impacto_mamut"], "bruk": ["impacto_cuernos"],
 		"zara": ["impacto_fuego"], "uma": ["impacto_espiritu"],
 	},
-	"disparo": {"lancero_1": ["estela_jabalina"], "lanzapiedras_1": ["estela_piedra"], "hechicero_1": ["estela_orbe"]},
-	"llegada": {"lancero_1": ["impacto_jabalina"], "lanzapiedras_1": ["impacto_piedra"], "hechicero_1": ["impacto_orbe"]},
+	"disparo": {"lancero_1": ["estela_jabalina"], "hechicero_1": ["estela_orbe"]},
+	"llegada": {"lancero_1": ["impacto_jabalina"], "hechicero_1": ["impacto_orbe"]},
 	"herida": {
 		"todos": ["sangre_herida"],
 		"jinete_mamut_1": ["sangre_herida_grande"], "triceratops": ["sangre_herida_grande"], "bruk": ["sangre_herida_grande"],

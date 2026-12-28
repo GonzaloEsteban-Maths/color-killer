@@ -1,6 +1,5 @@
 class_name Terreno
-## Por donde se puede andar en un mapa con la base en alto: las paredes no se cruzan y hay que dar la vuelta por las rampas.
-## Solo lo usan los mapas que tienen paso.png. En los demas, las tropas andan en linea recta, como siempre.
+## Zonas transitables de la selva y del valle. Las paredes no se cruzan.
 
 ## paso.png tiene un punto cada 4 unidades del mapa. El camino se busca por casillas de 12.
 const PASO := 4

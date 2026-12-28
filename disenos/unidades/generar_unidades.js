@@ -332,6 +332,14 @@ function guarda(nombre, z) {
   const cab = Buffer.alloc(13); cab.writeUInt32BE(z.w); cab.writeUInt32BE(z.h, 4); cab[8] = 8; cab[9] = 6;
   fs.writeFileSync(new URL(nombre, import.meta.url), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', zlib.deflateSync(d, { level: 9 })), trozo('IEND', Buffer.alloc(0))]));
 }
+// Flecha con punta de hueso y dos plumas. El juego la orienta hacia el blanco.
+const flecha = new Lienzo(32, 32);
+flecha.tubo(-12, 0, .8, 8, 0, .8, MADERA);
+flecha.tubo(7, 0, 2.2, 14, 0, .35, MARFIL);
+for (const lado of LADOS) flecha.tubo(-6, 0, 1, -12, lado * 2.5, .8, MARFIL);
+flecha.contorno();
+guarda('flecha.png', flecha);
+if (process.argv.includes('--solo-flecha')) process.exit(0);
 const FOT = {}, ANIM = {};
 for (const [nombre, [tam, dibuja, caido]] of Object.entries(UNIDADES)) {
   const hoja = new Lienzo(tam * 6, tam * 4); ANIM[nombre] = {};

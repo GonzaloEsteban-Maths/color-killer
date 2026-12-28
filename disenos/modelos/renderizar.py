@@ -50,7 +50,15 @@ def guardar_png(ruta, px):
 # ---- Escena: camara, luces y materiales ----
 def preparar_escena(celda, apoyo, angulo=ANGULO):
     e = bpy.context.scene
-    e.render.engine = 'BLENDER_EEVEE'
+    if os.getenv('RENDER_CPU'):
+        e.render.engine = 'CYCLES'
+        e.cycles.device = 'CPU'
+        e.cycles.samples = 2
+        e.cycles.max_bounces = 0
+        e.cycles.use_denoising = False
+        e.render.use_persistent_data = True
+    else:
+        e.render.engine = 'BLENDER_EEVEE'
     e.render.resolution_x, e.render.resolution_y = celda[0] * MUESTRAS, celda[1] * MUESTRAS
     e.render.resolution_percentage = 100
     e.render.film_transparent = True

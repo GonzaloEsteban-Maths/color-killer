@@ -48,13 +48,14 @@ func _pedir(tipo: String, veces: int, separados := 0.0) -> void:
 
 func _todo() -> void:
 	await _nuevo()
-	# Los aprobados: impactos, estelas y sangre al recibir golpes y al morir. Quien lanza un proyectil lo tiene al llegar, y los demas al golpear.
+	# Las flechas no tienen estela ni impacto aprobados.
 	var bien := Efectos.eventos.keys() == ["golpe", "disparo", "llegada", "herida", "muerte"] and Efectos.tipos.keys().all(func(t: String) -> bool:
 		return t.begins_with("impacto_") or t.begins_with("estela_") or (t.contains("_muerte") or t.contains("_herida")) and Efectos.tipos[t].get("sangre", false))
 	for quien: String in Unidad.TIPOS.keys() + ["ruk", "gorak", "zara", "uma", "bruk", "lobo"]:
 		var lanza: bool = Unidad.TIPOS.get(quien, {}).has("proyectil")
-		bien = bien and Efectos.eventos.llegada.has(quien) == lanza and Efectos.eventos.disparo.has(quien) == lanza and Efectos.eventos.golpe.has(quien) != lanza
-	_ver("solo estan los efectos aprobados, uno por unidad", bien)
+		var con_efecto := lanza and quien != "arquero_1"
+		bien = bien and Efectos.eventos.llegada.has(quien) == con_efecto and Efectos.eventos.disparo.has(quien) == con_efecto and Efectos.eventos.golpe.has(quien) != lanza
+	_ver("solo estan los efectos aprobados para cada unidad", bien)
 	for que: String in Efectos.eventos:
 		for quien: String in Efectos.eventos[que]:
 			await _nuevo()
@@ -230,7 +231,7 @@ func _pelear(efectos: bool) -> Array:
 	else:
 		juego.get_node("Efectos").free()
 	await process_frame
-	var tropas := ["guerrero_maza_1", "lancero_1", "lanzapiedras_1", "hechicero_1", "jinete_mamut_1"]
+	var tropas := ["guerrero_maza_1", "lancero_1", "arquero_1", "hechicero_1", "jinete_mamut_1"]
 	seed(7)
 	for i in 80:
 		var p: Vector2 = juego.claro + Vector2(100 + i % 10 * 28, i / 10 * 28 - 100)

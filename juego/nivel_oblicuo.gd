@@ -7,7 +7,7 @@ extends "res://juego/prueba.gd"
 const FIGURAS := {
 	"guerrero_maza_1": "res://disenos/unidades/guerrero_maza_1",
 	"lancero_1": "res://disenos/unidades/lancero_1",
-	"lanzapiedras_1": "res://disenos/unidades/lanzapiedras_1",
+	"arquero_1": "res://disenos/unidades/arquero_1",
 	"hechicero_1": "res://disenos/unidades/hechicero_1",
 	"jinete_mamut_1": "res://disenos/unidades/jinete_mamut_1",
 	"velocirraptor": "res://disenos/unidades/velocirraptor",
@@ -28,7 +28,7 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
 	"res://disenos/edificios/campamento_jinetes"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "lanzapiedras_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
+const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
 ## Tropas y animales se ven algo mas claros que el suelo, para que destaquen.
 const BRILLO_TROPAS := Color(1.2, 1.2, 1.2)
 const TAMANO_HEROE := 1.3
@@ -36,7 +36,7 @@ const FASE_JEFA := 11
 const ENTRADA_JEFA := 1
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
-## Pixeles que puede subir el suelo donde se despliega. Mas ya es una pared o una meseta.
+## Hasta esta altura el terreno cuenta como llano.
 const SUBIDA_LLANO := 3.0
 ## Lo mas que se levanta el suelo en pantalla, en unidades del mapa: dos mesetas.
 const SUBIDA_MAXIMA := 52
@@ -54,8 +54,9 @@ var _tamano: Vector2
 var _piezas: Array
 var _apoyos: Dictionary
 var _jefe: Unidad
-## Solo en los mapas con la base en alto.
+## En la selva las cimas no tienen rampas y forman una zona de paso independiente.
 var _terreno: Terreno
+var _cimas: Terreno
 
 @onready var _aros: Node2D = $Aros
 @onready var _mundo: Node2D = $Mundo
@@ -72,6 +73,8 @@ func _ready() -> void:
 	if ResourceLoader.exists(carpeta + "paso.png"):
 		_terreno = Terreno.new((load(carpeta + "paso.png") as Texture2D).get_image())
 	_alturas = (load(carpeta + "alturas.png") as Texture2D).get_image()
+	if numero == 0:
+		_preparar_cimas()
 	_unidades.child_entered_tree.connect(_vestir)
 	edificios.child_entered_tree.connect(_vestir)
 	_aros.draw.connect(_dibujar_aros)
@@ -162,7 +165,8 @@ func _plantar() -> void:
 ## Lo que aun no tiene dibujos nuevos, y solo se puede sacar con el panel de desarrollo, sale con los antiguos.
 func _vestir(u: Unidad) -> void:
 	if not u is Edificio:
-		u.terreno = _terreno
+		u.en_meseta = u.datos.aliado and _en_cima(u.position)
+		u.terreno = _cimas if u.en_meseta else _terreno
 	var dibujos: String = LOBO if u.has_meta("invocado") else FIGURAS.get(u.get_meta("aspecto", u.tipo), "")
 	if u.tipo == "campamento" and u.indice < CAMPAMENTOS.size():
 		dibujos = CAMPAMENTOS[u.indice]
@@ -211,8 +215,27 @@ func _subida(p: Vector2) -> float:
 	return _alturas.get_pixelv(c).r8
 
 
+func _preparar_cimas() -> void:
+	var llano := Image.create_empty(_alturas.get_width(), _alturas.get_height(), false, Image.FORMAT_L8)
+	var cimas := llano.duplicate() as Image
+	for y in llano.get_height():
+		for x in llano.get_width():
+			var p := Vector2(x, y) * PASO_ALTURAS + Vector2.ONE * (PASO_ALTURAS / 2)
+			if _subida(p) <= SUBIDA_LLANO:
+				llano.set_pixel(x, y, Color.WHITE)
+			# Las cuatro mesetas entre caminos de modelar_mapa.py.
+			elif p.x > 300 and p.y > 200 and p.y < 850 and p.x + p.y < 2350:
+				cimas.set_pixel(x, y, Color.WHITE)
+	_terreno = Terreno.new(llano)
+	_cimas = Terreno.new(cimas)
+
+
+func _en_cima(p: Vector2) -> bool:
+	return _cimas != null and limites().has_point(p) and _cimas.se_pisa(p)
+
+
 func _se_pisa(p: Vector2) -> bool:
-	return _terreno.se_pisa(p) if _terreno else _subida(p) <= SUBIDA_LLANO
+	return _en_cima(p) or (_terreno.se_pisa(p) if _terreno else _subida(p) <= SUBIDA_LLANO)
 
 
 func _visto(p: Vector2) -> Vector2:
@@ -230,6 +253,10 @@ func _dibujar_previa(centro: Vector2, i: int) -> void:
 func _pisado(visto: Vector2) -> Vector2:
 	if not _terreno:
 		return visto
+	if _cimas:
+		var cima := visto + Vector2(0, 51 * Figura.ESCALA)
+		if _en_cima(cima):
+			return cima
 	for y in range(SUBIDA_MAXIMA, 0, -1):
 		if _subida(visto + Vector2(0, y)) * Figura.ESCALA >= y - 0.5:
 			return visto + Vector2(0, y)
@@ -244,7 +271,7 @@ func _en_mapa(evento: InputEventMouse) -> Vector2:
 	return _pisado(super(evento))
 
 
-## Flechas, piedras y jabalinas vuelan a la altura del suelo que tienen debajo, sin saltos en el borde de una pared.
+## Flechas, orbes y jabalinas vuelan a la altura del suelo que tienen debajo, sin saltos en el borde de una pared.
 func _alzar_disparos(delta: float) -> void:
 	for d: Node in hoguera.get_children() + get_children():
 		if not "alzada" in d and (not d is Sprite2D or d == $Mapa):
@@ -258,14 +285,20 @@ func _alzar_disparos(delta: float) -> void:
 			d.alzada = alto
 
 
-## Como en prueba.gd, pero con el tamano de este mapa y sin poder subirse a las mesetas.
+## El grupo entero debe caber sobre la misma superficie.
 func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
 	var radio := _radio_de(e)
+	var arriba := _en_cima(p)
 	for punto in _huecos(e, p, _giro_de(e)):
 		if _en_claro(punto, radio) or not Rect2(Vector2.ZERO, _tamano).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
-		if not _se_pisa(punto):
-			return "Ahí no se puede subir"
+		if not _se_pisa(punto) or _en_cima(punto) != arriba:
+			return "Busca un terreno llano"
+		if _cimas:
+			for i in 8:
+				var borde := punto + Vector2.RIGHT.rotated(i * TAU / 8) * radio
+				if not (_cimas if arriba else _terreno).se_pisa(borde):
+					return "Deja espacio junto al borde"
 		for u: Unidad in _unidades.get_children():
 			if _grupo_de(u) != e and u.position.distance_to(punto) < radio + u.datos.radio:
 				return "Busca espacio libre para el grupo" if e.heroe.is_empty() else "Elige un espacio libre"

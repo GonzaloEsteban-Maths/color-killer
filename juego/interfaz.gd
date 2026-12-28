@@ -2,15 +2,15 @@ extends CanvasLayer
 ## Barra fina arriba y, abajo, un panel como el de los juegos de estrategia clasicos:
 ## retrato animado, informacion de lo seleccionado y una cuadricula de casillas iguales.
 
-const TIPOS := ["guerrero_maza_1", "lancero_1", "lanzapiedras_1", "hechicero_1", "jinete_mamut_1"]
-const NOMBRES := ["Guerreros", "Lanceros", "Lanzapiedras", "Hechiceros", "Mamuts"]
+const TIPOS := ["guerrero_maza_1", "lancero_1", "arquero_1", "hechicero_1", "jinete_mamut_1"]
+const NOMBRES := ["Guerreros", "Lanceros", "Arqueros", "Hechiceros", "Mamuts"]
 const COSTES := [100, 120, 150, 180, 250]
 const CANTIDADES := [5, 3, 2, 2, 1]
 const EDIFICIOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes"]
 const PAPELES := [
 	"Cada guerrero bloquea a un enemigo",
 	"Atacan desde la retaguardia",
-	"Piedras con daño en área",
+	"Flechas de largo alcance",
 	"Magia con daño en área",
 	"Pocos, pero aguantan muchísimo",
 ]
