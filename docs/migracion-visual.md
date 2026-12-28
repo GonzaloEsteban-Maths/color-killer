@@ -356,7 +356,7 @@ Las imágenes finales están en `disenos/prueba_estilo/`. La escena no forma par
 
 ![Una manada avanza por el sendero, con el minimapa abajo a la izquierda](../disenos/modelos/fase_3.png)
 
-**Para jugarlo:** abrir `juego/nivel_oblicuo.tscn` en Godot y pulsar F6. Se maneja como el juego: se compra el campamento de guerreros, se despliegan los escuadrones y se inicia la oleada. La rueda cambia el zoom. El mapa se mueve llevando el ratón al borde de la pantalla, con WASD, con las flechas, arrastrando o pulsando en el minimapa.
+**Para jugarlo:** elegir «La selva» en el menú del juego, o abrir `juego/nivel_oblicuo.tscn` en Godot y pulsar F6. La selva antigua ya no sale en el menú: se abre con `juego/prueba.tscn`. Se maneja como el juego: se compra el campamento de guerreros, se despliegan los escuadrones y se inicia la oleada. La rueda cambia el zoom. El mapa se mueve llevando el ratón al borde de la pantalla, con WASD, con las flechas, arrastrando o pulsando en el minimapa.
 
 ### Qué incluye
 

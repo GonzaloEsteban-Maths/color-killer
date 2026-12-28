@@ -207,8 +207,7 @@ func _texto(padre: Control, sitio: Rect2, rotulo: String, tamano: int, sombra: i
 func _jugar(i: int, boton: Button) -> void:
 	Sonidos.sonar(get_tree(), "desplegar")
 	Niveles.elegido = i
-	var hoguera: Vector2 = Niveles.actual().mapa.centro + Vector2(0, 44)
-	Transicion.ir(get_tree(), "res://juego/prueba.tscn", boton.position + _letreros.position + Vector2(148, 150), hoguera)
+	Transicion.ir(get_tree(), Niveles.actual().escena, boton.position + _letreros.position + Vector2(148, 150), Niveles.actual().hoguera)
 
 
 func _alternar_musica() -> void:
