@@ -16,4 +16,8 @@ Imágenes de referencia para decidir el aspecto del juego. Escribe debajo de cad
 
 ## 05_actual (2-3): capturas de nuestro juego ahora
 
+- `1_vista_general_oleada.png`: la selva en la oleada 7, tal como se ve al jugar.
+- `2_combate_de_cerca.png`: guerreros contra raptores, con zoom.
+- `3_poblado_de_cerca.png`: la gran hoguera y los cinco campamentos, con zoom.
+
 ## 06_evitar (1-2): lo que NO queremos
