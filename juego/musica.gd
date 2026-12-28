@@ -29,6 +29,10 @@ func _ready() -> void:
 	if ajustes.load(archivo) == OK:
 		volumen = clampf(ajustes.get_value("musica", "volumen", volumen), 0, 100)
 		callada = ajustes.get_value("musica", "callada", callada)
+	# En pausa sigue sonando, para poder ajustar su volumen.
+	process_mode = PROCESS_MODE_ALWAYS
+	bus = &"Musica"
+	add_to_group("musica")
 	finished.connect(_repetir)
 	_tocar(_fase)
 

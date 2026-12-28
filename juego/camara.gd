@@ -1,5 +1,5 @@
 extends Camera2D
-## Camara para recorrer el mapa: flechas o WASD, arrastrar con el raton y rueda para el zoom.
+## Camara para recorrer el mapa: con las teclas de controles.gd, arrastrar con el raton y rueda para el zoom.
 
 const MAPA := Vector2(960, 540)
 const VELOCIDAD := 520.0
@@ -18,19 +18,16 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var x := float(_tecla(KEY_RIGHT, KEY_D)) - float(_tecla(KEY_LEFT, KEY_A))
-	var y := float(_tecla(KEY_DOWN, KEY_S)) - float(_tecla(KEY_UP, KEY_W))
-	mover(Vector2(x, y).limit_length() * VELOCIDAD * delta / (zoom.x * Engine.time_scale))
+	mover(Input.get_vector("camara_izquierda", "camara_derecha", "camara_arriba", "camara_abajo") * VELOCIDAD * delta / (zoom.x * Engine.time_scale))
 
 
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento is InputEventMouseMotion and evento.button_mask != 0 and not quieta:
 		mover(-evento.relative / zoom.x)
-	elif evento is InputEventMouseButton and evento.pressed:
-		if evento.button_index == MOUSE_BUTTON_WHEEL_UP:
-			acercar(1.15)
-		elif evento.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			acercar(1 / 1.15)
+	elif evento.is_action_pressed("acercar"):
+		acercar(1.15)
+	elif evento.is_action_pressed("alejar"):
+		acercar(1 / 1.15)
 
 
 func acercar(cuanto: float) -> void:
@@ -46,6 +43,3 @@ func mover(cuanto: Vector2) -> void:
 	var medio := MAPA / zoom.x / 2
 	position = (position + cuanto).clamp(medio, (MAPA - medio).max(medio))
 
-
-func _tecla(una: Key, otra: Key) -> bool:
-	return Input.is_physical_key_pressed(una) or Input.is_physical_key_pressed(otra)

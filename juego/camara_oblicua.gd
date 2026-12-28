@@ -25,7 +25,7 @@ func _process(delta: float) -> void:
 
 ## Hacia donde empuja el raton. Tambien cuenta si se ha salido un poco por el borde de la ventana.
 func _empuje() -> Vector2:
-	if not get_window().has_focus():
+	if not Ajustes.borde or not get_window().has_focus():
 		return Vector2.ZERO
 	var raton := get_viewport().get_final_transform().affine_inverse() * Vector2(DisplayServer.mouse_get_position() - get_window().position)
 	return _hacia_el_borde(raton, get_viewport_rect().size)

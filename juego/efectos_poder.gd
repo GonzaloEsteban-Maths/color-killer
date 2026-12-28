@@ -35,6 +35,7 @@ func _sonar(nombre: String, tono: float, volumen: float, retraso := 0.0) -> void
 	voz.stream = load("res://sonidos/" + nombre)
 	voz.pitch_scale = tono
 	voz.volume_linear = volumen
+	voz.bus = &"Combate"
 	voz.finished.connect(voz.queue_free)
 	add_child(voz)
 	voz.play()

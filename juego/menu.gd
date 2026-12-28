@@ -59,6 +59,15 @@ func _ready() -> void:
 	_opcion(1, "", _alternar_musica)
 	_opcion(2, "Salir", get_tree().quit)
 	_rotular_musica()
+	Ajustes.yo.cerrado.connect(_rotular_musica)
+	var ajustes := _texto(self, Rect2(790, 14, 150, 30), "Ajustes · Esc", 18, 2)
+	ajustes.mouse_filter = MOUSE_FILTER_STOP
+	ajustes.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	ajustes.mouse_entered.connect(ajustes.add_theme_color_override.bind("font_color", FUEGO))
+	ajustes.mouse_exited.connect(ajustes.add_theme_color_override.bind("font_color", HUESO))
+	ajustes.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			Ajustes.yo.abrir())
 	_texto(_letreros, Rect2(PARED_NIVELES, 40, 960, 96), "Elige un nivel", 66, 5)
 	for i in Niveles.LISTA.size():
 		_cuadro(i)
@@ -71,6 +80,7 @@ func _ready() -> void:
 
 func _unhandled_input(evento: InputEvent) -> void:
 	if evento.is_action_pressed("ui_cancel") and _pared == 1:
+		get_viewport().set_input_as_handled()
 		_andar(0)
 
 

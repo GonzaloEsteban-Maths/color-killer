@@ -24,7 +24,7 @@ func preparar(partida) -> void:
 	ui = juego.ui
 	cartas = juego.cartas
 	Unidad.inmortales = false
-	abrir = _boton(self, Rect2(4, 48, 76, 24), "Dev · F1", _alternar)
+	abrir = _boton(self, Rect2(4, 48, 76, 24), "Dev", _alternar)
 	panel = Control.new()
 	add_child(panel)
 	var fondo := Panel.new()
@@ -76,7 +76,7 @@ func _titulo(n: int, texto: String, tam: int) -> void:
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:
-	if evento.pressed and not evento.echo and evento.keycode == KEY_F1:
+	if evento.is_action_pressed("desarrollador"):
 		_alternar()
 
 func _alternar() -> void:
@@ -86,6 +86,7 @@ func _process(_delta: float) -> void:
 	# Mientras se elige una bendicion, el panel se aparta.
 	visible = not cartas.eleccion.visible
 	panel.visible = abierto
+	abrir.text = "Dev · " + Controles.tecla("desarrollador")
 	ui.tapado = ZONA if abierto and visible else Rect2()
 	if not panel.is_visible_in_tree():
 		return

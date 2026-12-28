@@ -44,6 +44,10 @@ const GRUPOS := {
 	"triceratops_dolor": {"pausa": 350, "archivos": {"triceratops_dolor_1.ogg": 0.45, "triceratops_dolor_2.ogg": 0.38}},
 }
 
+## Canal de cada grupo, para el volumen por separado de Ajustes. Los que no estan son de combate.
+const AVISOS := ["clic", "construir", "mejorar", "desplegar", "destruido", "ascenso", "bendicion", "heroe_llega", "heroe_muere"]
+const ANIMALES := ["raptor", "triceratops", "lobo", "mamut", "mordisco"]
+
 ## Los momentos importantes de la partida: archivo y volumen. Suenan siempre, de uno en uno.
 const ANUNCIOS := {
 	"inicio": ["inicio_oleada.wav", 0.22],
@@ -55,6 +59,12 @@ const ANUNCIOS := {
 static var _siguiente := {}
 static var _anuncio: AudioStreamPlayer
 static var _sonando := 0
+
+
+static func canal(grupo: String) -> StringName:
+	if grupo in AVISOS:
+		return &"Avisos"
+	return &"Criaturas" if ANIMALES.any(func(a: String) -> bool: return grupo.begins_with(a)) else &"Combate"
 
 
 ## Devuelve si ha llegado a sonar.
@@ -70,6 +80,9 @@ static func sonar(arbol: SceneTree, grupo: String) -> bool:
 	var altavoz := AudioStreamPlayer.new()
 	altavoz.stream = load("res://sonidos/" + nombre)
 	altavoz.volume_linear = archivos[nombre]
+	altavoz.bus = canal(grupo)
+	if arbol.paused:      # los botones y las muestras de Ajustes
+		altavoz.process_mode = Node.PROCESS_MODE_ALWAYS
 	altavoz.pitch_scale = randf_range(0.9, 1.1)
 	altavoz.finished.connect(altavoz.queue_free)
 	altavoz.tree_exited.connect(func() -> void: _sonando -= 1)
@@ -85,6 +98,8 @@ static func anunciar(arbol: SceneTree, momento: String) -> float:
 	_anuncio = AudioStreamPlayer.new()
 	_anuncio.stream = load("res://sonidos/" + ANUNCIOS[momento][0])
 	_anuncio.volume_linear = ANUNCIOS[momento][1]
+	_anuncio.bus = &"Avisos"
+	_anuncio.process_mode = Node.PROCESS_MODE_ALWAYS      # la musica espera a que acabe, tambien en pausa
 	_anuncio.finished.connect(_anuncio.queue_free)
 	arbol.root.add_child(_anuncio)
 	_anuncio.play()

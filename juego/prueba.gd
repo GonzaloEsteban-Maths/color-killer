@@ -180,7 +180,7 @@ func _elegir_escuadron(e: Escuadron) -> void:
 	else:
 		ui.escuadron = e
 		_giro = e.giro
-		ui.actualizar("Elige su sitio · R gira · Esc cancela")
+		ui.actualizar("Elige su sitio · %s gira · Esc cancela" % Controles.tecla("girar"))
 
 ## El raton ha bajado sobre un escuadron: puede ser un clic o el principio de un arrastre.
 func _coger(e: Escuadron, donde: Vector2, desfase: Vector2) -> void:
@@ -211,7 +211,7 @@ func _input(evento: InputEvent) -> void:
 			ui.escuadron = _cogido
 			_giro = _cogido.giro
 			ui.mirado = _cogido
-			ui.actualizar("Suelta para colocarlo · R gira")
+			ui.actualizar("Suelta para colocarlo · %s gira" % Controles.tecla("girar"))
 	elif evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_LEFT and not evento.pressed:
 		if _arrastrando:
 			_acabar_arrastre(evento)
@@ -260,14 +260,17 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if cartas.apuntando != "":
 		if evento.is_action_pressed("ui_cancel") or (evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_RIGHT):
 			_cancelar()
+			get_viewport().set_input_as_handled()
 		elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
 			cartas.aplicar(_en_mapa(evento))
 		return
-	if evento.is_action_pressed("ui_cancel") and not ui.fin:
-		_cancelar() if not ui.activa else ui.dejar_de_mirar()
-	elif evento is InputEventKey and evento.pressed and not evento.echo and evento.keycode == KEY_R:
+	# Si no hay nada que cancelar, Esc abre los ajustes (ajustes.gd).
+	if evento.is_action_pressed("ui_cancel") and (ui.escuadron or _cogido):
+		_cancelar()
+		get_viewport().set_input_as_handled()
+	elif evento.is_action_pressed("girar"):
 		if ui.escuadron and not ui.activa and not ui.fin:
-			_girar(-1 if evento.shift_pressed else 1)
+			_girar(-1 if Input.is_key_pressed(KEY_SHIFT) else 1)
 	elif evento is InputEventMouseButton and evento.pressed:
 		if evento.button_index == MOUSE_BUTTON_LEFT:
 			var p := _en_mapa(evento)

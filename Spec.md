@@ -12,6 +12,8 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 - El juego se llama **Primal Defense**.
 - Al abrirlo sale un menú de inicio de estilo rupestre: Jugar, Música y Salir. El ratón ilumina la pared como una antorcha y una mano pintada señala la opción elegida.
+- **Ajustes:** se abren con Esc o con el botón Menú y dejan la partida en pausa. Si se está colocando una tropa, un héroe o un poder, Esc primero lo cancela. En **Controles** se cambian las teclas, con dos por acción. En **Sonido** hay volumen general, música, ambiente, combate, animales y avisos. Todo se guarda en el ordenador del jugador.
+- Cada mapa tiene su sonido ambiente: la selva, el viento de la nieve o el volcán.
 - Al pulsar Jugar se camina por la cueva hasta otra pared, donde se elige el nivel. Hay tres, cada uno con su mapa: **la selva**, **el valle nevado** (río helado, los dinosaurios tienen 1,4 veces su vida) y **el volcán** (río de lava, 1,9 veces). Por ahora están todos abiertos; el desbloqueo se añadirá más adelante.
 - Juego de ordenador en 2D, hecho con Godot 4.8 (versión normal, sin C#).
 - Píxel art con **vista oblicua**, en diagonal. Los detalles están en "Identidad visual".
@@ -31,7 +33,7 @@ Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las t
 - **Escala:** una casilla mide 1 metro y ocupa **24 píxeles** de dibujo. Son 2 píxeles de dibujo por cada unidad del juego.
 - **Tamaño del mapa:** 1920 × 1080 unidades, es decir, 160 × 90 casillas y 3840 × 2160 píxeles. Tiene cuatro veces la superficie de los mapas del juego principal, y en pantalla se ve solo una parte.
 - **Zoom:** cuatro niveles fijos. Cada píxel del dibujo ocupa 0,5, 0,75, 1 o 2 píxeles de la pantalla, y se empieza en 0,75. En las dos vistas alejadas, los píxeles vecinos se mezclan. La cámara se mueve por píxeles enteros.
-- **Movimiento:** como en un juego de estrategia, llevando el ratón al borde de la pantalla. También con WASD, las flechas o arrastrando.
+- **Movimiento:** como en un juego de estrategia, llevando el ratón al borde de la pantalla. También con WASD, las flechas (se pueden cambiar en Ajustes) o arrastrando.
 - **Minimapa:** abajo a la izquierda, sobre el mapa. Muestra las tropas y los edificios en azul, los enemigos en rojo y un recuadro con lo que se ve. Al pulsar en él, la cámara va a ese sitio.
 - **Profundidad:** lo que está más abajo en la pantalla queda delante y tapa lo que tiene detrás.
 - **Direcciones:** las tropas y los animales tienen dibujos propios para **8 direcciones**, sin espejos. Los edificios tienen una sola.

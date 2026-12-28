@@ -20,6 +20,7 @@ La música es CC-BY 4.0: también es libre, pero **hay que nombrar siempre a su 
 | `lobo_aullido.mp3` | [Wolf Monster Sound](https://opengameart.org/node/118896) | CaveboyTup |
 | `mordisco_1.ogg` | [80 CC0 creature SFX](https://opengameart.org/content/80-cc0-creature-sfx) | rubberduck |
 | `inicio_oleada.wav`, `oleada_superada.wav`, `ascenso.wav`, `bendicion.wav` y `heroe_*.wav` | Propios, creados con `generar_sonidos.js` | Hechos para este juego |
+| `ambiente_*.wav` | Propios, creados con `generar_ambiente.js` | Hechos para este juego |
 | `invocar_heroe.wav` | [Monster Spawn / Rune / Summon sound](https://opengameart.org/content/monster-spawn-rune-summon-sound-obscure) y `magical_3` de [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx), recortados y mezclados con un golpe propio | DaGameKnower (Slastraf) y JaggedStone |
 | `victoria.ogg` | [Just a random fanfare](https://opengameart.org/content/just-a-random-fanfare) | Spring Spring |
 | `derrota.ogg` | [Game Over](https://opengameart.org/content/game-over) | Kistol |
@@ -32,4 +33,4 @@ La música es CC-BY 4.0: también es libre, pero **hay que nombrar siempre a su 
 «Green Forests» y «The Great Oasis», de [Tribal Music](https://opengameart.org/node/126120), por **Alexandr Zhelanov**
 (https://www.youtube.com/c/AlexandrZhelanovsMusic). Licencia [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 Sin cambios, salvo el nombre de los archivos: `musica_bosques.ogg` y `musica_oasis.ogg`.
-El autor también aparece en el juego, en el menú que abre el botón «Música».
+El autor también aparece en el juego, en los ajustes, en la pestaña «Sonido».

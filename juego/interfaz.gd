@@ -107,12 +107,6 @@ var aviso: Label
 var inicio: Button
 var ritmo: Button
 var musica: Musica
-var boton_musica: Button
-var menu_musica: Panel
-var barra_musica: HSlider
-var texto_musica: Label
-var callar_musica: Button
-var boton_salir: Button
 var titulo: Label
 var rango: Label
 var detalle: Label
@@ -141,7 +135,6 @@ func _ready() -> void:
 	_montar_arriba()
 	_montar_informacion()
 	_montar_rejilla()
-	_montar_menu_musica()
 	actualizar("Prepara tus defensas")
 
 
@@ -158,40 +151,10 @@ func _montar_arriba() -> void:
 	ritmo.pressed.connect(_cambiar_ritmo)
 	musica = Musica.new()
 	add_child(musica)
-	boton_musica = _boton(Rect2(884, 4, 72, 36), "")
-	boton_musica.add_theme_font_size_override("font_size", 14)
-	boton_musica.pressed.connect(_abrir_menu_musica)
-
-
-## Se monta al final para que quede por encima del mapa.
-func _montar_menu_musica() -> void:
-	menu_musica = Panel.new()
-	menu_musica.position = Vector2(716, MAPA_ARRIBA + 4)
-	menu_musica.size = Vector2(240, 168)
-	menu_musica.add_theme_stylebox_override("panel", _estilo(TINTA, ORO))
-	add_child(menu_musica)
-	texto_musica = _texto(Rect2(10, 6, 220, 24), 15, ORO)
-	barra_musica = HSlider.new()
-	barra_musica.position = Vector2(16, 34)
-	barra_musica.size = Vector2(208, 24)
-	barra_musica.step = 5
-	barra_musica.value = Musica.volumen
-	barra_musica.focus_mode = Control.FOCUS_NONE
-	barra_musica.value_changed.connect(_cambiar_volumen)
-	callar_musica = _boton(Rect2(16, 62, 208, 28), "")
-	callar_musica.add_theme_font_size_override("font_size", 14)
-	callar_musica.pressed.connect(_callar_musica)
-	# La licencia de la musica pide nombrar a su autor.
-	var autor := _texto(Rect2(6, 94, 228, 34), 11)
-	autor.text = "«Tribal Music», de Alexandr Zhelanov\nLicencia CC-BY 4.0"
-	boton_salir = _boton(Rect2(16, 132, 208, 28), "Cambiar de nivel")
-	boton_salir.add_theme_font_size_override("font_size", 14)
-	boton_salir.pressed.connect(_salir)
-	for c: Control in [texto_musica, callar_musica, autor, boton_salir]:
-		c.reparent(menu_musica, false)
-	menu_musica.add_child(barra_musica)
-	menu_musica.hide()
-	_rotular_musica()
+	add_child(Ambiente.new())
+	var menu := _boton(Rect2(884, 4, 72, 36), "Menú")
+	menu.add_theme_font_size_override("font_size", 14)
+	menu.pressed.connect(Ajustes.yo.abrir)
 
 
 func _montar_informacion() -> void:
@@ -493,8 +456,6 @@ func dibujar_tienda(donde: CanvasItem, centro: Vector2, i: int) -> void:
 # ---- Panel de informacion ----
 
 func _process(_delta: float) -> void:
-	if menu_musica.visible:
-		menu_musica.position.x = 716 if tapado.size == Vector2.ZERO else tapado.position.x - menu_musica.size.x - 6
 	if not _se_puede_mirar():
 		mirado = null
 	_informar(_que_ensenar())
@@ -773,33 +734,6 @@ func _cambiar_ritmo() -> void:
 	if activa:
 		Engine.time_scale = velocidad
 	ritmo.text = "%d×  ▶" % velocidad
-
-func _abrir_menu_musica() -> void:
-	menu_musica.visible = not menu_musica.visible
-	_marcar(boton_musica, menu_musica.visible)
-	boton_salir.text = "Cambiar de nivel"
-	if not menu_musica.visible:
-		musica.guardar()
-
-## Con la partida a medias hay que pulsar dos veces, para no perderla sin querer.
-func _salir() -> void:
-	if fin or boton_salir.text.begins_with("¿"):
-		salida_pedida.emit()
-	else:
-		boton_salir.text = "¿Seguro? Pierdes la partida"
-
-func _cambiar_volumen(cuanto: float) -> void:
-	musica.poner_volumen(cuanto)
-	_rotular_musica()
-
-func _callar_musica() -> void:
-	musica.alternar()
-	_rotular_musica()
-
-func _rotular_musica() -> void:
-	boton_musica.text = "Menú"
-	texto_musica.text = "Volumen de la música: %d %%" % Musica.volumen
-	callar_musica.text = "Poner la música" if Musica.callada else "Quitar la música"
 
 func contar_dinero() -> void:
 	saldo.text = "%d monedas" % dinero
