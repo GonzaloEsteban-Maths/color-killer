@@ -1,6 +1,6 @@
 extends "res://juego/prueba.gd"
 ## Fase 3 de la migracion visual: la selva jugable con los dibujos nuevos, en un mapa grande y abierto. Las reglas y
-## los numeros son los de prueba.gd; aqui cambian el aspecto, el mapa y que los enemigos llegan en manada. La prueba acaba en la primera
+## las oleadas son las de prueba.gd; aqui cambian el aspecto, el mapa y el paso de la manada. La prueba acaba en la primera
 ## oleada con triceratops, porque lo demas aun no tiene dibujos nuevos.
 
 const MAPA := "res://disenos/mapas/selva_oblicua/"
@@ -30,6 +30,7 @@ const SUBIDA_LLANO := 3.0
 const POR_FILA := 5
 const ENTRE_COLUMNAS := 17.0
 const ENTRE_FILAS := 34.0
+const VELOCIDAD_MANADA := 2.2
 ## Columna y retraso de cada uno dentro de su fila: un grupo suelto, no un desfile.
 const DESORDEN := [Vector2(2, 0), Vector2(0, 19), Vector2(4, 11), Vector2(1, 6), Vector2(3, 24)]
 
@@ -141,7 +142,13 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var salida: Vector2 = ruta.pop_front()
 	var fuera := ruta[0].direction_to(salida)
 	var donde := salida + fuera * (fila * ENTRE_FILAS + sitio.y)
-	_enemigo(tipo, donde, ruta).set_meta("ruta", caminos[i % caminos.size()])
+	var enemigo := _enemigo(tipo, donde, ruta)
+	enemigo.set_meta("ruta", caminos[i % caminos.size()])
+	# En oleadas mixtas todos mantienen el mismo paso sin cambiar los datos compartidos.
+	var oleada: Array = OLEADAS[ui.ronda - 1]
+	if oleada[0] > 0 and oleada[1] > 0:
+		enemigo.datos = enemigo.datos.duplicate()
+		enemigo.datos.velocidad = VELOCIDAD_MANADA
 
 
 func _ganar_oleada() -> void:
