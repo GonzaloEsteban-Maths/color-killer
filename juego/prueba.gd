@@ -417,10 +417,14 @@ func _dibujar_zona() -> void:
 		suelo.draw_circle(centro, 18, Color("382419aa"))
 		suelo.draw_circle(centro, 18, color, false, 3 if elegido else 1)
 		if elegido:
-			ui.dibujar_tienda(suelo, centro, i)
+			_dibujar_previa(centro, i)
 		else:
 			suelo.draw_line(centro - Vector2(6,0), centro + Vector2(6,0), color, 3)
 			suelo.draw_line(centro - Vector2(0,6), centro + Vector2(0,6), color, 3)
+
+## El campamento que se va a construir, en su sitio.
+func _dibujar_previa(centro: Vector2, i: int) -> void:
+	ui.dibujar_tienda(suelo, centro, i)
 
 ## El claro, donde no se puede desplegar, y el escuadron en verde o rojo segun quepa.
 func _dibujar_despliegue() -> void:

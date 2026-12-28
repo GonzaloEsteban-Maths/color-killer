@@ -210,6 +210,13 @@ func _visto(p: Vector2) -> Vector2:
 	return p - Vector2(0, _subida(p) * Figura.ESCALA)
 
 
+## Un poco transparente, para que no parezca ya construido.
+func _dibujar_previa(centro: Vector2, i: int) -> void:
+	var listo := Figura._preparar(CAMPAMENTOS[i])
+	var dibujo: Texture2D = listo.dibujos.get_frame_texture("reposo_0", 0)
+	suelo.draw_texture_rect(dibujo, Rect2(centro - listo.apoyo * Figura.ESCALA, dibujo.get_size() * Figura.ESCALA), false, Color(1, 1, 1, 0.8))
+
+
 ## El punto del mapa que se ve en un sitio de la pantalla. Si hay varios, el de delante, que es el que tapa a los demas.
 func _pisado(visto: Vector2) -> Vector2:
 	if not _terreno:
