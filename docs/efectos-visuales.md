@@ -55,7 +55,7 @@ Todo **medido**, en la selva RTS, sin efectos nuevos y con la versión `8d6d596`
 ### Lo que frena el juego hoy
 
 1. **Buscar rival.** Cada unidad mira a todas las del otro bando: con el doble de unidades cuesta casi cuatro veces más. Con 2.000 es cerca de la mitad del fotograma.
-2. **Tirones.** Todas buscan rival en el mismo fotograma, uno de cada nueve. El código intenta repartirlas al azar, pero el reparto se pierde en la primera búsqueda. Con 500 unidades, ese fotograma dedica 84 ms a la pelea y los demás, unos 15. Repartiéndolas, sin cambiar nada más, el 1 % más lento pasó de unos 12 a unos 23 FPS. La media no cambia.
+2. **Tirones.** Todas buscan rival en el mismo fotograma, uno de cada nueve. El código intenta repartirlas al azar, pero el reparto se pierde en la primera búsqueda. Con 500 unidades, ese fotograma dedica 84 ms a la pelea y los demás, unos 15 (en la velocidad lenta). Repartiéndolas, sin cambiar nada más, el 1 % más lento pasó de unos 12 a unos 23 FPS (en la rápida). La media no cambia.
 3. **Moverse entre las demás.** Es el resto del coste de la pelea.
 4. **Dibujos y sombras.** Con 500 unidades son unos 6 ms del fotograma. La gráfica va sobrada.
 
