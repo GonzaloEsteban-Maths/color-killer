@@ -170,7 +170,7 @@ Estas medidas son de antes de la sangre al recibir golpes.
 
 ### Sangre al recibir golpes (28 de diciembre de 2026)
 
-Un chorro corto y 5 gotas (6 en mamut, triceratops y Bruk) hacia donde empuja el golpe, de 0,24 a 0,55 segundos. Con un proyectil, sale cuando llega. Los edificios no sangran. Como mucho hay 100 a la vez, y se quita con la opción Sangre de Ajustes.
+Un chorro corto y 5 gotas (6 en mamut, triceratops y Bruk) hacia donde empuja el golpe, de 0,24 a 0,45 segundos. El mismo día se hizo más fina, porque se veía exagerada: hilos y gotas más delgados, el chorro un tercio más pequeño y las gotas saltan menos. También son más finas las gotas al morir. Salen las mismas partículas; las medidas de abajo son de antes de afinarla. Con un proyectil, sale cuando llega. Los edificios no sangran. Como mucho hay 100 a la vez, y se quita con la opción Sangre de Ajustes.
 
 Medidas alternadas, en la velocidad lenta y con la calidad al máximo. 3 repeticiones; 1 en la oleada real:
 

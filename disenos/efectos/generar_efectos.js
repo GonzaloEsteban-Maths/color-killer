@@ -121,7 +121,8 @@ grande(23, ['........', '........', '..778...', '..7889..', '...899..', '.......
 grande(36, ['........', '........', '...a....', '..aba...', '..nan...', '...r....', '........', '........']);
 grande(37, ['........', '........', '.....h..', '...hm...', '..ms....', '.s......', '........', '........']);
 
-grande(38, ['........', '........', '........', '.zyyxx..', '..zyyx..', '........', '........', '........']);
+// La gota es fina: una raya que acaba en punta por detras.
+pinta(38, (x, y) => { const t = (x + 20) / 38; return t < 0 || t > 1 || Math.abs(y) > 1.5 + t * 3 ? null : t > .65 ? SANGRE[0] : t > .3 ? SANGRE[1] : SANGRE[2]; });
 grande(39, ['........', '........', '...xy...', '..xyyz..', '...yz...', '........', '........', '........']);
 // ---- Manchas: un charco aplastado de borde desigual y unas gotas sueltas. Pixeles de 3 ----
 [[1, 13, -14, 5], [4, 11, 15, -6], [8, 14, 12, 8]].forEach(([semilla, radio, gx, gy], n) => pinta(40 + n, (x, y) => {
@@ -133,12 +134,12 @@ grande(39, ['........', '........', '...xy...', '..xyyz..', '...yz...', '.......
 }));
 // ---- Raya de aire: fina por detras y algo mas gruesa por delante ----
 pinta(43, (x, y) => { const t = (x + 24) / 48, w = .8 + t * 2.4; return Math.abs(y) > w ? null : Math.abs(y) < w * .5 ? BLANCO : HUESO; });
-// ---- Chorro de sangre: un abanico de lenguas que avanza y se rompe en gotas. Pixeles de 3 ----
+// ---- Chorro de sangre: un abanico de hilos finos que avanza y se rompe en gotas. Pixeles de 2 ----
 [[0, 16], [0, 30], [12, 38], [25, 42]].forEach(([dentro, fuera], n) => pinta(44 + n, (x, y) => {
-  x = Math.floor(x / 3) * 3 + 1.5 + 21; y = Math.floor(y / 3) * 3 + 1.5;
-  const d = Math.hypot(x, y), a = Math.atan2(y, x), lengua = Math.cos(a * 9 + 1);
-  if (Math.abs(a) > .75 || d < dentro || d > fuera * (.78 + .22 * lengua)) return null;
-  if (n > 1 && lengua < (n === 2 ? -.1 : .45)) return null;
+  x = Math.floor(x / 2) * 2 + 1 + 22; y = Math.floor(y / 2) * 2 + 1;
+  const d = Math.hypot(x, y), a = Math.atan2(y, x), lengua = Math.cos(a * 14 + 1);
+  if (Math.abs(a) > .6 || d > 7 && lengua < .45 || d < dentro || d > fuera * (.78 + .22 * lengua)) return null;
+  if (n > 1 && lengua < (n === 2 ? .6 : .75)) return null;
   return d > fuera * .7 ? SANGRE[0] : d > fuera * .4 ? SANGRE[1] : SANGRE[2];
 }));
 

@@ -75,18 +75,18 @@ const FICHAS := {
 	]},
 	# Al recibir un golpe: un chorro y gotas hacia donde empuja.
 	"sangre_herida": {"prioridad": BAJA, "grupo": "herida", "sangre": true, "agrupa": 10.0, "partes": [
-		{"cantidad": 1, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.24, 0.3], "tamano": [24, 28], "velocidad": [40, 40], "abanico": 0.6, "alto": 9.0},
-		{"cantidad": 5, "dibujos": [38], "apunta": true, "dura": [0.3, 0.5], "tamano": [9, 6], "velocidad": [50, 130], "abanico": 1.6, "gravedad": 300.0, "alto": 9.0},
+		{"cantidad": 1, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.24, 0.3], "tamano": [15, 18], "velocidad": [40, 40], "abanico": 0.6, "alto": 9.0},
+		{"cantidad": 5, "dibujos": [38], "apunta": true, "dura": [0.25, 0.4], "tamano": [6, 4], "velocidad": [40, 105], "abanico": 1.6, "gravedad": 300.0, "alto": 9.0},
 	]},
 	"sangre_herida_grande": {"prioridad": BAJA, "grupo": "herida", "sangre": true, "agrupa": 10.0, "partes": [
-		{"cantidad": 1, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.26, 0.32], "tamano": [38, 44], "velocidad": [50, 50], "abanico": 0.6, "alto": 13.0},
-		{"cantidad": 6, "dibujos": [38], "apunta": true, "dura": [0.35, 0.55], "tamano": [12, 8], "velocidad": [70, 170], "abanico": 1.6, "gravedad": 300.0, "alto": 13.0},
+		{"cantidad": 1, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.26, 0.32], "tamano": [24, 28], "velocidad": [50, 50], "abanico": 0.6, "alto": 13.0},
+		{"cantidad": 6, "dibujos": [38], "apunta": true, "dura": [0.3, 0.45], "tamano": [8, 5], "velocidad": [55, 135], "abanico": 1.6, "gravedad": 300.0, "alto": 13.0},
 	]},
 	# Al morir: gotas que saltan y una mancha que se borra. Las de los animales grandes son mayores.
 	"sangre_muerte": {"prioridad": MEDIA, "grupo": "muerte", "sangre": true, "agrupa": 16.0, "cantidad": 8, "dibujos": [38], "apunta": true,
-		"dura": [0.3, 0.6], "tamano": [6, 4], "velocidad": [35, 95], "gravedad": 300.0, "alto": 9.0},
+		"dura": [0.3, 0.5], "tamano": [6, 4], "velocidad": [30, 80], "gravedad": 300.0, "alto": 9.0},
 	"sangre_muerte_grande": {"prioridad": MEDIA, "grupo": "muerte", "sangre": true, "agrupa": 16.0, "cantidad": 8, "dibujos": [38], "apunta": true,
-		"dura": [0.4, 0.6], "tamano": [9, 6], "velocidad": [50, 130], "gravedad": 300.0, "alto": 13.0},
+		"dura": [0.35, 0.55], "tamano": [8, 5], "velocidad": [45, 110], "gravedad": 300.0, "alto": 13.0},
 	"mancha_muerte": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "cantidad": 1, "dibujos": [40, 41, 42],
 		"dura": [3.0, 10.0], "tamano": [18, 20], "velocidad": [0, 0]},
 	"mancha_muerte_grande": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "cantidad": 1, "dibujos": [40, 41, 42],
