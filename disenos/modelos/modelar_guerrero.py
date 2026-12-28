@@ -2,15 +2,20 @@
 
     blender --background --factory-startup --python modelar_guerrero.py
     blender --background --factory-startup --python modelar_guerrero.py -- lancero      (crea lancero_1.blend)
+    blender --background --factory-startup --python modelar_guerrero.py -- lanzapiedras (crea lanzapiedras_1.blend)
+    blender --background --factory-startup --python modelar_guerrero.py -- hechicero    (crea hechicero_1.blend)
 
 El lancero tiene el mismo cuerpo, con jabalina en vez de maza, dos de repuesto a la espalda y sus propias posturas.
+El lanzapiedras lleva una honda cargada y una bolsa de piedras a la espalda.
+El hechicero tiene tunica larga, pelo blanco, cuernos y un baston con un cristal que crece al lanzar el hechizo.
 
 Mide 1,8 m, pisa en (0, 0, 0) y mira hacia -Y, asi que su derecha es -X. La maza va en la mano derecha.
 """
 import bpy, math, os, random, sys
 from mathutils import Matrix, Vector as V
 
-LANCERO = 'lancero' in sys.argv
+LANCERO, HONDA, MAGO = ('lancero' in sys.argv, 'lanzapiedras' in sys.argv, 'hechicero' in sys.argv)
+VARA = LANCERO or MAGO      # llevan el arma de pie, a su lado
 random.seed(4)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
@@ -21,6 +26,9 @@ for nombre, paleta, relieve, grano in (('piel', 'piel', .25, 9), ('pelo', 'pelo'
                                        ('pintura', 'azul', 0, 1), ('hueso', 'hueso', .2, 10), ('madera', 'cuero', .6, 9), ('piedra', 'roca', .5, 8)):
     m = bpy.data.materials.new(nombre); m['paleta'], m['relieve'], m['grano'] = paleta, relieve, float(grano)
     MATS[nombre] = m
+if MAGO:
+    MATS['pelo']['paleta'] = 'hueso'
+    m = MATS['cristal'] = bpy.data.materials.new('cristal'); m['paleta'], m['relieve'], m['grano'] = 'magia', 0.0, 1.0
 
 # ---- Articulaciones en la postura A ----
 CADERA, CUELLO = V((0, 0, .80)), V((0, -.04, 1.46))
@@ -39,6 +47,8 @@ for l, s in LADOS.items():
                    'pierna_' + l: (r, t - r, FRENTE, (t - r).length), 'pie_' + l: (t, V((0, -1, 0)), ARRIBA, .2)})
 MANO_D = espejo(MUNECA, -1) + (espejo(MUNECA, -1) - espejo(CODO, -1)).normalized() * .09
 HUESOS['maza'] = (MANO_D, V((0, -1, 0)), ARRIBA, 1.0)
+if HONDA: HUESOS['piedra'] = HUESOS['maza']      # la piedra va con la honda hasta que sale volando
+if MAGO: HUESOS['cristal'] = (MANO_D + V((0, -1.02, 0)), V((0, -1, 0)), ARRIBA, .2)      # crece desde su centro
 
 
 def marco(cabeza, direccion, ref):
@@ -141,6 +151,28 @@ def jabalina(a, b, hueso):   # palo con atadura azul y punta ancha de hueso en e
 if LANCERO:
     jabalina(p(-.98), p(.92), 'maza')
     for x in (-.05, .10): jabalina((x - .16, .30, .80), (x + .22, .34, 1.88), 'torso')
+elif HONDA:
+    for x in (-.05, .05): tubo(p(-.02, x * .5), p(.56, x * 1.7), .032, .032, 'cuero', 'maza', 6)
+    bola(p(.62, 0, -.03), (.15, .11, .08), 'cuero', 'maza', detalle=2)
+    bola(p(.62, 0, .02), (.145, .145, .145), 'piedra', 'piedra', detalle=2, rugoso=.04)
+    bola((.06, .34, 1.12), (.27, .19, .27), 'cuero', 'torso', rugoso=.04)      # bolsa de municion
+    tubo((.06, .34, 1.25), (.06, .34, 1.30), .225, .20, 'pintura', 'torso', 10)
+    for x, y in ((-.08, .30), (.17, .28), (.05, .43)): bola((x, y, 1.47), (.14, .13, .13), 'piedra', 'torso', detalle=2, rugoso=.05)
+elif MAGO:
+    tubo(p(-.98), p(.84), .04, .05, 'madera', 'maza', 7); tubo(p(.66), p(.78), .075, .085, 'hueso', 'maza', 8)
+    for k in range(3):                                      # garras que sujetan el cristal
+        a = k * math.tau / 3 + .5; q = V((math.cos(a), 0, math.sin(a)))
+        tubo(p(.80) + q * .04, p(.98) + q * .16, .04, .035, 'madera', 'maza', 6, False); pincho(p(.98) + q * .16, p(1.18) + q * .10, .035, 'madera', 'maza')
+    bola(p(1.02), (.135, .16, .135), 'cristal', 'cristal', detalle=2)
+    tubo((0, .01, .92), (0, .02, .30), .27, .37, 'manto', 'cadera', 14, False)      # tunica hasta los tobillos
+    for k in range(14):
+        a = k * math.tau / 14; x, y = math.sin(a), math.cos(a)
+        tubo((x * .31, y * .31 + .02, .40), (x * .40, y * .40 + .02, .14 + (k % 2) * .06), .085, .05, 'manto', 'cadera', 6)
+    tubo((0, .01, .86), (0, .01, .94), .30, .29, 'cuero', 'cadera', 12); bola((0, -.29, .90), (.07, .04, .07), 'cristal', 'cadera', detalle=2)
+    pincho((0, -.25, 1.46), (0, -.33, 1.02), .10, 'pelo', 'cabeza')                 # barba larga
+    for s in (-1, 1):                                       # cuernos de ciervo
+        a, b, d = V((.09 * s, -.04, 1.80)), V((.24 * s, .00, 1.98)), V((.27 * s, -.02, 2.22))
+        tubo(a, b, .045, .04, 'hueso', 'cabeza', 6); pincho(b, d, .04, 'hueso', 'cabeza'); pincho(b, V((.42 * s, .00, 2.06)), .035, 'hueso', 'cabeza')
 else:
     tubo(p(-.20), p(.45), .045, .065, 'madera', 'maza'); tubo(p(.42), p(.92), .085, .175, 'madera', 'maza')
     bola(p(.98), (.18, .13, .18), 'madera', 'maza', rugoso=.04)
@@ -164,8 +196,8 @@ def doblar(a, b, l1, l2, polo):
     lado = (polo - u * polo.dot(u)).normalized()
     return a + u * x + lado * alto, a + u * largo
 
-def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False, todo=Matrix(), lanzada=False):
-    """giro: de la cadera; inclina, vuelta y ladeo: del torso; cabeza: (vuelta, inclinacion); pies: {lado: (x, y, z, punta)}; lanzada: sin arma en la mano."""
+def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False, todo=Matrix(), lanzada=False, brillo=1):
+    """giro: de la cadera; inclina, vuelta y ladeo: del torso; cabeza: (vuelta, inclinacion); pies: {lado: (x, y, z, punta)}; lanzada: ya ha soltado la jabalina o la piedra; brillo: tamano del cristal."""
     P = {}
     c = V(cadera); Rc = Matrix.Rotation(giro, 3, 'Z')
     P['cadera'] = marco(c, ARRIBA, Rc @ FRENTE)
@@ -185,22 +217,24 @@ def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabez
         P['brazo_' + l] = marco(h, cod - h, FRENTE); P['antebrazo_' + l] = marco(cod, mun - cod, FRENTE); P['mano_' + l] = marco(mun, mun - cod, FRENTE)
     en_mano = P['mano_d'] @ V((0, .09, 0))
     P['maza'] = marco(en_mano, d_maza, ARRIBA if abs(d_maza.z) < .95 else FRENTE)
+    if HONDA: P['piedra'] = P['maza']
+    if MAGO: P['cristal'] = P['maza'] @ Matrix.Translation((0, 1.02, 0))
     bpy.context.scene.frame_set(k)
     for b in arm.data.bones:   # sin huesos padre, cada uno se coloca directamente
         pb = arm.pose.bones[b.name]; pb.rotation_mode = 'QUATERNION'
         base = b.matrix_local.inverted() @ todo @ P[b.name]
         pb.location, pb.rotation_quaternion = base.to_translation(), base.to_quaternion()
         pb.keyframe_insert('location', frame=k); pb.keyframe_insert('rotation_quaternion', frame=k)
-    if LANCERO:
-        pb = arm.pose.bones['maza']; pb.scale = (.001 if lanzada else 1,) * 3; pb.keyframe_insert('scale', frame=k)
+    if VARA or HONDA:
+        pb = arm.pose.bones['piedra' if HONDA else 'cristal' if MAGO else 'maza']; pb.scale = (.001 if lanzada else brillo,) * 3; pb.keyframe_insert('scale', frame=k)
 
 def accion(nombre):
     for pb in arm.pose.bones: pb.matrix_basis = Matrix()
     ad = arm.animation_data_create(); ac = bpy.data.actions.new(nombre); ac.use_fake_user = True; ad.action = ac
 
 QUIETOS = {'d': (-.27, .10, .10, 0), 'i': (.27, -.10, .10, 0)}
-# Donde lleva el arma al estar quieto y al andar: la maza, al hombro; la jabalina, de pie a su lado.
-MANO, ARMA = ((-.56, -.24, 1.12), (-.04, -.10, 1)) if LANCERO else ((-.37, -.28, 1.41), (-.12, .93, .38))
+# Donde lleva el arma al estar quieto y al andar: la maza, al hombro; la jabalina, de pie a su lado; la honda, colgando.
+MANO, ARMA = ((-.56, -.24, 1.12), (-.04, -.10, 1)) if VARA else ((-.62, -.22, 1.14), (-.12, -.12, -1)) if HONDA else ((-.37, -.28, 1.41), (-.12, .93, .38))
 accion('reposo')   # lleva la maza apoyada en el hombro derecho
 for k, r in enumerate((0, .5, 1, .5)):   # respira
     postura(k, (0, 0, .75 - .015 * r), 0, .15 + .02 * r, .10, cabeza=(0, .02 * r), pies=QUIETOS,
@@ -213,7 +247,7 @@ def pie(f, s):
 for k in range(8):
     f = k / 8; o = math.sin(math.tau * f + math.pi / 2)
     postura(k, (0, 0, .735 + .022 * math.cos(2 * math.tau * f + math.pi)), .16 * o, .24, -.16 * o, .03 * math.sin(math.tau * f), cabeza=(0, .05),
-            pies={'d': pie(f + .5, -1), 'i': pie(f, 1)}, manos={'d': (MANO[0], MANO[1], MANO[2] - .01 + .022 * math.cos(2 * math.tau * f + math.pi)), 'i': (.54, .02 + .30 * o, .90 + .06 * abs(o))}, maza=(-.05, -.38 + .05 * o, 1) if LANCERO else (-.12, .93, .38 + .04 * o))
+            pies={'d': pie(f + .5, -1), 'i': pie(f, 1)}, manos={'d': (MANO[0], MANO[1], MANO[2] - .01 + .022 * math.cos(2 * math.tau * f + math.pi)), 'i': (.54, .02 + .30 * o, .90 + .06 * abs(o))}, maza=(-.05, (-.18 if MAGO else -.38) + .05 * o, 1) if VARA else (-.12, .10 + .40 * o, -1) if HONDA else (-.12, .93, .38 + .04 * o))
 accion('atacar')   # el golpe llega en el fotograma 3, como espera el juego
 ANCHO = {'d': (-.28, .22, .10, 0), 'i': (.26, -.30, .10, 0)}
 LANZAR = (   # apunta, echa el brazo atras y suelta: desde el fotograma 3 la jabalina ya vuela sola
@@ -223,7 +257,21 @@ LANZAR = (   # apunta, echa el brazo atras y suelta: desde el fotograma 3 la jab
     dict(cadera=(0, -.12, .70), inclina=.38, vuelta=.35, manos={'d': (-.16, -.76, 1.46), 'i': (.52, -.05, 1.00)}, lanzada=True),
     dict(cadera=(0, -.14, .68), inclina=.45, vuelta=.45, manos={'d': (-.02, -.70, 1.02), 'i': (.54, .05, .95)}, lanzada=True),
     dict(cadera=(0, -.03, .73), inclina=.22, vuelta=.10, manos={'d': (-.52, -.28, 1.14), 'i': (.56, -.12, .88)}, maza=(-.05, -.25, 1)))
-for k, q in enumerate(LANZAR if LANCERO else (
+VOLTEAR = (   # da una vuelta a la honda sobre la cabeza y suelta la piedra en el fotograma 3
+    dict(cadera=(0, .04, .74), inclina=.05, vuelta=-.20, manos={'d': (-.50, -.10, 1.62), 'i': (.46, -.40, 1.15)}, maza=(-1, -.35, .10)),
+    dict(cadera=(0, .08, .74), inclina=-.06, vuelta=-.35, manos={'d': (-.36, .02, 1.88), 'i': (.38, -.52, 1.28)}, maza=(-.45, 1, .30)),
+    dict(cadera=(0, .02, .75), inclina=.02, vuelta=-.15, manos={'d': (-.30, -.08, 1.92), 'i': (.42, -.42, 1.15)}, maza=(.70, .75, .40)),
+    dict(cadera=(0, -.12, .70), inclina=.38, vuelta=.35, manos={'d': (-.18, -.74, 1.50), 'i': (.54, .00, 1.00)}, maza=(.10, -1, .15), lanzada=True),
+    dict(cadera=(0, -.14, .68), inclina=.45, vuelta=.45, manos={'d': (-.04, -.70, 1.06), 'i': (.56, .08, .95)}, maza=(.30, -.55, -1), lanzada=True),
+    dict(cadera=(0, -.03, .73), inclina=.22, vuelta=.10, manos={'d': (-.58, -.28, 1.16), 'i': (.56, -.12, .88)}, maza=(-.10, -.40, -1)))
+HECHIZO = (   # alza el baston mientras el cristal crece y lo adelanta: en el fotograma 3 sale el orbe
+    dict(cadera=(0, .02, .75), inclina=.08, vuelta=-.10, manos={'d': (-.48, -.28, 1.36), 'i': (.48, -.35, 1.15)}, maza=(-.05, -.05, 1), brillo=1.15),
+    dict(cadera=(0, .06, .76), inclina=-.08, vuelta=-.15, manos={'d': (-.38, -.12, 1.66), 'i': (.52, -.30, 1.45)}, maza=(-.05, .15, 1), brillo=1.6),
+    dict(cadera=(0, .06, .77), inclina=-.12, vuelta=-.10, manos={'d': (-.34, -.10, 1.76), 'i': (.52, -.20, 1.68)}, maza=(0, .12, 1), brillo=2.1),
+    dict(cadera=(0, -.08, .72), inclina=.30, vuelta=.25, manos={'d': (-.22, -.66, 1.40), 'i': (.50, -.40, 1.30)}, maza=(.05, -1, .45), brillo=.6),
+    dict(cadera=(0, -.08, .71), inclina=.32, vuelta=.28, manos={'d': (-.22, -.64, 1.32), 'i': (.52, -.30, 1.18)}, maza=(.05, -1, .40), brillo=.7),
+    dict(cadera=(0, -.02, .74), inclina=.20, vuelta=.08, manos={'d': (-.50, -.32, 1.18), 'i': (.56, -.16, .92)}, maza=(-.05, -.35, 1), brillo=.9))
+for k, q in enumerate(LANZAR if LANCERO else VOLTEAR if HONDA else HECHIZO if MAGO else (
     dict(cadera=(0, .06, .74), inclina=.02, vuelta=-.25, manos={'d': (-.50, -.05, 1.38), 'i': (.48, -.32, 1.10)}, maza=(-.35, .55, 1)),
     dict(cadera=(0, .10, .75), inclina=-.18, vuelta=-.35, manos={'d': (-.26, .02, 1.86), 'i': None}, maza=(-.25, .95, .35)),
     dict(cadera=(0, -.02, .76), inclina=.10, vuelta=-.05, manos={'d': (-.16, -.34, 1.88), 'i': None}, maza=(-.10, -.25, 1)),
@@ -234,7 +282,7 @@ for k, q in enumerate(LANZAR if LANCERO else (
 accion('dano')
 for k, a in enumerate((.6, 1, .4)):
     postura(k, (0, .10 * a, .75 - .03 * a), 0, .15 - .38 * a, .10 + .30 * a, cabeza=(.25 * a, -.25 * a), pies=QUIETOS,
-            manos={'d': (-.44, -.24 + .10 * a, 1.12 if LANCERO else 1.38), 'i': (.58, -.40 * a, .90 + .35 * a)}, maza=(-.35 * a, .10, 1) if LANCERO else (-.30, .90, .38))
+            manos={'d': (-.44, -.24 + .10 * a, 1.12 if VARA or HONDA else 1.38), 'i': (.58, -.40 * a, .90 + .35 * a)}, maza=(-.35 * a, .10, 1) if VARA else (-.70 * a, -.30 * a, -1) if HONDA else (-.30, .90, .38))
 accion('morir')   # dobla las rodillas, suelta la fuerza de los brazos y cae de espaldas
 RODILLAS = {'d': (-.26, .22, .12, .5), 'i': (.26, .10, .10, .2)}
 for k, (cae, z, sube, q) in enumerate((
@@ -247,6 +295,6 @@ for k, (cae, z, sube, q) in enumerate((
     postura(k, (0, .05, z), pies=RODILLAS, todo=Matrix.Translation((0, 0, sube)) @ Matrix.Translation((0, .05, z)) @ Matrix.Rotation(cae, 4, 'X') @ Matrix.Translation((0, -.05, -z)), **q)
 accion_final = bpy.data.actions['reposo']; arm.animation_data.action = accion_final; arm.animation_data.action_slot = accion_final.slots[0]
 
-destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lancero_1.blend' if LANCERO else 'guerrero_maza_1.blend')
+destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lancero_1.blend' if LANCERO else 'lanzapiedras_1.blend' if HONDA else 'hechicero_1.blend' if MAGO else 'guerrero_maza_1.blend')
 bpy.ops.wm.save_as_mainfile(filepath=destino, compress=True)
 print('HECHO', len(cuerpo.data.polygons), 'caras', [a.name for a in bpy.data.actions])
