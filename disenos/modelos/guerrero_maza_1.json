@@ -1,0 +1,11 @@
+{
+  "modelo": "guerrero_maza_1.blend",
+  "celda": [128, 128],
+  "apoyo": [58, 88],
+  "direcciones": 8,
+  "animaciones": {
+    "reposo": {"fotogramas": 4, "velocidad": 4},
+    "caminar": {"fotogramas": 8, "velocidad": 10},
+    "atacar": {"fotogramas": 6, "velocidad": 10}
+  }
+}

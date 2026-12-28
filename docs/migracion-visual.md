@@ -1,6 +1,6 @@
 # Migración visual: sprites 2D en 8 direcciones, creados desde modelos 3D
 
-Fase 1: análisis y propuesta. Versión 2, del 28 de diciembre de 2026. Sustituye a la primera, que proponía pasar el juego a 3D.
+Fases 1 y 2: propuesta y primera prueba. Versión 3, del 28 de diciembre de 2026. Sustituye a la primera, que proponía pasar el juego a 3D.
 
 **En una frase:** el juego sigue en 2D con píxel art. El 3D es solo un taller: se modela en Meshy o Blender, se fotografía cada postura desde 8 lados y el juego usa esas imágenes.
 
@@ -9,7 +9,7 @@ Fase 1: análisis y propuesta. Versión 2, del 28 de diciembre de 2026. Sustituy
 | Fase | Situación |
 |---|---|
 | 1. Análisis | Terminada. Todas las preguntas tienen respuesta |
-| 2. Primer sprite | **En marcha.** El guerrero se modela directamente en Blender |
+| 2. Primer sprite | **Hecha. Acabado elegido: A, píxel art marcado.** Ver el apartado 10 |
 | 3. Nivel de prueba | Sin empezar |
 | 4. Resto del juego | Sin empezar |
 
@@ -29,7 +29,7 @@ Plan gratis de Meshy:
 - **Descargar lo generado por MCP: en principio, no.** La [página del MCP](https://www.meshy.ai/mcp) exige un plan de pago o descargas adicionales. La documentación técnica solo dice que depende del plan.
 - **Descargas incluidas:** 10 al mes, solo de modelos Meshy 6 Lite sin textura ([plan gratis](https://help.meshy.ai/en/articles/15696428-what-is-included-on-the-free-plan)). Los colores habría que ponerlos en Blender.
 
-Falta: iniciar sesión en Meshy y decidir si la prueba gratis se hace desde su web, que parece la vía segura para descargar.
+No ha hecho falta para la fase 2. Si se usa más adelante, falta iniciar sesión; para descargar, la vía segura parece su web.
 
 ### Decisiones tomadas
 
@@ -51,10 +51,12 @@ Falta: iniciar sesión en Meshy y decidir si la prueba gratis se hace desde su w
 | 14 | Blender se usa por línea de comandos. Ya está instalado |
 | 15 | Ptero-Bot y `factory v.2` se quedan como están por ahora |
 | 16 | El guerrero de prueba se hace directamente en Blender, sin Meshy |
+| 17 | Acabado **A, píxel art marcado**: colores contados, bordes nítidos y contorno |
+| 18 | El guerrero lleva la maza apoyada en el hombro derecho |
 
 ### Decisiones pendientes
 
-Ninguna por ahora. Al acabar la fase 2 se elige entre los acabados A y B.
+Ninguna por ahora.
 
 ## 1. La vista: oblicua o isométrica de rombos
 
@@ -92,7 +94,7 @@ El motor de Godot no ve nunca los modelos. Por eso ya no importan los límites d
 
 **Sí, y es lo recomendado.** El trabajo principal es repetir el mismo render muchas veces. Un programa lo hace siempre igual, se guarda en el proyecto y cualquiera puede repetirlo:
 
-`blender --background guerrero.blend --python renderizar.py -- --unidad guerrero_maza_1`
+`blender --background --factory-startup --python renderizar.py -- guerrero_maza_1.json carpeta_de_salida`
 
 | Tarea | Línea de comandos | MCP |
 |---|---|---|
@@ -103,16 +105,16 @@ El motor de Godot no ve nunca los modelos. Por eso ya no importan los límites d
 
 El MCP de la comunidad añade un programa más, puede ejecutar cualquier código en Blender y no lleva contraseña. Solo lo reconsideraría si los esqueletos dan muchos problemas.
 
-Blender no está instalado en este ordenador. Su manual en línea rechazó la consulta, así que el render sin ventana se comprobará al empezar la fase 2.
+Comprobado en la fase 2: el render sin ventana funciona.
 
 ### Meshy
 
-Tampoco está conectado. Para la prueba hay dos opciones:
+No se ha usado en la fase 2. Si hace falta más adelante, hay dos opciones:
 
 - **Web de Meshy:** una persona genera y descarga el modelo. Es suficiente para una unidad.
 - **MCP:** `claude mcp add -s user --transport http meshy https://mcp.meshy.ai/mcp`, y luego `/mcp` → `meshy` → *Authenticate*. Admite cualquier plan.
 
-**Plan B sin Meshy:** a 45 píxeles, un personaje hecho en Blender con volúmenes sencillos puede dar un resultado parecido. No tiene límite de intentos y la obra es propia. Conviene compararlo en la fase 2.
+**Sin Meshy:** es lo que se hizo con el guerrero. A 45 píxeles basta un personaje de Blender con volúmenes sencillos, no hay límite de intentos y la obra es propia. No se ha comparado con un modelo de Meshy.
 
 ## 3. Qué se conserva y qué se rehace
 
@@ -175,7 +177,7 @@ No se ha modificado. La identidad visual sigue siendo válida casi entera. Habr�
 | Direcciones | 8, girando el modelo de 45 en 45 grados |
 | Sol | Fijo, arriba a la izquierda. Sombra abajo a la derecha |
 
-Con 45°, una persona robusta de 1,8 m mide unos 44 píxeles. Se ve bien la cara delantera sin perder la parte de arriba. En la fase 2 se compararán 40°, 45° y 50° antes de fijarlo; después ya no se cambia.
+Con 45°, una persona robusta de 1,8 m mide unos 44 píxeles. Se ve bien la cara delantera sin perder la parte de arriba. En la fase 2 se compararon 40°, 45° y 50°: se parecen mucho y se fijó 45°. Ya no se cambia.
 
 ### Tamaños
 
@@ -183,7 +185,7 @@ La celda es el recuadro de cada fotograma. Incluye espacio para armas, saltos y 
 
 | Elemento | Medida real | Celda |
 |---|---|---:|
-| Tropa humana y héroe a pie | 1,8 m de alto | 96 × 96 |
+| Tropa humana y héroe a pie | 1,8 m de alto | 128 × 128 (en 96 se cortaba la sombra) |
 | Lobo | 1,6 m de largo | 96 × 96 |
 | Gorak, más corpulento | 2,3 m de alto | 128 × 128 |
 | Compsognathus* | 1,2 m de largo | 64 × 64 |
@@ -196,7 +198,7 @@ La celda es el recuadro de cada fotograma. Incluye espacio para armas, saltos y 
 
 *En el Spec, pero todavía no en el juego.
 
-Los pies caen siempre en el mismo punto de la celda. En la de 96 es el (48, 72). Si se mueve, la unidad parece dar saltos.
+Los pies caen siempre en el mismo punto de la celda. En la del guerrero, de 128, es el (58, 88). Si se mueve, la unidad parece dar saltos.
 
 ### Fotogramas por animación
 
@@ -430,6 +432,75 @@ El resto de dibujos y las capturas de `05_actual` son del proyecto.
 6. Usa 24 colores como máximo y respeta las hojas descritas.
 7. Repetir el proceso da el mismo resultado.
 8. Quedan anotados los créditos, intentos y tiempo reales.
+
+## 10. Resultado de la fase 2
+
+![A a la izquierda y B a la derecha; arriba, a la distancia normal, y abajo, al doble](../disenos/modelos/comparacion_a_b.png)
+
+**Para verlo:** abrir `juego/prueba_estilo.tscn` en Godot y pulsar F6. Tab cambia entre A y B; clic o WASD, andar; espacio o clic derecho, atacar; 1, 2 y 3, zoom; P, paseo automático.
+
+### A o B
+
+| | A: píxel art marcado | B: prerrenderizado clásico |
+|---|---|---|
+| Colores del guerrero | 17 | Unos 13.900 |
+| Bordes | Nítidos, con contorno | Suaves, sin contorno |
+| Se distingue del suelo | Mejor, por el contorno | Algo peor |
+| Volumen de rocas y agua | Más plano | Más rico |
+| Riesgo | Rocas y sombras algo duras | Parece un 3D reducido |
+| Retoque a mano | Fácil | Difícil |
+
+**Elegido: A.** El guerrero se lee mejor a la distancia normal y encaja con el píxel art que pide el Spec.
+
+### Proceso real
+
+Todo está en `disenos/modelos/`, que Godot ignora:
+
+1. `modelar_guerrero.py` crea el modelo, el esqueleto y las animaciones de reposo, caminar y atacar.
+2. `renderizar.py` sirve para cualquier modelo `.blend` o `.glb`. Lee una ficha como `guerrero_maza_1.json` y saca A, B y la sombra. Con `--solo caminar` hace una sola animación, y así se lanzan varias a la vez.
+3. `modelar_vado.py` crea el suelo, 4 árboles y 3 rocas con la misma cámara, sol y paleta.
+4. `paleta.json` guarda los colores.
+
+Las imágenes finales están en `disenos/prueba_estilo/`. La escena no forma parte de la partida.
+
+### Valores reales
+
+| Parámetro | Valor |
+|---|---|
+| Escala y cámara | 24 píxeles por metro, ortográfica, 45° |
+| Celda y apoyo | 128 × 128, pies en (58, 88) |
+| Fotogramas | Reposo 4, caminar 8, atacar 6, en 8 direcciones: 144 dibujos |
+| Golpe | Fotograma 3 a 10 por segundo, como en el juego |
+| Fragmento de selva | 1480 × 960 píxeles, con 92 árboles y rocas. Más grande que lo previsto, para llenar la pantalla |
+
+### Coste y tiempo
+
+- **Dinero:** 0 €. **Créditos de Meshy:** 0.
+- **Render de una unidad:** unos 2 minutos y medio la tanda completa, con las tres animaciones a la vez. Una repetición de dos animaciones tardó minuto y medio.
+- **Suelo:** alrededor de 1 minuto.
+- **Mi tiempo para guerrero, programas, vado y escena:** unos 20 minutos. No incluye vuestra revisión ni retoques a mano. Una segunda unidad aprovecharía los programas; un dinosaurio necesitará esqueleto propio y aún no se ha medido.
+
+### Comprobaciones
+
+| Criterio | Resultado |
+|---|---|
+| La escena arranca sin errores | Sí |
+| El juego original funciona | Menú y partida arrancan. Al cerrar sale un aviso de música sin liberar, que viene del propio juego y no de la prueba. No se ha cambiado ningún archivo suyo |
+| Dirección correcta | Sí, en las 8, caminando y atacando |
+| Sin temblor | Sí: píxeles enteros y pies fijos. Con un clic en un ángulo cualquiera, los pasos no son perfectamente rectos |
+| Dibujos y sombras sin cortar | Sí |
+| Se reconoce por la silueta | **Casi siempre.** Con la maza al hombro, asoma en 6 de las 8 direcciones. De espaldas, al norte y al noreste, queda sobre el manto azul y se distingue por el color. Al atacar solo se confunde hacia el norte |
+| Mismo ángulo, luz y paleta que el suelo | Sí, por usar el mismo programa |
+| Repetir da lo mismo | A, idéntico. B, casi: 17 píxeles varían un tono imperceptible |
+
+**Tres rondas de correcciones, el máximo acordado:** luz, piernas y sombra; suelo más tranquilo y extenso; maza más alta. Después, con permiso, una cuarta: maza al hombro.
+
+**Frente a `01_objetivo`:** se acerca en volumen, sombras y color de equipo. Allí los personajes ocupan más pantalla y el suelo es más vivo.
+
+### Pendiente antes de la fase 3
+
+- Faltan las animaciones de daño y muerte; no entraban en esta prueba.
+- El guerrero atraviesa rocas y paredes: la escena solo sirve para juzgar el aspecto.
 
 ## Fuentes
 

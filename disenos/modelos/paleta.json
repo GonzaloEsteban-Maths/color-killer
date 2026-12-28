@@ -1,0 +1,16 @@
+{
+  "_": "Paleta comun. Cada familia va de sombra a luz. 'contorno' es el borde oscuro que le toca.",
+  "familias": {
+    "tierra":   {"tonos": ["3D3022", "5C4A33", "7A6446"], "contorno": "2A1A18"},
+    "musgo":    {"tonos": ["454D20", "6B7333", "979A4C"], "contorno": "1C2413"},
+    "sendero":  {"tonos": ["6B5236", "937551", "B5946C"], "contorno": "2A1A18"},
+    "roca":     {"tonos": ["4B4036", "7D6E5E", "A89783"], "contorno": "2A1A18"},
+    "follaje":  {"tonos": ["26371F", "4A6130", "7A8F46"], "contorno": "1C2413"},
+    "agua":     {"tonos": ["1D3F48", "33707A", "7FB5AE"], "contorno": "16233F"},
+    "cuero":    {"tonos": ["3E2820", "74492F", "A87648"], "contorno": "2A1A18"},
+    "hueso":    {"tonos": ["8F7F62", "CDBD98", "F0E6C8"], "contorno": "2A1A18"},
+    "piel":     {"tonos": ["7E4838", "B97850", "E0A878"], "contorno": "2A1A18"},
+    "azul":     {"tonos": ["2F6FC4", "4F92DC", "8CC8F5"], "contorno": "16233F"},
+    "pelo":     {"tonos": ["2A1A18", "3E2820", "74492F"], "contorno": "2A1A18"}
+  }
+}

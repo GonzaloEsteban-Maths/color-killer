@@ -1,0 +1,215 @@
+"""Modela el guerrero con maza, le pone esqueleto y lo anima. Crea guerrero_maza_1.blend.
+
+    blender --background --factory-startup --python modelar_guerrero.py
+
+Mide 1,8 m, pisa en (0, 0, 0) y mira hacia -Y, asi que su derecha es -X. La maza va en la mano derecha.
+"""
+import bpy, math, os, random
+from mathutils import Matrix, Vector as V
+
+random.seed(4)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.save_version = 0
+
+# ---- Materiales: "paleta" dice de que familia de paleta.json salen sus colores ----
+MATS = {}
+for nombre, paleta, relieve, grano in (('piel', 'piel', .25, 9), ('pelo', 'pelo', .6, 16), ('cuero', 'cuero', .5, 12), ('manto', 'azul', .55, 13),
+                                       ('pintura', 'azul', 0, 1), ('hueso', 'hueso', .2, 10), ('madera', 'cuero', .6, 9), ('piedra', 'roca', .5, 8)):
+    m = bpy.data.materials.new(nombre); m['paleta'], m['relieve'], m['grano'] = paleta, relieve, float(grano)
+    MATS[nombre] = m
+
+# ---- Articulaciones en la postura A ----
+CADERA, CUELLO = V((0, 0, .80)), V((0, -.04, 1.46))
+def espejo(v, lado): return V((v[0] * lado, v[1], v[2]))
+HOMBRO, CODO, MUNECA = V((.36, 0, 1.38)), V((.56, .03, 1.09)), V((.72, -.03, .82))
+INGLE, RODILLA, TOBILLO = V((.17, 0, .78)), V((.22, -.04, .44)), V((.24, .03, .10))
+LADOS = {'d': -1, 'i': 1}
+FRENTE, ARRIBA = V((0, -1, 0)), V((0, 0, 1))
+
+HUESOS = {'cadera': (CADERA, V((0, 0, 1)), FRENTE, .15), 'torso': (V((0, 0, .86)), CUELLO - V((0, 0, .86)), FRENTE, .6),
+          'cabeza': (CUELLO, V((0, -.10, 1)), FRENTE, .3)}
+for l, s in LADOS.items():
+    h, c, m, i, r, t = (espejo(p, s) for p in (HOMBRO, CODO, MUNECA, INGLE, RODILLA, TOBILLO))
+    HUESOS.update({'brazo_' + l: (h, c - h, FRENTE, (c - h).length), 'antebrazo_' + l: (c, m - c, FRENTE, (m - c).length),
+                   'mano_' + l: (m, m - c, FRENTE, .14), 'muslo_' + l: (i, r - i, FRENTE, (r - i).length),
+                   'pierna_' + l: (r, t - r, FRENTE, (t - r).length), 'pie_' + l: (t, V((0, -1, 0)), ARRIBA, .2)})
+MANO_D = espejo(MUNECA, -1) + (espejo(MUNECA, -1) - espejo(CODO, -1)).normalized() * .09
+HUESOS['maza'] = (MANO_D, V((0, -1, 0)), ARRIBA, 1.0)
+
+
+def marco(cabeza, direccion, ref):
+    """Matriz de un hueso: el eje Y sigue la direccion y el Z mira hacia ref."""
+    y = direccion.normalized(); z = ref - y * ref.dot(y)
+    if z.length < 1e-4: z = V((1, 0, 0)) - y * y.x
+    z.normalize(); x = y.cross(z)
+    return Matrix(((x.x, y.x, z.x, cabeza.x), (x.y, y.y, z.y, cabeza.y), (x.z, y.z, z.z, cabeza.z), (0, 0, 0, 1)))
+
+
+arm = bpy.data.objects.new('esqueleto', bpy.data.armatures.new('esqueleto'))
+bpy.context.scene.collection.objects.link(arm)
+bpy.context.view_layer.objects.active = arm
+bpy.ops.object.mode_set(mode='EDIT')
+for nombre, (cab, d, ref, largo) in HUESOS.items():
+    b = arm.data.edit_bones.new(nombre); b.head = cab; b.tail = cab + d.normalized() * largo; b.align_roll(ref)
+bpy.ops.object.mode_set(mode='OBJECT')
+REPOSO = {n: marco(c, d, r) for n, (c, d, r, _) in HUESOS.items()}
+
+# ---- Piezas ----
+piezas = []
+def acabar(o, mat, hueso, suave=True):
+    o.data.materials.append(MATS[mat])
+    for p in o.data.polygons: p.use_smooth = suave
+    o.vertex_groups.new(name=hueso).add(range(len(o.data.vertices)), 1, 'REPLACE')
+    piezas.append(o); return o
+def bola(c, radios, mat, hueso, giro=(0, 0, 0), detalle=3, rugoso=0):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=detalle, radius=1); o = bpy.context.object
+    m = Matrix.Translation(V(c)) @ Matrix.Rotation(giro[2], 4, 'Z') @ Matrix.Rotation(giro[1], 4, 'Y') @ Matrix.Rotation(giro[0], 4, 'X') @ Matrix.Diagonal((*radios, 1))
+    for v in o.data.vertices: v.co = m @ (v.co * (1 + random.uniform(-rugoso, rugoso)))
+    return acabar(o, mat, hueso)
+def tubo(a, b, r1, r2, mat, hueso, lados=12, tapas=True):
+    a, b = V(a), V(b); m = marco(a, b - a, V((.13, -1, .21))); largo = (b - a).length
+    pts, caras = [], []
+    anillos = [(-r1 * .7, r1 * .7), (0, r1)] if tapas else [(0, r1)]
+    anillos += [(largo * t, r1 + (r2 - r1) * t) for t in (.25, .5, .75)] + [(largo, r2)] + ([(largo + r2 * .7, r2 * .7)] if tapas and r2 > .02 else [])
+    for alto, r in anillos:
+        pts += [m @ V((math.cos(k * math.tau / lados) * r, alto, math.sin(k * math.tau / lados) * r)) for k in range(lados)]
+    for q in range(len(anillos) - 1):
+        caras += [(q * lados + k, q * lados + (k + 1) % lados, (q + 1) * lados + (k + 1) % lados, (q + 1) * lados + k) for k in range(lados)]
+    caras += [tuple(range(lados)), tuple(reversed(range(len(pts) - lados, len(pts))))]
+    malla = bpy.data.meshes.new('tubo'); malla.from_pydata(pts, [], caras); malla.validate()
+    o = bpy.data.objects.new('tubo', malla); bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
+    return acabar(o, mat, hueso)
+def pincho(a, b, r, mat, hueso): return tubo(a, b, r, .008, mat, hueso, 7, False)
+
+# Tronco robusto y algo encorvado
+bola((0, .01, .86), (.25, .20, .17), 'piel', 'cadera')
+bola((0, -.02, 1.02), (.25, .20, .22), 'piel', 'torso')
+bola((0, .00, 1.24), (.37, .24, .24), 'piel', 'torso')
+for s in (-1, 1): bola((.15 * s, -.15, 1.26), (.17, .11, .13), 'piel', 'torso')     # pectorales
+# Taparrabos de cuero, con cinturon de hueso delante
+bola((0, .01, .82), (.29, .24, .12), 'cuero', 'cadera')
+for k in range(12):
+    a = k * math.tau / 12; largo = .30 if k % 2 else .24
+    tubo((math.sin(a) * .23, math.cos(a) * .18 + .01, .82), (math.sin(a) * .29, math.cos(a) * .25 + .01, .82 - largo), .085, .045, 'cuero', 'cadera', 6)
+bola((0, -.24, .86), (.075, .04, .06), 'hueso', 'cadera')
+# Manto de piel tenida de azul: es lo que mas se ve desde arriba y lo que dice de que bando es.
+bola((0, .06, 1.40), (.40, .22, .13), 'manto', 'torso', rugoso=.05)
+bola((.31, .02, 1.42), (.18, .19, .13), 'manto', 'torso', (0, .35, 0), rugoso=.06)
+bola((-.29, .04, 1.42), (.15, .17, .11), 'manto', 'torso', (0, -.35, 0), rugoso=.06)
+for k in range(11):   # flecos que cuelgan por la espalda y los hombros
+    a = math.radians(-115 + k * 23); x, y = math.sin(a) * .36, math.cos(a) * .19 + .06
+    tubo((x, y, 1.40), (x * 1.12, y * 1.25 + .02, 1.40 - (.34 if abs(k - 5) < 3 else .22) - (k % 2) * .06), .085, .03, 'manto', 'torso', 6)
+# Collar de colmillos
+for k in range(7):
+    a = math.radians(-60 + k * 20); x, y = math.sin(a) * .22, -math.cos(a) * .20 - .06
+    pincho((x, y, 1.40), (x * 1.1, y - .04, 1.27), .032, 'hueso', 'torso')
+# Cabeza: no es grande; destacan la barba y la melena
+bola((0, -.12, 1.62), (.145, .155, .165), 'piel', 'cabeza')
+bola((0, -.26, 1.60), (.04, .05, .045), 'piel', 'cabeza')
+bola((0, -.235, 1.665), (.12, .05, .03), 'pelo', 'cabeza')
+bola((0, -.20, 1.51), (.125, .10, .12), 'pelo', 'cabeza', rugoso=.06)
+pincho((0, -.24, 1.48), (0, -.25, 1.30), .09, 'pelo', 'cabeza')
+bola((0, -.05, 1.70), (.175, .165, .13), 'pelo', 'cabeza', rugoso=.05)
+for k in range(9):
+    a = math.radians(-105 + k * 26); pincho((math.sin(a) * .11, math.cos(a) * .09 - .04, 1.70), (math.sin(a) * .24, math.cos(a) * .24 - .03, 1.52 + (k % 3) * .04), .085, 'pelo', 'cabeza')
+tubo((0, .00, 1.80), (0, .05, 1.88), .06, .075, 'pelo', 'cabeza', 8); pincho((0, .05, 1.88), (0, .17, 1.93), .075, 'pelo', 'cabeza')
+tubo((-.13, .01, 1.82), (.13, .01, 1.82), .026, .026, 'hueso', 'cabeza', 6)   # hueso que sujeta el mono
+for s in (-1, 1): bola((.085 * s, -.235, 1.60), (.045, .035, .022), 'pintura', 'cabeza', (0, 0, .3 * s))
+# Brazos gruesos y manos grandes
+for l, s in LADOS.items():
+    h, c, m, i, r, t = (espejo(p, s) for p in (HOMBRO, CODO, MUNECA, INGLE, RODILLA, TOBILLO))
+    bola(h, (.15, .15, .15), 'piel', 'brazo_' + l); tubo(h, c, .125, .095, 'piel', 'brazo_' + l)
+    tubo(c, m, .11, .075, 'piel', 'antebrazo_' + l)
+    u = (m - c).normalized(); tubo(c + u * .10, c + u * .17, .118, .112, 'pintura', 'antebrazo_' + l)
+    tubo(c + u * .23, c + u * .31, .105, .095, 'cuero', 'antebrazo_' + l)
+    bola(m + u * .08, (.10, .10, .10), 'piel', 'mano_' + l)
+    tubo(i, r, .145, .105, 'piel', 'muslo_' + l); tubo(r, t, .11, .075, 'piel', 'pierna_' + l)
+    tubo(r + (t - r) * .35, t, .125, .115, 'hueso', 'pierna_' + l)
+    bola(t + V((0, -.08, -.035)), (.105, .18, .068), 'cuero', 'pie_' + l)
+# Maza enorme: tronco que engorda, con piedras encajadas y una atadura de hueso
+ej = V((0, -1, 0)); p = lambda d, x=0, z=0: MANO_D + ej * d + V((x, 0, z))
+tubo(p(-.20), p(.45), .045, .065, 'madera', 'maza'); tubo(p(.42), p(.92), .085, .175, 'madera', 'maza')
+bola(p(.98), (.18, .13, .18), 'madera', 'maza', rugoso=.04)
+tubo(p(.46), p(.54), .105, .115, 'hueso', 'maza')
+for k in range(5):
+    a = k * math.tau / 5 + .3; q = V((math.cos(a), 0, math.sin(a)))
+    bola(p(.82 + (k % 2) * .13) + q * .165, (.105, .11, .105), 'piedra', 'maza', detalle=1)
+
+bpy.ops.object.select_all(action='DESELECT')
+for o in piezas: o.select_set(True)
+bpy.context.view_layer.objects.active = piezas[0]
+bpy.ops.object.join()
+cuerpo = bpy.context.object; cuerpo.name = 'guerrero'
+mod = cuerpo.modifiers.new('esqueleto', 'ARMATURE'); mod.object = arm
+cuerpo.parent = arm
+
+# ---- Animacion: se dice donde van pies, manos y maza, y los codos y rodillas salen solos ----
+def doblar(a, b, l1, l2, polo):
+    d = b - a; largo = min(d.length, (l1 + l2) * .999); u = d.normalized()
+    x = (l1 * l1 - l2 * l2 + largo * largo) / (2 * largo); alto = math.sqrt(max(0, l1 * l1 - x * x))
+    lado = (polo - u * polo.dot(u)).normalized()
+    return a + u * x + lado * alto, a + u * largo
+
+def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False):
+    """giro: de la cadera; inclina, vuelta y ladeo: del torso; cabeza: (vuelta, inclinacion); pies: {lado: (x, y, z, punta)}."""
+    P = {}
+    c = V(cadera); Rc = Matrix.Rotation(giro, 3, 'Z')
+    P['cadera'] = marco(c, ARRIBA, Rc @ FRENTE)
+    Rt = Matrix.Rotation(vuelta, 3, 'Z') @ Matrix.Rotation(inclina, 3, 'X') @ Matrix.Rotation(ladeo, 3, 'Y')
+    P['torso'] = marco(c + V((0, 0, .06)), Rt @ HUESOS['torso'][1], Rt @ FRENTE)
+    En_torso = P['torso'] @ REPOSO['torso'].inverted()
+    Rk = Matrix.Rotation(cabeza[0], 3, 'Z') @ Matrix.Rotation(cabeza[1], 3, 'X')
+    P['cabeza'] = marco(En_torso @ CUELLO, Rk @ HUESOS['cabeza'][1], Rk @ FRENTE)
+    d_maza = V(maza).normalized()
+    for l, s in LADOS.items():
+        i = c + Rc @ (espejo(INGLE, s) - CADERA); x, y, z, punta = pies[l]
+        rod, tob = doblar(i, V((x, y, z)), (RODILLA - INGLE).length, (TOBILLO - RODILLA).length, V((s * .25, -1, .2)))
+        P['muslo_' + l] = marco(i, rod - i, FRENTE); P['pierna_' + l] = marco(rod, tob - rod, FRENTE)
+        P['pie_' + l] = marco(tob, V((s * .15, -math.cos(punta), -math.sin(punta))), ARRIBA)
+        h = En_torso @ espejo(HOMBRO, s); m = V(manos[l]) if manos.get(l) else V(manos['d']) + d_maza * -.17 + V((.05, 0, 0))
+        cod, mun = doblar(h, m, (CODO - HOMBRO).length, (MUNECA - CODO).length, V((s * 1.0, .7, -.5)))
+        P['brazo_' + l] = marco(h, cod - h, FRENTE); P['antebrazo_' + l] = marco(cod, mun - cod, FRENTE); P['mano_' + l] = marco(mun, mun - cod, FRENTE)
+    en_mano = P['mano_d'] @ V((0, .09, 0))
+    P['maza'] = marco(en_mano, d_maza, ARRIBA if abs(d_maza.z) < .95 else FRENTE)
+    bpy.context.scene.frame_set(k)
+    for b in arm.data.bones:   # sin huesos padre, cada uno se coloca directamente
+        pb = arm.pose.bones[b.name]; pb.rotation_mode = 'QUATERNION'
+        base = b.matrix_local.inverted() @ P[b.name]
+        pb.location, pb.rotation_quaternion = base.to_translation(), base.to_quaternion()
+        pb.keyframe_insert('location', frame=k); pb.keyframe_insert('rotation_quaternion', frame=k)
+
+def accion(nombre):
+    for pb in arm.pose.bones: pb.matrix_basis = Matrix()
+    ad = arm.animation_data_create(); ac = bpy.data.actions.new(nombre); ac.use_fake_user = True; ad.action = ac
+
+QUIETOS = {'d': (-.27, .10, .10, 0), 'i': (.27, -.10, .10, 0)}
+accion('reposo')   # lleva la maza apoyada en el hombro derecho
+for k, r in enumerate((0, .5, 1, .5)):   # respira
+    postura(k, (0, 0, .75 - .015 * r), 0, .15 + .02 * r, .10, cabeza=(0, .02 * r), pies=QUIETOS,
+            manos={'d': (-.37, -.28, 1.41 - .02 * r), 'i': (.60, -.16, .84 - .035 * r)}, maza=(-.12, .93, .38))
+accion('caminar')
+def pie(f, s):
+    f %= 1
+    if f < .5: y = -.38 + 1.52 * f; return (.20 * s, y, .10 + max(0, f - .36) * .9, max(0, f - .34) * 3.6)       # apoyado: retrocede a ritmo fijo
+    t = (f - .5) * 2; return (.20 * s, .38 - .76 * (t * t * (3 - 2 * t)), .13 + .17 * math.sin(math.pi * t), .55 * (1 - t) - .35 * t)  # en el aire
+for k in range(8):
+    f = k / 8; o = math.sin(math.tau * f + math.pi / 2)
+    postura(k, (0, 0, .735 + .022 * math.cos(2 * math.tau * f + math.pi)), .16 * o, .24, -.16 * o, .03 * math.sin(math.tau * f), cabeza=(0, .05),
+            pies={'d': pie(f + .5, -1), 'i': pie(f, 1)}, manos={'d': (-.37, -.28, 1.40 + .022 * math.cos(2 * math.tau * f + math.pi)), 'i': (.54, .02 + .30 * o, .90 + .06 * abs(o))}, maza=(-.12, .93, .38 + .04 * o))
+accion('atacar')   # el golpe llega en el fotograma 3, como espera el juego
+ANCHO = {'d': (-.28, .22, .10, 0), 'i': (.26, -.30, .10, 0)}
+for k, q in enumerate((
+    dict(cadera=(0, .06, .74), inclina=.02, vuelta=-.25, manos={'d': (-.50, -.05, 1.38), 'i': (.48, -.32, 1.10)}, maza=(-.35, .55, 1)),
+    dict(cadera=(0, .10, .75), inclina=-.18, vuelta=-.35, manos={'d': (-.26, .02, 1.86), 'i': None}, maza=(-.25, .95, .35)),
+    dict(cadera=(0, -.02, .76), inclina=.10, vuelta=-.05, manos={'d': (-.16, -.34, 1.88), 'i': None}, maza=(-.10, -.25, 1)),
+    dict(cadera=(0, -.16, .66), inclina=.55, vuelta=.18, manos={'d': (-.06, -.82, .92), 'i': None}, maza=(.04, -1, -.42)),
+    dict(cadera=(0, -.16, .64), inclina=.60, vuelta=.22, manos={'d': (-.04, -.80, .80), 'i': None}, maza=(.08, -1, -.40)),
+    dict(cadera=(0, -.05, .71), inclina=.30, vuelta=.05, manos={'d': (-.42, -.50, .95), 'i': (.50, -.25, .90)}, maza=(-.40, -.55, .75)))):
+    postura(k, pies=ANCHO, cabeza=(0, .05), **q)
+accion_final = bpy.data.actions['reposo']; arm.animation_data.action = accion_final; arm.animation_data.action_slot = accion_final.slots[0]
+
+destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guerrero_maza_1.blend')
+bpy.ops.wm.save_as_mainfile(filepath=destino, compress=True)
+print('HECHO', len(cuerpo.data.polygons), 'caras', [a.name for a in bpy.data.actions])
