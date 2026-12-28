@@ -292,6 +292,9 @@ func _giro_de(e: Escuadron) -> float:
 func _punto_raton() -> Vector2:
 	return get_canvas_transform().affine_inverse() * _raton
 
+func dentro_del_mapa(p: Vector2, margen := 0.0) -> bool:
+	return Rect2(0, 0, 960, 540).grow(-margen).has_point(p)
+
 func _raton_en_mapa() -> bool:
 	return ui.en_mapa(_raton)
 
@@ -438,14 +441,17 @@ func empezar() -> void:
 	if ui.activa:
 		return
 	_cancelar()
+	_preparar_oleada()
+	_lanzar()
+	_anunciar("inicio")
+
+func _preparar_oleada() -> void:
 	var oleada: Array = OLEADAS[ui.ronda - 1]
 	for i: int in oleada[0] + oleada[1]:
 		# Los triceratops van detras.
 		_llegar("triceratops" if i >= oleada[0] else "velocirraptor", i, oleada[2])
 	if ui.ronda == 15:
 		_llegar_jefa()
-	_lanzar()
-	_anunciar("inicio")
 
 func _elegir_nivel() -> void:
 	Niveles.eligiendo = true

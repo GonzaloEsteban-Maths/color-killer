@@ -74,7 +74,7 @@ func disparar() -> void:
 func _copiar(delta: float) -> void:
 	position = (dueno.position / ESCALA).round() * ESCALA
 	subida = move_toward(subida, _terreno.call(dueno.position), delta * 90.0)
-	offset = -_apoyo - Vector2(0, roundf(subida))
+	offset = -_apoyo - Vector2(0, roundf(subida) * ESCALA / scale.y)
 	modulate = dueno.modulate
 	visible = dueno.visible
 	if dueno is Edificio:

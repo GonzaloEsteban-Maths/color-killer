@@ -64,6 +64,10 @@ func _vaciar(nodo: Node) -> void:
 func _rotulo(padre: Control, rect: Rect2, texto: String, tam: int, color: Color) -> void:
 	var rotulo: Label = ui._texto(rect,tam,color)
 	rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if padre is Button and tam >= 16:
+		rotulo.add_theme_font_override("font", LETRA_RUPESTRE)
+	if padre.get_parent() == eleccion:
+		rotulo.add_theme_constant_override("line_spacing", -2)
 	rotulo.text = texto
 	rotulo.reparent(padre,false)
 
@@ -82,37 +86,76 @@ func ofrecer(ronda: int) -> void:
 			disponibles.erase(previa)
 		var id: String = disponibles.pick_random()
 		opciones.append(id)
-		var color := Color(COLORES[i])
-		var b: Button = ui._boton(Rect2(54+290*i,219,272,354),"",Color("30242b"))
-		b.add_theme_stylebox_override("normal",ui._estilo(Color("30242b"),color))
+		var color := Color(PIGMENTOS[i])
+		var b: Button = ui._boton(Rect2(54+290*i,219,272,354),"")
+		for estado in ["normal","hover","pressed"]:
+			b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 		b.reparent(eleccion,false)
 		b.pressed.connect(elegir.bind(id))
-		b.draw.connect(_insignia.bind(b,i,color))
-		_rotulo(b,Rect2(24,19,256,26),TIPOS[i],15,color)
-		b.draw.connect(_dibujo.bind(b,id,color))
-		_rotulo(b,Rect2(8,120,256,28),CARTAS[id][0],18,ui.CREMA)
-		_rotulo(b,Rect2(16,148,240,90),CARTAS[id][1],15,ui.CREMA)
-		_rotulo(b,Rect2(12,236,248,42),["Toda la partida","Un uso en combate","Una vida · En reserva"][i],14,color)
-		_rotulo(b,Rect2(10,288,252,42),"ELEGIR",18,color)
+		b.draw.connect(_papiro.bind(b,id,i))
+		_rotulo(b,Rect2(56,24,160,28),TIPOS[i],16,color)
+		_rotulo(b,Rect2(18,135,236,50),CARTAS[id][0],17,TINTA)
+		_rotulo(b,Rect2(20,185,232,68),CARTAS[id][1],14,TINTA)
+		_rotulo(b,Rect2(52,253,168,24),["Toda la partida","Un uso en combate","Una vida · En reserva"][i],13,color)
+		_rotulo(b,Rect2(53,282,166,40),"ELEGIR",16,Color("fff0c2"))
 
-func _dibujo(b: Button, id: String, color: Color) -> void:
-	var marco := Rect2(102,50,68,68)
-	ui.pintar_carta(b,id,marco.grow(-2))
-	b.draw_rect(marco,color,false,2)
+const PIGMENTOS := ["285448", "59374d", "913b21"]
+const TINTA := Color("371e16")
+const LETRA_RUPESTRE := preload("res://disenos/menu/letra/FingerPaint-Regular.ttf")
 
-func _insignia(b: Button, tipo: int, color: Color) -> void:
-	b.draw_set_transform(Vector2(102,32))
-	match tipo:
-		0:
-			b.draw_colored_polygon([Vector2(-13,10),Vector2(0,-11),Vector2(13,10)],color)
-			b.draw_colored_polygon([Vector2(-5,10),Vector2(0,0),Vector2(5,10)],Color("30242b"))
-		1:
-			b.draw_colored_polygon([Vector2(2,-13),Vector2(-9,2),Vector2(-1,2),Vector2(-4,13),Vector2(10,-3),Vector2(3,-3),Vector2(7,-13)],color)
-		2:
-			b.draw_colored_polygon([Vector2(-10,-10),Vector2(10,-10),Vector2(9,4),Vector2(0,13),Vector2(-9,4)],color)
-			b.draw_line(Vector2(0,-6),Vector2(0,7),Color("30242b"),3)
-	b.draw_set_transform(Vector2.ZERO)
-	b.draw_line(Vector2(30,283),Vector2(242,283),Color(color,0.5),1)
+func _papiro(b: Button, id: String, tipo: int) -> void:
+	var pigmento := Color(PIGMENTOS[tipo])
+	var activo := b.is_hovered() or b.button_pressed
+	var borde := Color("ffcb65") if activo else Color("754222")
+	var azar := RandomNumberGenerator.new()
+	azar.seed = 246 + tipo
+	# Dos bordes desgastados y fibras de tinta diluida.
+	var hoja := PackedVector2Array()
+	for y in range(10, 345, 6):
+		hoja.append(Vector2(7 + azar.randf_range(-3,3), y))
+	for y in range(344, 9, -6):
+		hoja.append(Vector2(265 + azar.randf_range(-3,3), y))
+	b.draw_colored_polygon(hoja, Color("ffe4a7") if activo else Color("edc886"))
+	hoja.append(hoja[0])
+	b.draw_polyline(hoja, borde, 3)
+	for i in 180:
+		var p := Vector2(azar.randf_range(12,245), azar.randf_range(15,337))
+		b.draw_line(p, p + Vector2(azar.randf_range(2,18), 0.6), Color("81320818"))
+	for lado: int in [-1,1]:
+		var x := 136 + lado * 120
+		b.draw_line(Vector2(x,15), Vector2(x,338), Color("86411a55"), 2)
+		for j in 3:
+			var p := Vector2(136 + lado * (76 + j * 13), 38)
+			b.draw_colored_polygon([p + Vector2(-5,-4),p + Vector2(0,4),p + Vector2(5,-4)], pigmento)
+		# Manos de ocre a ambos lados del retrato.
+		b.draw_set_transform(Vector2(136 + lado * 80, 104), lado * 0.32, Vector2(lado,1))
+		var ocre := Color("a04227bc")
+		b.draw_circle(Vector2.ZERO, 9, ocre)
+		for j in 4:
+			var dedo := Vector2(j * 5 - 7, -5)
+			b.draw_line(dedo, dedo + Vector2(j - 2, [-12,-17,-19,-14][j]), ocre, 3.5)
+		b.draw_line(Vector2(-6,2), Vector2(-16,-7), ocre, 5)
+		b.draw_set_transform(Vector2.ZERO)
+	# Rollos de papiro con luz sobre el pliegue y extremos en espiral.
+	for y in [10,344]:
+		b.draw_line(Vector2(8,y), Vector2(264,y), borde, 18)
+		b.draw_line(Vector2(8,y), Vector2(264,y), Color("bd793e"), 14)
+		b.draw_line(Vector2(8,y-2), Vector2(264,y-2), Color("f5cb81"), 8)
+		b.draw_line(Vector2(8,y-4), Vector2(264,y-4), Color("ffe5a7"), 2)
+		for x in [9,263]:
+			b.draw_circle(Vector2(x,y), 9, borde)
+			b.draw_circle(Vector2(x,y), 6, Color("ebae61"))
+			b.draw_circle(Vector2(x,y), 3, Color("753e21"))
+	var centro := Vector2(136,95)
+	b.draw_rect(Rect2(99,58,74,74), pigmento)
+	b.draw_rect(Rect2(102,61,68,68), Color("ffdc91"))
+	ui.pintar_carta(b,id,Rect2(104,63,64,64))
+	b.draw_rect(Rect2(104,63,64,64), TINTA, false, 2)
+	var boton := Rect2(53,282,166,40)
+	b.draw_rect(boton, pigmento.lightened(0.13) if activo else pigmento)
+	b.draw_rect(boton.grow(-3), Color("ffdf98"), false, 1)
+	for x in [72,200]:
+		b.draw_circle(Vector2(x,302), 3, Color("ffe3a2"))
 
 func elegir(id: String) -> void:
 	if not eleccion.visible or not id in opciones:
@@ -196,12 +239,12 @@ func usar(id: String) -> void:
 
 func aplicar(p: Vector2) -> void:
 	var id := apuntando
-	if id.is_empty() or not Rect2(0,0,960,540).has_point(p):
+	if id.is_empty() or not juego.dentro_del_mapa(p):
 		return
 	var enemigos := get_tree().get_nodes_in_group("enemigos")
 	if id in GRUPOS[2]:
 		var radio := 20.0
-		if juego._en_claro(p,radio) or not Rect2(20,20,920,500).has_point(p):
+		if juego._en_claro(p,radio) or not juego.dentro_del_mapa(p, radio):
 			ui.aviso.text = "Busca espacio fuera del claro"
 			return
 		for u in juego._unidades.get_children():

@@ -253,7 +253,11 @@ El camino tiene forma de U y se compone de tres tramos.
 
 La **aldea** ocupa las columnas 3 a 4 y las filas 15 a 18.
 
-La **Matriarca raptor** es la jefa del nivel. Tiene 2.000 de vida y llama a 3 velocirraptores cada 10 segundos.
+En la selva RTS hay 10 oleadas de dificultad creciente. En la quinta aparece **Cuerno Rojo**, un triceratops un 50 % más grande con 800 de vida y una primera embestida de daño triple. Tras superar las oleadas 5 y 10 es obligatorio elegir una bendición.
+
+Después de la segunda elección hay una fase extra. La **Matriarca raptor** avanza sola, sin refuerzos. Tiene 8.000 de vida, velocidad 1,2 y daño 60. Al derrotarla se gana el nivel. Las cifras de ambos jefes son provisionales.
+
+En la partida clásica de 15 rondas, la Matriarca conserva sus 2.000 de vida y llama a 3 velocirraptores cada 10 segundos.
 
 ## Primera versión
 

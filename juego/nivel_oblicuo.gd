@@ -1,7 +1,5 @@
 extends "res://juego/prueba.gd"
-## Fase 3 de la migracion visual: la selva jugable con los dibujos nuevos, en un mapa grande y abierto. Las reglas y
-## las oleadas son las de prueba.gd; aqui cambian el aspecto, el mapa y el paso de la manada. La prueba acaba en la primera
-## oleada con triceratops, porque lo demas aun no tiene dibujos nuevos.
+## La selva: diez oleadas de manadas y un combate final contra la Matriarca.
 
 const MAPA := "res://disenos/mapas/selva_oblicua/"
 const FIGURAS := {
@@ -22,7 +20,8 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "lanzapiedras_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
 ## Tropas y animales se ven algo mas claros que el suelo, para que destaquen.
 const BRILLO_TROPAS := Color(1.2, 1.2, 1.2)
-const ULTIMA_OLEADA := 4
+const FASE_JEFA := 11
+const ENTRADA_JEFA := 1
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
 ## Pixeles que puede subir el suelo donde se despliega. Mas ya es una pared o una meseta.
@@ -40,6 +39,7 @@ var _alturas: Image
 var _tamano: Vector2
 var _piezas: Array
 var _apoyos: Dictionary
+var _jefe: Unidad
 
 @onready var _aros: Node2D = $Aros
 @onready var _mundo: Node2D = $Mundo
@@ -64,12 +64,15 @@ func _ready() -> void:
 	$Camara.terreno = _tamano
 	$Camara.ir_a(claro)
 	_minimapa.preparar(self, $Camara, _tamano, _mapa_pequeno())
-	ui.rondas = ULTIMA_OLEADA
+	ui.rondas = FASE_JEFA
+	ui.fase_extra = true
 	ui.actualizar("Construye y prepárate")
 
 
 func _process(delta: float) -> void:
 	super(delta)
+	if ui.activa and cartas.apuntando == "" and is_instance_valid(_jefe) and _jefe.vida > 0:
+		ui.aviso.text = "%s  ·  %d / %d PV" % [_jefe.get_meta("nombre"), _jefe.vida, _jefe.datos.vida]
 	_aros.queue_redraw()
 	if _raton_en_mapa():
 		ui.bajo_raton = _tropa_en(_punto_raton())
@@ -117,6 +120,7 @@ func _vestir(u: Unidad) -> void:
 	if carpeta.is_empty():
 		return
 	var f := Figura.vestir(u, carpeta, _subida)
+	u.set_meta("figura", f)
 	if not u is Edificio:
 		f.self_modulate = BRILLO_TROPAS
 	_mundo.add_child(f)
@@ -146,6 +150,41 @@ func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
 	return ""
 
 
+func _preparar_oleada() -> void:
+	if ui.ronda == FASE_JEFA:
+		_llegar_jefa()
+	else:
+		super()
+
+
+func _destacar(u: Unidad, nombre: String, vida: int, tamano: float) -> void:
+	_jefe = u
+	u.set_meta("nombre", nombre)
+	u.set_meta("tamano", tamano)
+	u.datos = u.datos.duplicate()
+	u.datos.vida = vida
+	u.vida = vida
+	u.datos.radio *= tamano
+	var figura: Figura = u.get_meta("figura")
+	figura.scale *= tamano
+	figura.sombra.scale = figura.scale
+	figura.self_modulate = Color(1.5, 0.9, 0.7)
+
+
+func _llegar_jefa() -> void:
+	# La Matriarca de la selva lucha sola, sin activar la llamada de la partida clasica.
+	var ruta: Array[Vector2] = []
+	ruta.assign(rutas[ENTRADA_JEFA])
+	var salida: Vector2 = ruta.pop_front()
+	var matriarca := _enemigo("velocirraptor", salida, ruta)
+	matriarca.set_meta("ruta", ENTRADA_JEFA)
+	matriarca.set_meta("retrato", ui.FILA_MATRIARCA)
+	matriarca.set_meta("rango", "Jefa final")
+	_destacar(matriarca, "Sarka, la Matriarca", 8000, 2.5)
+	matriarca.datos.velocidad = 1.2
+	matriarca.datos.dano = 60
+
+
 ## En manada: varias filas a lo ancho del sendero. Cada dinosaurio sigue su propia linea, paralela a la del centro.
 func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var camino: Array = rutas[caminos[i % caminos.size()]]
@@ -164,14 +203,20 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var enemigo := _enemigo(tipo, donde, ruta)
 	enemigo.set_meta("ruta", caminos[i % caminos.size()])
 	# En oleadas mixtas todos mantienen el mismo paso sin cambiar los datos compartidos.
+	if ui.ronda == FASE_JEFA:
+		return
 	var oleada: Array = OLEADAS[ui.ronda - 1]
 	if oleada[0] > 0 and oleada[1] > 0:
 		enemigo.datos = enemigo.datos.duplicate()
 		enemigo.datos.velocidad = VELOCIDAD_MANADA
+	if ui.ronda == 5 and tipo == "triceratops" and i == oleada[0]:
+		_destacar(enemigo, "Cuerno Rojo", 800, 1.5)
+		enemigo.set_meta("rango", "Minijefe")
+		enemigo.datos.multiplicador_embestida = 3
 
 
 func _ganar_oleada() -> void:
-	if ensayo or ui.ronda < ULTIMA_OLEADA:
+	if ensayo or ui.ronda < FASE_JEFA:
 		super()
 		return
 	ui.fin = true
@@ -190,6 +235,10 @@ func _mapa_pequeno() -> Image:
 			foto.blend_rect(pieza, Rect2i(Vector2i.ZERO, pieza.get_size()), Vector2i(p.position / Figura.ESCALA + p.offset))
 	foto.resize(int(_minimapa.size.x) * 2, int(_minimapa.size.y) * 2, Image.INTERPOLATE_TRILINEAR)
 	return foto
+
+
+func dentro_del_mapa(p: Vector2, margen := 0.0) -> bool:
+	return Rect2(Vector2.ZERO, _tamano).grow(-margen).has_point(p) and (margen == 0 or _subida(p) <= SUBIDA_LLANO)
 
 
 func _raton_en_mapa() -> bool:
@@ -232,7 +281,7 @@ func _cuerpo(u: Unidad) -> Rect2:
 
 
 func _alto(u: Unidad) -> float:
-	return ALTOS.get(u.tipo, u.datos.radio)
+	return ALTOS.get(u.tipo, u.datos.radio) * u.get_meta("tamano", 1.0)
 
 
 ## Donde se ven los pies: en una meseta, mas arriba.
@@ -254,6 +303,9 @@ func _dibujar_aros() -> void:
 ## Como en prueba.gd, pero con la barra encima de la cabeza y sin los aros, que van bajo los pies.
 func _dibujar_vidas() -> void:
 	for u: Unidad in _unidades.get_children() + edificios.get_children():
+		if u == _jefe and u.vida > 0:
+			_dibujar_jefe(u)
+			continue
 		if u != hoguera and (u.vida <= 0 or u.vida >= u.datos.vida):
 			continue
 		var ancho: float = u.datos.radio * 1.4
@@ -262,8 +314,29 @@ func _dibujar_vidas() -> void:
 		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * maxf(0, u.vida) / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
 	if ui.activa or ui.fin:
 		return
-	for i: int in OLEADAS[ui.ronda - 1][2]:
+	var entradas: Array = [ENTRADA_JEFA] if ui.ronda == FASE_JEFA else OLEADAS[ui.ronda - 1][2]
+	for i: int in entradas:
 		var ruta: Array = rutas[i]
 		var hacia: Vector2 = ruta[5].direction_to(ruta[7])
 		var lado := hacia.orthogonal() * 8
 		_vidas.draw_colored_polygon([ruta[5] + hacia * 32, ruta[5] + lado, ruta[5] - lado], Color("e0533d"))
+
+
+func _dibujar_jefe(u: Unidad) -> void:
+	var escala: float = 1.0 / $Camara.zoom.x
+	var centro := _pies(u) - Vector2(0, _alto(u) + 10 * escala)
+	_vidas.draw_set_transform(centro, 0, Vector2.ONE * escala)
+	var ancho := 148 if u.tipo == "velocirraptor" else 116
+	var caja := Rect2(-ancho / 2.0, -23, ancho, 30)
+	var oro := Color("ffc464")
+	_vidas.draw_rect(caja.grow(1), Color("211317"))
+	_vidas.draw_rect(caja, oro, false, 1)
+	_vidas.draw_string(ThemeDB.fallback_font, Vector2(caja.position.x,-8), u.get_meta("nombre"),
+		HORIZONTAL_ALIGNMENT_CENTER, ancho, 13, Color("fff1cb"))
+	var barra := Rect2(caja.position.x + 4, -4, ancho - 8, 8)
+	_vidas.draw_rect(barra, Color("54232a"))
+	barra.size.x *= clampf(u.vida / u.datos.vida, 0, 1)
+	_vidas.draw_rect(barra, Color("d63830"))
+	barra.size.y = 2
+	_vidas.draw_rect(barra, Color("ff9460"))
+	_vidas.draw_set_transform(Vector2.ZERO)

@@ -234,9 +234,10 @@ func _al_cambiar_fotograma() -> void:
 					total += _golpear(enemigo, datos.dano)
 			_acreditar(total)
 			return
-		var doble: bool = datos.get("embiste", false) and _primer_golpe
+		var embiste: bool = datos.get("embiste", false) and _primer_golpe
+		var multiplicador: int = datos.get("multiplicador_embestida", 2) if embiste else 1
 		_primer_golpe = false
-		_acreditar(_golpear(_objetivo, datos.dano * (2 if doble else 1)))
+		_acreditar(_golpear(_objetivo, datos.dano * multiplicador))
 
 
 func _golpear(rival: Unidad, cantidad: int) -> int:

@@ -65,6 +65,7 @@ signal salida_pedida
 var dinero := 800
 var ronda := 1
 var rondas := 10
+var fase_extra := false
 ## La partida ha acabado: el boton de iniciar sirve para jugar otra vez.
 var fin := false
 var activa := false
@@ -559,11 +560,12 @@ func _informar(que: Variant) -> void:
 func _informar_suelto(u: Unidad) -> void:
 	_fila_retrato = u.get_meta("retrato", FILA_ENEMIGO.get(u.tipo, 0))
 	titulo.text = u.get_meta("nombre", u.tipo.capitalize())
-	rango.text = "Invocado" if u.datos.aliado else "Enemigo"
+	rango.text = u.get_meta("rango", "Invocado" if u.datos.aliado else "Enemigo")
 	_vida = Vector2(u.vida, u.datos.vida)
 	detalle.text = _numeros(u.datos)
 	if u.datos.get("embiste", false):
-		detalle.text += "\nSu primer golpe hace el doble de daño"
+		var fuerza := "triple" if u.datos.get("multiplicador_embestida", 2) == 3 else "doble"
+		detalle.text += "\nSu primer golpe hace el %s de daño" % fuerza
 	if u.has_meta("heroe"):
 		rango.text = u.get_meta("heroe").progreso()
 		_estrellas = u.get_meta("heroe").rango()
@@ -797,7 +799,8 @@ func contar_dinero() -> void:
 func actualizar(mensaje: String) -> void:
 	aviso.text = mensaje
 	contar_dinero()
-	contador.text = "Oleada %d de %d" % [ronda, rondas]
+	var normales := rondas - 1 if fase_extra else rondas
+	contador.text = "Jefe final" if ronda > normales else "Oleada %d de %d" % [ronda, normales]
 	if not is_instance_valid(edificio):
 		edificio = null
 	var cerrado := activa or fin
