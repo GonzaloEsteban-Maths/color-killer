@@ -343,6 +343,9 @@ else:
         plantar(60, ['roca_1', 'roca_2', 'roca_3'], 10, 16, libre), plantar(75, ['junco_1', 'junco_2'], 7, 16, lambda i, j: -5 < orilla[i, j] < 9 and nivel[i, j] == 0),
         plantar(170, ['helecho_1', 'helecho_2'], 7, 12, libre), plantar(120, ['arbusto_1', 'arbusto_2'], 8, 14, libre),
         plantar(18, ['tronco_1'], 14, 12, libre), plantar(16, ['tocon_1'], 9, 12, libre), plantar(7, ['huesos_1'], 11, 12, lambda i, j: libre(i, j) and nivel[i, j] == 0)]
+    # Despejar las cuatro mesetas interiores despues del sorteo conserva el resto de la selva.
+    # El limite diagonal sigue el camino inferior, antes de la meseta del sureste.
+    sitios = [p for p in sitios if not (p[3] == 1 and p[1] > 300 and 200 < p[2] < 850 and p[1] + p[2] < 2350)]
 print('piezas', cuenta, f'{time.time() - inicio:.0f} s', flush=True)
 
 # ---- Sombras: las mesetas barren el suelo en la direccion del sol y cada pieza tumba su propia silueta ----
