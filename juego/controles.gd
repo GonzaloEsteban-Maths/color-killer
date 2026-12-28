@@ -82,6 +82,8 @@ static func rotulo(codigo: String) -> String:
 	if numero in TECLAS:
 		return TECLAS[numero]
 	# En un teclado de otro pais, la letra que hay pintada en esa tecla.
+	if DisplayServer.get_name() == "headless":      # las pruebas sin pantalla no tienen teclado
+		return OS.get_keycode_string(numero as Key)
 	var letra := DisplayServer.keyboard_get_keycode_from_physical(numero as Key)
 	return OS.get_keycode_string(letra if letra != KEY_NONE else numero as Key)
 
