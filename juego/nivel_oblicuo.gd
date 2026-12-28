@@ -1,6 +1,6 @@
 extends "res://juego/prueba.gd"
 ## Fase 3 de la migracion visual: la selva jugable con los dibujos nuevos, en un mapa grande y abierto. Las reglas y
-## los numeros son los de prueba.gd; aqui cambian el aspecto, el mapa y que los enemigos llegan en manada. Faltan los jinetes de mamut, y la prueba acaba en la primera
+## los numeros son los de prueba.gd; aqui cambian el aspecto, el mapa y que los enemigos llegan en manada. La prueba acaba en la primera
 ## oleada con triceratops, porque lo demas aun no tiene dibujos nuevos.
 
 const MAPA := "res://disenos/mapas/selva_oblicua/"
@@ -9,15 +9,17 @@ const FIGURAS := {
 	"lancero_1": "res://disenos/unidades/lancero_1",
 	"lanzapiedras_1": "res://disenos/unidades/lanzapiedras_1",
 	"hechicero_1": "res://disenos/unidades/hechicero_1",
+	"jinete_mamut_1": "res://disenos/unidades/jinete_mamut_1",
 	"velocirraptor": "res://disenos/unidades/velocirraptor",
 	"triceratops": "res://disenos/unidades/triceratops",
 	"hoguera": "res://disenos/edificios/hoguera",
 }
-## Los campamentos que ya tienen dibujos nuevos, en el orden de las tarjetas. Los demas aun no se pueden construir.
+## Los campamentos que ya tienen dibujos nuevos, en el orden de las tarjetas.
 const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://disenos/edificios/campamento_lanceros",
-	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros"]
+	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
+	"res://disenos/edificios/campamento_jinetes"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "lanzapiedras_1": 22.0, "hechicero_1": 24.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
+const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "lanzapiedras_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 18.0, "triceratops": 28.0, "hoguera": 34.0, "campamento": 32.0}
 const ULTIMA_OLEADA := 4
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
@@ -106,13 +108,6 @@ func _vestir(u: Unidad) -> void:
 func _subida(p: Vector2) -> float:
 	var c := (Vector2i(p) / PASO_ALTURAS).clamp(Vector2i.ZERO, _alturas.get_size() - Vector2i.ONE)
 	return _alturas.get_pixelv(c).r8
-
-
-func _elegir(i: int) -> void:
-	if i >= CAMPAMENTOS.size():
-		ui.actualizar("Aún no está disponible aquí")
-		return
-	super(i)
 
 
 ## Como en prueba.gd, pero con el tamano de este mapa y sin poder subirse a las mesetas.

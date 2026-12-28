@@ -363,7 +363,7 @@ Las imágenes finales están en `disenos/prueba_estilo/`. La escena no forma par
 - **Mapa:** 1920 × 1080 unidades, cuatro veces la superficie del original. Se inspira en la selva: tres senderos que cruzan un río y llegan al poblado de abajo a la izquierda. El claro y los sitios de construcción miden lo mismo.
 - **Tropa:** guerrero con maza. **Enemigo básico:** velocirraptor. **Enemigo grande:** triceratops.
 - **Torre y base:** la gran hoguera, que es lo único que dispara en el juego actual. Lanza una llamarada con cada flecha.
-- **Campamento:** solo el de los guerreros. Después se añadieron los de lanceros, lanzapiedras y hechiceros (ver "Añadido después").
+- **Campamento:** solo el de los guerreros. Después se añadieron los otros cuatro (ver "Añadido después").
 - **Oleadas:** las cuatro primeras del juego. La cuarta trae un triceratops.
 
 ### Cómo está hecho
@@ -425,7 +425,7 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 - El poblado tiene menos detalles en el suelo: faltan leña, pieles y caminos pisados.
 - Con el raptor visto de frente o de espaldas, su silueta es estrecha y se reconoce sobre todo por el color y las rayas.
 
-### Añadido después: lanceros, lanzapiedras y hechiceros
+### Añadido después: las otras cuatro tropas
 
 - **Campamento:** `modelar_lanceros.py`. Es de la familia del de guerreros, con jabalinas en la cumbre, zigzag azul, lancero y escudo. Su celda es de 152 × 160, más ancha, para que no se corte la sombra.
 - **Lancero:** `modelar_guerrero.py -- lancero`. Usa el cuerpo del guerrero, con jabalina y posturas propias. La jabalina desaparece de la mano en el fotograma 3, cuando sale volando.
@@ -433,16 +433,17 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 - **Lanzapiedras:** `modelar_guerrero.py -- lanzapiedras`. Lleva una honda y una bolsa de piedras a la espalda. La piedra tiene su propio hueso, para que en el fotograma 3 desaparezca ella y no la honda.
 - **Campamento de hechiceros:** `modelar_hechiceros.py`. Tienda alta de punta torcida, con espiral clara, cristales y fuego mágico de la familia `magia`.
 - **Hechicero:** `modelar_guerrero.py -- hechicero`. Túnica azul, pelo blanco, cuernos y bastón. El cristal tiene su propio hueso y crece antes de soltar el orbe.
+- **Campamento de jinetes:** `modelar_jinetes.py`. Tienda lanuda con un cráneo de mamut sobre la puerta, cerca de troncos, heno y abrevadero.
+- **Jinete de mamut:** `modelar_mamut.py`. Mamut lanudo con manta azul y jinete con lanza. Se alza y da el pisotón en el fotograma 3. Al morir, el jinete sale despedido. Su celda es de 208 × 192, por la sombra de los colmillos.
 - **Render de cada pareja:** unos 9 minutos en un portátil con 8 GB de memoria, de tres en tres.
-- **En la escena:** ya se pueden construir los cuatro campamentos. Con el de los mamuts sale "Aún no está disponible aquí". Los iconos del panel son los antiguos.
+- **En la escena:** ya se pueden construir los cinco campamentos. Los iconos del panel son los antiguos.
 - **Persecución, también en el juego principal:** una tropa que persigue a un enemigo ya no lo deja porque se aleje. Solo cambia si se le acerca otro. Los tiempos por oleada de la tabla de arriba son anteriores a este cambio.
 
 ### Pendiente para la fase 4
 
-- **Tropas:** jinete de mamut.
 - **Rangos:** el intermedio y el avanzado se ven igual que el básico.
 - **Héroes y especiales:** los cinco héroes, los lobos y la Matriarca.
-- **Edificios:** el campamento de los jinetes y el aspecto de los niveles 2 y 3.
+- **Edificios:** el aspecto de los niveles 2 y 3.
 - **Mapas:** nieve y volcán.
 - **Otros:** proyectiles, efectos de poderes, retratos con el color de la tribu y cambio definitivo del juego principal.
 - **Por decidir:** si se reajusta el equilibrio al mapa grande y cómo se ve una tropa que queda detrás de un árbol. Aquí queda tapada.

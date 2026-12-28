@@ -40,8 +40,8 @@ Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las t
 |---|---|---|
 | Persona | 1,8 m de alto, unos 44 píxeles | 128 × 128 |
 | Velocirraptor | 3 m de largo | 128 × 128 |
-| Triceratops, mamut y Matriarca | 4,5-5 m de largo | 192 × 192 |
-| Campamento | 4 × 4 m y hasta 3 m de alto | 128 × 160 (lanceros, lanzapiedras y hechiceros, 152 × 160) |
+| Triceratops, mamut y Matriarca | 4,5-5 m de largo | 192 × 192 (jinete de mamut, 208 × 192) |
+| Campamento | 4 × 4 m y hasta 3 m de alto | 128 × 160 (todos menos el de guerreros, 152 × 160) |
 | Gran hoguera | 6 m de ancho | 192 × 192 |
 | Árbol | 4-6 m de alto | 176 × 176 |
 
