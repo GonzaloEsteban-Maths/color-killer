@@ -435,6 +435,7 @@ Es más difícil sin cambiar ningún número. **Hay que decidir si se reajusta e
 - **Hechicero:** `modelar_guerrero.py -- hechicero`. Túnica azul, pelo blanco, cuernos y bastón. El cristal tiene su propio hueso y crece antes de soltar el orbe.
 - **Campamento de jinetes:** `modelar_jinetes.py`. Tienda lanuda con un cráneo de mamut sobre la puerta, cerca de troncos, heno y abrevadero.
 - **Jinete de mamut:** `modelar_mamut.py`. Mamut lanudo con manta azul y jinete con lanza. Se alza y da el pisotón en el fotograma 3. Al morir, el jinete sale despedido. Su celda es de 208 × 192, por la sombra de los colmillos.
+- **Bruk:** `modelar_triceratops.py -- bruk` le pone al triceratops la cresta azul, la manta y a Bruk encima (`jinete.py`). Su retrato sale de `iconos_heroes.py`. Se ve igual en los tres rangos. Los otros cuatro héroes siguen con el dibujo antiguo.
 - **Rangos:** los mismos programas, con `rango2` o `rango3` detrás. El intermedio lleva hombreras de hueso y diadema con plumas; el avanzado, casco con cuernos, cresta y capa larga. El mamut gana placas de hueso y, al final, faldón azul y banderas. Se dibujan con `--sin-sombra`: usan la del básico.
 - **Render de cada pareja:** unos 9 minutos en un portátil con 8 GB de memoria, de tres en tres.
 - **En la escena:** ya se pueden construir los cinco campamentos.

@@ -14,6 +14,9 @@ const FIGURAS := {
 	"triceratops": "res://disenos/unidades/triceratops",
 	"hoguera": "res://disenos/edificios/hoguera",
 }
+## Los heroes que ya tienen dibujos propios. Los demas usan los de una tropa: ver _vestir_heroe.
+const HEROES := {"bruk": "res://disenos/unidades/bruk"}
+const ALTOS_HEROE := {"bruk": 38.0}
 ## Los campamentos que ya tienen dibujos nuevos, en el orden de las tarjetas.
 const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://disenos/edificios/campamento_lanceros",
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
@@ -94,7 +97,7 @@ func _process(delta: float) -> void:
 		ui.bajo_raton = _tropa_en(_punto_raton())
 
 
-## Los heroes y los lobos aun usan los antiguos.
+## Los lobos y los heroes sin modelo nuevo aun usan los antiguos.
 func _poner_retratos() -> void:
 	var tropas := load("res://disenos/interfaz/retratos_tropas.png")
 	var tiendas := load("res://disenos/interfaz/retratos_campamentos.png")
@@ -106,6 +109,7 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.FILA_ENEMIGO.velocirraptor] = [fieras, 1, 8]
 	ui.retratos_propios[ui.FILA_ENEMIGO.triceratops] = [fieras, 2, 8]
 	ui.retratos_propios[ui.FILA_MATRIARCA] = [fieras, 3, 8]
+	ui.retratos_propios[ui.fila_heroe("bruk")] = [load("res://disenos/interfaz/retratos_heroes.png"), 0, 8]
 
 
 ## El trazado lo calcula disenos/modelos/modelar_mapa.py. El claro del poblado mide lo mismo que en el juego.
@@ -153,6 +157,8 @@ func _vestir(u: Unidad) -> void:
 	var dibujos: String = FIGURAS.get(u.tipo, "")
 	if u.tipo == "campamento" and u.indice < CAMPAMENTOS.size():
 		dibujos = CAMPAMENTOS[u.indice]
+	if _renovado(u):
+		dibujos = HEROES[u.get_meta("id_heroe")]
 	if dibujos.is_empty():
 		return
 	var f := Figura.vestir(u, dibujos, _subida)
@@ -167,12 +173,20 @@ func _vestir(u: Unidad) -> void:
 		u.child_entered_tree.connect(f.disparar.unbind(1))
 
 
-## El heroe se ve solo con el dibujo nuevo: mas grande y tenido de su color. Su aro lo pinta _dibujar_aros.
+## Si es un heroe con dibujos propios y estan todos hechos.
+func _renovado(u: Unidad) -> bool:
+	var suyos: String = HEROES.get(u.get_meta("id_heroe", ""), "")
+	return not suyos.is_empty() and FileAccess.file_exists(suyos + "/datos.json") and ResourceLoader.exists(suyos + "/morir.png")
+
+
+## El heroe se ve solo con el dibujo nuevo. Si aun no tiene el suyo, es el de una tropa, mas grande y tenido de su color.
+## Su aro lo pinta _dibujar_aros.
 func _vestir_heroe(u: Unidad, f: Figura) -> void:
-	f.scale *= TAMANO_HEROE
-	f.sombra.scale = f.scale
-	f.self_modulate = BRILLO_TROPAS * Color.WHITE.lerp(_color_heroe(u), 0.45)
-	u.set_meta("tamano", TAMANO_HEROE)
+	if not _renovado(u):
+		f.scale *= TAMANO_HEROE
+		f.sombra.scale = f.scale
+		f.self_modulate = BRILLO_TROPAS * Color.WHITE.lerp(_color_heroe(u), 0.45)
+		u.set_meta("tamano", TAMANO_HEROE)
 	u.ready.connect(func() -> void:
 		u.self_modulate.a = 0.0
 		if u.montura:
@@ -383,7 +397,7 @@ func _cuerpo(u: Unidad) -> Rect2:
 
 
 func _alto(u: Unidad) -> float:
-	return ALTOS.get(u.tipo, u.datos.radio) * u.get_meta("tamano", 1.0)
+	return ALTOS_HEROE.get(u.get_meta("id_heroe", ""), ALTOS.get(u.tipo, u.datos.radio)) * u.get_meta("tamano", 1.0)
 
 
 ## Donde se ven los pies: en una meseta, mas arriba.

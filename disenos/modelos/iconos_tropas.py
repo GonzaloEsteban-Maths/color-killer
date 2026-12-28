@@ -22,7 +22,7 @@ CARAS = {
     'hechicero_1': (52, (33, 118), 18, cielo('1f1a2c 2b233e 3a3052 4c4068')),
     'jinete_mamut_1': (20, (32, 85), 12, cielo('26303a 354650 4a6068 667d80')),
 }
-PERSONA = V((0, 0, 0)); MONTADO = V((0, -.22, 2.0))      # lo que se mueve la cabeza del jinete respecto a la de los demas
+PERSONA = V((0, 0, 0)); MONTADOS = {'jinete_mamut_1': V((0, -.22, 2.0))}      # lo que se mueve la cabeza del jinete respecto a la de los demas
 MONTURA = ('cabeza', 'trompa0', 'trompa1')
 
 
@@ -71,13 +71,13 @@ def cara(nombre):
     e, cuerpo, arm = preparar(nombre, 64, escala, apoyo, 2 if 'mamut' in nombre else 10)
     arm.rotation_euler.z = -math.radians(giro)
     ad, accion = arm.animation_data, bpy.data.actions['reposo']
-    montado = 'mamut' in nombre; m, hueso = (MONTADO, 'jcabeza') if montado else (PERSONA, 'cabeza')
+    montado = nombre in MONTADOS; m, hueso = (MONTADOS[nombre], 'jcabeza') if montado else (PERSONA, 'cabeza')
     blanco, negro = material('blanco', 'hueso', 1.0), material('negro', 'pelo', 0.0)
     ojos = []
     for s in (-1, 1):
         ojos.append(pegar(arm, hueso, m + V((.062 * s, -.258, 1.632)), (.034, .022, .021), blanco))
         ojos.append(pegar(arm, hueso, m + V((.058 * s, -.279, 1.632)), (.015, .012, .019), negro))
-    if montado: ojos += ojos_mamut(arm, blanco, negro)
+    if 'mamut' in nombre: ojos += ojos_mamut(arm, blanco, negro)
     pegar(arm, hueso, m + V((0, -.280, 1.530)), (.066, .025, .030), material('labios', 'piel', .5))
     bocas = [pegar(arm, hueso, m + V((0, -.296, 1.528)), (.046, .025, alto), negro) for alto in (.009, .022, .034)]
     mats = R.preparar_materiales([o for o in bpy.context.scene.collection.objects if o.type == 'MESH'])
