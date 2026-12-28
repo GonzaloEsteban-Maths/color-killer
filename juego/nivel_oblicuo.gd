@@ -260,17 +260,15 @@ func _alzar_disparos(delta: float) -> void:
 
 ## Como en prueba.gd, pero con el tamano de este mapa y sin poder subirse a las mesetas.
 func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
-	var i := e.campamento.indice
-	var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
-	for j: int in ui.CANTIDADES[i]:
-		var punto := _hueco(p, i, j, _giro_de(e))
+	var radio := _radio_de(e)
+	for punto in _huecos(e, p, _giro_de(e)):
 		if _en_claro(punto, radio) or not Rect2(Vector2.ZERO, _tamano).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
 		if not _se_pisa(punto):
 			return "Ahí no se puede subir"
 		for u: Unidad in _unidades.get_children():
-			if (not u.has_meta("escuadron") or u.get_meta("escuadron") != e) and u.position.distance_to(punto) < radio + u.datos.radio:
-				return "Busca espacio libre para el grupo"
+			if _grupo_de(u) != e and u.position.distance_to(punto) < radio + u.datos.radio:
+				return "Busca espacio libre para el grupo" if e.heroe.is_empty() else "Elige un espacio libre"
 	return ""
 
 
@@ -382,7 +380,7 @@ func _acabar_arrastre(evento: InputEventMouseButton) -> void:
 		return
 	var e := _cogido
 	_cancelar()
-	ui.mirado = e
+	ui.mirado = _mirable(e)
 
 
 ## Se puede pulsar en los pies, como siempre, o en el cuerpo. Si hay varios, gana el que esta delante.

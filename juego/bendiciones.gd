@@ -239,6 +239,7 @@ func aplicar(p: Vector2) -> void:
 				return
 		var grupo := Escuadron.new(null)
 		grupo.puesto = p
+		grupo.heroe = id
 		heroes[id] = grupo
 		_crear_heroe(id)
 		Sonidos.sonar(get_tree(), "heroe_llega")
@@ -330,6 +331,7 @@ func _crear_heroe(id: String) -> void:
 	u.set_meta("retrato",ui.fila_heroe(id))
 	u.caida.connect(_caer.bind(id))
 	juego._unidades.add_child(u)
+	u.rotation = heroes[id].giro
 	u.aplicar_rango()
 	u.ascendida.connect(juego.celebrar.bind(u))
 

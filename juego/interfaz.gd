@@ -169,7 +169,7 @@ func _montar_informacion() -> void:
 	detalle.clip_text = true
 	detalle.max_lines_visible = 4
 	detalle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detalle.add_theme_constant_override("line_spacing", -2)
+	detalle.add_theme_constant_override("line_spacing", -3)      # con -2, la cuarta linea no cabe y no se ve
 	lienzo = _pagina()
 	lienzo.draw.connect(_dibujar_informacion)
 
@@ -216,8 +216,9 @@ func _montar_rejilla() -> void:
 		var c := _icono(pagina_unidades, n % COLUMNAS, n / COLUMNAS)
 		c.pressed.connect(_pulsar_casilla.bind(n))
 		c.button_down.connect(func() -> void:
-			if _escuadron_en(n):
-				escuadron_cogido.emit(_escuadron_en(n)))
+			var e := _grupo_en(n)
+			if e:
+				escuadron_cogido.emit(e))
 		c.draw.connect(_dibujar_escuadron.bind(c, n))
 		casillas.append(c)
 
@@ -433,6 +434,8 @@ func _dibujar_heroe(b: Button, id: String) -> void:
 	_pintar_icono(b,numero_icono(id),Rect2(3,3,30,30))
 	_letra(b,id.capitalize() if u else "Colocar",31,17 if u else 22,57,12,ORO)
 	if u:
+		if is_same(u,mirado) or escuadron == u.get_meta("heroe"):
+			b.draw_rect(Rect2(2,2,86,33),ORO,false,1)
 		_dibujar_estrellas(b,Vector2(7,6),u.get_meta("heroe").rango(),2.5)
 		_barra(b,Rect2(37,24,44,5),u.vida/u.datos.vida)
 
@@ -719,15 +722,17 @@ func _unidad_heroe(id: String) -> Unidad:
 			return u
 	return null
 
+## Lo que se puede coger y mover desde una casilla: un escuadron o un heroe que ya esta en el mapa.
+func _grupo_en(n: int) -> Escuadron:
+	var e := _escuadron_en(n)
+	return e if e else bendiciones.heroes.get(_heroe_en(n)) if bendiciones else null
+
 func _pulsar_casilla(n: int) -> void:
-	if _escuadron_en(n):
-		escuadron_elegido.emit(_escuadron_en(n))
-		return
-	var id := _heroe_en(n)
-	if _unidad_heroe(id):
-		mirado = _unidad_heroe(id)
+	var e := _grupo_en(n)
+	if e:
+		escuadron_elegido.emit(e)
 	else:
-		bendiciones.usar(id)
+		bendiciones.usar(_heroe_en(n))
 
 func _cambiar_ritmo() -> void:
 	velocidad = velocidad % 3 + 1

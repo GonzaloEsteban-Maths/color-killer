@@ -190,7 +190,7 @@ Al superar las oleadas 5 y 10 se ofrece una carta aleatoria de cada categoría. 
 
 - **Tribu.** Sangre de mamut (+25 % de vida), Furia primitiva (+20 % de daño), Sabiduría de los ancianos (+50 % de experiencia), Cazadores expertos (+30 % de recompensa, redondeada por enemigo) y Espíritu indomable (conserva la mitad de la experiencia al perder el escuadrón). Se aplican al elegirlas y duran toda la partida.
 - **Poderes.** Se reservan hasta usarlos durante una oleada. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar la carta. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
-- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se despliegan una sola vez, durante la preparación, desde Unidades o Bendiciones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
+- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se despliegan una sola vez, durante la preparación, desde Unidades o Bendiciones. Entre oleadas se mueven y se giran igual que los escuadrones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
 
 La partida de prueba dura 15 rondas. La Matriarca raptor llega con la última oleada. Las cantidades de enemigos, el daño y la duración de los poderes son provisionales.
 

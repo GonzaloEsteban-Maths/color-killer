@@ -158,7 +158,7 @@ func _elegir_edificio(e: Edificio) -> void:
 
 func _elegir_escuadron(e: Escuadron) -> void:
 	if ui.activa or ui.fin:
-		ui.mirado = e
+		ui.mirado = _mirable(e)
 		return
 	if e.caido:
 		var precio: int = ui.precio_reponer(e.campamento.indice)
@@ -174,7 +174,7 @@ func _elegir_escuadron(e: Escuadron) -> void:
 	var quitar: bool = e == ui.escuadron
 	_cancelar()
 	ui.pestana = 1
-	ui.mirado = e
+	ui.mirado = _mirable(e)
 	if quitar:
 		ui.actualizar("Prepara tus defensas")
 	else:
@@ -210,7 +210,7 @@ func _input(evento: InputEvent) -> void:
 			ui.edificio = null
 			ui.escuadron = _cogido
 			_giro = _cogido.giro
-			ui.mirado = _cogido
+			ui.mirado = _mirable(_cogido)
 			ui.actualizar("Suelta para colocarlo · %s gira" % Controles.tecla("girar"))
 	elif evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_LEFT and not evento.pressed:
 		if _arrastrando:
@@ -229,7 +229,7 @@ func _acabar_arrastre(evento: InputEventMouseButton) -> void:
 			return
 	# No cabe: se queda donde estaba.
 	_cancelar()
-	ui.mirado = e
+	ui.mirado = _mirable(e)
 	ui.actualizar(pega)
 
 func _subir_nivel() -> void:
@@ -287,7 +287,7 @@ func _girar(lado: int) -> void:
 
 ## Un clic sobre el propio escuadron lo recoloca si antes se ha girado; si no, solo lo suelta.
 func _girado_encima(p: Vector2) -> bool:
-	return _tropa_en(p).get_meta("escuadron", null) == ui.escuadron and not is_equal_approx(_giro, ui.escuadron.giro)
+	return _grupo_de(_tropa_en(p)) == ui.escuadron and not is_equal_approx(_giro, ui.escuadron.giro)
 
 func _giro_de(e: Escuadron) -> float:
 	return _giro if e == ui.escuadron else e.giro
@@ -313,20 +313,20 @@ func _tropa_en(p: Vector2) -> Unidad:
 func _en_mapa(evento: InputEventMouse) -> Vector2:
 	return get_canvas_transform().affine_inverse() * evento.position
 
-## Un clic selecciona lo que haya debajo. En una tropa, ademas, coge su escuadron para moverlo.
+## Un clic selecciona lo que haya debajo. En una tropa o un heroe, ademas, lo coge para moverlo.
 func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
 	var u := _tropa_en(p)
-	if u and u.has_meta("escuadron"):
-		var e: Escuadron = u.get_meta("escuadron")
+	var e := _grupo_de(u) if u else null
+	if e:
 		_elegir_escuadron(e)
 		_coger(e, en_pantalla, e.puesto - p)
 		return
 	if u:
 		ui.mirado = u
 		return
-	for e: Edificio in edificios.get_children():
-		if e.vida > 0 and (p.distance_to(claro) < e.datos.radio if e == hoguera else _huella(e.position).has_point(p)):
-			_elegir_edificio(e)
+	for edificio: Edificio in edificios.get_children():
+		if edificio.vida > 0 and (p.distance_to(claro) < edificio.datos.radio if edificio == hoguera else _huella(edificio.position).has_point(p)):
+			_elegir_edificio(edificio)
 			return
 	if ui.activa or ui.fin:
 		ui.dejar_de_mirar()
@@ -359,15 +359,13 @@ func _construir(i: int) -> void:
 
 ## Devuelve por que no cabe ahi el escuadron, o "" si cabe.
 func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
-	var i := e.campamento.indice
-	var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
-	for j: int in ui.CANTIDADES[i]:
-		var punto := _hueco(p, i, j, _giro_de(e))
+	var radio := _radio_de(e)
+	for punto in _huecos(e, p, _giro_de(e)):
 		if _en_claro(punto, radio) or not Rect2(0,0,960,540).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
 		for u: Unidad in _unidades.get_children():
-			if (not u.has_meta("escuadron") or u.get_meta("escuadron") != e) and u.position.distance_to(punto) < radio + u.datos.radio:
-				return "Busca espacio libre para el grupo"
+			if _grupo_de(u) != e and u.position.distance_to(punto) < radio + u.datos.radio:
+				return "Busca espacio libre para el grupo" if e.heroe.is_empty() else "Elige un espacio libre"
 	return ""
 
 func _desplegar(p: Vector2) -> void:
@@ -381,8 +379,29 @@ func _desplegar(p: Vector2) -> void:
 	Sonidos.sonar(get_tree(), "desplegar")
 	_colocar_aliados()
 	_cancelar()
-	ui.mirado = e
-	ui.actualizar("Escuadrón desplegado")
+	ui.mirado = _mirable(e)
+	ui.actualizar("Escuadrón desplegado" if e.heroe.is_empty() else "Héroe colocado")
+
+## El grupo que se mueve al coger a esta unidad: su escuadron, o el heroe solo. Los animales invocados no tienen.
+func _grupo_de(u: Unidad) -> Escuadron:
+	return u.get_meta("escuadron", u.get_meta("heroe", null))
+
+## Lo que ensena el panel de un grupo. De un heroe, su unidad, que es nueva cada vez que se recoloca.
+func _mirable(e: Escuadron) -> Variant:
+	return e if e.heroe.is_empty() else ui._unidad_heroe(e.heroe)
+
+func _radio_de(e: Escuadron) -> float:
+	return Unidad.TIPOS[ui.TIPOS[e.campamento.indice]].radio if e.heroe.is_empty() else 20.0
+
+## Donde pisa cada uno del grupo si su centro esta en p.
+func _huecos(e: Escuadron, p: Vector2, giro: float) -> Array[Vector2]:
+	var puntos: Array[Vector2] = []
+	if not e.heroe.is_empty():
+		puntos.append(p)
+		return puntos
+	for j: int in ui.CANTIDADES[e.campamento.indice]:
+		puntos.append(_hueco(p, e.campamento.indice, j, giro))
+	return puntos
 
 ## Los grupos grandes se reparten en filas de tres, con la ultima centrada. Todo gira alrededor del centro.
 func _hueco(p: Vector2, i: int, j: int, giro: float) -> Vector2:
@@ -436,11 +455,10 @@ func _dibujar_despliegue() -> void:
 	if not _raton_en_mapa():
 		return
 	var punto := _punto_raton() + _desfase
-	var i: int = ui.escuadron.campamento.indice
+	var radio := _radio_de(ui.escuadron)
 	var tono := Color("ff6060") if _pega_desplegar(ui.escuadron, punto) else Color("87ff94")
-	for j: int in ui.CANTIDADES[i]:
-		var radio: float = Unidad.TIPOS[ui.TIPOS[i]].radio
-		var centro := _visto(_hueco(punto, i, j, _giro))
+	for hueco in _huecos(ui.escuadron, punto, _giro):
+		var centro := _visto(hueco)
 		suelo.draw_circle(centro, radio, tono, false, 2)
 		# Una punta de flecha dice hacia donde mirara.
 		var punta := PackedVector2Array([Vector2(radio + 6, 0), Vector2(radio + 1, -4), Vector2(radio + 1, 4)])
