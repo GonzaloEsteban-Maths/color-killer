@@ -397,8 +397,8 @@ func _acreditar(puntos: int) -> void:
 		var grupo: Escuadron = get_meta("heroe") if has_meta("heroe") else get_meta("escuadron")
 		if datos.get("sabiduria",false):
 			var extra: int = puntos + datos.get("resto",0)
-			datos.resto = extra % 2
-			puntos += floori(extra / 2.0)
+			datos.resto = extra % 4
+			puntos += floori(extra / 4.0)
 		grupo.ganar_experiencia(puntos)
 
 

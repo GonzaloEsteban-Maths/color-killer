@@ -47,7 +47,7 @@ func _probar() -> void:
 		var grupo := Escuadron.new(null)
 		grupo.puesto = Vector2(820, 520)
 		heroe.preparar(id, grupo, juego.cartas)
-		comprobar(heroe.vida == roundi(heroe.FICHAS[id][1] * 0.75) and heroe.datos.dano == roundi(heroe.FICHAS[id][2] * 0.75) and grupo.umbrales[2] == 1800, "Héroe " + id)
+		comprobar(heroe.vida == roundi(heroe.FICHAS[id][1] * 0.6) and heroe.datos.dano == roundi(heroe.FICHAS[id][2] * 0.6) and grupo.umbrales[2] == 1800, "Héroe " + id)
 		heroe.free()
 	juego.manadas.actualizar()
 	comprobar(juego.manadas.ramas[0].visible, "Especialidad disponible")
@@ -183,7 +183,10 @@ func _probar() -> void:
 			var retraso := -1.0
 			for u: Unidad in enemigos:
 				if u.get_meta("ruta") == fila.camino:
-					comprobar(u.position == juego.rutas[fila.camino][0], "Salida en fila india")
+					var inicio: Vector2 = juego.rutas[fila.camino][0]
+					var avance := inicio.direction_to(juego.rutas[fila.camino][1])
+					var lado := u.position - inicio
+					comprobar(absf(lado.dot(avance)) < 0.01 and lado.length() <= 44.01, "Salida a lo ancho del camino")
 					comprobar(u.demora > retraso and (cuantos != 0 or u.demora == fila.demora), "Salida de uno en uno")
 					retraso = u.demora
 					cuantos += 1

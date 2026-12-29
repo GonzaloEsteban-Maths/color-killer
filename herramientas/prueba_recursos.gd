@@ -22,6 +22,20 @@ func _probar() -> void:
 		await process_frame
 		var ui = juego.ui
 		comprobar(ui.huesos == 0 and ui.carne == 200 and ui.desbloqueadas == [0], "inicio")
+		juego._elegir_edificio(juego.hoguera)
+		var cartas = juego.cartas
+		comprobar(cartas.tienda.visible and cartas.reclutas.size() == 5, "Tienda de la hoguera")
+		cartas.comprar("gorak")
+		comprobar(ui.carne == 200 and not cartas.tiene("gorak"), "No compra sin carne")
+		ui.carne += cartas.PRECIO_HEROE
+		cartas.reclutas[1].pressed.emit()
+		comprobar(ui.carne == 200 and cartas.apuntando == "gorak", "Compra del héroe")
+		juego._cancelar()
+		juego._elegir_edificio(juego.hoguera)
+		cartas.comprar("gorak")
+		comprobar(ui.carne == 200 and cartas.apuntando == "gorak", "Retomar sin pagar dos veces")
+		cartas.aplicar(juego.rutas[1][10])
+		comprobar(cartas.heroes.has("gorak"), "Desplegar al héroe")
 		juego._abrir_menu(0)
 		await process_frame
 		comprobar(not juego.menu._filas[0].disabled and juego.menu._filas[1].disabled, "menu del mapa")
@@ -66,13 +80,13 @@ func _probar() -> void:
 		comprobar(ui.huesos == 0 and ui.edificio.indice == 2 and ui.edificio.nivel == 0, "reconstruir sin desbloquear de nuevo")
 		juego.cartas.adquiridas.append("caza")
 		juego._premiar_oleadas()
-		comprobar(ui.carne == 171 and ui.huesos == 40, "cazadores expertos")
+		comprobar(ui.carne == 153 and ui.huesos == 40, "cazadores expertos")
 		juego._mejorar(0)
-		comprobar(ui.carne == 111 and ui.edificio.mejoras[0] == 1, "mejora con carne")
+		comprobar(ui.carne == 93 and ui.edificio.mejoras[0] == 1, "mejora con carne")
 		juego.empezar()
 		juego._perder()
 		await process_frame
-		comprobar(ui.huesos == 40 and ui.carne == 111, "sin premio al perder")
+		comprobar(ui.huesos == 40 and ui.carne == 93, "sin premio al perder")
 		juego.free()
 		await process_frame
 	print("FALLOS: ", fallos)

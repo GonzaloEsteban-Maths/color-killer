@@ -10,16 +10,16 @@ const TIPOS := ["TRIBU", "PODER", "HÉROE"]
 ## Los mismos colores que las manchas de sus pinturas.
 const COLORES := ["e2b95c","f0906c","ddd0a4"]
 const CARTAS := {
-	"sangre": ["Sangre de mamut","Tus tropas ganan un 25 % de vida máxima."],
-	"furia": ["Furia primitiva","Tus tropas infligen un 20 % más de daño."],
-	"sabiduria": ["Sabiduría de los ancianos","Tus tropas ganan un 50 % más de experiencia."],
-	"caza": ["Cazadores expertos","Gana un 30 % más de carne al superar oleadas."],
-	"espiritu": ["Espíritu indomable","Los escuadrones eliminados conservan la mitad de su experiencia."],
-	"meteoritos": ["Lluvia de meteoritos","Elige una zona. Tres meteoritos causan 100 de daño cada uno en un radio de 90."],
-	"rayo": ["Ira del cielo","Elige un enemigo. Recibe 450 de daño. El rayo salta a dos cercanos por 200 cada uno."],
-	"lluvia": ["Lluvia de vida","Cura a todas tus tropas y héroes un 50 % de su vida máxima."],
-	"invierno": ["Invierno eterno","Congela a todos los enemigos durante 4 segundos."],
-	"estampida": ["Estampida espiritual","Elige un sendero. Los mamuts recorren el camino e infligen 350 de daño por enemigo."],
+	"sangre": ["Sangre de mamut","Tus tropas ganan un 15 % de vida máxima."],
+	"furia": ["Furia primitiva","Tus tropas infligen un 12 % más de daño."],
+	"sabiduria": ["Sabiduría de los ancianos","Tus tropas ganan un 25 % más de experiencia."],
+	"caza": ["Cazadores expertos","Gana un 15 % más de carne al superar oleadas."],
+	"espiritu": ["Espíritu indomable","Los escuadrones eliminados conservan el 25 % de su experiencia."],
+	"meteoritos": ["Lluvia de meteoritos","Elige una zona. Tres meteoritos causan 70 de daño cada uno en un radio de 90."],
+	"rayo": ["Ira del cielo","Elige un enemigo. Recibe 300 de daño. El rayo salta a dos cercanos por 125 cada uno."],
+	"lluvia": ["Lluvia de vida","Cura a todas tus tropas y héroes un 30 % de su vida máxima."],
+	"invierno": ["Invierno eterno","Congela a todos los enemigos durante 2,5 segundos."],
+	"estampida": ["Estampida espiritual","Elige un sendero. Los mamuts recorren el camino e infligen 225 de daño por enemigo."],
 	"ruk": ["Ruk, domador de lobos","Cabalga sobre un lobo, invoca a tres lobos y acelera los ataques de aliados cercanos."],
 	"gorak": ["Gorak, rompehuesos","Guerrero de gran resistencia. Su golpe sísmico aturde a los enemigos cercanos."],
 	"zara": ["Zara, hija del fuego","Ataca a distancia. Incendia a sus víctimas y crea círculos de fuego."],
@@ -32,15 +32,9 @@ var ui
 const PINTURAS := preload("res://disenos/pinturas/bendiciones.png")
 ## Cada pintura, en su dibujo.
 const LADO := 104
-## Las tres losas de piedra donde se ofrecen. Cada una tiene su forma y, en la fila de abajo, la misma senalada con ocre.
-const PLAQUETAS := preload("res://disenos/pinturas/plaquetas.png")
-const PLAQUETA := Vector2(168, 216)
-const ENTRE_PLAQUETAS := 28.0
-## Lo que ocupa el titulo encima de ellas.
-const ALTO_CARTEL := 118.0
-## Sobre la piedra clara se escribe con carbon y con los pigmentos mas oscuros.
-const CARBON := Color("241815")
-const PIGMENTOS := ["6b4308", "7c1f14", "3f3a34"]
+const PRECIO_HEROE := 360
+var tienda: Control
+var reclutas: Array[Button] = []
 var eleccion: ColorRect
 var pagina: Control
 var adquiridas: Array[String] = []
@@ -59,6 +53,15 @@ func preparar(partida) -> void:
 	ui.add_child(ambiente)
 	ui.move_child(ambiente, 0)
 	pagina = ui._pagina()
+	tienda = ui._pagina()
+	for i in GRUPOS[2].size():
+		var id: String = GRUPOS[2][i]
+		var b := Piezas.boton(tienda, Rect2(ui.REJILLA + Vector2(126 * i, 0), Vector2(122, 140)), "")
+		b.set_meta("carta", id)
+		b.draw.connect(_pintar_recluta.bind(b, id))
+		b.pressed.connect(comprar.bind(id))
+		reclutas.append(b)
+	tienda.hide()
 	eleccion = ColorRect.new()
 	# El poblado se sigue viendo detras, solo un poco mas oscuro.
 	eleccion.color = Color(Piezas.TINTA, 0.42)
@@ -101,65 +104,34 @@ func pintura(id: String) -> Rect2:
 func ofrecer(ronda: int) -> void:
 	_vaciar(eleccion)
 	opciones.clear()
-	# Con el modo desarrollador se pueden tener ya todas.
-	if GRUPOS.any(func(grupo: Array) -> bool: return grupo.all(tiene)):
+	for grupo in [GRUPOS[0], GRUPOS[1]]:
+		var disponibles: Array = grupo.filter(func(id): return not tiene(id))
+		disponibles.shuffle()
+		opciones.append_array(disponibles.slice(0, 3))
+	if opciones.is_empty():
 		return
-	var mesa := _mesa()
-	Piezas.panel(mesa, Rect2(mesa.size.x / 2 - 330, 0, 660, 112), "piel")
-	_rotulo(mesa,Rect2(0,17,mesa.size.x,26),"Oleada %d superada" % ronda,19,ui.ORO,Piezas.TITULOS)
-	_rotulo(mesa,Rect2(0,42,mesa.size.x,46),"Elige una bendición ancestral",34,ui.CREMA,Piezas.TITULOS)
-	for i in 3:
-		var disponibles: Array = GRUPOS[i].duplicate()
-		for previa in adquiridas:
-			disponibles.erase(previa)
-		var id: String = disponibles.pick_random()
-		opciones.append(id)
-		_plaqueta(mesa, i, id)
+	var mesa := Control.new()
+	mesa.size = Vector2(1200, 628)
+	mesa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	eleccion.add_child(mesa)
+	Piezas.panel(mesa, Rect2(270, 0, 660, 88), "piel")
+	_rotulo(mesa, Rect2(270, 10, 660, 26), "Oleada %d superada" % ronda, 18, ui.ORO, Piezas.TITULOS)
+	_rotulo(mesa, Rect2(270, 34, 660, 42), "Elige una bendición", 30, ui.CREMA, Piezas.TITULOS)
+	for i in opciones.size():
+		_plaqueta(mesa, i, opciones[i])
 	_recolocar()
 	eleccion.show()
 
 
-## Donde se ponen el titulo y las tres losas: siempre en el centro de la pantalla.
-func _mesa() -> Control:
-	var c := Control.new()
-	c.size = Vector2(PLAQUETA.x * 6 + ENTRE_PLAQUETAS * 2, ALTO_CARTEL + PLAQUETA.y * 2)
-	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	eleccion.add_child(c)
-	return c
-
-
-## Una losa con su pintura y su texto. El boton no se mueve: lo que se levanta al apuntar es la piedra.
 func _plaqueta(mesa: Control, i: int, id: String) -> void:
-	var mide := PLAQUETA * 2
-	var b := Button.new()
-	b.position = Vector2(i * (mide.x + ENTRE_PLAQUETAS), ALTO_CARTEL)
-	b.size = mide
-	b.focus_mode = Control.FOCUS_NONE
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	for estado in ["normal","hover","pressed"]:
-		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
-	mesa.add_child(b)
+	var sitio := Vector2(4 + 400 * (i % 3), 96 + 270 * (i / 3))
+	var b := Piezas.boton(mesa, Rect2(sitio, Vector2(392, 262)), "")
 	b.pressed.connect(elegir.bind(id))
-	var piedra := _dibujo(b, PLAQUETAS, Rect2(Vector2(i * PLAQUETA.x, 0), PLAQUETA), Vector2(0, 46))
-	_dibujo(piedra, PINTURAS, pintura(id), Vector2((mide.x - LADO * 2) / 2, 18))
-	_grabado(piedra,Rect2(20,224,mide.x - 40,24),["Para toda la tribu","Un poder, un solo uso","Un héroe, una sola vida"][i],17,Color(PIGMENTOS[i]))
-	var nombre := _grabado(piedra,Rect2(20,246,mide.x - 40,62),CARTAS[id][0],24,CARBON,Piezas.TITULOS)
-	nombre.add_theme_constant_override("line_spacing", -10)
-	_grabado(piedra,Rect2(32,316,mide.x - 64,80),CARTAS[id][1],17,CARBON).vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	# Llegan una detras de otra.
-	piedra.modulate.a = 0
-	var llega := piedra.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	llega.tween_interval(0.01 + i * 0.09)
-	llega.tween_property(piedra, "position:y", 0.0, 0.28)
-	llega.parallel().tween_property(piedra, "modulate:a", 1.0, 0.12)
-	# La que se senala se levanta y sale con el borde repasado en ocre.
-	var senalar := func(si: bool) -> void:
-		llega.kill()
-		piedra.modulate.a = 1
-		piedra.position.y = -8 if si else 0
-		piedra.texture.region.position.y = PLAQUETA.y if si else 0.0
-	b.mouse_entered.connect(senalar.bind(true))
-	b.mouse_exited.connect(senalar.bind(false))
+	var tribu := id in GRUPOS[0]
+	_rotulo(b, Rect2(12, 12, 368, 38), CARTAS[id][0], 20, ui.CREMA, Piezas.TITULOS)
+	_dibujo(b, PINTURAS, pintura(id), Vector2(0, 48))
+	_rotulo(b, Rect2(202, 52, 174, 42), "Tribu · Permanente" if tribu else "Poder · Un uso", 16, ui.ORO)
+	_rotulo(b, Rect2(202, 94, 174, 150), CARTAS[id][1], 17, ui.CREMA)
 
 
 func _dibujo(padre: Control, hoja: Texture2D, trozo: Rect2, donde: Vector2) -> TextureRect:
@@ -176,11 +148,26 @@ func _dibujo(padre: Control, hoja: Texture2D, trozo: Rect2, donde: Vector2) -> T
 	return d
 
 
-## Un texto sobre la piedra: oscuro y sin borde.
-func _grabado(padre: Control, rect: Rect2, texto: String, tam: int, color: Color, letra: Font = null) -> Label:
-	var t := _rotulo(padre, rect, texto, tam, color, letra)
-	t.add_theme_constant_override("outline_size", 0)
-	return t
+func _pintar_recluta(b: Button, id: String) -> void:
+	ui._pintar_icono(b, ui.numero_icono(id), Rect2(29, 6, 64, 64), Color.WHITE)
+	ui._letra(b, id.capitalize(), 0, 86, 122, 16, ui.CREMA, HORIZONTAL_ALIGNMENT_CENTER, Piezas.TITULOS)
+	if tiene(id):
+		var estado := "Desplegar" if id not in agotadas else "En batalla" if heroes.has(id) else "Caído"
+		ui._letra(b, estado, 0, 116, 122, 15, ui.ORO, HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		ui._recurso(b, Vector2(22, 98), false)
+		ui._letra(b, str(PRECIO_HEROE), 50, 116, 50, 18, ui.ORO if ui.carne >= PRECIO_HEROE else ui.ROJO)
+
+
+func comprar(id: String) -> void:
+	if ui.activa or ui.fin or eleccion.visible or ui.pestana != 3 or id not in GRUPOS[2] or id in agotadas:
+		return
+	if not tiene(id):
+		if ui.carne < PRECIO_HEROE:
+			return
+		ui.carne -= PRECIO_HEROE
+		adquiridas.append(id)
+	usar(id)
 
 
 func elegir(id: String) -> void:
@@ -194,39 +181,39 @@ func elegir(id: String) -> void:
 	ui.actualizar(CARTAS[id][0])
 
 func refrescar() -> void:
+	tienda.visible = ui.pestana == 3 and not ui.activa and not ui.fin
+	if tienda.visible:
+		for b in reclutas:
+			var id: String = b.get_meta("carta")
+			b.disabled = id in agotadas or (not tiene(id) and ui.carne < PRECIO_HEROE)
+			b.queue_redraw()
 	pagina.visible = ui.pestana == 2
 	if not pagina.visible:
 		return
 	_vaciar(pagina)
-	var visibles := adquiridas.filter(func(id): return id not in GRUPOS[1] or id not in agotadas)
+	var visibles := adquiridas.filter(func(id): return id not in GRUPOS[2] and id not in agotadas)
 	if visibles.is_empty():
-		_rotulo(pagina,Rect2(ui.REJILLA,Vector2(ui.ANCHO,ui.ALTO)),"No quedan bendiciones disponibles" if not adquiridas.is_empty() else "Bendiciones ancestrales\nElige una plaqueta al superar las oleadas 5 y 10.",17,ui.CREMA)
+		_rotulo(pagina,Rect2(ui.REJILLA,Vector2(ui.ANCHO,ui.ALTO)),"No quedan bendiciones disponibles" if adquiridas.any(func(id): return id in GRUPOS[1]) else "Bendiciones ancestrales\nElige una plaqueta al superar las oleadas 5 y 10.",17,ui.CREMA)
 		pagina.get_child(0).add_theme_stylebox_override("normal", Piezas.estilo("hueco"))
 	for i in visibles.size():
 		var id: String = visibles[i]
 		var poder := id in GRUPOS[1]
-		var heroe := id in GRUPOS[2]
 		var usado := id in agotadas
 		var estado := "Activa toda la partida"
 		var disponible := false
 		if poder:
 			estado = "Usar en combate" if not ui.activa else "Usar una vez"
 			disponible = ui.activa
-		if heroe:
-			estado = "Desplegar" if not ui.activa else "En reserva"
-			disponible = not ui.activa
-		if usado:
-			estado = "En el mapa" if heroes.has(id) else "Ha caído"
 		if apuntando == id:
 			estado = "Cancelar"
-		# En modo desarrollador puede haber hasta quince cartas.
+		# En modo desarrollador puede haber hasta diez cartas.
 		var compacta := visibles.size() > 2
 		var x := 316*i if visibles.size()==2 else 158
 		var sitio := Rect2(ui.REJILLA + Vector2(x,0),Vector2(312,ui.ALTO))
 		if compacta:
 			sitio = ui._casilla(i % ui.COLUMNAS, i / ui.COLUMNAS)
 		var b: Button = ui._boton(sitio,"")
-		var tono := Color(COLORES[2 if heroe else 1 if poder else 0])
+		var tono := Color(COLORES[1 if poder else 0])
 		if compacta:
 			b.draw.connect(func() -> void: ui._pintar_mini(b,ui.numero_icono(id),Vector2(40,2),Color(1,1,1,0.5 if usado else 1.0)))
 			b.tooltip_text = CARTAS[id][0] + "\n" + estado
@@ -287,11 +274,11 @@ func aplicar(p: Vector2) -> void:
 	elif id == "lluvia":
 		for u in get_tree().get_nodes_in_group("aliados"):
 			if not u is Edificio:
-				u.vida = minf(u.datos.vida,u.vida + u.datos.vida * 0.5)
+				u.vida = minf(u.datos.vida,u.vida + u.datos.vida * 0.3)
 				efectos.append([u.position,Color("66ffba"),28,0.9,"cura"])
 	elif id == "invierno":
 		for u in enemigos:
-			u.congelar(4.0)
+			u.congelar(2.5)
 	elif id == "rayo":
 		var blanco := _objetivo(p,enemigos)
 		if not blanco:
@@ -306,7 +293,7 @@ func aplicar(p: Vector2) -> void:
 			efectos.append([blanco.position,Color("e1ccff"),32,0.55,"rayo",arco])
 			origen = fin
 			enemigos.erase(blanco)
-			_danar(blanco,450 if i==0 else 200)
+			_danar(blanco,300 if i==0 else 125)
 			blanco = _objetivo(blanco.position,enemigos,140)
 			if not blanco:
 				break
@@ -327,7 +314,7 @@ func aplicar(p: Vector2) -> void:
 		ambiente.activar(id)
 	agotadas.append(id)
 	apuntando = ""
-	ui.actualizar("Bendición utilizada")
+	ui.actualizar("Héroe desplegado" if id in GRUPOS[2] else "Bendición utilizada")
 
 func _danar(u: Unidad, cuanto: int) -> void:
 	Relato.pego("poderes",mini(cuanto,maxi(0,int(u.vida))))
@@ -358,9 +345,9 @@ func bonificar(u: Unidad) -> void:
 
 func bonificar_datos(d: Dictionary) -> void:
 	if tiene("sangre"):
-		d.vida = roundi(d.vida * 1.25)
+		d.vida = roundi(d.vida * 1.15)
 	if tiene("furia"):
-		d.dano = roundi(d.dano * 1.2)
+		d.dano = roundi(d.dano * 1.12)
 	d.sabiduria = tiene("sabiduria")
 
 func recrear_heroes() -> void:
@@ -401,7 +388,7 @@ func _process(delta: float) -> void:
 			ambiente.impacto()
 			for u in get_tree().get_nodes_in_group("enemigos"):
 				if u.position.distance_to(efecto[0]) <= 90:
-					_danar(u,100)
+					_danar(u,70)
 		if efecto[3] <= 0:
 			efectos.erase(efecto)
 	for m in marchas.duplicate():
@@ -414,7 +401,7 @@ func _process(delta: float) -> void:
 			var clave: int = u.get_instance_id()
 			if u.get_meta("ruta",-1) == m.ruta and not m.golpeados.has(clave) and u.position.distance_to(p) < 70:
 				m.golpeados[clave] = true
-				_danar(u,350)
+				_danar(u,225)
 		if m.avance >= m.curva.get_baked_length():
 			marchas.erase(m)
 

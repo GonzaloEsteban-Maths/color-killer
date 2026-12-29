@@ -561,6 +561,10 @@ func _que_ensenar() -> Variant:
 					return _escuadron_en(n)
 				var u := _unidad_heroe(_heroe_en(n))
 				return u if u else "carta " + _heroe_en(n)
+	elif bendiciones and pestana == 3:
+		for b: Button in bendiciones.reclutas:
+			if b.is_hovered():
+				return "carta " + b.get_meta("carta")
 	elif bendiciones:
 		for b: Button in bendiciones.pagina.find_children("*", "Button", false, false):
 			if b.is_hovered():
@@ -657,7 +661,7 @@ func _informar_edificio(e: Edificio) -> void:
 		_fila_retrato = FILA_HOGUERA_APAGADA if e.vida <= 0 else FILA_HOGUERA_DEBIL if e.vida < e.datos.vida / 2.0 else FILA_HOGUERA
 		titulo.text = "Gran hoguera"
 		rango.text = "Se ha apagado" if e.vida <= 0 else "Defensa de la aldea"
-		detalle.text = "Flechas · %d daño / %s s · Alcance %d\nAtaca al enemigo más cercano.\nSi se apaga, pierdes." % [e.datos.dano, String.num(e.datos.pausa,1).trim_suffix(".0"), e.datos.alcance]
+		detalle.text = "Flechas · %d daño / %s s · Alcance %d\nPulsa para reclutar héroes entre oleadas.\nSi se apaga, pierdes." % [e.datos.dano, String.num(e.datos.pausa,1).trim_suffix(".0"), e.datos.alcance]
 		return
 	_fila_retrato = FILA_CAMPAMENTO + e.indice
 	titulo.text = NOMBRES[e.indice]
@@ -791,7 +795,7 @@ func _escuadron_en(n: int) -> Escuadron:
 			fila -= 1
 	return null
 
-## Los heroes ocupan las casillas libres empezando por el final. Si no caben, siguen en Bendiciones.
+## Los heroes ocupan las casillas libres empezando por el final. Si no caben, siguen disponibles en la hoguera.
 func _heroe_en(n: int) -> String:
 	if not bendiciones or _escuadron_en(n):
 		return ""

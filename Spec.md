@@ -34,7 +34,7 @@ La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió 
 - **Paleta de la interfaz:** ocre, rojo óxido, carbón y blanco hueso. **El azul es solo de la tribu.**
 - **Interfaz:** piedra, cuero cosido, piel y franjas de roca, dibujados en píxel. Sin cajas redondeadas, madera ni pergaminos. Las barras de vida, los precios y los números siguen siendo claros y rápidos de leer.
 - **Letras, solo dos:** *Finger Paint* para los títulos y los nombres, y *Averia Sans Libre* en negrita para todo lo demás.
-- **Bendiciones:** tres plaquetas de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
+- **Bendiciones:** seis plaquetas de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
 - **Final de la partida:** al ganar o perder se ve un mural con una escena por oleada: quién luchó, qué dinosaurios vinieron y las bajas, en rayas rojas. Debajo, tres fichas dicen por dónde entraron, quién peleó más y qué faltó o qué costó.
 - **Poblado vivo:** el claro tiene ceniza, huellas, pieles a secar y huesos. Cada campamento cambia el suelo de alrededor y abre una senda hasta la hoguera.
 - **Mapa vivo:** el agua brilla y las hogueras echan humo. Es solo decorado.
@@ -216,11 +216,11 @@ Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unida
 
 ### Bendiciones de las estrellas
 
-Al superar las oleadas 5 y 10 se ofrece una carta aleatoria de cada categoría. Cada una sale en una plaqueta de piedra. Se elige una de las tres. Ninguna carta obtenida vuelve a ofrecerse en la misma partida. No hay elección inicial. Las cartas se consultan en Bendiciones y se pierden al reiniciar.
+Al superar las oleadas 5 y 10 se ofrecen tres mejoras de tribu y tres poderes distintos en dos filas de piedra. Se elige una de las seis opciones. Ninguna carta obtenida vuelve a ofrecerse en la misma partida. No hay elección inicial. Las cartas se consultan en Bendiciones y se pierden al reiniciar.
 
-- **Tribu.** Sangre de mamut (+25 % de vida), Furia primitiva (+20 % de daño), Sabiduría de los ancianos (+50 % de experiencia), Cazadores expertos (+30 % de carne al vencer, redondeado sobre el total) y Espíritu indomable (conserva la mitad de la experiencia al perder el escuadrón). Se aplican al elegirlas y duran toda la partida.
-- **Poderes.** Se reservan hasta usarlos durante una oleada. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar la carta. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
-- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se despliegan una sola vez, durante la preparación, desde Unidades o Bendiciones. Entre oleadas se mueven y se giran igual que los escuadrones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
+- **Tribu.** Sangre de mamut (+15 % de vida), Furia primitiva (+12 % de daño), Sabiduría de los ancianos (+25 % de experiencia), Cazadores expertos (+15 % de carne al vencer, redondeado sobre el total) y Espíritu indomable (conserva el 25 % de la experiencia al perder el escuadrón). Se aplican al elegirlas y duran toda la partida.
+- **Poderes.** Se reservan hasta usarlos durante una oleada. Cada meteorito causa 70 de daño, el rayo causa 300 y salta dos veces por 125, la estampida causa 225, la lluvia cura un 30 % y el invierno congela durante 2,5 segundos. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar la carta. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
+- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se compran en la hoguera durante la preparación por 360 de carne cada uno. Si se cancela la colocación se pueden desplegar desde la hoguera o Unidades sin volver a pagar. No se ofrecen como bendiciones. Entre oleadas se mueven y se giran igual que los escuadrones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
 
 La partida de prueba dura 15 rondas. La Matriarca raptor llega con la última oleada. Las cantidades de enemigos, el daño y la duración de los poderes son provisionales.
 
@@ -274,7 +274,7 @@ Se compran con carne por campamento y valen para todos sus escuadrones. Cada mej
 
 Los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. Los raptores se reparten en cinco columnas y los triceratops en dos, y se juntan al acercarse a la hoguera. Los pterodáctilos no siguen el sendero.
 
-Los cinco héroes tienen un 25 % menos de vida y daño base en la selva. Las habilidades con recarga tardan un 25 % más en volver a estar disponibles. Uma cura dos puntos por pulso y los lobos de Ruk tienen 90 de vida y 11 de daño.
+Los cinco héroes conservan el 60 % de la vida y el daño de su ficha en la selva y el 80 % en el valle. Las recargas avanzan al 64 % y al 80 % del ritmo base, respectivamente. Uma cura dos puntos por pulso y los lobos de Ruk tienen 90 de vida y 11 de daño.
 
 La previsión indica los caminos, las cantidades y el retraso de salida en segundos. Las letras N, C y S identifican las entradas en el minimapa. Durante el combate se puede consultar el siguiente ataque pasando el ratón sobre Adelantar. Desde la tercera oleada se sortea una de tres distribuciones por partida. Los especiales se incluyen en las cantidades de su especie.
 

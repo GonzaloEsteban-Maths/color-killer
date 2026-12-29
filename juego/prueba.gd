@@ -120,7 +120,7 @@ func _premiar_oleadas() -> String:
 	var huesos: int = ui.HUESOS_OLEADA * cantidad + ui.EXTRA_HUESOS * _adelantadas
 	var carne: int = ui.CARNE_OLEADA * cantidad + ui.EXTRA_CARNE * _adelantadas
 	if cartas.tiene("caza"):
-		carne = roundi(carne * 1.3)
+		carne = roundi(carne * 1.15)
 	ui.huesos += huesos
 	ui.carne += carne
 	return "+%d huesos · +%d de carne" % [huesos, carne]
@@ -175,6 +175,8 @@ func _defendido(camino: int) -> bool:
 	return false
 
 func _cancelar() -> void:
+	if ui.pestana == 3:
+		ui.pestana = 0
 	menu.hide()
 	cartas.apuntando = ""
 	ui.escuadron = null
@@ -212,7 +214,10 @@ func _elegir(i: int) -> void:
 func _elegir_edificio(e: Edificio) -> void:
 	if not ui.activa and not ui.fin:
 		_cancelar()
-		if e != hoguera:
+		if e == hoguera:
+			ui.pestana = 3
+			ui.actualizar("Recluta un héroe con carne · Una sola vida")
+		else:
 			ui.pestana = 0
 			ui.edificio = e
 			ui.ver_mejoras = false
@@ -668,7 +673,7 @@ func _lanzar() -> void:
 		if u.datos.aliado:
 			u.rotation = claro.angle_to_point(u.position)
 	ui.activa = true
-	if cartas.adquiridas.size() > 0:
+	if cartas.adquiridas.any(func(id): return id not in cartas.GRUPOS[2]):
 		ui.pestana = 2
 	ui.edificio = null
 	suelo.queue_redraw()
@@ -709,7 +714,7 @@ func _contar_bajas() -> void:
 	for e: Escuadron in _escuadrones():
 		if e.desplegado() and not vivos.has(e):
 			e.caido = true
-			e.experiencia = floori(e.experiencia * 0.5) if cartas.tiene("espiritu") else 0
+			e.experiencia = floori(e.experiencia * 0.25) if cartas.tiene("espiritu") else 0
 
 ## Cuenta a la interfaz que campamentos siguen en pie y que escuadrones tienen.
 func _actualizar_poblado() -> void:

@@ -23,10 +23,11 @@ func preparar(id: String, grupo: Escuadron, sistema) -> void:
 	var f: Array = FICHAS[id]
 	tipo = f[0]
 	datos = {"aliado":true,"vida":f[1],"dano":f[2],"pausa":f[3],"velocidad":f[4],"radio":f[5]}
+	var fuerza := 0.6 if cartas.juego.hoguera.selva else 0.8
+	datos.vida = roundi(datos.vida * fuerza)
+	datos.dano = roundi(datos.dano * fuerza)
 	if cartas.juego.hoguera.selva:
 		grupo.umbrales = Escuadron.UMBRALES_SELVA
-		datos.vida = roundi(datos.vida * 0.75)
-		datos.dano = roundi(datos.dano * 0.75)
 	if id in ["uma","zara"]:
 		datos.alcance = 7
 	if id == "zara":
@@ -92,7 +93,7 @@ func _physics_process(delta: float) -> void:
 		montura.frame = frame
 	if not activa or vida <= 0:
 		return
-	espera_habilidad -= delta * (0.8 if selva else 1.0)
+	espera_habilidad -= delta * (0.64 if selva else 0.8)
 	pulso -= delta
 	if pulso > 0:
 		return

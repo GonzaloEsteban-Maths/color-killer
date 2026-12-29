@@ -77,7 +77,13 @@ func _probar() -> void:
 			await process_frame
 			await process_frame
 			comprobar(juego.cartas.eleccion.visible and ui.ronda == limite + 1, "ofrecer bendicion")
-			juego.cartas.eleccion.hide()
+			var cartas = juego.cartas
+			var vistas := {}
+			for id in cartas.opciones:
+				comprobar(not vistas.has(id) and not cartas.tiene(id) and id not in cartas.GRUPOS[2], "Bendición nueva sin héroes")
+				vistas[id] = true
+			comprobar(vistas.size() == 6 and cartas.opciones.filter(func(id): return id in cartas.GRUPOS[0]).size() == 3, "Tres de tribu y tres poderes")
+			cartas.elegir(cartas.opciones[0])
 		juego.empezar()
 		comprobar(ui.inicio.disabled and get_node_count_in_group("enemigos") == 1, "jefa sola")
 		juego.free()
