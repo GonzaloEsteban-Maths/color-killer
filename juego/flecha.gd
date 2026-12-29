@@ -27,8 +27,17 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0, -alzada).rotated(-global_rotation))
-	draw_line(Vector2(-20,0), Vector2.ZERO, Color("42231b"), 4)
-	draw_line(Vector2(-18,0), Vector2.ZERO, Color("ffce70"), 2)
-	draw_colored_polygon([Vector2(4,0),Vector2(-4,-4),Vector2(-4,4)], Color("fff6d3"))
-	for lado in [-1,1]:
-		draw_line(Vector2(-15,0), Vector2(-21,3*lado), Color("ff8c35"), 3)
+	# Asta de madera con el borde superior iluminado.
+	draw_rect(Rect2(-21, -1, 21, 2), Color("49271c"))
+	draw_rect(Rect2(-21, -1, 20, 1), Color("efbc73"))
+	# Plumas cortadas al sesgo y ataduras de cuero.
+	for lado in [-1, 1]:
+		draw_colored_polygon([Vector2(-20, 0), Vector2(-22, 3 * lado),
+			Vector2(-17, 3 * lado), Vector2(-14, 0)], Color("ef893b" if lado < 0 else "9d3e21"))
+		draw_line(Vector2(-19, 3 * lado), Vector2(-16, 0), Color("ffda8b"), 0.5)
+	for x in [-15, -5, -3]:
+		draw_rect(Rect2(x, -1, 1, 2), Color("793e25"))
+	# Dos caras de silex con el filo claro.
+	draw_colored_polygon([Vector2(4, 0), Vector2(-2, -2.5), Vector2(-1, 0), Vector2(-2, 2.5)], Color("433535"))
+	draw_colored_polygon([Vector2(4, 0), Vector2(-2, -2.5), Vector2(-1, 0)], Color("fff2cc"))
+	draw_colored_polygon([Vector2(3, 0), Vector2(-1, 0), Vector2(-1.5, 1.5)], Color("ad9880"))

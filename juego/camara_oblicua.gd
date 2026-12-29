@@ -2,7 +2,7 @@ extends "res://juego/camara.gd"
 ## Camara de juego de estrategia: se mueve llevando el raton al borde de la pantalla, ademas de con WASD, las flechas
 ## o arrastrando. La vista lejana reduce cada bloque de 2x2 pixeles del dibujo a uno.
 
-const NIVELES := [0.5, 1.0, 2.0, 3.0]
+const NIVELES := [0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
 const NIVEL_INICIAL := 1
 ## Lo cerca del borde que tiene que estar el raton, en puntos de la pantalla.
 const BORDE := 10.0

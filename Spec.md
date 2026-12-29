@@ -44,7 +44,7 @@ La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió 
 - **Vista:** ortográfica, sin perspectiva, inclinada **45°** y siempre desde el mismo lado. No gira. Las casillas siguen siendo cuadradas: no es una vista isométrica de rombos.
 - **Escala:** una casilla mide 1 metro y ocupa **24 píxeles** de dibujo. Son 2 píxeles de dibujo por cada unidad del juego.
 - **Tamaño del mapa:** 1920 × 1080 unidades, es decir, 160 × 90 casillas y 3840 × 2160 píxeles. Tiene cuatro veces la superficie de los mapas del juego principal, y en pantalla se ve solo una parte.
-- **Zoom:** se empieza en 1×. La rueda permite alejar hasta 0,5× sin salir del mapa o acercar a 2× y 3×. La cámara se mueve por píxeles enteros.
+- **Zoom:** se empieza en 1×. La rueda permite alejar hasta 0,5× sin salir del mapa o acercar a 2×, 3×, 4×, 5× y 6×. La cámara se mueve por píxeles enteros.
 - **Pantalla:** panorámica, de 1280 × 720 puntos como base. Si la ventana es más ancha o más alta, se ve más mapa: no hay franjas negras.
 - **Tamaños de píxel:** dos como mucho, el del mundo y el de la interfaz. Un dibujo nunca se estira para hacer otro más grande: se vuelve a sacar de Blender.
 - **Movimiento:** como en un juego de estrategia, llevando el ratón al borde de la pantalla. También con WASD, las flechas (se pueden cambiar en Ajustes) o arrastrando.
@@ -169,7 +169,7 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 - Con los dibujos nuevos, el mapa es mucho más grande que la pantalla: el jugador lo recorre con la cámara y puede acercarla más. Los enemigos llegan en manada, repartidos a lo ancho del sendero, y no en fila. En el juego principal, hasta que acabe el cambio, el mapa se sigue viendo entero. Puede haber ataques de 50 o 60 dinosaurios a la vez.
 - El edificio central es una gran hoguera. Tiene 1.800 de vida en la selva y el valle nevado. Se va apagando según la pierde: fuerte, débil y apagada. El retrato del panel también cambia. Los dibujos están en `disenos/edificios/hoguera/`.
 - Una tropa sale a por los enemigos que se acercan a menos de 12 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.
-- Durante las oleadas, la hoguera dispara flechas al enemigo más cercano como última defensa. Dispara una vez por segundo y causa 20 de daño por impacto. En la selva y el valle nevado alcanza 17 casillas para cubrir incluso a los jefes que atacan los campamentos desde el lado exterior.
+- Durante las oleadas, la hoguera dispara flechas de asta fina, punta de sílex y plumas de ocre al enemigo más cercano como última defensa. Dispara una vez por segundo y causa 20 de daño por impacto. En la selva y el valle nevado alcanza 17 casillas para cubrir incluso a los jefes que atacan los campamentos desde el lado exterior.
 - El poblado tiene una única zona de construcción en el claro de la hoguera. Tiene cinco sitios marcados con un «+» y en cada uno cabe cualquier campamento, pero solo uno de cada tipo. Si un campamento cae, su sitio queda libre para construir el que se quiera.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
