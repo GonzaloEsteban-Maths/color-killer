@@ -595,10 +595,13 @@ func _informar(que: Variant) -> void:
 ## Un dinosaurio, un heroe o uno de los animales que invoca.
 func _informar_suelto(u: Unidad) -> void:
 	_fila_retrato = u.get_meta("retrato", FILA_ENEMIGO.get(u.tipo, 0))
-	titulo.text = u.get_meta("nombre", u.tipo.capitalize())
+	titulo.text = u.get_meta("nombre", u.get_meta("variedad", u.tipo.capitalize()))
 	rango.text = u.get_meta("rango", "Invocado" if u.datos.aliado else "Enemigo")
 	_vida = Vector2(u.vida, u.datos.vida)
 	detalle.text = _numeros(u.datos)
+	if u.datos.has("variante"):
+		detalle.text += "\n" + str({"cazador": "Ignora bloqueos y caza tiradores", "acorazado": "Recibe la mitad del daño de arqueros",
+			"veloz": "Corre más y tiene menos vida", "demoledor": "Busca edificios", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))
 	if u.datos.get("embiste", false):
 		var fuerza := "triple" if u.datos.get("multiplicador_embestida", 2) == 3 else "doble"
 		detalle.text += "\nSu primer golpe hace el %s de daño" % fuerza
@@ -632,9 +635,18 @@ func _informar_campamento(i: int) -> void:
 	var precio := precio_choza(i)
 	rango.text = "%d huesos · %d de carne por grupo" % [precio, Edificio.CARNE_GRUPO[i]] if precio else "Desbloqueada · %d de carne por grupo" % Edificio.CARNE_GRUPO[i]
 	var d: Dictionary = Unidad.TIPOS[TIPOS[i]]
+	if hoguera.selva and i == 4:
+		d = d.duplicate()
+		d.vida = 800
 	var ayuda := "Construcción cerrada" if activa else "Te faltan %d huesos" % (precio - huesos) if huesos < precio else "Desbloquear y construir" if precio else "Construir gratis"
-	detalle.text = "%d tropas · %d de vida por unidad\n%s\n%s" % [CANTIDADES[i], d.vida, _numeros(d), PAPELES[i]]
+	detalle.text = "%d tropas · %d de vida por unidad\n%s\n%s" % [CANTIDADES[i], d.vida, _numeros(d), _papel(i)]
 	detalle.text += "\n" + ayuda
+
+func _papel(i: int) -> String:
+	if not hoguera.selva:
+		return PAPELES[i]
+	return ["Bloquea a un enemigo", "+75 % de daño a triceratops", "+15 % de daño desde la meseta",
+		"Magia con daño en área", "Bloquea a tres y frena embestidas"][i]
 
 func _informar_edificio(e: Edificio) -> void:
 	_vida = Vector2(maxf(0, e.vida), e.datos.vida)
@@ -647,10 +659,12 @@ func _informar_edificio(e: Edificio) -> void:
 	_fila_retrato = FILA_CAMPAMENTO + e.indice
 	titulo.text = NOMBRES[e.indice]
 	rango.text = "Escuadrones %d de %d" % [e.nivel, Edificio.NIVEL_MAX]
+	if e.selva and e.nivel == 3:
+		rango.text += [" · Elige especialidad", " · Fuerza", " · Fortaleza"][e.rama]
 	var desplegados := e.escuadrones.filter(func(grupo: Escuadron) -> bool: return grupo.desplegado()).size()
-	detalle.text = "Escuadrones desplegados: %d / %d\n%s" % [desplegados, e.escuadrones.size(), PAPELES[e.indice]]
+	detalle.text = "Escuadrones desplegados: %d / %d\n%s" % [desplegados, e.escuadrones.size(), _papel(e.indice)]
 	if e.escuadrones.is_empty():
-		detalle.text = "Recluta un grupo por %d de carne.\n%s" % [Edificio.CARNE_GRUPO[e.indice], PAPELES[e.indice]]
+		detalle.text = "Recluta un grupo por %d de carne.\n%s" % [Edificio.CARNE_GRUPO[e.indice], _papel(e.indice)]
 	elif not activa and desplegados < e.escuadrones.size():
 		detalle.text += "\nArrastra sus tropas al mapa" if e == edificio else "\nPulsa el campamento para colocarlos"
 
@@ -686,7 +700,7 @@ func _informar_escuadron(e: Escuadron) -> void:
 	if e.caido:
 		estado = "Reponer por %d de carne" % precio_reponer(i)
 	elif e.desplegado():
-		estado = PAPELES[i] if activa else "Arrastra para mover"
+		estado = _papel(i) if activa else "Arrastra para mover"
 	detalle.text = _numeros(d) + "\n" + estado
 	_miembros = _vidas_de(e)
 	for v in _miembros:

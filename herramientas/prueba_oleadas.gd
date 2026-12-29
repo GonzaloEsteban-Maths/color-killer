@@ -16,6 +16,8 @@ func comprobar(ok: bool, texto: String) -> void:
 
 func _probar() -> void:
 	for mapa in ["oblicuo", "nevado"]:
+		if mapa != "oblicuo" and "solo_selva" in OS.get_cmdline_user_args():
+			continue
 		var juego = load("res://juego/nivel_" + mapa + ".tscn").instantiate()
 		root.add_child(juego)
 		await process_frame
@@ -27,6 +29,19 @@ func _probar() -> void:
 		for i in 60:
 			await physics_frame
 		var recorrido := primero.position.distance_to(origen)
+		if mapa == "oblicuo":
+			var cola := get_nodes_in_group("enemigos")
+			for k in range(1, 4):
+				var anterior: Unidad = cola[k - 1]
+				var siguiente: Unidad = cola[k]
+				# Tras la entrada el sendero gira hacia la izquierda.
+				var ruta: Array = juego.rutas[0]
+				var distancia := INF
+				for tramo in 6:
+					var pie := Geometry2D.get_closest_point_to_segment(siguiente.position, ruta[tramo], ruta[tramo + 1])
+					distancia = minf(distancia, siguiente.position.distance_to(pie))
+				comprobar(anterior.position.y > siguiente.position.y and distancia < 7, "raptores en fila")
+			comprobar(cola[5].position == origen and cola[5].demora > 0, "los ultimos esperan su turno")
 		print(mapa, " primer segundo: ", recorrido)
 		comprobar(primero.corriendo and recorrido > 60, "carrera inicial")
 		var aliado := Unidad.crear("arquero_1", primero.position + Vector2(180, 0))
@@ -40,7 +55,7 @@ func _probar() -> void:
 		comprobar(primero.corriendo, "reanudar carrera")
 		comprobar(not ui.inicio.disabled, "boton de adelanto")
 		ui.inicio.pressed.emit()
-		comprobar(ui.ronda == 2 and get_node_count_in_group("enemigos") == 11, "dos oleadas")
+		comprobar(ui.ronda == 2 and get_node_count_in_group("enemigos") == (22 if mapa == "oblicuo" else 11), "dos oleadas")
 		comprobar(aliado.vida == 30 and aliado.orden_marcha == Unidad.Orden.MANTENER, "sin curar ni cambiar ordenes")
 		comprobar(Vector2i(ui.huesos, ui.carne) == saldo, "sin cobrar por adelantado")
 		for u in get_nodes_in_group("enemigos"):

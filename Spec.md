@@ -150,9 +150,11 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 
 En la selva y el valle nevado, durante la oleada se puede seleccionar una unidad aliada con clic izquierdo o varias arrastrando un cuadro. El clic derecho ordena avanzar y atacar. También se puede elegir «Avanzar y atacar» y marcar un destino, «Mantener posición» para combatir sin perseguir o «Patrullar» y marcar dos puntos. Esc cancela la orden pendiente o quita la selección. Las tropas respetan paredes y rampas. Al terminar la oleada vuelven a los puestos de preparación.
 
+En la selva, al seleccionar tropas y pasar el ratón sobre un enemigo, el cursor cambia a una espada roja. Un clic izquierdo o derecho concentra los ataques en ese enemigo y mantiene la selección. Los tiradores en una meseta pueden disparar si está a su alcance. Al caer el objetivo se retoma la orden anterior. «Solo mover» permite retirarse sin pararse a atacar y mantener la posición al llegar.
+
 En la selva y el valle nevado, una huella de dinosaurio rojiza flota sobre cada camino por el que entrará la próxima oleada. Apunta hacia el poblado, pulsa cada 1,2 segundos y desaparece al comenzar el combate.
 
-Los dinosaurios corren a triple velocidad por los tramos sin defensas. Recuperan su paso normal al acercarse a una tropa o edificio, teniendo en cuenta el alcance de los arqueros, y vuelven a correr cuando queda libre el camino. El ritmo de ataque no cambia.
+En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tramos sin defensas. En el valle se mantiene la carrera a triple velocidad. Recuperan su paso normal al acercarse a una tropa o edificio, teniendo en cuenta el alcance de los arqueros, y vuelven a correr cuando queda libre el camino. El ritmo de ataque no cambia durante la carrera.
 
 «Adelantar +15 %» llama a la siguiente manada durante el combate. Las tropas mantienen su vida y sus órdenes hasta que se despeja el mapa. Cada oleada adelantada suma 6 huesos y 18 de carne al premio conjunto. No se pueden saltar las pausas de bendiciones tras la quinta y la décima oleada. La jefa final llega sola.
 
@@ -197,7 +199,7 @@ Reglas:
 
 - La experiencia se comparte entre los miembros de cada escuadrón. Si sobrevive al menos uno, en la siguiente oleada vuelve el grupo completo con su experiencia. Si caen todos, el escuadrón pierde la experiencia y al reponerlo vuelve al rango básico.
 - Los tres rangos son básico, intermedio y avanzado. Al ascender, las tropas cambian de aspecto y mejoran su vida y daño. Un destello dorado, con un rombo por rango, marca el momento.
-- Valores de prueba. Cada punto de vida que se quita a un enemigo da un punto de experiencia. El rango intermedio se alcanza con 200 puntos y mejora la vida y el daño un 20 %. El avanzado se alcanza con 600 puntos y mejora ambos un 40 % en total.
+- Valores de prueba. Cada punto de vida que se quita a un enemigo da un punto de experiencia. En la selva, los escuadrones y héroes necesitan 600 y 1.800 puntos para llegar a intermedio y avanzado. En el resto se mantienen 200 y 600. Los rangos mejoran la vida y el daño un 20 % y un 40 % en total, respectivamente.
 - Es independiente de las mejoras que se compran para el campamento.
 
 Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unidades/lamina_experiencia.png`.
@@ -244,6 +246,10 @@ Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lance
 
 ### Mejoras
 
+En la selva, al tener tres escuadrones en una choza, se puede escoger gratis una especialidad para sus tropas. Fuerza añade un 20 % de daño y Fortaleza un 25 % de vida, tras aplicar las mejoras. La elección se conserva mientras exista esa choza. Son valores de prueba.
+
+En la selva los guerreros bloquean a un enemigo y los mamuts a tres. El bloqueo se rompe al separarse o morir el defensor. Los mamuts tienen 800 de vida base, golpean en un radio de 2,5 casillas y anulan el daño adicional de las embestidas que reciben. Los lanceros causan un 75 % más de daño a triceratops y los arqueros disparan con un 15 % más de daño desde las mesetas.
+
 Se compran con carne por campamento y valen para todos sus escuadrones. Cada mejora tiene 3 niveles. El primero cuesta 60, el segundo 120 y el tercero 180.
 
 | Mejora | Efecto por nivel |
@@ -264,7 +270,32 @@ Se compran con carne por campamento y valen para todos sus escuadrones. Cada mej
 
 ### Oleadas
 
-Las composiciones se repiten en los tres niveles. La vida de los dinosaurios se multiplica por 1 en el nivel 1, por 1,4 en el nivel 2 y por 1,9 en el nivel 3.
+#### Selva RTS
+
+Cada camino tiene una fila. Los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. El grupo sigue el centro del sendero hasta que entra en combate o un cazador detecta un tirador.
+
+Los cinco héroes tienen un 25 % menos de vida y daño base en la selva. Las habilidades con recarga tardan un 25 % más en volver a estar disponibles. Uma cura dos puntos por pulso y los lobos de Ruk tienen 90 de vida y 11 de daño.
+
+La previsión indica los caminos, las cantidades y el retraso de salida en segundos. Las letras N, C y S identifican las entradas en el minimapa. Durante el combate se puede consultar el siguiente ataque pasando el ratón sobre Adelantar. Desde la tercera oleada se sortea una de tres distribuciones por partida. Los especiales se incluyen en las cantidades de su especie.
+
+| Oleada | Raptores | Triceratops | Caminos |
+|---|---:|---:|---:|
+| 1. Primeras huellas | 8 | 0 | 1 |
+| 2. La manada | 14 | 0 | 1 |
+| 3. Ataque dividido | 20 | 0 | 2 |
+| 4. La embestida | 18 | 3 | 1 |
+| 5. Cuerno Rojo | 28 | 4, incluido el jefe | 2 |
+| 6. La contraofensiva | 36 | 4 | 2 |
+| 7. La estampida | 30 | 10 | 2 |
+| 8. La emboscada | 60 | 5 | 2, separados por 12 s |
+| 9. El asedio | 60 | 13 | 3 |
+| 10. La gran horda | 96 | 18 | 3 |
+
+Desde la sexta aparecen raptores cazadores rojos. Persiguen directamente al tirador accesible más cercano, aunque esté lejos, e ignoran los bloqueos y las tropas cuerpo a cuerpo. Si no pueden alcanzar a ningún tirador, atacan edificios. Desde la séptima pueden aparecer raptores veloces amarillos (45 de vida) y triceratops acorazados azules que reciben la mitad del daño de arqueros. Desde la novena los demoledores violetas priorizan edificios cercanos. Se reutilizan las figuras de cada especie con un tinte fijo.
+
+#### Propuesta original de oleadas
+
+Esta tabla se conserva como referencia para las especies pendientes. La vida de los dinosaurios se multiplica por 1 en el nivel 1, por 1,4 en el nivel 2 y por 1,9 en el nivel 3.
 
 | Oleada | Composición |
 |---:|---|
@@ -297,9 +328,9 @@ El camino tiene forma de U y se compone de tres tramos.
 
 La **aldea** ocupa las columnas 3 a 4 y las filas 15 a 18.
 
-En la selva RTS hay 10 oleadas de dificultad creciente. En la quinta aparece **Cuerno Rojo**, un triceratops de 10 metros, con dibujo propio, 800 de vida y una primera embestida de daño triple. Tras superar las oleadas 5 y 10 es obligatorio elegir una bendición.
+En la selva RTS hay 10 oleadas de dificultad creciente. En la quinta aparece **Cuerno Rojo**, un triceratops de 10 metros, con dibujo propio y 800 de vida. Embiste con daño triple en su primer golpe y recarga la embestida cada 8 segundos. Tras superar las oleadas 5 y 10 es obligatorio elegir una bendición.
 
-Después de la segunda elección hay una fase extra. La **Matriarca raptor** avanza sola, sin refuerzos. Tiene 8.000 de vida, velocidad 1,2 y daño 60. Al derrotarla se gana el nivel. Las cifras de ambos jefes son provisionales.
+Después de la segunda elección llega **Sarka, la Matriarca**. Tiene 8.000 de vida, velocidad 1,2 y daño 60. En la selva entra sola por el centro, llama una sola vez a siete raptores por el norte y siete por el sur al llegar al 70 % de vida y, al 35 %, prioriza la hoguera y reduce un 30 % la pausa entre golpes. Hay que derrotarla y eliminar a los refuerzos. Las cifras de ambos jefes son provisionales.
 
 En la partida clásica de 15 rondas, la Matriarca conserva sus 2.000 de vida y llama a 3 velocirraptores cada 10 segundos.
 

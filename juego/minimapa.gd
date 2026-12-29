@@ -46,6 +46,12 @@ func _draw() -> void:
 	draw_style_box(Piezas.estilo("piedra"), Rect2(Vector2.ZERO, size).grow(10))
 	draw_rect(Rect2(Vector2.ZERO, size).grow(2), FONDO)
 	draw_texture_rect(_dibujo, Rect2(Vector2.ZERO, size), false)
+	if _juego.manadas and _juego.manadas.anunciada:
+		for i: int in _juego.manadas.entradas(_juego.manadas.anunciada):
+			var entrada: Vector2 = _juego.rutas[i][6] / _terreno * size
+			entrada = entrada.clamp(Vector2(10, 10), size - Vector2(10, 10))
+			draw_circle(entrada, 9, FONDO)
+			draw_string(Piezas.LETRA, entrada + Vector2(-8, 5), ["N", "C", "S"][i], HORIZONTAL_ALIGNMENT_CENTER, 16, 14, Piezas.ORO)
 	for e: Edificio in _juego.edificios.get_children():
 		if e.vida > 0:
 			_punto(e.position, 8.0 if e == _juego.hoguera else 6.0, TRIBU)

@@ -83,6 +83,11 @@ var hielo := 0.0
 var ardiendo := 0.0
 var impulso := 0.0
 var bloqueado_por: Unidad
+## Solo el nivel de la selva activa estas reglas.
+var selva := false
+var demora := 0.0
+var recarga_embestida := 0.0
+var sujetos: Array[Unidad] = []
 var origen_fuego: Unidad
 ## Solo en los mapas con paredes que no se cruzan.
 var terreno: Terreno
@@ -100,7 +105,8 @@ func congelar(segundos: float) -> void:
 	modulate = Color("7cdfff")
 ## Sitio que defiende una tropa: vuelve a el cuando no ve enemigos.
 var puesto := Vector2.ZERO
-enum Orden { AUTOMATICA, AVANZAR, MANTENER, PATRULLAR }
+enum Orden { AUTOMATICA, AVANZAR, MANTENER, PATRULLAR, MOVER }
+var blanco_marcado: Unidad
 var orden_marcha := Orden.AUTOMATICA
 var meta_marcha := Vector2.INF
 var otra_meta := Vector2.INF
@@ -167,6 +173,13 @@ func _process(_delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if not activa or vida <= 0:
 		return
+	if demora > 0:
+		demora -= delta
+		return
+	if recarga_embestida > 0:
+		recarga_embestida -= delta
+		if recarga_embestida <= 0:
+			_primer_golpe = true
 	if ardiendo > 0:
 		ardiendo -= delta
 		if ardiendo <= 0:
@@ -234,7 +247,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _andar(paso: Vector2) -> void:
-	if orden_marcha == Orden.MANTENER:
+	if orden_marcha == Orden.MANTENER and not is_instance_valid(blanco_marcado):
 		return
 	position = terreno.frenar(position, position + paso) if terreno else position + paso
 
@@ -322,12 +335,25 @@ func _al_cambiar_fotograma() -> void:
 			_acreditar(total)
 			return
 		var embiste: bool = datos.get("embiste", false) and _primer_golpe
+		if selva and embiste:
+			if get_meta("aspecto", "") == "cuerno_rojo":
+				recarga_embestida = 8.0
+			if _objetivo.tipo == "jinete_mamut_1":
+				embiste = false
 		var multiplicador: int = datos.get("multiplicador_embestida", 2) if embiste else 1
 		_primer_golpe = false
 		_acreditar(_golpear(_objetivo, datos.dano * multiplicador))
 
 
 func _golpear(rival: Unidad, cantidad: int) -> int:
+	if selva and datos.aliado:
+		if tipo == "lancero_1" and rival.tipo == "triceratops" and not has_meta("heroe"):
+			cantidad = roundi(cantidad * 1.75)
+		if tipo == "arquero_1" and not has_meta("heroe"):
+			if en_meseta:
+				cantidad = roundi(cantidad * 1.15)
+			if rival.datos.get("variante", "") == "acorazado":
+				cantidad = roundi(cantidad * 0.5)
 	var efectivo := mini(cantidad, maxi(0, int(rival.vida)))
 	if rival.get_meta("id_heroe","") == "bruk" and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) > 0:
 		cantidad = ceili(cantidad * 0.5)
@@ -383,6 +409,9 @@ func _al_acabar_animacion() -> void:
 
 
 func ordenar(tipo_orden: Orden, meta := Vector2.INF, vuelta := Vector2.INF) -> void:
+	if is_instance_valid(blanco_marcado):
+		_rival = null
+	blanco_marcado = null
 	orden_marcha = tipo_orden
 	meta_marcha = meta
 	otra_meta = vuelta
@@ -396,11 +425,30 @@ func ordenar(tipo_orden: Orden, meta := Vector2.INF, vuelta := Vector2.INF) -> v
 		stop()
 
 
+func puede_atacar_a(blanco: Unidad) -> bool:
+	if not is_instance_valid(blanco) or blanco.vida <= 0 or blanco.datos.aliado or blanco.demora > 0:
+		return false
+	if datos.has("alcance") and position.distance_to(blanco.position) <= datos.alcance * CASILLA:
+		return true
+	return en_meseta == blanco.en_meseta and (not terreno or terreno.alcanzable(position, blanco.position))
+
+
+func concentrar_ataque(blanco: Unidad) -> bool:
+	if not puede_atacar_a(blanco):
+		return false
+	blanco_marcado = blanco
+	_rival = blanco
+	_presa = null
+	_repaso_camino = 0.0
+	mov.orden_nueva(position.direction_to(blanco.position))
+	return true
+
+
 func _marchar(rival: Unidad) -> Vector2:
 	if orden_marcha == Orden.MANTENER:
 		return Vector2.INF
 	if position.distance_to(meta_marcha) <= 6.0:
-		if orden_marcha == Orden.AVANZAR:
+		if orden_marcha in [Orden.AVANZAR, Orden.MOVER]:
 			ordenar(Orden.MANTENER)
 			return Vector2.INF
 		var anterior := meta_marcha
@@ -419,6 +467,8 @@ func _marchar(rival: Unidad) -> Vector2:
 
 func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
+		if is_instance_valid(blanco_marcado):
+			return blanco_marcado.position
 		if orden_marcha != Orden.AUTOMATICA:
 			return _marchar(rival)
 		# Quien esta en lo alto no baja a por un enemigo que pasa al pie de la pared: tendria que dar mucha vuelta.
@@ -430,6 +480,14 @@ func _destino(rival: Unidad) -> Vector2:
 		return Vector2.INF if _colocada() else puesto
 	if rival and rival == bloqueado_por:
 		return rival.position
+	if selva and rival and datos.has("variante"):
+		if datos.variante == "furia" or datos.variante == "demoledor" and rival is Edificio:
+			if position.distance_to(rival.position) < 220 or ruta.is_empty():
+				return rival.position
+		if datos.variante == "cazador" and not rival is Edificio:
+			# Si cae el ultimo tirador, no volver a recorrer el camino desde la entrada.
+			ruta.clear()
+			return rival.position
 	if not ruta.is_empty():
 		var falta := position.distance_to(ruta[0])
 		if falta < CERCA_DEL_PUNTO or falta < PUNTO_PASADO and ruta.size() > 1 and (position - ruta[0]).dot(ruta[1] - ruta[0]) > 0:
@@ -457,6 +515,13 @@ func _colocada() -> bool:
 
 ## El rival no cambia a cada instante: entre dos igual de cerca, se queda con el que tenia.
 func _elegir_rival(delta: float) -> Unidad:
+	if is_instance_valid(blanco_marcado):
+		if blanco_marcado.vida > 0 and (en_meseta == blanco_marcado.en_meseta or puede_atacar_a(blanco_marcado)):
+			return blanco_marcado
+		blanco_marcado = null
+		_rival = null
+	if orden_marcha == Orden.MOVER:
+		return null
 	var vale := is_instance_valid(_rival) and _rival.vida > 0
 	_repaso -= delta
 	if vale and _repaso > 0:
@@ -464,19 +529,76 @@ func _elegir_rival(delta: float) -> Unidad:
 	# Tras quedarse sin rival, cada una espera un rato distinto: si no, buscarian todas en el mismo instante y daria un tiron.
 	_repaso = REPASO_RIVAL if vale else randf_range(0.0, REPASO_RIVAL)
 	var nuevo := _rival_mas_cercano()
-	if not vale or nuevo == null or is_same(nuevo, bloqueado_por) or position.distance_to(nuevo.position) + VENTAJA_RIVAL < position.distance_to(_rival.position):
+	if not vale or nuevo == null or is_same(nuevo, bloqueado_por) or (selva and datos.has("variante")) or position.distance_to(nuevo.position) + VENTAJA_RIVAL < position.distance_to(_rival.position):
 		_rival = nuevo
 	return _rival
 
 
+## El bloqueo acaba al separarse, morir o ser provocado por Gorak.
+func _sujetar(enemigo: Unidad) -> bool:
+	var plazas: int = datos.get("bloqueos", 0)
+	if plazas == 0:
+		return false
+	for i in range(sujetos.size() - 1, -1, -1):
+		var otro := sujetos[i]
+		if not is_instance_valid(otro) or otro.vida <= 0 or otro.bloqueado_por != self or position.distance_to(otro.position) >= datos.radio + otro.datos.radio + 16:
+			sujetos.remove_at(i)
+	if sujetos.size() >= plazas:
+		return false
+	sujetos.append(enemigo)
+	enemigo.bloqueado_por = self
+	return true
+
+
+## Los cazadores solo persiguen a tiradores a los que pueden llegar por tierra.
+## Si no queda ninguno, siguen el camino hasta el poblado.
+func _buscar_tirador() -> Unidad:
+	bloqueado_por = null
+	corriendo = puede_correr
+	var edificio: Unidad
+	var mejor: Unidad
+	var distancia := INF
+	var distancia_edificio := INF
+	for u: Unidad in get_tree().get_nodes_in_group("aliados"):
+		if u.vida <= 0 or u.en_meseta != en_meseta:
+			continue
+		var d := position.distance_squared_to(u.position)
+		if u is Edificio:
+			if d < distancia_edificio:
+				edificio = u
+				distancia_edificio = d
+		elif u.datos.has("alcance") and d < distancia:
+			if u == _rival or not terreno or terreno.alcanzable(position, u.position):
+				mejor = u
+				distancia = d
+	if mejor:
+		corriendo = puede_correr and distancia > (VISTA_ALIADO + CASILLA) ** 2
+		return mejor
+	corriendo = puede_correr and distancia_edificio > (VISTA_ALIADO + CASILLA) ** 2
+	return edificio
+
+
 func _rival_mas_cercano() -> Unidad:
+	if selva and datos.get("variante", "") == "cazador":
+		return _buscar_tirador()
 	corriendo = false
-	if is_instance_valid(bloqueado_por) and bloqueado_por.en_meseta == en_meseta and bloqueado_por.vida > 0 and position.distance_to(bloqueado_por.position) < 60:
-		return bloqueado_por
+	if is_instance_valid(bloqueado_por) and bloqueado_por.en_meseta == en_meseta and bloqueado_por.vida > 0:
+		var limite := 60.0
+		if selva and bloqueado_por.datos.has("bloqueos"):
+			limite = datos.radio + bloqueado_por.datos.radio + 16.0
+		if position.distance_to(bloqueado_por.position) < limite:
+			return bloqueado_por
+	if selva:
+		bloqueado_por = null
 	corriendo = puede_correr
 	var mejor: Unidad = null
 	var distancia := INF
+	var preferido: Unidad
+	var cerca := INF
+	var variante: String = datos.get("variante", "")
 	for u: Unidad in get_tree().get_nodes_in_group("enemigos" if datos.aliado else "aliados"):
+		if u.demora > 0:
+			continue
 		var d := position.distance_squared_to(u.position)
 		if corriendo:
 			# Una casilla de margen hasta la siguiente revision, incluso ante arqueros en alto.
@@ -485,10 +607,22 @@ func _rival_mas_cercano() -> Unidad:
 				corriendo = false
 		if en_meseta != u.en_meseta and not datos.has("alcance"):
 			continue
+		if selva and not datos.aliado:
+			if u.vida <= 0:
+				continue
+			if u.datos.has("bloqueos") and d <= (datos.radio + u.datos.radio + 6.0) ** 2 and u._sujetar(self):
+				corriendo = false
+				return u
+			if d < cerca:
+				var busca := variante == "furia" and u.tipo == "hoguera"
+				busca = busca or (variante == "demoledor" and u is Edificio and d < 220 * 220)
+				if busca:
+					preferido = u
+					cerca = d
 		if d < distancia:
 			distancia = d
 			mejor = u
-	return mejor
+	return preferido if preferido else mejor
 
 
 func _girar_hacia(punto: Vector2, delta: float) -> void:

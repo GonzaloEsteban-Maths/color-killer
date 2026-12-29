@@ -1,0 +1,140 @@
+extends SceneTree
+## godot --headless --fixed-fps 60 --path . -s res://herramientas/prueba_selva.gd
+const Manadas := preload("res://juego/manadas_selva.gd")
+var fallos := 0
+
+
+func _initialize() -> void:
+	_probar.call_deferred()
+
+
+func comprobar(ok: bool, texto: String) -> void:
+	if not ok:
+		fallos += 1
+		printerr("FALLO: ", texto)
+
+
+func _probar() -> void:
+	seed(1)
+	var juego = load("res://juego/nivel_oblicuo.tscn").instantiate()
+	root.add_child(juego)
+	await process_frame
+	for n in range(1, 11):
+		for v in 3:
+			var total := Vector2i.ZERO
+			var jefes := 0
+			var caminos := {}
+			for fila in Manadas.plan(n, v):
+				total += Vector2i(fila.r, fila.g)
+				jefes += int(fila.jefe)
+				caminos[fila.camino] = true
+			var datos: Array = Manadas.GRUPOS[n - 1]
+			comprobar(total == Vector2i(datos[0], datos[1]) and caminos.size() == datos[2], "Plan %d/%d" % [n, v])
+			comprobar(jefes == int(n == 5), "Cuerno Rojo solo en la quinta")
+	juego._construir(0)
+	var tienda: Edificio = juego.ui.edificio
+	for i in 3:
+		tienda.subir_nivel()
+	var reserva := tienda.escuadrones[2]
+	reserva.ganar_experiencia(599)
+	comprobar(reserva.rango() == 0, "Sin ascenso temprano")
+	reserva.ganar_experiencia(1)
+	comprobar(reserva.rango() == 1, "Intermedio a los 600")
+	reserva.ganar_experiencia(1200)
+	comprobar(reserva.rango() == 2, "Avanzado a los 1800")
+	for id in ["ruk", "gorak", "uma", "zara", "bruk"]:
+		var heroe = juego.cartas.HEROE.new()
+		var grupo := Escuadron.new(null)
+		grupo.puesto = Vector2(820, 520)
+		heroe.preparar(id, grupo, juego.cartas)
+		comprobar(heroe.vida == roundi(heroe.FICHAS[id][1] * 0.75) and heroe.datos.dano == roundi(heroe.FICHAS[id][2] * 0.75) and grupo.umbrales[2] == 1800, "Héroe " + id)
+		heroe.free()
+	juego.manadas.actualizar()
+	comprobar(juego.manadas.ramas[0].visible, "Especialidad disponible")
+	juego.manadas.ramas[0].pressed.emit()
+	juego.manadas.elegir_rama(2)
+	comprobar(tienda.rama == 1 and tienda.mejorar_datos(Unidad.TIPOS.guerrero_maza_1).dano == 18, "Ramas excluyentes")
+	var p := Vector2(820, 520)
+	var guerrero: Unidad = juego._crear_tropa(tienda.escuadrones[0], p)
+	var rivales: Array[Unidad] = []
+	for i in 4:
+		var rival: Unidad = juego._enemigo("velocirraptor", p + Vector2(20, i), [] as Array[Vector2])
+		rivales.append(rival)
+		rival._rival_mas_cercano()
+	comprobar(guerrero.sujetos.size() == 1, "Bloqueo individual")
+	guerrero.position = p + Vector2.LEFT * 100
+	var choza := Edificio.levantar("campamento", juego.claro, 4)
+	juego.edificios.add_child(choza)
+	choza.subir_nivel()
+	var mamut: Unidad = juego._crear_tropa(choza.escuadrones[0], p)
+	for rival in rivales:
+		rival._rival_mas_cercano()
+	comprobar(mamut.sujetos.size() == 3 and mamut.vida == 800 and mamut.datos.has("area"), "Mamut")
+	var cuerno: Unidad = juego._enemigo("triceratops", p + Vector2.UP * 55, [] as Array[Vector2], "cuerno_rojo")
+	cuerno.datos.multiplicador_embestida = 3
+	cuerno._atacar(mamut)
+	cuerno.frame = Unidad.FOTOGRAMA_GOLPE
+	comprobar(mamut.vida == 775 and cuerno.recarga_embestida == 8.0, "El mamut absorbe el extra de la embestida")
+	var arquero := Unidad.crear("arquero_1", p + Vector2.DOWN * 20)
+	var lancero := Unidad.crear("lancero_1", p + Vector2.DOWN * 40)
+	juego._unidades.add_child(arquero)
+	juego._unidades.add_child(lancero)
+	var coraza: Unidad = juego._enemigo("triceratops", p, [] as Array[Vector2])
+	juego.manadas._variar(coraza, "acorazado")
+	arquero._objetivo = coraza
+	lancero._objetivo = coraza
+	comprobar(arquero._golpear(coraza, 25) == 13, "Armadura contra flechas")
+	comprobar(lancero._golpear(coraza, 20) == 35, "Lanza contra triceratops")
+	var cazador: Unidad = juego._enemigo("velocirraptor", p + Vector2.DOWN * 65, [] as Array[Vector2])
+	juego.manadas._variar(cazador, "cazador")
+	comprobar(cazador._rival_mas_cercano() == lancero, "El cazador elige un tirador accesible")
+	cazador.position = juego._terreno.ajustar_salida(p + Vector2.LEFT * 240)
+	comprobar(cazador.position.distance_to(arquero.position) > Unidad.VISTA_ALIADO, "El arquero queda lejos de la zona de combate")
+	guerrero.position = cazador.position
+	cazador.bloqueado_por = guerrero
+	comprobar(cazador._rival_mas_cercano() == arquero and cazador.bloqueado_por == null, "Ignora al guerrero y busca un arquero lejano")
+	juego.manadas._variar(cazador, "veloz")
+	comprobar(cazador.vida == 45 and cazador.datos.velocidad > 2.5, "Velocidad y vida del veloz")
+	var demoledor: Unidad = juego._enemigo("triceratops", juego.claro + Vector2.LEFT * 100, [] as Array[Vector2])
+	juego.manadas._variar(demoledor, "demoledor")
+	arquero.position = demoledor.position
+	comprobar(demoledor._rival_mas_cercano() is Edificio, "El demoledor prioriza la aldea")
+	choza.rama = 2
+	comprobar(choza.mejorar_datos(Unidad.TIPOS.jinete_mamut_1).vida == 1000, "Fortaleza sobre la vida del mamut")
+	juego._colocar_aliados()
+	await process_frame
+	for n in range(1, 12):
+		juego.ui.ronda = n
+		juego.manadas.actualizar()
+		juego.empezar()
+		var enemigos := get_nodes_in_group("enemigos")
+		if n == 11:
+			comprobar(enemigos.size() == 1, "Sarka llega sola")
+			juego._jefe.vida = 5500
+			juego.manadas.revisar_jefa(juego._jefe)
+			juego._jefe.vida = 2600
+			juego.manadas.revisar_jefa(juego._jefe)
+			juego.manadas.revisar_jefa(juego._jefe)
+			comprobar(get_node_count_in_group("enemigos") == 15 and juego._jefe.datos.variante == "furia", "Refuerzos una sola vez y furia")
+			break
+		for fila in juego.manadas.planes[n]:
+			var cuantos := 0
+			var retraso := -1.0
+			for u: Unidad in enemigos:
+				if u.get_meta("ruta") == fila.camino:
+					comprobar(u.position == juego.rutas[fila.camino][0], "Salida en fila india")
+					comprobar(u.demora > retraso and (cuantos != 0 or u.demora == fila.demora), "Salida de uno en uno")
+					retraso = u.demora
+					cuantos += 1
+			comprobar(cuantos == fila.r + fila.g, "Previsión de oleada %d" % n)
+		for u: Unidad in enemigos:
+			u.recibir_dano(10000)
+		await process_frame
+		await process_frame
+		if n in [5, 10]:
+			comprobar(juego.cartas.eleccion.visible, "Pausa de bendición")
+			juego.cartas.eleccion.hide()
+	juego.free()
+	await process_frame
+	print("FALLOS: ", fallos)
+	quit(int(fallos > 0))

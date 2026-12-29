@@ -29,6 +29,8 @@ func clic(p: Vector2, indice := MOUSE_BUTTON_LEFT) -> void:
 
 func _probar() -> void:
 	for mapa in ["oblicuo", "nevado"]:
+		if mapa != "oblicuo" and "solo_selva" in OS.get_cmdline_user_args():
+			continue
 		print(mapa)
 		var juego = load("res://juego/nivel_" + mapa + ".tscn").instantiate()
 		root.add_child(juego)
@@ -99,6 +101,30 @@ func _probar() -> void:
 		if mapa == "oblicuo":
 			clic(t * juego._visto(Vector2(820, 680)), MOUSE_BUTTON_RIGHT)
 			comprobar(a.orden_marcha == Unidad.Orden.MANTENER, "no escalar paredes")
+			var blanco: Unidad = juego._enemigo("triceratops", fijo + Vector2.LEFT * 100, [] as Array[Vector2])
+			var apuntar := InputEventMouseMotion.new()
+			apuntar.position = t * juego._cuerpo(blanco).get_center()
+			root.push_input(apuntar, true)
+			await process_frame
+			await process_frame
+			comprobar(ordenes.apuntando, "espada roja sobre un enemigo")
+			clic(apuntar.position)
+			comprobar(a.blanco_marcado == blanco and ordenes.seleccion.has(a), "clic izquierdo mantiene la seleccion y fija blanco")
+			for i in 300:
+				await physics_frame
+			comprobar(blanco.vida < blanco.datos.vida and a.position.distance_to(fijo) > 40, "abandona mantener y persigue al elegido")
+			clic(ordenes.botones[3].get_global_rect().get_center())
+			clic(t * juego._visto(fijo))
+			comprobar(a.blanco_marcado == null and a.orden_marcha == Unidad.Orden.MOVER, "solo mover cancela el ataque")
+			for i in 220:
+				await physics_frame
+			comprobar(a.position.distance_to(fijo) < 10, "retirada sin atacar")
+			clic(apuntar.position, MOUSE_BUTTON_RIGHT)
+			comprobar(a.blanco_marcado == blanco, "clic derecho tambien elige al enemigo")
+			blanco.recibir_dano(5000)
+			await physics_frame
+			await physics_frame
+			comprobar(not is_instance_valid(a.blanco_marcado), "liberar al blanco derrotado")
 		a.recibir_dano(500)
 		await process_frame
 		await process_frame

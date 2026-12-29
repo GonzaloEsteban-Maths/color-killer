@@ -23,6 +23,10 @@ func preparar(id: String, grupo: Escuadron, sistema) -> void:
 	var f: Array = FICHAS[id]
 	tipo = f[0]
 	datos = {"aliado":true,"vida":f[1],"dano":f[2],"pausa":f[3],"velocidad":f[4],"radio":f[5]}
+	if cartas.juego.hoguera.selva:
+		grupo.umbrales = Escuadron.UMBRALES_SELVA
+		datos.vida = roundi(datos.vida * 0.75)
+		datos.dano = roundi(datos.dano * 0.75)
 	if id in ["uma","zara"]:
 		datos.alcance = 7
 	if id == "zara":
@@ -88,7 +92,7 @@ func _physics_process(delta: float) -> void:
 		montura.frame = frame
 	if not activa or vida <= 0:
 		return
-	espera_habilidad -= delta
+	espera_habilidad -= delta * (0.8 if selva else 1.0)
 	pulso -= delta
 	if pulso > 0:
 		return
@@ -98,7 +102,7 @@ func _physics_process(delta: float) -> void:
 	if identidad == "uma":
 		for u in get_tree().get_nodes_in_group("aliados"):
 			if not u is Edificio and position.distance_to(u.position) < 120:
-				u.vida = minf(u.datos.vida,u.vida+3)
+				u.vida = minf(u.datos.vida,u.vida + (2 if selva else 3))
 		if espera_habilidad <= 0 and not bajas.is_empty():
 			var baja: Array = bajas.pop_front()
 			var grupo: Escuadron = baja[2]
@@ -139,6 +143,10 @@ func _physics_process(delta: float) -> void:
 					var lobo := Unidad.crear("guerrero_maza_1", sitio)
 					lobo.datos = lobo.datos.duplicate()
 					lobo.datos.velocidad = 4.0
+					if selva:
+						lobo.datos.vida = 90
+						lobo.vida = 90
+						lobo.datos.dano = 11
 					lobo.activa = true
 					lobo.set_meta("nombre","Lobo de Ruk")
 					lobo.set_meta("invocado",true)

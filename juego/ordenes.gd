@@ -11,11 +11,18 @@ var primero := Vector2.INF
 var botones: Array[Button] = []
 var aviso: Label
 var mensaje := ""
+var espada: ImageTexture
+var apuntando := false
+var objetivo: Unidad
 
 
 func _init(nivel) -> void:
 	juego = nivel
 	var textos := ["Avanzar y atacar", "Mantener posición", "Patrullar"]
+	if juego.numero == 0:
+		textos.append("Solo mover")
+		espada = _crear_espada()
+		juego.tree_exiting.connect(_mostrar_espada.bind(false))
 	for i in textos.size():
 		var boton: Button = juego.ui._boton(Rect2(Vector2.ZERO, BOTON), textos[i])
 		boton.pressed.connect(_elegir.bind(i + 1))
@@ -24,6 +31,60 @@ func _init(nivel) -> void:
 	aviso = juego.ui._texto(Rect2(0, 0, 480, 32), 16)
 	aviso.add_theme_stylebox_override("normal", Piezas.estilo("hueco"))
 	aviso.hide()
+
+
+## Cursor de interfaz, con la punta en el pixel del clic.
+func _crear_espada() -> ImageTexture:
+	var dibujo := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
+	var colores := {"#": Color("32141b"), "r": Color("ec2438"), "b": Color("ffada1"), "o": Color("ffc458")}
+	var filas := [
+		"####", "#brr#", "#brrr#", "#rbrrr#", " #rbrrr#", "  #rbrrr#",
+		"   #rbrrr#  ##", "    #rbrrr##o#", "     #rbrr#o#",
+		"      #rr#o#", "       ##o##", "       #o#rr#", "      #o###rr#",
+		"      ##   #ro#", "            ##"]
+	for y in filas.size():
+		for x in filas[y].length():
+			var c: String = filas[y][x]
+			if colores.has(c):
+				dibujo.fill_rect(Rect2i(1 + x * 2, 1 + y * 2, 2, 2), colores[c])
+	return ImageTexture.create_from_image(dibujo)
+
+
+func _mostrar_espada(si: bool) -> void:
+	if apuntando == si:
+		return
+	apuntando = si
+	Input.set_custom_mouse_cursor(espada if si else null, Input.CURSOR_ARROW, Vector2(1, 1))
+
+
+func _enemigo_en(pantalla: Vector2) -> Unidad:
+	if not espada or seleccion.is_empty() or inicio.is_finite() or modo not in [Unidad.Orden.AUTOMATICA, Unidad.Orden.AVANZAR]:
+		return null
+	if not juego._raton_en_mapa() or juego.get_viewport().gui_get_hovered_control() is Button:
+		return null
+	var p: Vector2 = juego.get_canvas_transform().affine_inverse() * pantalla
+	var mejor: Unidad
+	for u: Unidad in juego.get_tree().get_nodes_in_group("enemigos"):
+		if u.vida > 0 and u.demora <= 0 and juego._cuerpo(u).grow(2).has_point(p):
+			if not mejor or u.position.y > mejor.position.y:
+				mejor = u
+	return mejor
+
+
+func _atacar(blanco: Unidad) -> void:
+	_cancelar()
+	var cantidad := 0
+	for u in seleccion:
+		if is_instance_valid(u) and u.vida > 0 and u.concentrar_ataque(blanco):
+			cantidad += 1
+	if cantidad == 0:
+		mensaje = "Fuera de alcance o en otra altura"
+		return
+	objetivo = blanco
+	var nombre: String = blanco.get_meta("nombre", blanco.get_meta("variedad", blanco.tipo.capitalize()))
+	mensaje = "Atacando a " + nombre
+	if cantidad < seleccion.size():
+		mensaje += " (%d de %d)" % [cantidad, seleccion.size()]
 
 
 ## En el centro, pegados al borde de abajo del mapa.
@@ -52,6 +113,11 @@ func actualizar() -> void:
 	if seleccion.is_empty():
 		_cancelar()
 	var mostrar := disponible() and not seleccion.is_empty()
+	if espada:
+		_mostrar_espada(mostrar and _enemigo_en(juego._raton) != null)
+		if objetivo != null and (not is_instance_valid(objetivo) or objetivo.vida <= 0):
+			objetivo = null
+			mensaje = ""
 	if mostrar:
 		_colocar()
 	for i in botones.size():
@@ -64,10 +130,12 @@ func actualizar() -> void:
 	aviso.visible = mostrar
 	if mostrar:
 		var cantidad := "1 unidad" if seleccion.size() == 1 else "%d unidades" % seleccion.size()
-		aviso.text = "%s · %s" % [cantidad, mensaje if mensaje else "Clic derecho para avanzar y atacar"]
+		var ayuda := "Clic en enemigo para atacar · Derecho para avanzar" if espada else "Clic derecho para avanzar y atacar"
+		aviso.text = "%s · %s" % [cantidad, mensaje if mensaje else ayuda]
 
 
 func _cancelar() -> void:
+	objetivo = null
 	modo = Unidad.Orden.AUTOMATICA
 	primero = Vector2.INF
 	mensaje = ""
@@ -123,6 +191,11 @@ func pulsar(evento: InputEvent) -> bool:
 		return true
 	if not evento is InputEventMouseButton or not evento.pressed or not juego._raton_en_mapa():
 		return false
+	if evento.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		var enemigo := _enemigo_en(evento.position)
+		if enemigo:
+			_atacar(enemigo)
+			return true
 	if evento.button_index == MOUSE_BUTTON_RIGHT and not seleccion.is_empty():
 		inicio = Vector2.INF
 		_elegir(Unidad.Orden.AVANZAR)
@@ -169,8 +242,11 @@ func _marcar(p: Vector2) -> void:
 		u.ordenar(modo, a, b)
 		asignadas += 1
 	var patrulla := primero.is_finite()
+	var solo_mover := modo == Unidad.Orden.MOVER
 	_cancelar()
 	mensaje = "Patrullando" if patrulla else "Avanzando y atacando"
+	if solo_mover:
+		mensaje = "Moviéndose sin atacar"
 	if asignadas != tropas.size():
 		mensaje = "%d de %d pueden llegar · Revisa el terreno" % [asignadas, tropas.size()]
 

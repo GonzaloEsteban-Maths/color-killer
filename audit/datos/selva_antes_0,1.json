@@ -1,0 +1,222 @@
+{
+ "cartas": [
+  "sangre",
+  "furia"
+ ],
+ "gana": true,
+ "gasto": 1380,
+ "hoguera": 240.0,
+ "oleadas": [
+  {
+   "aliados": 5,
+   "antes": {
+    "carne": 200,
+    "huesos": 0
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 20.1,
+   "despues": {
+    "carne": 160,
+    "huesos": 40
+   },
+   "dura_s": 29.0666666666667,
+   "enemigos": 4,
+   "hoguera": 1750.0,
+   "n": 1
+  },
+  {
+   "aliados": 5,
+   "antes": {
+    "carne": 160,
+    "huesos": 40
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 20.5,
+   "despues": {
+    "carne": 160,
+    "huesos": 40
+   },
+   "dura_s": 33.7333333333333,
+   "enemigos": 7,
+   "hoguera": 1700.0,
+   "n": 2
+  },
+  {
+   "aliados": 10,
+   "antes": {
+    "carne": 160,
+    "huesos": 40
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 20.3,
+   "despues": {
+    "carne": 180,
+    "huesos": 80
+   },
+   "dura_s": 32.9,
+   "enemigos": 10,
+   "hoguera": 1650.0,
+   "n": 3
+  },
+  {
+   "aliados": 15,
+   "antes": {
+    "carne": 180,
+    "huesos": 80
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 22.3,
+   "despues": {
+    "carne": 200,
+    "huesos": 120
+   },
+   "dura_s": 31.8166666666667,
+   "enemigos": 11,
+   "hoguera": 1650.0,
+   "n": 4
+  },
+  {
+   "aliados": 18,
+   "antes": {
+    "carne": 200,
+    "huesos": 120
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 22.2,
+   "despues": {
+    "carne": 140,
+    "huesos": 160
+   },
+   "dura_s": 36.15,
+   "enemigos": 16,
+   "hoguera": 1530.0,
+   "n": 5
+  },
+  {
+   "aliados": 18,
+   "antes": {
+    "carne": 140,
+    "huesos": 160
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 22.1,
+   "despues": {
+    "carne": 140,
+    "huesos": 200
+   },
+   "dura_s": 33.2666666666667,
+   "enemigos": 20,
+   "hoguera": 1510.0,
+   "n": 6
+  },
+  {
+   "aliados": 21,
+   "antes": {
+    "carne": 140,
+    "huesos": 200
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 20.8,
+   "despues": {
+    "carne": 140,
+    "huesos": 240
+   },
+   "dura_s": 38.2666666666667,
+   "enemigos": 26,
+   "hoguera": 1320.0,
+   "n": 7
+  },
+  {
+   "aliados": 24,
+   "antes": {
+    "carne": 140,
+    "huesos": 240
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 20.9,
+   "despues": {
+    "carne": 140,
+    "huesos": 280
+   },
+   "dura_s": 39.1666666666667,
+   "enemigos": 30,
+   "hoguera": 1080.0,
+   "n": 8
+  },
+  {
+   "aliados": 24,
+   "antes": {
+    "carne": 140,
+    "huesos": 280
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 20.8,
+   "despues": {
+    "carne": 140,
+    "huesos": 320
+   },
+   "dura_s": 38.8166666666667,
+   "enemigos": 39,
+   "hoguera": 920.0,
+   "n": 9
+  },
+  {
+   "aliados": 24,
+   "antes": {
+    "carne": 140,
+    "huesos": 320
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 21.0,
+   "despues": {
+    "carne": 140,
+    "huesos": 360
+   },
+   "dura_s": 47.2833333333333,
+   "enemigos": 53,
+   "hoguera": 240.0,
+   "n": 10
+  },
+  {
+   "aliados": 24,
+   "antes": {
+    "carne": 140,
+    "huesos": 360
+   },
+   "atascada": false,
+   "caidos": 0,
+   "contacto_s": 38.6,
+   "despues": {
+    "carne": 140,
+    "huesos": 400
+   },
+   "dura_s": 86.5166666666667,
+   "enemigos": 1,
+   "hoguera": 240.0,
+   "n": 11
+  }
+ ],
+ "opciones": {
+  "carta": "0",
+  "nivel": "nivel_oblicuo",
+  "nombre": "0,1",
+  "salida": "res://audit/datos/selva_antes_0,1.json",
+  "semilla": "1",
+  "sitio": "frente",
+  "tipos": "0,1"
+ },
+ "puestos": [
+  "(438.3605, 680.3883)"
+ ],
+ "ultima": 11
+}

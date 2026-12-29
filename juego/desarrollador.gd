@@ -192,7 +192,7 @@ func desplegar_todo() -> void:
 func cambiar_rango() -> void:
 	for e: Escuadron in juego._escuadrones() + cartas.heroes.values():
 		if not e.caido:
-			e.experiencia = Escuadron.UMBRALES[(e.rango() + 1) % Escuadron.UMBRALES.size()]
+			e.experiencia = e.umbrales[(e.rango() + 1) % e.umbrales.size()]
 			e.ascenso.emit()
 
 func _cambiar_inmortal() -> void:

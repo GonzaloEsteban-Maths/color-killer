@@ -21,6 +21,7 @@ var nivel: int:
 		return escuadrones.size()
 ## Niveles de armas, resistencia e instinto: valen para todos sus escuadrones.
 var mejoras := [0, 0, 0]
+var rama := 0
 var escuadrones: Array[Escuadron] = []
 
 
@@ -47,9 +48,16 @@ func subir_nivel() -> void:
 ## Los numeros de una tropa con las mejoras compradas, con los porcentajes del Spec.
 func mejorar_datos(base: Dictionary) -> Dictionary:
 	var d := base.duplicate()
+	if selva and indice == 4:
+		d.vida = 800
 	d.dano = roundi(d.dano * (1 + 0.25 * mejoras[0]))
 	d.vida = roundi(d.vida * (1 + 0.3 * mejoras[1]))
 	d.pausa = snappedf(d.pausa / (1 + 0.15 * mejoras[2]), 0.01)
+	if selva:
+		if rama == 1:
+			d.dano = roundi(d.dano * 1.2)
+		elif rama == 2:
+			d.vida = roundi(d.vida * 1.25)
 	return d
 
 

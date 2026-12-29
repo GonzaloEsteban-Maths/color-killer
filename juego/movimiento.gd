@@ -93,7 +93,7 @@ func _init(de: Unidad) -> void:
 func avanzar(rumbo: Vector2, delta: float, rival := Vector2.INF) -> void:
 	var maxima: float = _u.datos.velocidad * Unidad.CASILLA
 	if _u.corriendo:
-		maxima *= 3.0
+		maxima = 134.0 if _u.selva else maxima * 3.0
 	velocidad = velocidad.limit_length(maxima)
 	_buscar_cerca()
 	hacia = rumbo.normalized()
@@ -294,6 +294,8 @@ static func _repartir(arbol: SceneTree) -> void:
 	for bando in 2:
 		_radio_mayor[bando] = 0.0
 		for u: Unidad in arbol.get_nodes_in_group("aliados" if bando else "enemigos"):
+			if u.demora > 0:
+				continue
 			var clave := _clave(floori(u.position.x / LADO), floori(u.position.y / LADO), bando)
 			_siguiente.append(_primera.get(clave, -1))
 			_primera[clave] = _todas.size()

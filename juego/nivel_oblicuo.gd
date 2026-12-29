@@ -69,6 +69,8 @@ var _tamano: Vector2
 var _piezas: Array
 var _apoyos: Dictionary
 var _jefe: Unidad
+const Manadas := preload("res://juego/manadas_selva.gd")
+var manadas: Manadas
 ## En la selva las cimas no tienen rampas y forman una zona de paso independiente.
 var _terreno: Terreno
 var _cimas: Terreno
@@ -114,6 +116,8 @@ func _ready() -> void:
 	_minimapa.preparar(self, $Camara, _tamano, _mapa_pequeno())
 	ui.rondas = FASE_JEFA
 	_ordenes = Ordenes.new(self)
+	if numero == 0:
+		manadas = Manadas.new(self)
 	ui.fase_extra = true
 	ui.actualizar("Coloca la choza de guerreros gratis")
 	# Los dibujos de los dinosaurios son grandes. Se cargan al abrir el mapa, para que la primera oleada no de un tiron.
@@ -124,8 +128,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_ordenes.actualizar()
+	if manadas:
+		manadas.actualizar()
 	if ui.activa and cartas.apuntando == "" and is_instance_valid(_jefe) and _jefe.vida > 0:
 		ui.aviso.text = "%s  ·  %d / %d PV" % [_jefe.get_meta("nombre"), _jefe.vida, _jefe.datos.vida]
+	if manadas and ui.activa and ui.ronda == FASE_JEFA and not ensayo:
+		manadas.revisar_jefa(_jefe)
 	_aros.queue_redraw()
 	if _terreno:
 		_alzar_disparos(delta)
@@ -218,6 +226,13 @@ func _plantar() -> void:
 
 ## Lo que aun no tiene dibujos nuevos, y solo se puede sacar con el panel de desarrollo, sale con los antiguos.
 func _vestir(u: Unidad) -> void:
+	u.selva = numero == 0
+	if u.selva and u.has_meta("escuadron"):
+		if u.tipo == "guerrero_maza_1":
+			u.datos.bloqueos = 1
+		elif u.tipo == "jinete_mamut_1":
+			u.datos.bloqueos = 3
+			u.datos.area = 2.5
 	if not u is Edificio:
 		u.en_meseta = u.datos.aliado and _en_cima(u.position)
 		u.terreno = _cimas if u.en_meseta else _terreno
@@ -398,7 +413,9 @@ func _preparar_oleada() -> void:
 	ui.puede_adelantar = ui.ronda < FASE_JEFA - 1 and ui.ronda != 5
 	if ui.puede_adelantar:
 		_adelantar_jefe(ui.ronda + 1)
-	if ui.ronda == FASE_JEFA:
+	if manadas and not ensayo:
+		manadas.lanzar(ui.ronda)
+	elif ui.ronda == FASE_JEFA:
 		_llegar_jefa()
 	else:
 		super()
@@ -436,9 +453,13 @@ func _llegar_jefa() -> void:
 ## En manada: varias filas a lo ancho del sendero. Cada dinosaurio sigue su propia linea, paralela a la del centro.
 ## Cuerno Rojo va solo, por el centro.
 func _llegar(tipo: String, i: int, caminos: Array) -> void:
-	var camino: Array = rutas[caminos[i % caminos.size()]]
 	var oleada: Array = OLEADAS[ui.ronda - 1]
 	var es_cuerno: bool = ui.ronda == RONDA_CUERNO and tipo == "triceratops" and i == oleada[0] and not ensayo
+	_formar(tipo, i, caminos, oleada[0], oleada[1], es_cuerno)
+
+
+func _formar(tipo: String, i: int, caminos: Array, pequenos: int, grandes: int, es_cuerno: bool) -> Unidad:
+	var camino: Array = rutas[caminos[i % caminos.size()]]
 	var k: int = i / caminos.size()
 	var fila := k / POR_FILA
 	var sitio: Vector2 = DESORDEN[(k + fila * 2) % POR_FILA]
@@ -446,11 +467,14 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var atras := fila * ENTRE_FILAS + sitio.y
 	if tipo == "triceratops":
 		var delante := 0.0
-		if i >= oleada[0] and not ensayo:
-			k = (i - oleada[0]) / caminos.size()
-			delante = ceilf(float(oleada[0]) / caminos.size() / POR_FILA) * ENTRE_FILAS + 20.0 if oleada[0] else 0.0
+		if i >= pequenos and not ensayo:
+			k = (i - pequenos) / caminos.size()
+			delante = ceilf(float(pequenos) / caminos.size() / POR_FILA) * ENTRE_FILAS + 20.0 if pequenos else 0.0
 		lado = 0.0 if es_cuerno else (k % 2 - 0.5) * ENTRE_GRANDES.y
 		atras = delante + k / 2 * ENTRE_GRANDES.x + k % 2 * 16.0
+	if manadas and not ensayo:
+		lado = 0.0
+		atras = 0.0
 	var ruta: Array[Vector2] = []
 	for n in camino.size():
 		var avance: Vector2 = camino[maxi(n - 1, 0)].direction_to(camino[mini(n + 1, camino.size() - 1)])
@@ -463,14 +487,15 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	enemigo.set_meta("ruta", caminos[i % caminos.size()])
 	# En oleadas mixtas todos mantienen el mismo paso sin cambiar los datos compartidos.
 	if ui.ronda == FASE_JEFA:
-		return
-	if oleada[0] > 0 and oleada[1] > 0:
+		return enemigo
+	if pequenos > 0 and grandes > 0:
 		enemigo.datos = enemigo.datos.duplicate()
 		enemigo.datos.velocidad = VELOCIDAD_MANADA
 	if es_cuerno:
 		_destacar(enemigo, "Cuerno Rojo", 800)
 		enemigo.set_meta("rango", "Minijefe")
 		enemigo.datos.multiplicador_embestida = 3
+	return enemigo
 
 
 func _ganar_oleada() -> void:
@@ -618,6 +643,8 @@ func _dibujar_vidas() -> void:
 	if ui.activa or ui.fin:
 		return
 	var entradas: Array = [ENTRADA_JEFA] if ui.ronda == FASE_JEFA else OLEADAS[ui.ronda - 1][2]
+	if manadas:
+		entradas = manadas.entradas(ui.ronda)
 	var pulso := 0.5 - 0.5 * cos(TAU * Time.get_ticks_msec() / 1200.0)
 	for i: int in entradas:
 		var ruta: Array = rutas[i]

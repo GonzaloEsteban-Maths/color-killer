@@ -79,13 +79,14 @@ func _probar() -> void:
 		arquero.activa = true
 		for i in 65:
 			await physics_frame
-		_comprobar(rival.vida == vida - arquero.datos.dano and vecino.vida == otra_vida, "Flecha sin dano de area")
+		var impacto := roundi(arquero.datos.dano * 1.15)
+		_comprobar(rival.vida == vida - impacto and vecino.vida == otra_vida, "Flecha desde la meseta sin dano de area")
 		_comprobar(arquero.position == grupo.puesto, "Dispara sin bajar")
 		rival.position.y = 465
 		vecino.position.y = 465
 		for i in 100:
 			await physics_frame
-		_comprobar(arquero.position == grupo.puesto and rival.vida == vida - arquero.datos.dano, "No persigue ni dispara fuera de alcance")
+		_comprobar(arquero.position == grupo.puesto and rival.vida == vida - impacto, "No persigue ni dispara fuera de alcance")
 		var guerrero := Unidad.crear("guerrero_maza_1", Vector2(820, 615))
 		juego._unidades.add_child(guerrero)
 		rival.position.y = 595
@@ -100,7 +101,7 @@ func _probar() -> void:
 			arquero._andar(Vector2.UP * 2)
 		_comprobar(juego._en_cima(arquero.position), "La pared frena al arquero")
 		arquero.activa = false
-		for xp in [200, 600]:
+		for xp in grupo.umbrales.slice(1):
 			var dibujos: SpriteFrames = arquero.get_meta("figura").sprite_frames
 			grupo.experiencia = xp
 			var ruta := "res://disenos/unidades/arquero_%d/" % (grupo.rango() + 1)
@@ -114,6 +115,10 @@ func _probar() -> void:
 			_comprobar(arquero.get_meta("figura").sprite_frames != dibujos, "Cambio de aspecto al ascender")
 	juego.free()
 	await process_frame
+	if "solo_selva" in OS.get_cmdline_user_args():
+		print("FALLOS: ", fallos)
+		quit(int(fallos > 0))
+		return
 	var nieve = load("res://juego/nivel_nevado.tscn").instantiate()
 	root.add_child(nieve)
 	await process_frame

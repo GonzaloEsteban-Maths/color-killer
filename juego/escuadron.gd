@@ -15,12 +15,14 @@ var caido := false
 signal ascenso
 const RANGOS := ["Básico", "Intermedio", "Avanzado"]
 const UMBRALES := [0, 200, 600]
+const UMBRALES_SELVA := [0, 600, 1800]
+var umbrales := UMBRALES
 const FACTORES := [1.0, 1.2, 1.4]
 var experiencia := 0
 
 
 func rango() -> int:
-	return 2 if experiencia >= UMBRALES[2] else 1 if experiencia >= UMBRALES[1] else 0
+	return 2 if experiencia >= umbrales[2] else 1 if experiencia >= umbrales[1] else 0
 
 
 func factor() -> float:
@@ -31,7 +33,7 @@ func ganar_experiencia(puntos: int) -> void:
 	if caido or puntos <= 0:
 		return
 	var anterior := rango()
-	experiencia = mini(experiencia + puntos, UMBRALES[-1])
+	experiencia = mini(experiencia + puntos, umbrales[-1])
 	if rango() != anterior:
 		ascenso.emit()
 
@@ -40,11 +42,13 @@ func progreso() -> String:
 	var n := rango()
 	if n == RANGOS.size() - 1:
 		return "Avanzado · Máximo"
-	return "%s · %d/%d PX" % [RANGOS[n], experiencia, UMBRALES[n+1]]
+	return "%s · %d/%d PX" % [RANGOS[n], experiencia, umbrales[n+1]]
 
 
 func _init(de: Edificio) -> void:
 	campamento = de
+	if de and de.selva:
+		umbrales = UMBRALES_SELVA
 	ascenso.connect(_celebrar)
 
 
