@@ -2,21 +2,22 @@ extends CanvasLayer
 ## Barra fina arriba y, abajo, un panel como el de los juegos de estrategia clasicos:
 ## retrato animado, informacion de lo seleccionado y una cuadricula de casillas iguales.
 
-const TIPOS := ["guerrero_maza_1", "lancero_1", "arquero_1", "hechicero_1", "jinete_mamut_1"]
-const NOMBRES := ["Guerreros", "Lanceros", "Arqueros", "Hechiceros", "Mamuts"]
-const HUESOS_CHOZA := [0, 40, 80, 120, 160]
+const TIPOS := ["guerrero_maza_1", "lancero_1", "arquero_1", "hechicero_1", "jinete_mamut_1", "guardian_hueso_1"]
+const NOMBRES := ["Guerreros", "Lanceros", "Arqueros", "Hechiceros", "Mamuts", "Guardianes"]
+const HUESOS_CHOZA := [0, 40, 80, 120, 160, 120]
 const HUESOS_OLEADA := 40
 const CARNE_OLEADA := 120
 const EXTRA_HUESOS := roundi(HUESOS_OLEADA * 0.15)
 const EXTRA_CARNE := roundi(CARNE_OLEADA * 0.15)
-const CANTIDADES := [5, 3, 2, 2, 1]
-const EDIFICIOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes"]
+const CANTIDADES := [5, 3, 2, 2, 1, 3]
+const EDIFICIOS := Edificio.CAMPAMENTOS
 const PAPELES := [
 	"Cada guerrero bloquea a un enemigo",
 	"Atacan desde la retaguardia",
 	"Flechas de largo alcance",
 	"Magia con daño en área",
 	"Pocos, pero aguantan muchísimo",
+	"Quieto 1 s · Bloquea a 2 · -50 % frontal",
 ]
 const TINTA := Piezas.TINTA
 const ORO := Piezas.ORO
@@ -33,7 +34,7 @@ const ALTO_ZOCALO := 156.0
 ## El panel de abajo mide siempre lo mismo y va centrado, en su propia pagina. Sus medidas se cuentan desde su esquina.
 const PANEL := Vector2(1256, 160)
 ## Casillas de la cuadricula.
-const COLUMNAS := 5
+const COLUMNAS := 6
 const FILAS := 3
 const REJILLA := Vector2(624, 14)
 const ANCHO := 628
@@ -49,11 +50,11 @@ var vacio: Label
 const RECURSOS := preload("res://disenos/interfaz/piezas/recursos.png")
 const ICONOS := preload("res://disenos/interfaz/iconos.png")
 const RETRATOS := preload("res://disenos/interfaz/retratos.png")
-## Primer icono de cada clase en iconos.png. Las tropas empiezan en 0.
-const ICONO_CAMPAMENTO := 5
+## Las seis tropas usan 0 a 5. Las chozas tienen su propia hoja a partir de 30.
+const ICONO_CAMPAMENTO := 30
 const ICONO_NIVEL := 10
-## Filas de retratos.png. Las tropas empiezan en 0 y los campamentos en 5.
-const FILA_CAMPAMENTO := 5
+## Filas de retratos.png. Las tropas empiezan en 0 y los campamentos tienen filas propias.
+const FILA_CAMPAMENTO := 25
 const FILA_HOGUERA := 10
 const FILA_ENEMIGO := {"velocirraptor": 11, "triceratops": 12}
 ## Los heroes, en el orden de sus retratos y sus iconos.
@@ -161,7 +162,7 @@ var _carta := ""
 
 
 func _ready() -> void:
-	for nombre in EDIFICIOS:
+	for nombre in EDIFICIOS.slice(0, 5):  # Solo las cinco tiendas antiguas tienen un PNG suelto.
 		tiendas.append(load("res://disenos/edificios/campamento_%s.png" % nombre))
 	friso = _franja(preload("res://disenos/interfaz/piezas/friso.png"))
 	zocalo = _franja(preload("res://disenos/interfaz/piezas/zocalo.png"))
@@ -314,13 +315,13 @@ func _pagina() -> Control:
 	return p
 
 func _casilla(columna: int, fila: int) -> Rect2:
-	return Rect2(REJILLA + Vector2(columna * 126, fila * 48), Vector2(122, 44))
+	return Rect2(REJILLA + Vector2(columna * 104, fila * 48), Vector2(100, 44))
 
 func _icono(pagina: Control, columna: int, fila: int) -> Button:
 	var rect := _casilla(columna, fila)
 	if pagina == pagina_poblado:
 		if fila == 0:
-			rect = Rect2(REJILLA + Vector2(columna * 126, 0), Vector2(122, 92))
+			rect = Rect2(REJILLA + Vector2(columna * 104, 0), Vector2(100, 92))
 		else:
 			rect = Rect2(REJILLA + Vector2(columna * 210, 96), Vector2(206, 44))
 	var b := _boton(rect, "")
@@ -345,10 +346,10 @@ func _marcar(b: Button, elegida: bool) -> void:
 # ---- Dibujo de las casillas ----
 
 func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE, trozo := Rect2(0, 0, 32, 32)) -> void:
-	if iconos_tropa and n < ICONO_CAMPAMENTO:
+	if iconos_tropa and n < TIPOS.size():
 		donde.draw_texture_rect_region(iconos_tropa, rect, Rect2(trozo.position + Vector2(n * 32, 0), trozo.size), tono)
 		return
-	if iconos_campamento and n >= ICONO_CAMPAMENTO and n < ICONO_NIVEL:
+	if iconos_campamento and n >= ICONO_CAMPAMENTO and n < ICONO_CAMPAMENTO + TIPOS.size():
 		donde.draw_texture_rect_region(iconos_campamento, rect, Rect2(trozo.position + Vector2((n - ICONO_CAMPAMENTO) * 32, 0), trozo.size), tono)
 		return
 	donde.draw_texture_rect_region(ICONOS, rect, Rect2(trozo.position + Vector2(n * 32, 0), trozo.size), tono)
@@ -393,16 +394,16 @@ func _recurso(donde: CanvasItem, esquina: Vector2, hueso: bool) -> void:
 func _dibujar_tarjeta(b: Button, i: int) -> void:
 	var hecho := i in construidos
 	var tono := Piezas.TENUE if b.disabled else CREMA
-	_pintar_icono(b, ICONO_CAMPAMENTO + i, Rect2(6, 4, 64, 64), Color(1, 1, 1, 0.5) if b.disabled else Color.WHITE)
+	_pintar_icono(b, ICONO_CAMPAMENTO + i, Rect2(0, 4, 64, 64), Color(1, 1, 1, 0.5) if b.disabled else Color.WHITE)
 	var precio := precio_choza(i)
 	if hecho:
-		_letra(b, "%d / %d" % [construidos[i].nivel, Edificio.NIVEL_MAX], 66, 42, 52, 18, VERDE)
+		_letra(b, "%d / %d" % [construidos[i].nivel, Edificio.NIVEL_MAX], 54, 42, 44, 15, VERDE)
 	elif precio:
-		_recurso(b, Vector2(82, 12), true)
-		_letra(b, str(precio), 66, 54, 52, 18, ORO if huesos >= precio else ROJO)
+		_recurso(b, Vector2(65, 12), true)
+		_letra(b, str(precio), 55, 54, 42, 16, ORO if huesos >= precio else ROJO)
 	else:
-		_letra(b, "Gratis", 66, 42, 52, 16, ORO)
-	_letra(b, NOMBRES[i], 0, 83, 122, 15, tono, HORIZONTAL_ALIGNMENT_CENTER, Piezas.TITULOS)
+		_letra(b, "Gratis", 54, 42, 44, 13, ORO)
+	_letra(b, NOMBRES[i], 0, 83, 100, 13, tono, HORIZONTAL_ALIGNMENT_CENTER, Piezas.TITULOS)
 
 func _dibujar_grupo(b: Button, n: int) -> void:
 	if not is_instance_valid(edificio) or n >= edificio.escuadrones.size():
@@ -468,18 +469,18 @@ func _dibujar_escuadron(b: Button, n: int) -> void:
 	_pintar_mini(b, i, Vector2(4, 2), Color("ff9783") if e.caido else Color.WHITE)
 	_dibujar_estrellas(b, Vector2(12, 36), e.rango())
 	if e.caido:
-		_letra(b, "Reponer", 46, 17, 72, 13, ROJO)
-		_recurso(b, Vector2(52, 20), false)
-		_letra(b, str(precio_reponer(i)), 74, 37, 40, 15, ORO)
+		_letra(b, "Reponer", 41, 17, 56, 12, ROJO)
+		_recurso(b, Vector2(42, 20), false)
+		_letra(b, str(precio_reponer(i)), 62, 37, 36, 14, ORO)
 	elif e.desplegado():
 		var total := 0.0
 		var vidas := _vidas_de(e)
 		for v in vidas:
 			total += v.x / v.y
-		_letra(b, "%d / %d" % [vidas.size(), CANTIDADES[i]], 46, 21, 72, 15, CREMA)
-		_barra(b, Rect2(52, 28, 60, 6), total / CANTIDADES[i])
+		_letra(b, "%d / %d" % [vidas.size(), CANTIDADES[i]], 42, 21, 54, 14, CREMA)
+		_barra(b, Rect2(46, 28, 46, 6), total / CANTIDADES[i])
 	else:
-		_letra(b, "Colocar", 46, 28, 72, 15, VERDE)
+		_letra(b, "Colocar", 42, 28, 54, 13, VERDE)
 
 func _dibujar_heroe(b: Button, id: String) -> void:
 	if id.is_empty():
@@ -487,10 +488,10 @@ func _dibujar_heroe(b: Button, id: String) -> void:
 	var u := _unidad_heroe(id)
 	_marcar(b, u != null and (is_same(u, mirado) or escuadron == u.get_meta("heroe")))
 	_pintar_mini(b, numero_icono(id), Vector2(4, 2))
-	_letra(b, id.capitalize() if u else "Colocar", 46, 21 if u else 28, 72, 15, ORO)
+	_letra(b, id.capitalize() if u else "Colocar", 42, 21 if u else 28, 54, 13, ORO)
 	if u:
 		_dibujar_estrellas(b, Vector2(12, 36), u.get_meta("heroe").rango())
-		_barra(b, Rect2(52, 28, 60, 6), u.vida / u.datos.vida)
+		_barra(b, Rect2(46, 28, 46, 6), u.vida / u.datos.vida)
 
 ## Sin color, va del verde al rojo segun lo que quede.
 func _barra(donde: CanvasItem, rect: Rect2, parte: float, color := Color.TRANSPARENT) -> void:
@@ -608,7 +609,7 @@ func _informar_suelto(u: Unidad) -> void:
 	detalle.text = _numeros(u.datos)
 	if u.datos.has("variante"):
 		detalle.text += "\n" + str({"cazador": "Vuela sobre todo y va a por los arqueros.\nEn el aire solo le dan los que disparan", "acorazado": "Su cola golpea a todos los que tiene cerca.\nLas flechas rebotan; las lanzas lo atraviesan",
-			"veloz": "Pasa de tus tropas y corre a la hoguera.\nGuerreros y mamuts lo pueden sujetar", "demoledor": "Busca edificios", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))
+			"veloz": "Pasa de tus tropas y corre a la hoguera.\nGuerreros, mamuts y guardianes lo frenan", "demoledor": "Busca edificios", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))
 	if u.datos.get("embiste", false):
 		var fuerza := "triple" if u.datos.get("multiplicador_embestida", 2) == 3 else "doble"
 		detalle.text += "\nSu primer golpe hace el %s de daño" % fuerza
@@ -645,12 +646,12 @@ func _informar_campamento(i: int) -> void:
 	if hoguera.selva and i == 4:
 		d = d.duplicate()
 		d.vida = 800
-	var ayuda := "Construcción cerrada" if activa else "Te faltan %d huesos" % (precio - huesos) if huesos < precio else "Desbloquear y construir" if precio else "Construir gratis"
+	var ayuda := "Construcción cerrada" if activa else "No quedan solares libres" if construidos.size() >= 5 else "Te faltan %d huesos" % (precio - huesos) if huesos < precio else "Desbloquear y construir" if precio else "Construir gratis"
 	detalle.text = "%d tropas · %d de vida por unidad\n%s\n%s" % [CANTIDADES[i], d.vida, _numeros(d), _papel(i)]
 	detalle.text += "\n" + ayuda
 
 func _papel(i: int) -> String:
-	if not hoguera.selva:
+	if not hoguera.selva or TIPOS[i] == "guardian_hueso_1":
 		return PAPELES[i]
 	return ["Bloquea a un enemigo", "+75 % de daño a triceratops", "+15 % de daño desde la meseta",
 		"Magia con daño en área", "Bloquea a tres y frena embestidas"][i]
@@ -708,6 +709,12 @@ func _informar_escuadron(e: Escuadron) -> void:
 		estado = "Reponer por %d de carne" % precio_reponer(i)
 	elif e.desplegado():
 		estado = _papel(i) if activa else "Arrastra para mover"
+	if activa and TIPOS[i] == Unidad.GUARDIAN:
+		var firmes := 0
+		for u: Unidad in get_tree().get_nodes_in_group("aliados"):
+			if u.has_meta("escuadron") and u.get_meta("escuadron") == e and u.en_guardia():
+				firmes += 1
+		estado = "En guardia: %d · -50 %% de daño frontal" % firmes
 	detalle.text = _numeros(d) + "\n" + estado
 	_miembros = _vidas_de(e)
 	for v in _miembros:
@@ -757,7 +764,7 @@ func _dibujar_informacion() -> void:
 ## Las personas y los animales respiran, parpadean y hablan un momento al seleccionarlos; el resto se mueve sin parar.
 func _fotograma(fila: int) -> int:
 	var t := Time.get_ticks_msec()
-	if fila >= FILA_CAMPAMENTO and fila <= FILA_HOGUERA:
+	if fila >= FILA_CAMPAMENTO or fila == FILA_HOGUERA:
 		return t / 130 % 8
 	if t < _habla_hasta:
 		return 5 + t / 110 % 3
@@ -855,11 +862,13 @@ func actualizar(mensaje: String) -> void:
 	pagina_poblado.visible = pestana == 0
 	pagina_unidades.visible = pestana == 1
 	for i in tarjetas.size():
-		tarjetas[i].disabled = i not in construidos and (cerrado or huesos < precio_choza(i))
+		tarjetas[i].disabled = i not in construidos and (cerrado or construidos.size() >= 5 or huesos < precio_choza(i))
 		tarjetas[i].queue_redraw()
 		tarjetas[i].visible = edificio == null
 	pista.visible = edificio == null or not ver_mejoras
 	pista.text = "Recluta con carne · Poblado para volver" if edificio else "Huesos para chozas · Carne para tropas"
+	if construidos.size() >= 5 and not edificio:
+		pista.text = "Los cinco solares están ocupados"
 	if cerrado:
 		pista.text = "Construcción cerrada"
 	vacio.visible = escuadrones.is_empty() and _heroe_en(casillas.size()-1).is_empty()

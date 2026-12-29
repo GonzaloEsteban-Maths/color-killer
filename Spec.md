@@ -232,7 +232,7 @@ Queda por decidir si la primera versión pasa de tres defensas y tres animales a
 
 ### Campamentos y tropas
 
-Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lanceros, arqueros, hechiceros y mamuts cuestan respectivamente 40, 80, 120 y 160 huesos al construirlos por primera vez. Se puede ahorrar para cualquier choza sin desbloquear las anteriores.
+Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lanceros, arqueros, hechiceros, mamuts y guardianes cuestan respectivamente 40, 80, 120, 160 y 120 huesos al construirlos por primera vez. Se puede ahorrar para cualquier choza sin desbloquear las anteriores.
 
 | Tropa | Carne por grupo | Unidades | Vida por unidad | Ataque | Papel |
 |---|---:|---:|---:|---|---|
@@ -241,6 +241,9 @@ Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lance
 | Arqueros | 150 | 2 | 70 | 25 cada 1,5 s, alcance 16 | Flechas contra un solo enemigo |
 | Hechiceros | 180 | 2 | 50 | 15 cada 2 s, alcance 5, área de radio 1,5 | Ralentizan un 30 % y alcanzan a los voladores |
 | Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
+| Guardianes de Hueso | 180 | 3 | 240 | 10 cada 1,5 s, cuerpo a cuerpo | Bloquean a dos enemigos terrestres por guardián tras un segundo quietos |
+
+**Muro de costillas.** En la selva y en el valle, el guardián mantiene el puesto y la orientación elegida al desplegarlo hasta que tenga que combatir. Tras un segundo quieto reduce a la mitad el daño recibido dentro de un arco frontal de 120°. Los flancos y la espalda reciben el daño completo. Al moverse suelta a los enemigos y baja el escudo. Avanza al 70 % de la velocidad de un guerrero. El panel del grupo muestra cuántos están en guardia. Hay seis tipos de campamento para cinco solares.
 
 ### Mejoras
 

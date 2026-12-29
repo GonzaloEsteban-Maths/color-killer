@@ -1,0 +1,88 @@
+extends SceneTree
+## Comprueba la sexta choza en los cinco solares y la defensa en ambos mapas.
+var fallos := 0
+
+
+func _initialize() -> void:
+	_probar.call_deferred()
+
+
+func comprobar(ok: bool, texto: String) -> void:
+	if not ok:
+		fallos += 1
+		printerr("FALLO: ", texto)
+
+
+func _probar() -> void:
+	for mapa in ["oblicuo", "nevado"]:
+		var juego = load("res://juego/nivel_" + mapa + ".tscn").instantiate()
+		root.add_child(juego)
+		await process_frame
+		var ui = juego.ui
+		ui.huesos = 120
+		ui.actualizar("")
+		ui.tarjetas[5].pressed.emit()
+		await process_frame
+		comprobar(ui.edificio.indice == 5 and ui.huesos == 0, "Compra en el primer solar libre")
+		ui.boton_nivel.pressed.emit()
+		var grupo: Escuadron = ui.edificio.escuadrones[0]
+		comprobar(ui.carne == 20 and ui.precio_reponer(5) == 90, "Reclutar y reponer")
+		var centro := Vector2(820,520) if mapa == "oblicuo" else Vector2(160,150)
+		grupo.puesto = centro
+		juego._colocar_aliados()
+		comprobar(juego._unidades.get_child_count() == 3, "Tres guardianes")
+		var defensor: Unidad = juego._unidades.get_child(1)
+		comprobar(defensor.vida == 240 and defensor.datos.dano == 10, "Valores base")
+		defensor.activa = true
+		comprobar(ui._escuadron_en(5) == grupo, "Sexta columna de unidades")
+		comprobar(ui.retratos_propios[5][2] == 8 and ui.retratos_propios[ui.FILA_CAMPAMENTO + 5][2] == 4, "Retratos propios")
+		for k in 30:
+			await physics_frame
+		comprobar(not defensor.en_guardia(), "No se protege antes de un segundo")
+		for k in 34:
+			await physics_frame
+		comprobar(defensor.en_guardia(), "Activa la guardia")
+		var enemigos: Array[Unidad] = []
+		for i in 3:
+			var rival: Unidad = juego._enemigo("velocirraptor", centro + Vector2(25, i), [] as Array[Vector2])
+			enemigos.append(rival)
+			rival._rival_mas_cercano()
+			comprobar((rival.bloqueado_por == defensor) == (i < 2), "Solo dos bloqueos")
+		var volador := enemigos[2]
+		volador.volador = true
+		comprobar(not defensor._sujetar(volador), "No bloquea voladores")
+		var atacante := enemigos[0]
+		atacante._golpear(defensor, 20)
+		comprobar(defensor.vida == 230, "Mitad de daño frontal")
+		atacante.position = centro - Vector2(25,0)
+		atacante._golpear(defensor, 20)
+		comprobar(defensor.vida == 210, "Daño completo por la espalda")
+		defensor.ordenar(Unidad.Orden.MOVER, centro + Vector2(60,0))
+		comprobar(not defensor.en_guardia() and enemigos[1].bloqueado_por == null, "Suelta al moverse")
+		atacante.position = centro + Vector2(25,0)
+		atacante._golpear(defensor, 20)
+		comprobar(defensor.vida == 190, "Sin protección en marcha")
+		for rango in [1, 2]:
+			grupo.ganar_experiencia(grupo.umbrales[rango])
+			await process_frame
+			await process_frame
+			comprobar(defensor.rango == rango and defensor.get_meta("figura")._rango == rango, "Ascenso")
+		juego._colocar_aliados()
+		juego.empezar()
+		comprobar(5 in Relato.oleadas[-1].tribu, "Guardianes en el relato")
+		ui._informar_escuadron(grupo)
+		comprobar("En guardia" in ui.detalle.text, "Escudos en el panel")
+		for u in get_nodes_in_group("enemigos"):
+			u.recibir_dano(10000)
+		await process_frame
+		await process_frame
+		ui.huesos = 1000
+		for i in 4:
+			juego._construir(i)
+		var saldo: int = ui.huesos
+		juego._construir(4)
+		comprobar(ui.construidos.size() == 5 and ui.huesos == saldo and ui.tarjetas[4].disabled, "Cinco solares")
+		juego.free()
+		await process_frame
+	print("FALLOS: ", fallos)
+	quit(int(fallos > 0))

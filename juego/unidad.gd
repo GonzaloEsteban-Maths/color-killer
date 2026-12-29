@@ -15,7 +15,9 @@ const FOTOGRAMA_GOLPE := 3
 signal caida(tipo_caido: String)
 signal ascendida
 
+const GUARDIAN := "guardian_hueso_1"
 const TIPOS := {
+	"guardian_hueso_1": {"aliado": true, "vida": 240, "dano": 10, "pausa": 1.5, "velocidad": 1.4, "radio": 10.0, "bloqueos": 2},
 	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "jabalina"},
 	"arquero_1": {"aliado": true, "vida": 70, "dano": 25, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 16, "proyectil": "flecha"},
 	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "area": 1.5},
@@ -88,6 +90,8 @@ var selva := false
 var demora := 0.0
 var recarga_embestida := 0.0
 var sujetos: Array[Unidad] = []
+var tiempo_firme := 0.0
+var _puesto_guardia := Vector2.INF
 var origen_fuego: Unidad
 ## Solo en los mapas con paredes que no se cruzan.
 var terreno: Terreno
@@ -178,6 +182,12 @@ func _physics_process(delta: float) -> void:
 	if demora > 0:
 		demora -= delta
 		return
+	if tipo == GUARDIAN:
+		if _puesto_guardia != position:
+			_bajar_escudo()
+			_puesto_guardia = position
+		if orden_marcha != Orden.MOVER:
+			tiempo_firme = minf(1.0, tiempo_firme + delta)
 	if recarga_embestida > 0:
 		recarga_embestida -= delta
 		if recarga_embestida <= 0:
@@ -282,12 +292,12 @@ func recibir_dano(cantidad: float) -> void:
 
 ## Quien es para los sonidos: los lobos de Ruk son guerreros por dentro, pero suenan a lobo.
 func _suena_a() -> String:
-	return get_meta("sonido", tipo)
+	return get_meta("sonido", "guerrero_maza_1" if tipo == GUARDIAN else tipo)
 
 
 ## Quien es para los efectos: tres heroes tambien son guerreros por dentro, pero no pegan como ellos.
 func _quien() -> String:
-	return get_meta("id_heroe", _suena_a())
+	return GUARDIAN if tipo == GUARDIAN else get_meta("id_heroe", _suena_a())
 
 
 func _quejarse() -> void:
@@ -373,6 +383,8 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 				cantidad = roundi(cantidad * 1.15)
 			if rival.datos.get("variante", "") == "acorazado":
 				cantidad = roundi(cantidad * 0.5)
+	if rival.tipo == GUARDIAN and rival.en_guardia() and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) >= 0.5:
+		cantidad = ceili(cantidad * 0.5)
 	var efectivo := mini(cantidad, maxi(0, int(rival.vida)))
 	if rival.get_meta("id_heroe","") == "bruk" and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) > 0:
 		cantidad = ceili(cantidad * 0.5)
@@ -427,6 +439,18 @@ func _al_acabar_animacion() -> void:
 		frame = 0
 
 
+func en_guardia() -> bool:
+	return tiempo_firme >= 1.0 and position == _puesto_guardia and vida > 0
+
+
+func _bajar_escudo() -> void:
+	tiempo_firme = 0.0
+	for enemigo in sujetos:
+		if is_instance_valid(enemigo) and enemigo.bloqueado_por == self:
+			enemigo.bloqueado_por = null
+	sujetos.clear()
+
+
 func ordenar(tipo_orden: Orden, meta := Vector2.INF) -> void:
 	_rival = null
 	_repaso = 0.0
@@ -434,10 +458,8 @@ func ordenar(tipo_orden: Orden, meta := Vector2.INF) -> void:
 		_peleando = false
 		if animation == "atacar":
 			stop()
-		for enemigo in sujetos:
-			if is_instance_valid(enemigo) and enemigo.bloqueado_por == self:
-				enemigo.bloqueado_por = null
-		sujetos.clear()
+	if tipo_orden == Orden.MOVER or (tipo == GUARDIAN and meta.is_finite()):
+		_bajar_escudo()
 	orden_marcha = tipo_orden
 	meta_marcha = meta
 	_presa = null
@@ -481,7 +503,7 @@ func _destino(rival: Unidad) -> Vector2:
 		if orden_marcha != Orden.AUTOMATICA:
 			return _marchar(rival)
 		# Quien esta en lo alto no baja a por un enemigo que pasa al pie de la pared: tendria que dar mucha vuelta.
-		if not en_meseta and rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
+		if tipo != GUARDIAN and not en_meseta and rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
 			_presa = rival
 		# Nadie persigue por todo el mapa a quien corre mucho mas: dejaria su puesto vacio.
 		if is_instance_valid(_presa) and _presa.datos.get("variante", "") == "veloz" and position.distance_to(_presa.position) > VISTA_ALIADO:
@@ -563,7 +585,7 @@ func _elegir_rival(delta: float) -> Unidad:
 ## El bloqueo acaba al separarse, morir o ser provocado por Gorak.
 func _sujetar(enemigo: Unidad) -> bool:
 	var plazas: int = datos.get("bloqueos", 0)
-	if plazas == 0 or orden_marcha == Orden.MOVER:
+	if plazas == 0 or enemigo.volador or orden_marcha == Orden.MOVER or (tipo == GUARDIAN and not en_guardia()):
 		return false
 	for i in range(sujetos.size() - 1, -1, -1):
 		var otro := sujetos[i]
@@ -605,11 +627,11 @@ func _rival_mas_cercano() -> Unidad:
 	corriendo = false
 	if is_instance_valid(bloqueado_por) and bloqueado_por.en_meseta == en_meseta and bloqueado_por.vida > 0:
 		var limite := 60.0
-		if selva and bloqueado_por.datos.has("bloqueos"):
+		if bloqueado_por.datos.has("bloqueos"):
 			limite = datos.radio + bloqueado_por.datos.radio + 16.0
 		if position.distance_to(bloqueado_por.position) < limite:
 			return bloqueado_por
-	if selva:
+	if selva or (is_instance_valid(bloqueado_por) and bloqueado_por.tipo == GUARDIAN):
 		bloqueado_por = null
 	corriendo = puede_correr
 	var mejor: Unidad = null
@@ -628,7 +650,7 @@ func _rival_mas_cercano() -> Unidad:
 				corriendo = false
 		if en_meseta != u.en_meseta and not datos.has("alcance"):
 			continue
-		if selva and not datos.aliado:
+		if not datos.aliado and (selva or u.tipo == GUARDIAN):
 			if u.vida <= 0:
 				continue
 			if u.datos.has("bloqueos") and d <= (datos.radio + u.datos.radio + 6.0) ** 2 and u._sujetar(self):
@@ -681,7 +703,8 @@ func _cargar_dibujos() -> SpriteFrames:
 	if _dibujos_listos.has(nombre_hoja):
 		return _dibujos_listos[nombre_hoja]
 	var hoja: Texture2D
-	if tipo != "arquero_1":
+	var oblicua := tipo in ["arquero_1", GUARDIAN]
+	if not oblicua:
 		hoja = load("res://disenos/unidades/%s.png" % nombre_hoja)
 	var dibujos := SpriteFrames.new()
 	var fila := 0
@@ -689,11 +712,11 @@ func _cargar_dibujos() -> SpriteFrames:
 		dibujos.add_animation(nombre)
 		dibujos.set_animation_loop(nombre, nombre == "caminar")
 		dibujos.set_animation_speed(nombre, 5.0 if nombre == "morir" else 10.0)
-		# El arquero usa directamente la fila que mira a la derecha del modelo de Blender.
-		if tipo == "arquero_1":
+		# El arquero y el guardian usan directamente la fila que mira a la derecha del modelo de Blender.
+		if oblicua:
 			hoja = load("res://disenos/unidades/%s/%s.png" % [nombre_hoja, nombre])
 			fila = 6
-		var lado := hoja.get_height() / (8.0 if tipo == "arquero_1" else 4.0)
+		var lado := hoja.get_height() / (8.0 if oblicua else 4.0)
 		for columna: int in FILAS[nombre]:
 			var trozo := AtlasTexture.new()
 			trozo.atlas = hoja

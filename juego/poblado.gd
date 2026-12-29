@@ -47,7 +47,7 @@ func _draw() -> void:
 			n += 1
 	for e: Edificio in _en_pie():
 		if e.indice >= 0:
-			_poner(Rect2(Vector2(e.indice, _fila) * CASILLA, CASILLA), e.position, APOYO)
+			_poner(Rect2(Vector2(0 if e.indice == 5 else e.indice, _fila) * CASILLA, CASILLA), e.position, APOYO)
 
 
 func _poner(trozo: Rect2, p: Vector2, apoyo: Vector2) -> void:

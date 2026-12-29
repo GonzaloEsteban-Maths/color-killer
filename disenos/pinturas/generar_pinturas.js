@@ -87,6 +87,14 @@ const F = [d => raptor(d), d => d.con(2, 1, .6, triceratops), d => d.con(2, 1, .
     d.ca('negro', [[2, 3], [-6, 9], [-13, 12], [-18, 17]], 2.2, .8); d.ca('negro', [[4, 3], [11, 8], [10, 14], [18, 16]], 2.2, .8); for (const x of [-3, 1, 5]) d.tu('negro', x, -3, .9, x + 1, 3, .5); },
   // Anquilosaurio: bajo y ancho, con puas en el lomo y la maza de la cola en alto.
   d => { d.el('rojo', 0, 2, 14, 7); d.el('rojo', -16, 5, 5, 3.6); d.tu('negro', -18, 5, 1.4, -22, 7, .6); d.ca('negro', [[12, 3], [20, 1], [26, -4]], 2.4, 1.2); d.el('negro', 28, -6, 4.2, 3.6);
-    for (const x of [-9, -4, 1, 6]) d.tu('negro', x, -3, 1.6, x + 2, -10, .4); for (const x of [-9, -4, 5, 10]) d.tu('negro', x, 7, 2, x, 15, 1.5); }];
+    for (const x of [-9, -4, 1, 6]) d.tu('negro', x, -3, 1.6, x + 2, -10, .4); for (const x of [-9, -4, 5, 10]) d.tu('negro', x, 7, 2, x, 15, 1.5); },
+  // Guardian con escudo ovalado y costillas.
+  d => {
+    persona(d, 'maza');
+    d.el('negro', 8, 1, 9, 14);
+    d.el('azul', 8, 1, 7, 12);
+    d.tu('ocre', 8, -9, 1, 8, 11, 1);
+    for (const y of [-4, 1, 6]) d.ca('ocre', [[3,y-2],[8,y],[13,y-2]], 1, 1);
+  }];
 const [A, B] = [48, 36], figuras = F.map(f => { const d = new Pared(A, B); d.con(A / 2, B / 2, .72, f); return d; });
 png(D + 'mural.png', A * 8, B * 3, (X, Y) => { const v = figuras[(Y / B | 0) * 8 + (X / A | 0)]?.color(X % A, Y % B); return v ? [...v, 255] : [0, 0, 0, 0]; });

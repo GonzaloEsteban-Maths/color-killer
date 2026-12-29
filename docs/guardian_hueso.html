@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardián de Hueso · Primal Defense</title>
+<style>
+*{box-sizing:border-box}
+body{background:#1c1715;color:#f9ecd4;margin:0;font:17px/1.5 system-ui}
+main{max-width:1060px;margin:5vh auto;padding:24px}
+h1,h2{font-family:Georgia,serif;line-height:1.05;margin:.4em 0}
+h1{font-size:clamp(36px,6vw,72px)}
+small,th{color:#ebb971;letter-spacing:.1em;text-transform:uppercase;font-size:13px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:26px}
+article{background:radial-gradient(ellipse at 50% 40%,#695034,#30251d 74%);text-align:center;padding:18px;border:1px solid #80613d;align-self:start}
+canvas{display:block;width:100%;image-rendering:pixelated}
+button,select{background:#342720;color:#fff3db;border:1px solid #ac8559;padding:9px 14px;font:inherit;cursor:pointer;margin:3px}
+button:hover,select:hover{background:#61432c}
+output{display:inline-block;width:110px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:8px 0;text-align:right;border-bottom:1px solid #514033}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(2),strong{color:#ffd48d}
+p{color:#e2d4bf}
+@media(max-width:780px){section{grid-template-columns:1fr}main{margin:0;padding:16px}}
+</style>
+<main>
+<small>Primal Defense · Unidad aliada</small>
+<h1>Guardián de Hueso</h1>
+<p>Infantería pesada para cerrar un paso y proteger a los arqueros.</p>
+<section>
+<article>
+<button id="anterior" aria-label="Girar a la izquierda">↶</button>
+<output id="rumbo">Sur</output>
+<button id="siguiente" aria-label="Girar a la derecha">↷</button>
+<canvas width="96" height="90" aria-label="Animación del guardián"></canvas>
+<select id="accion" aria-label="Animación">
+<option value="reposo">En guardia</option><option value="caminar">Caminar</option>
+<option value="atacar">Atacar</option><option value="dano">Recibir daño</option>
+<option value="morir">Caer</option>
+</select>
+<button id="pausa">Pausar</button>
+</article>
+<div>
+<small>Rango inicial · Campamento por 120 huesos</small>
+<table>
+<tr><th>Atributo</th><th>Guardián</th><th>Guerrero</th></tr>
+<tr><td>Vida por unidad</td><td>240</td><td>120</td></tr>
+<tr><td>Daño por golpe</td><td>10</td><td>15</td></tr>
+<tr><td>Tiempo entre golpes</td><td>1,5 s</td><td>1 s</td></tr>
+<tr><td>Velocidad relativa</td><td>70 %</td><td>100 %</td></tr>
+<tr><td>Unidades por grupo</td><td>3</td><td>5</td></tr>
+<tr><td>Carne por grupo</td><td>180</td><td>100</td></tr>
+</table>
+<h2>Muro de costillas</h2>
+<p>Tras un segundo quieto, cada guardián bloquea hasta <strong>dos enemigos terrestres</strong> y reduce un <strong>50 %</strong> el daño que recibe por delante, en un arco de 120°. Los flancos y la espalda reciben el daño completo.</p>
+<p>Al moverse pierde la protección y libera a los enemigos. Elige entre aguantar el paso o acudir en ayuda de otro grupo. Los voladores pueden sobrepasarlo.</p>
+</div>
+</section>
+</main>
+<script>
+const lienzo=document.querySelector('canvas').getContext('2d')
+const selector=document.querySelector('select')
+const ritmos={reposo:4,caminar:8,atacar:8,dano:10,morir:5}
+const rumbos=['Sur','Suroeste','Oeste','Noroeste','Norte','Noreste','Este','Sureste']
+let direccion=0, paso=0, activo=true
+const hojas={}
+for(const nombre of Object.keys(ritmos)){
+  hojas[nombre]=['sombra_',''].map(prefijo=>{
+    const imagen=new Image()
+    imagen.onload=dibujar
+    imagen.src='../disenos/unidades/guardian_hueso_1/'+prefijo+nombre+'.png'
+    return imagen
+  })
+}
+function dibujar(){
+  lienzo.clearRect(0,0,96,90)
+  for(const [capa,hoja] of hojas[selector.value].entries()){
+    if(!hoja.naturalWidth) continue
+    lienzo.globalAlpha=capa===0?0.34:1
+    const columna=paso%(hoja.naturalWidth/128)
+    lienzo.drawImage(hoja,128*columna,128*direccion,128,128,-10,-24,128,128)
+  }
+}
+function girar(cambio){
+  direccion=(direccion+cambio+8)%8
+  document.querySelector('output').value=rumbos[direccion]
+  dibujar()
+}
+document.querySelector('#anterior').onclick=()=>girar(-1)
+document.querySelector('#siguiente').onclick=()=>girar(1)
+document.querySelector('#pausa').onclick=evento=>{
+  activo=!activo
+  evento.target.textContent=activo?'Pausar':'Reanudar'
+}
+selector.onchange=()=>{paso=0;dibujar()}
+function avanzar(){
+  if(activo){paso++;dibujar()}
+  setTimeout(avanzar,1000/ritmos[selector.value])
+}
+avanzar()
+</script>
+</html>

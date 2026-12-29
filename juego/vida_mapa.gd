@@ -8,7 +8,7 @@ const BOCANADA := 32.0
 ## Dibujos por segundo.
 const RITMO := 12.0
 ## Donde esta el fuego de cada campamento, desde su apoyo y en unidades del mapa. Los hechiceros no tienen.
-const FUEGOS := [Vector2(24, 8), Vector2(24, 12), Vector2(-25, 16), Vector2.INF, Vector2(-26, 16)]
+const FUEGOS := [Vector2(24, 8), Vector2(24, 12), Vector2(-25, 16), Vector2.INF, Vector2(-26, 16), Vector2(24, 8)]
 const LLAMA := Vector2(0, -26)
 ## Segundos que vive una bocanada y lo que sube en ese tiempo.
 const VIVE := 3.6

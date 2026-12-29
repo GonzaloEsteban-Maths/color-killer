@@ -5,6 +5,8 @@
     blender --background --factory-startup --python modelar_guerrero.py -- arquero (crea arquero_1.blend)
     blender --background --factory-startup --python modelar_guerrero.py -- hechicero    (crea hechicero_1.blend)
 
+    blender --background --factory-startup --python modelar_guerrero.py -- guardian
+
 Con rango2 o rango3 detras (por ejemplo: -- lancero rango3) sale el aspecto intermedio o avanzado: lancero_3.blend.
 El intermedio lleva hombreras de hueso y plumas; el avanzado, casco con cuernos, cresta y capa larga. El arma tambien crece.
 
@@ -17,6 +19,7 @@ Mide 1,8 m, pisa en (0, 0, 0) y mira hacia -Y, asi que su derecha es -X. La maza
 import bpy, math, os, random, sys
 from mathutils import Matrix, Vector as V
 
+GUARDIAN = 'guardian' in sys.argv
 LANCERO, ARCO, MAGO = ('lancero' in sys.argv, 'arquero' in sys.argv, 'hechicero' in sys.argv)
 RANGO = 3 if 'rango3' in sys.argv else 2 if 'rango2' in sys.argv else 1
 VARA = LANCERO or MAGO or ARCO      # llevan el arma de pie, a su lado
@@ -51,6 +54,7 @@ for l, s in LADOS.items():
                    'pierna_' + l: (r, t - r, FRENTE, (t - r).length), 'pie_' + l: (t, V((0, -1, 0)), ARRIBA, .2)})
 MANO_D = espejo(MUNECA, -1) + (espejo(MUNECA, -1) - espejo(CODO, -1)).normalized() * .09
 HUESOS['maza'] = (MANO_D, V((0, -1, 0)), ARRIBA, 1.0)
+if GUARDIAN: HUESOS['escudo'] = (MUNECA, FRENTE, ARRIBA, .25)
 if ARCO: HUESOS['flecha'] = HUESOS['maza']
 if MAGO: HUESOS['cristal'] = (MANO_D + V((0, -1.02, 0)), V((0, -1, 0)), ARRIBA, .2)      # crece desde su centro
 
@@ -186,6 +190,40 @@ elif MAGO:
     for s in (-1, 1):                                       # cuernos de ciervo
         a, b, d = V((.09 * s, -.04, 1.80)), V((.24 * s, .00, 1.98)), V((.27 * s, -.02, 2.22))
         tubo(a, b, .045, .04, 'hueso', 'cabeza', 6); pincho(b, d, .04, 'hueso', 'cabeza'); pincho(b, V((.42 * s, .00, 2.06)), .035, 'hueso', 'cabeza')
+elif GUARDIAN:
+    # Macana corta de basalto con ligaduras de piel.
+    tubo(p(-.19), p(.75), .052, .06, 'madera', 'maza')
+    bola(p(.67), (.18, .16, .22), 'piedra', 'maza', detalle=2, rugoso=.09)
+    for d in (.45, .54, .79):
+        tubo(p(d), p(d+.035), .091, .091, 'hueso', 'maza')
+    for l, s in LADOS.items():
+        h = espejo(HOMBRO, s)
+        bola(h, (.23, .21, .19), 'manto', 'brazo_'+l)
+        for k in range(3):
+            bola(h+V((s*(.04+k*.068), 0, .14-k*.05)), (.077,.22,.07), 'hueso', 'brazo_'+l, (0,s*.48,0))
+    # Casquete con cresta de vertebras.
+    bola((0, -.02, 1.8), (.226,.232,.13), 'cuero', 'cabeza')
+    for k in range(-2,3):
+        bola((0,k*.09,1.93-.022*k*k), (.096,.083,.09), 'hueso','cabeza',detalle=2)
+    # El escudo tiene un hueso propio. La cara exterior mira hacia -Y.
+    def q(x,y,z): return MUNECA + V((x,y,z))
+    tubo(q(0,0,-.22), q(0,0,.22), .04,.04,'madera','escudo')
+    bola(q(0,-.14,0), (.59,.105,.76), 'cuero','escudo')
+    bola(q(0,-.17,0), (.52,.11,.69), 'manto','escudo')
+    for s in (-1,1):
+        for k in range(4):
+            z = .38-k*.21
+            ancho = .49-.08*abs(k-1.5)
+            a, b, d = q(s*.045,-.29,z), q(s*ancho,-.23,z+.09), q(s*(ancho+.07),-.19,z+.21)
+            tubo(a,b,.055,.047,'hueso','escudo',8)
+            pincho(b,d,.054,'hueso','escudo')
+        # Colmillos que enmarcan la parte alta.
+        a,b = q(s*.49,-.16,.22),q(s*.54,-.17,.54)
+        tubo(a,b,.082,.068,'hueso','escudo')
+        pincho(b,q(s*.45,-.18,.81),.072,'hueso','escudo')
+    tubo(q(0,-.26,-.53),q(0,-.26,.54),.055,.091,'hueso','escudo')
+    bola(q(0,-.31,.1),(.18,.087,.19),'cuero','escudo')
+    bola(q(0,-.38,.1),(.115,.062,.123),'piedra','escudo',detalle=2)
 else:
     tubo(p(-.20), p(.45), .045, .065, 'madera', 'maza'); tubo(p(.42), p(.92), .085, .175, 'madera', 'maza')
     bola(p(.98), (.18, .13, .18), 'madera', 'maza', rugoso=.04)
@@ -214,7 +252,12 @@ if RANGO == 3 and not MAGO:
     for k in range(5): pincho((0, -.16 + k * .07, 1.86 - k * .02), (0, -.06 + k * .13, 2.14 - k * .05), .065, 'pintura', 'cabeza')
 if RANGO > 1:
     m = 1.5 if RANGO == 3 else 1.0
-    if LANCERO:                                             # punta mas grande, con barbas, y cintas azules
+    if GUARDIAN:
+        for s in (-1,1):
+            pincho(q(.38*s,-.22,.42), q(.28*s,-.25,.78), .082, 'hueso','escudo')
+        if RANGO == 3:
+            pincho(q(0,-.39,.10), q(0,-.68,.10), .15, 'hueso','escudo')
+    elif LANCERO:                                             # punta mas grande, con barbas, y cintas azules
         tubo(p(.94), p(1.06), .05, .11 * m, 'hueso', 'maza', 6, False); pincho(p(1.06), p(1.36 + .10 * m), .11 * m, 'hueso', 'maza')
         for s in (-1, 1): pincho(p(1.05, .06 * s), p(.86, (.12 + .07 * m) * s), .05, 'hueso', 'maza'); pincho(p(.74, .04 * s), p(.44, .14 * s), .05, 'pintura', 'maza')
     elif ARCO:
@@ -258,6 +301,7 @@ def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabez
     P['torso'] = marco(c + V((0, 0, .06)), Rt @ HUESOS['torso'][1], Rt @ FRENTE)
     En_torso = P['torso'] @ REPOSO['torso'].inverted()
     Rk = Matrix.Rotation(cabeza[0], 3, 'Z') @ Matrix.Rotation(cabeza[1], 3, 'X')
+    if GUARDIAN: Rk = Matrix.Rotation(-.22, 3, 'X') @ Rk
     P['cabeza'] = marco(En_torso @ CUELLO, Rk @ HUESOS['cabeza'][1], Rk @ FRENTE)
     d_maza = V(maza).normalized()
     for l, s in LADOS.items():
@@ -266,8 +310,12 @@ def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabez
         P['muslo_' + l] = marco(i, rod - i, FRENTE); P['pierna_' + l] = marco(rod, tob - rod, FRENTE)
         P['pie_' + l] = marco(tob, V((s * .15, -math.cos(punta), -math.sin(punta))), ARRIBA)
         h = En_torso @ espejo(HOMBRO, s); m = V(manos[l]) if manos.get(l) else V(manos['d']) + d_maza * -.17 + V((.05, 0, 0))
+        if GUARDIAN and l == 'i':
+            m = V((.47 + .35*max(0, inclina-.22), -.51+.05*math.sin(k*math.pi/4), c.z+.13))
         cod, mun = doblar(h, m, (CODO - HOMBRO).length, (MUNECA - CODO).length, V((s * 1.0, .7, -.5)))
         P['brazo_' + l] = marco(h, cod - h, FRENTE); P['antebrazo_' + l] = marco(cod, mun - cod, FRENTE); P['mano_' + l] = marco(mun, mun - cod, FRENTE)
+    if GUARDIAN:
+        P['escudo'] = marco(P['mano_i'] @ V((0,.08,0)), V((.28+inclina*.35,-1,.27)), ARRIBA)
     en_mano = P['mano_d'] @ V((0, .09, 0))
     P['maza'] = marco(en_mano, d_maza, ARRIBA if abs(d_maza.z) < .95 else FRENTE)
     if ARCO:
@@ -348,6 +396,14 @@ for k, (cae, z, sube, q) in enumerate((
     postura(k, (0, .05, z), pies=RODILLAS, todo=Matrix.Translation((0, 0, sube)) @ Matrix.Translation((0, .05, z)) @ Matrix.Rotation(cae, 4, 'X') @ Matrix.Translation((0, -.05, -z)), **q)
 accion_final = bpy.data.actions['reposo']; arm.animation_data.action = accion_final; arm.animation_data.action_slot = accion_final.slots[0]
 
-destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), ('lancero' if LANCERO else 'arquero' if ARCO else 'hechicero' if MAGO else 'guerrero_maza') + f'_{RANGO}.blend')
+destino = os.path.join(os.path.dirname(os.path.abspath(__file__)), ('guardian_hueso' if GUARDIAN else 'lancero' if LANCERO else 'arquero' if ARCO else 'hechicero' if MAGO else 'guerrero_maza') + f'_{RANGO}.blend')
+if GUARDIAN:
+    cuerpo.name = 'Guardian de Hueso'
+    arm.animation_data.action = bpy.data.actions['reposo']
+    bpy.context.scene.frame_set(0)
+    bpy.context.scene.frame_end = 3
+    for nombre, color in zip(('piel','pelo','cuero','manto','pintura','hueso','madera','piedra'),
+                             ((.61,.26,.12),(.05,.022,.014),(.22,.072,.022),(.018,.19,.54),(.03,.38,.9),(.94,.77,.48),(.34,.14,.05),(.14,.12,.1))):
+        MATS[nombre].diffuse_color = (*color,1)
 bpy.ops.wm.save_as_mainfile(filepath=destino, compress=True)
 print('HECHO', len(cuerpo.data.polygons), 'caras', [a.name for a in bpy.data.actions])

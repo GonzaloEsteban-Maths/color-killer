@@ -1,8 +1,8 @@
-"""Dibuja las caras y los iconos de las cinco tropas a partir de sus modelos.
+"""Dibuja las caras y los iconos de las seis tropas a partir de sus modelos.
 
     blender --background --factory-startup --python iconos_tropas.py
 
-Crea en disenos/interfaz/ iconos_tropas.png (5 iconos de 32x32: el arma, o la cabeza del mamut) y retratos_tropas.png
+Crea en disenos/interfaz/ iconos_tropas.png (6 iconos de 32x32: el arma, o la cabeza del mamut) y retratos_tropas.png
 (64x64: una fila por tropa y 8 fotogramas: 4 respirando, 1 parpadeo y 3 hablando). Los modelos no tienen ojos ni boca,
 porque en el mapa no se verian: se anaden aqui.
 """
@@ -11,7 +11,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys
 import bpy, numpy as np
 from mathutils import Matrix, Vector as V
 import renderizar as R
-from iconos_campamentos import fondo
+from iconos_campamentos import fondo, actualizar
 
 cielo = lambda t: [R.rgb(c) for c in t.split()]
 # modelo: (pixeles por metro, donde cae el punto de los pies, giro, cielo)
@@ -21,6 +21,7 @@ CARAS = {
     'arquero_1': (62, (33, 120), 18, cielo('1c2430 26343f 334a56 44606b')),
     'hechicero_1': (52, (33, 118), 18, cielo('1f1a2c 2b233e 3a3052 4c4068')),
     'jinete_mamut_1': (20, (32, 85), 12, cielo('26303a 354650 4a6068 667d80')),
+    'guardian_hueso_1': (59, (28, 118), 4, cielo('352022 50322b 62422e 896241')),
 }
 PERSONA = V((0, 0, 0)); MONTADOS = {'jinete_mamut_1': V((0, -.22, 2.0))}      # lo que se mueve la cabeza del jinete respecto a la de los demas
 MONTURA = ('cabeza', 'trompa0', 'trompa1')
@@ -100,7 +101,7 @@ def cara(nombre):
 def icono(nombre):
     """Solo el arma, en diagonal; del jinete, la cabeza del mamut de frente."""
     mamut = 'mamut' in nombre
-    grupos = MONTURA if mamut else ('maza', 'flecha', 'cristal')
+    grupos = ('escudo',) if nombre == 'guardian_hueso_1' else MONTURA if mamut else ('maza', 'flecha', 'cristal')
     e, o, arm = preparar(nombre, 32, 20, (16, 16), 0)
     nums = {g.index for g in o.vertex_groups if g.name in grupos}
     fuera = [v.index for v in o.data.vertices if not any(g.group in nums for g in v.groups)]
@@ -114,6 +115,7 @@ def icono(nombre):
     o.parent = None; o.matrix_world = Matrix()
     ps = np.array([v.co for v in o.data.vertices]); c = V((ps.min(0) + ps.max(0)) / 2)
     if mamut: M, util = Matrix.Rotation(math.radians(-30), 4, 'X'), 29
+    elif nombre == 'guardian_hueso_1': M, util = Matrix(), 29
     elif nombre == 'arquero_1':
         M, util = Matrix.Rotation(math.radians(-40), 4, 'Y') @ Matrix.Rotation(math.radians(90), 4, 'Z') @ Matrix.Rotation(math.radians(-90), 4, 'X'), 29
     else:      # apunta hacia arriba a la derecha; los palos largos se engordan para que se vean
@@ -130,6 +132,9 @@ if __name__ == '__main__':
     salida = os.path.join(AQUI, '..', 'interfaz')
     for archivo, dibujar, eje in [('iconos_tropas.png', icono, 1), ('retratos_tropas.png', cara, 0)]:
         ruta = os.path.join(salida, archivo)
+        if '--guardianes' in sys.argv:
+            actualizar(ruta, dibujar('guardian_hueso_1'), eje, 5)
+            continue
         if '--solo-arquero' in sys.argv:
             # Conservar los dibujos de las otras tropas incluso si cambia el motor de render.
             im = bpy.data.images.load(ruta)

@@ -5,6 +5,7 @@ extends "res://juego/prueba.gd"
 @export var carpeta := "res://disenos/mapas/selva_oblicua/"
 @export var numero := 0
 const FIGURAS := {
+	"guardian_hueso_1": "res://disenos/unidades/guardian_hueso_1",
 	"guerrero_maza_1": "res://disenos/unidades/guerrero_maza_1",
 	"lancero_1": "res://disenos/unidades/lancero_1",
 	"arquero_1": "res://disenos/unidades/arquero_1",
@@ -30,9 +31,9 @@ const ALTO_LOBO := 16.0
 ## Los campamentos que ya tienen dibujos nuevos, en el orden de las tarjetas.
 const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://disenos/edificios/campamento_lanceros",
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
-	"res://disenos/edificios/campamento_jinetes"]
+	"res://disenos/edificios/campamento_jinetes", "res://disenos/edificios/campamento_guardianes"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
+const ALTOS := {"guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
 const RADIOS := {"velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
@@ -127,7 +128,7 @@ func _ready() -> void:
 	ui.fase_extra = true
 	ui.actualizar("Coloca la choza de guerreros gratis")
 	# Los dibujos de los dinosaurios son grandes. Se cargan al abrir el mapa, para que la primera oleada no de un tiron.
-	for fiera: String in ["velocirraptor", "triceratops"]:
+	for fiera: String in ["velocirraptor", "triceratops", "guardian_hueso_1"]:
 		Figura._preparar(FIGURAS[fiera])
 
 

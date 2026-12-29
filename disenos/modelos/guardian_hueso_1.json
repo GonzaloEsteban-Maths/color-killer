@@ -1,0 +1,34 @@
+{
+  "modelo": "guardian_hueso_1.blend",
+  "celda": [
+    128,
+    128
+  ],
+  "apoyo": [
+    58,
+    88
+  ],
+  "direcciones": 8,
+  "animaciones": {
+    "reposo": {
+      "fotogramas": 4,
+      "velocidad": 4
+    },
+    "caminar": {
+      "fotogramas": 8,
+      "velocidad": 8
+    },
+    "atacar": {
+      "fotogramas": 6,
+      "velocidad": 8
+    },
+    "dano": {
+      "fotogramas": 3,
+      "velocidad": 10
+    },
+    "morir": {
+      "fotogramas": 6,
+      "velocidad": 5
+    }
+  }
+}

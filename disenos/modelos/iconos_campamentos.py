@@ -1,8 +1,8 @@
-"""Dibuja los iconos y los retratos de los cinco campamentos a partir de sus modelos.
+"""Dibuja los iconos y los retratos de los seis campamentos a partir de sus modelos.
 
     blender --background --factory-startup --python iconos_campamentos.py
 
-Crea en disenos/interfaz/ iconos_campamentos.png (5 iconos de 32x32) y retratos_campamentos.png (64x64: una fila por
+Crea en disenos/interfaz/ iconos_campamentos.png (6 iconos de 32x32) y retratos_campamentos.png (64x64: una fila por
 campamento y 4 fotogramas). Se miran mas de frente que en el mapa, para que se reconozca la tienda en tan poco sitio.
 """
 import os, sys
@@ -10,7 +10,7 @@ import bpy, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import renderizar as R
 
-CAMPAMENTOS = ('guerreros', 'lanceros', 'lanzapiedras', 'hechiceros', 'jinetes')
+CAMPAMENTOS = ('guerreros', 'lanceros', 'lanzapiedras', 'hechiceros', 'jinetes', 'guardianes')
 ANGULO = 24
 CIELO = [R.rgb(c) for c in ('23283A', '34405A', '4F5F78', '74808E')]
 SUELO = [R.rgb(c) for c in ('5C4A33', '7A6446')]
@@ -42,7 +42,25 @@ def fondo(lado, horizonte, cielo=CIELO):
     return np.dstack([px, np.full((lado, lado), 255)]).astype(np.uint8)
 
 
-if __name__ == '__main__':
+def actualizar(ruta, nuevo, eje, indice):
+    """Conservar las demas filas o columnas al generar una sola unidad."""
+    im = bpy.data.images.load(ruta)
+    im.colorspace_settings.name = 'Non-Color'
+    w, h = im.size
+    hoja = np.rint(np.array(im.pixels[:]).reshape(h, w, 4)[::-1] * 255).astype(np.uint8)
+    partes = np.split(hoja, hoja.shape[eje] // nuevo.shape[eje], eje)
+    partes[indice:indice+1] = [nuevo]
+    R.guardar_png(ruta, np.concatenate(partes, eje))
+
+
+if __name__ == '__main__' and '--guardianes' in sys.argv:
+    salida = os.path.join(AQUI, '..', 'interfaz')
+    actualizar(os.path.join(salida, 'iconos_campamentos.png'), dibujar('guardianes',32,6.7,(15,26),1),1,5)
+    hoja = dibujar('guardianes',64,13.4,(30,52),4)
+    base = np.tile(fondo(64,42),(1,4,1))
+    actualizar(os.path.join(salida,'retratos_campamentos.png'),np.where(hoja[...,3:] > 0,hoja,base),0,5)
+    print('HECHO')
+elif __name__ == '__main__':
     iconos = [dibujar(n, 32, 6.7, (15, 26), 1) for n in CAMPAMENTOS]
     retratos = []
     for n in CAMPAMENTOS:

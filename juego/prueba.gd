@@ -442,7 +442,9 @@ func _sitio_libre(n: int) -> bool:
 
 ## Donde va un campamento comprado en el panel: su sitio de siempre o, si esta ocupado, el primero libre.
 func _sitio_para(i: int) -> int:
-	for n: int in [i] + range(sitios.size()):
+	if i < sitios.size() and _sitio_libre(i):
+		return i
+	for n in sitios.size():
 		if _sitio_libre(n):
 			return n
 	return -1
@@ -670,7 +672,7 @@ func _lanzar() -> void:
 	hoguera._espera = 0.0
 	for u: Unidad in _unidades.get_children():
 		u.activa = true
-		if u.datos.aliado:
+		if u.datos.aliado and u.tipo != Unidad.GUARDIAN:
 			u.rotation = claro.angle_to_point(u.position)
 	ui.activa = true
 	if cartas.adquiridas.any(func(id): return id not in cartas.GRUPOS[2]):

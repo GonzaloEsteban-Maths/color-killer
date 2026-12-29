@@ -139,12 +139,12 @@ func construir_todo() -> void:
 	if ui.activa or ui.fin:
 		return
 	for i in ui.TIPOS.size():
-		if i not in ui.construidos:
+		if i not in ui.construidos and juego._sitio_para(i) >= 0:
 			ui.huesos += ui.precio_choza(i)
 			juego._construir(i)
 			ui.carne += Edificio.CARNE_GRUPO[i]
 			juego._subir_nivel()
-	ui.actualizar("Todos los campamentos en pie")
+	ui.actualizar("Todos los solares ocupados")
 
 func _campamentos() -> Array:
 	return juego.edificios.get_children().filter(func(e: Edificio) -> bool: return e != juego.hoguera and e.vida > 0)
