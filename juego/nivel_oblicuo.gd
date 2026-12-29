@@ -18,6 +18,7 @@ const FIGURAS := {
 	"pterodactilo": "res://disenos/unidades/pterodactilo",
 	"gallimimus": "res://disenos/unidades/gallimimus",
 	"anquilosaurio": "res://disenos/unidades/anquilosaurio",
+	"paquicefalosaurio": "res://disenos/unidades/paquicefalosaurio",
 	"hoguera": "res://disenos/edificios/hoguera",
 }
 ## Los heroes que ya tienen dibujos propios. Los demas usan los de una tropa: ver _vestir_heroe.
@@ -33,10 +34,10 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
 	"res://disenos/edificios/campamento_jinetes", "res://disenos/edificios/campamento_guardianes"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
+const ALTOS := {"guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
-const RADIOS := {"velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
+const RADIOS := {"velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
 ## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py.
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
 ## Las chozas grandes estan mas separadas y ya no hacen de escudo: las manadas llegan antes a la hoguera. Con esta vida la
@@ -53,6 +54,7 @@ const RONDA_CUERNO := 5
 const RONDA_PTERODACTILO := 6
 const RONDA_GALLIMIMUS := 7
 const RONDA_ANQUILOSAURIO := 7
+const RONDA_PAQUICEFALOSAURIO := 9
 const ENTRADA_JEFA := 1
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
@@ -165,6 +167,7 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.FILA_PTERODACTILO] = [fieras, 6, 8]
 	ui.retratos_propios[ui.FILA_GALLIMIMUS] = [fieras, 7, 8]
 	ui.retratos_propios[ui.FILA_ANQUILOSAURIO] = [fieras, 8, 8]
+	ui.retratos_propios[ui.FILA_PAQUICEFALOSAURIO] = [fieras, 9, 8]
 	var heroes := load("res://disenos/interfaz/retratos_heroes.png")
 	ui.retratos_propios[ui.fila_heroe("bruk")] = [heroes, 0, 8]
 	ui.retratos_propios[ui.fila_heroe("ruk")] = [heroes, 1, 8]
@@ -257,6 +260,8 @@ func _vestir(u: Unidad) -> void:
 		u.set_meta("retrato", ui.FILA_GALLIMIMUS)
 	elif u.get_meta("aspecto", "") == "anquilosaurio":
 		u.set_meta("retrato", ui.FILA_ANQUILOSAURIO)
+	elif u.get_meta("aspecto", "") == "paquicefalosaurio":
+		u.set_meta("retrato", ui.FILA_PAQUICEFALOSAURIO)
 	var talla: float = RADIOS.get(_que_es(u), 0.0)
 	if talla:
 		u.datos = u.datos.duplicate()
@@ -530,9 +535,9 @@ func _terminar(texto: String) -> void:
 	super(texto)
 
 
-## Los dibujos de un jefe, del pterodactilo, del gallimimus y del anquilosaurio se cargan en segundo plano antes de que lleguen, para que no den un tiron.
+## Los dibujos de un jefe, del pterodactilo, del gallimimus, del anquilosaurio y del paquicefalosaurio se cargan en segundo plano antes de que lleguen, para que no den un tiron.
 func _adelantar_jefe(ronda: int) -> void:
-	var llegan := {"cuerno_rojo": RONDA_CUERNO, "pterodactilo": RONDA_PTERODACTILO, "gallimimus": RONDA_GALLIMIMUS, "anquilosaurio": RONDA_ANQUILOSAURIO, "sarka": FASE_JEFA}
+	var llegan := {"cuerno_rojo": RONDA_CUERNO, "pterodactilo": RONDA_PTERODACTILO, "gallimimus": RONDA_GALLIMIMUS, "anquilosaurio": RONDA_ANQUILOSAURIO, "paquicefalosaurio": RONDA_PAQUICEFALOSAURIO, "sarka": FASE_JEFA}
 	for cual: String in llegan:
 		if llegan[cual] == ronda:
 			Figura.adelantar(FIGURAS[cual])

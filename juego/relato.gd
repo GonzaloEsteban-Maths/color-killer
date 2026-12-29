@@ -2,7 +2,7 @@ class_name Relato
 ## Lo que va pasando en la partida, para contarlo al final en la pared de la cueva (mural.gd).
 ## Solo apunta: nada de la pelea depende de esto.
 
-## Una por oleada jugada: {ronda, raptores, pterodactilos, gallimimus, anquilosaurios, triceratops, caminos, jefe, tribu, heroes, bajas, superada, en_curso}
+## Una por oleada jugada: {ronda, raptores, pterodactilos, gallimimus, anquilosaurios, paquicefalosaurios, triceratops, caminos, jefe, tribu, heroes, bajas, superada, en_curso}
 static var oleadas: Array[Dictionary] = []
 ## Quien -> dano hecho en toda la partida. Las tropas van por su tipo y los heroes, por su nombre.
 static var dano := {}

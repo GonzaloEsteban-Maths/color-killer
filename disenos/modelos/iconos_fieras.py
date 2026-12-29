@@ -3,7 +3,7 @@
     blender --background --factory-startup --python iconos_fieras.py
 
 Crea en disenos/interfaz/ retratos_fieras.png (64x64, una fila por retrato). La hoguera tiene 6 fotogramas, y al final
-hay cinco filas mas: la hoguera con poco fuego, apagada (un solo fotograma), el pterodactilo, el gallimimus y el anquilosaurio. Los demas, 8:
+hay seis filas mas: la hoguera con poco fuego, apagada (un solo fotograma), el pterodactilo, el gallimimus, el anquilosaurio y el paquicefalosaurio. Los demas, 8:
 4 respirando, 1 parpadeo y 3 rugiendo. La Matriarca aun no tiene modelo: es el velocirraptor con corona de plumas,
 cicatriz y collar de colmillos.
 """
@@ -18,7 +18,7 @@ from iconos_tropas import cielo, foto, material, pegar, preparar
 
 SELVA = cielo('1c2a22 27392b 354d35 48643f')
 RAPTOR, TRICE = V((0, -.80, 1.58)), V((0, -1.18, 1.38))      # donde tienen la cabeza en modelar_raptor.py y modelar_triceratops.py
-PTERO, GALLI, ANQUI = V((0, -.80, 1.32)), V((0, -.92, 2.78)), V((0, -1.22, 1.02))      # y en modelar_ de cada uno
+PTERO, GALLI, ANQUI, PAQUI = V((0, -.80, 1.32)), V((0, -.92, 2.78)), V((0, -1.22, 1.02)), V((0, -.88, 1.60))      # y en modelar_ de cada uno
 
 
 def encuadrar(arm, punto, giro):
@@ -80,6 +80,7 @@ if __name__ == '__main__':
              hoguera('debil', noche='171420 211a26 33222a 442a2c'), hoguera('apagada', 1, '14131a 1b1a22 23222b 2c2b34'),
              fiera('pterodactilo', 33, PTERO + V((0, -.12, .10)), 66, PTERO + V((.105, -.09, .06)), .05, SELVA, respira='caminar', pasos=(3, 4, 5, 4)),
              fiera('gallimimus', 50, GALLI + V((0, -.02, -.12)), 60, GALLI + V((.095, -.06, .05)), .044, SELVA),
-             fiera('anquilosaurio', 25, ANQUI + V((0, -.42, .10)), 52, ANQUI + V((.394, -.525, .075)), .062, SELVA, angulo=4)]
+             fiera('anquilosaurio', 25, ANQUI + V((0, -.42, .10)), 52, ANQUI + V((.394, -.525, .075)), .062, SELVA, angulo=4),
+             fiera('paquicefalosaurio', 38, PAQUI + V((0, -.08, .06)), 58, PAQUI + V((.185, -.27, .015)), .055, SELVA)]
     R.guardar_png(os.path.join(AQUI, '..', 'interfaz', 'retratos_fieras.png'), np.concatenate(filas, 0))
     print('HECHO')

@@ -46,7 +46,7 @@ func preparar(partida) -> void:
 	_fila(6, [["Matar enemigos", matar_enemigos], ["Reiniciar", _reiniciar]])
 	_titulo(7, "Enemigos de prueba (no gastan oleada)", 12)
 	_fila(8, [["5 raptores", soltar.bind("velocirraptor", 5)], ["Pteros", soltar.bind("pterodactilo", 3)], ["Gallis", soltar.bind("gallimimus", 3)]])
-	_fila(9, [["Anquilo", soltar.bind("anquilosaurio", 1)], ["Triceratops", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
+	_fila(9, [["Anquilo", soltar.bind("anquilosaurio", 1)], ["Paqui", soltar.bind("paquicefalosaurio", 1)], ["Trice", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
 	_titulo(10, "Cartas: clic para dar, recargar o quitar", 12)
 	_fila(11, [["Dar todas", _todas.bind(true)], ["Quitar todas", _todas.bind(false)]])
 	efectos = ui._texto(Rect2(zona.position + Vector2(0, zona.size.y - 5), Vector2(zona.size.x, 24)), 11, ui.CREMA)
@@ -217,8 +217,8 @@ func matar_enemigos() -> void:
 		u.recibir_dano(u.vida)
 
 func soltar(tipo: String, cuantos: int) -> void:
-	# Estos tres solo salen en la selva.
-	var variante := {"pterodactilo": "cazador", "gallimimus": "veloz", "anquilosaurio": "acorazado"}.get(tipo, "") as String
+	# Estos cuatro solo salen en la selva.
+	var variante := {"pterodactilo": "cazador", "gallimimus": "veloz", "anquilosaurio": "acorazado", "paquicefalosaurio": "demoledor"}.get(tipo, "") as String
 	if ui.fin or variante and not juego.get("manadas"):
 		return
 	if not ui.activa:
@@ -228,7 +228,7 @@ func soltar(tipo: String, cuantos: int) -> void:
 		if tipo == "matriarca":
 			juego._llegar_jefa()
 		elif variante:
-			var u: Unidad = juego._formar("triceratops" if tipo == "anquilosaurio" else "velocirraptor", i, [0, 1, 2], cuantos, 0, false, tipo)
+			var u: Unidad = juego._formar("triceratops" if tipo in ["anquilosaurio", "paquicefalosaurio"] else "velocirraptor", i, [0, 1, 2], cuantos, 0, false, tipo)
 			juego.manadas._variar(u, variante)
 		else:
 			juego._llegar(tipo, i, [0, 1, 2])

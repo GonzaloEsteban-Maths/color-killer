@@ -156,10 +156,20 @@ func _probar() -> void:
 	galli.free()
 	guerrero.position = p + Vector2.LEFT * 100
 	juego.manadas.revisar_jefa(galli)
-	var demoledor: Unidad = juego._enemigo("triceratops", juego.claro + Vector2.LEFT * 100, [] as Array[Vector2])
+	var demoledor: Unidad = juego._enemigo("triceratops", juego.claro + Vector2.LEFT * 100, [] as Array[Vector2], "paquicefalosaurio")
 	juego.manadas._variar(demoledor, "demoledor")
 	arquero.position = demoledor.position
 	comprobar(demoledor._rival_mas_cercano() is Edificio, "El demoledor prioriza la aldea")
+	comprobar(demoledor.vida == 400 and demoledor.datos.radio == 25.0 and demoledor.has_meta("figura"), "Datos del paquicefalosaurio")
+	var danos := {}
+	for blanco: Unidad in [choza, juego.hoguera, guerrero]:
+		var tenia := blanco.vida
+		blanco.vida = 1000
+		demoledor._objetivo = blanco
+		demoledor._golpear(blanco, 25)
+		danos[blanco] = 1000 - blanco.vida
+		blanco.vida = tenia
+	comprobar(danos[choza] == 50 and danos[juego.hoguera] == 25 and danos[guerrero] == 25, "El cabezazo vale doble solo contra las chozas")
 	choza.rama = 2
 	comprobar(choza.mejorar_datos(Unidad.TIPOS.jinete_mamut_1).vida == 1000, "Fortaleza sobre la vida del mamut")
 	juego._colocar_aliados()

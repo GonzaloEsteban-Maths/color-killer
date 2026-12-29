@@ -69,6 +69,7 @@ const FILA_HOGUERA_APAGADA := 21
 const FILA_PTERODACTILO := 22
 const FILA_GALLIMIMUS := 23
 const FILA_ANQUILOSAURIO := 24
+const FILA_PAQUICEFALOSAURIO := 25
 
 signal elegido(indice: int)
 signal escuadron_elegido(escuadron: Escuadron)
@@ -609,7 +610,7 @@ func _informar_suelto(u: Unidad) -> void:
 	detalle.text = _numeros(u.datos)
 	if u.datos.has("variante"):
 		detalle.text += "\n" + str({"cazador": "Vuela sobre todo y va a por los arqueros.\nEn el aire solo le dan los que disparan", "acorazado": "Su cola golpea a todos los que tiene cerca.\nLas flechas rebotan; las lanzas lo atraviesan",
-			"veloz": "Pasa de tus tropas y corre a la hoguera.\nGuerreros, mamuts y guardianes lo frenan", "demoledor": "Busca edificios", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))
+			"veloz": "Pasa de tus tropas y corre a la hoguera.\nGuerreros, mamuts y guardianes lo frenan", "demoledor": "Va a por las chozas cercanas.\nSus cabezazos les hacen el doble de daño", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))
 	if u.datos.get("embiste", false):
 		var fuerza := "triple" if u.datos.get("multiplicador_embestida", 2) == 3 else "doble"
 		detalle.text += "\nSu primer golpe hace el %s de daño" % fuerza

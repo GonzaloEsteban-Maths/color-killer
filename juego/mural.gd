@@ -19,6 +19,7 @@ const SOL := 15
 const PTERODACTILO := 16
 const GALLIMIMUS := 17
 const ANQUILOSAURIO := 18
+const PAQUICEFALOSAURIO := 20
 ## Todo se coloca en este tamano y va en el centro de la pantalla.
 const MIDE := Vector2(1240, 700)
 const PARED := Rect2(20, 98, 1200, 340)
@@ -153,6 +154,8 @@ func _pintar_oleada(o: Dictionary, r: Rect2, parte: float) -> void:
 		bestias.append(GALLIMIMUS)
 	for k in ceili(o.anquilosaurios / 3.0):
 		bestias.append(ANQUILOSAURIO)
+	for k in ceili(o.paquicefalosaurios / 3.0):
+		bestias.append(PAQUICEFALOSAURIO)
 	for k in ceili(o.triceratops / 4.0):
 		bestias.append(TRICERATOPS)
 	if o.jefe:

@@ -11,11 +11,11 @@ const PASO_RAPTOR := 0.24
 const PASO_GRANDE := 0.52
 const REFUERZOS := 7
 const COLORES := {"cazador": Color(1.2, 1.2, 1.2), "veloz": Color(1.2, 1.2, 1.2),
-	"acorazado": Color(1.2, 1.2, 1.2), "demoledor": Color(1.08, 0.62, 1.16)}
-## Los que tienen dibujo propio. Los demas son el de su especie, tenido.
-const ASPECTOS := {"cazador": "pterodactilo", "veloz": "gallimimus", "acorazado": "anquilosaurio"}
+	"acorazado": Color(1.2, 1.2, 1.2), "demoledor": Color(1.2, 1.2, 1.2)}
+## Cada variante tiene dibujo propio.
+const ASPECTOS := {"cazador": "pterodactilo", "veloz": "gallimimus", "acorazado": "anquilosaurio", "demoledor": "paquicefalosaurio"}
 const TIPOS := {"cazador": "Pterodáctilo", "veloz": "Gallimimus",
-	"acorazado": "Anquilosaurio", "demoledor": "Demoledor violeta"}
+	"acorazado": "Anquilosaurio", "demoledor": "Paquicefalosaurio"}
 
 var planes := {}
 var juego
@@ -71,7 +71,7 @@ static func plan(n: int, version: int) -> Array:
 			pesado = "demoledor" if n >= 9 and i == 1 else "acorazado"
 		var raros := ceili(r / 4.0) if especial else 0
 		var texto: String = "%s · %d raptores" % [CAMINOS[camino], r - raros]
-		var triceratops := g - int(jefe) - int(pesado == "acorazado")
+		var triceratops := g - int(jefe) - int(pesado != "")
 		if triceratops > 0:
 			texto += " · %d triceratops" % triceratops
 		if jefe:
@@ -82,7 +82,7 @@ static func plan(n: int, version: int) -> Array:
 		if especial:
 			variantes.append("%d %s" % [raros, "pterodáctilos" if especial == "cazador" else "gallimimus"])
 		if pesado:
-			variantes.append("1 anquilosaurio" if pesado == "acorazado" else "1 × " + TIPOS[pesado])
+			variantes.append("1 " + TIPOS[pesado].to_lower())
 		if variantes.size():
 			texto += "\n   " + " · ".join(variantes)
 		filas.append({"camino": camino, "r": r, "g": g, "jefe": jefe, "demora": demora,
@@ -181,6 +181,9 @@ func _variar(u: Unidad, variante: String) -> void:
 			u.datos.pausa = 1.4
 			u.datos.velocidad = 1.0
 			u.datos.coletazo = 26.0
+		"demoledor":
+			# Sus cabezazos valen doble contra las chozas. La hoguera no: esa la cuidan las tropas.
+			u.datos.ariete = 2
 
 
 ## Sin tipo: cuando cae Sarka y aun quedan refuerzos, aqui llega una unidad que ya no existe.

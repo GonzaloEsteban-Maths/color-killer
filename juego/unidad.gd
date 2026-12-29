@@ -383,6 +383,8 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 				cantidad = roundi(cantidad * 1.15)
 			if rival.datos.get("variante", "") == "acorazado":
 				cantidad = roundi(cantidad * 0.5)
+	if datos.has("ariete") and rival.tipo == "campamento":
+		cantidad *= datos.ariete
 	if rival.tipo == GUARDIAN and rival.en_guardia() and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) >= 0.5:
 		cantidad = ceili(cantidad * 0.5)
 	var efectivo := mini(cantidad, maxi(0, int(rival.vida)))
