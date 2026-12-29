@@ -94,6 +94,8 @@ func _physics_process(delta: float) -> void:
 	if not activa or vida <= 0:
 		return
 	espera_habilidad -= delta * (0.64 if selva else 0.8)
+	if orden_marcha == Orden.MOVER:
+		return
 	pulso -= delta
 	if pulso > 0:
 		return

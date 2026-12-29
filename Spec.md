@@ -148,9 +148,7 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 2. Pulsa un botón y empieza el ataque.
 3. Las defensas, tropas y héroes luchan automáticamente. El jugador puede cambiar la velocidad entre 1×, 2× y 3× en cualquier momento. Durante una oleada no puede construir, comprar mejoras ni desplegar tropas nuevas.
 
-En la selva y el valle nevado, durante la oleada se puede seleccionar una unidad aliada con clic izquierdo o varias arrastrando un cuadro. El clic derecho ordena avanzar y atacar. También se puede elegir «Avanzar y atacar» y marcar un destino, «Mantener posición» para combatir sin perseguir o «Patrullar» y marcar dos puntos. Esc cancela la orden pendiente o quita la selección. Las tropas respetan paredes y rampas. Al terminar la oleada vuelven a los puestos de preparación.
-
-En la selva, al seleccionar tropas y pasar el ratón sobre un enemigo, el cursor cambia a una espada roja. Un clic izquierdo o derecho concentra los ataques en ese enemigo y mantiene la selección. Los tiradores en una meseta pueden disparar si está a su alcance. Al caer el objetivo se retoma la orden anterior. «Solo mover» permite retirarse sin pararse a atacar y mantener la posición al llegar.
+En la selva y el valle nevado, durante la oleada se puede seleccionar una unidad aliada con clic izquierdo o varias arrastrando un cuadro. El clic derecho mueve al grupo sin atacar, incluso si se pulsa encima de un enemigo. Ctrl + clic derecho ordena avanzar atacando a los enemigos cercanos y continuar hasta el destino. Al mantener Ctrl con tropas seleccionadas aparece una lanza prehistórica sobre el mapa. Al llegar, las tropas defienden su posición. Esc quita la selección. Las tropas respetan paredes y rampas. Al terminar la oleada vuelven a los puestos de preparación.
 
 En la selva y el valle nevado, una huella de dinosaurio rojiza flota sobre cada camino por el que entrará la próxima oleada. Apunta hacia el poblado, pulsa cada 1,2 segundos y desaparece al comenzar el combate.
 

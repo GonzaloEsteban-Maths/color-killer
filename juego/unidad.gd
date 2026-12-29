@@ -109,11 +109,9 @@ func congelar(segundos: float) -> void:
 	modulate = Color("7cdfff")
 ## Sitio que defiende una tropa: vuelve a el cuando no ve enemigos.
 var puesto := Vector2.ZERO
-enum Orden { AUTOMATICA, AVANZAR, MANTENER, PATRULLAR, MOVER }
-var blanco_marcado: Unidad
+enum Orden { AUTOMATICA, AVANZAR, MANTENER, MOVER }
 var orden_marcha := Orden.AUTOMATICA
 var meta_marcha := Vector2.INF
-var otra_meta := Vector2.INF
 
 ## Los dibujos se preparan una sola vez por tipo y se comparten.
 static var _dibujos_listos := {}
@@ -253,7 +251,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _andar(paso: Vector2) -> void:
-	if orden_marcha == Orden.MANTENER and not is_instance_valid(blanco_marcado):
+	if orden_marcha == Orden.MANTENER:
 		return
 	position = terreno.frenar(position, position + paso) if terreno else position + paso
 
@@ -429,13 +427,19 @@ func _al_acabar_animacion() -> void:
 		frame = 0
 
 
-func ordenar(tipo_orden: Orden, meta := Vector2.INF, vuelta := Vector2.INF) -> void:
-	if is_instance_valid(blanco_marcado):
-		_rival = null
-	blanco_marcado = null
+func ordenar(tipo_orden: Orden, meta := Vector2.INF) -> void:
+	_rival = null
+	_repaso = 0.0
+	if tipo_orden == Orden.MOVER:
+		_peleando = false
+		if animation == "atacar":
+			stop()
+		for enemigo in sujetos:
+			if is_instance_valid(enemigo) and enemigo.bloqueado_por == self:
+				enemigo.bloqueado_por = null
+		sujetos.clear()
 	orden_marcha = tipo_orden
 	meta_marcha = meta
-	otra_meta = vuelta
 	_presa = null
 	_repaso_camino = 0.0
 	_ultimo_destino = Vector2.INF
@@ -459,42 +463,21 @@ func puede_atacar_a(blanco: Unidad) -> bool:
 	return en_meseta == blanco.en_meseta and (not terreno or terreno.alcanzable(position, blanco.position))
 
 
-func concentrar_ataque(blanco: Unidad) -> bool:
-	if not puede_atacar_a(blanco):
-		return false
-	blanco_marcado = blanco
-	_rival = blanco
-	_presa = null
-	_repaso_camino = 0.0
-	mov.orden_nueva(position.direction_to(blanco.position))
-	return true
-
-
 func _marchar(rival: Unidad) -> Vector2:
 	if orden_marcha == Orden.MANTENER:
 		return Vector2.INF
 	if position.distance_to(meta_marcha) <= 6.0:
-		if orden_marcha in [Orden.AVANZAR, Orden.MOVER]:
-			ordenar(Orden.MANTENER)
-			return Vector2.INF
-		var anterior := meta_marcha
-		meta_marcha = otra_meta
-		otra_meta = anterior
-		_repaso_camino = 0.0
-	# Los tiradores ya disparan al entrar en alcance. Los de melee interceptan
-	# solo a enemigos cercanos por delante y luego retoman la marcha.
-	if rival and not datos.has("alcance"):
-		var hacia := position.direction_to(meta_marcha)
-		var distancia := rival.position - position
-		if distancia.length() < 60 and distancia.dot(hacia) > 0 and distancia.dot(hacia) <= position.distance_to(meta_marcha):
+		ordenar(Orden.MANTENER)
+		return Vector2.INF
+	# Los tiradores disparan al entrar en alcance. Los demas interceptan por cualquier lado.
+	if orden_marcha == Orden.AVANZAR and rival and not datos.has("alcance"):
+		if position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
 			return rival.position
 	return meta_marcha
 
 
 func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
-		if is_instance_valid(blanco_marcado):
-			return blanco_marcado.position
 		if orden_marcha != Orden.AUTOMATICA:
 			return _marchar(rival)
 		# Quien esta en lo alto no baja a por un enemigo que pasa al pie de la pared: tendria que dar mucha vuelta.
@@ -563,11 +546,6 @@ func _colocada() -> bool:
 
 ## El rival no cambia a cada instante: entre dos igual de cerca, se queda con el que tenia.
 func _elegir_rival(delta: float) -> Unidad:
-	if is_instance_valid(blanco_marcado):
-		if blanco_marcado.vida > 0 and _llego_a(blanco_marcado) and (en_meseta == blanco_marcado.en_meseta or puede_atacar_a(blanco_marcado)):
-			return blanco_marcado
-		blanco_marcado = null
-		_rival = null
 	if orden_marcha == Orden.MOVER:
 		return null
 	var vale := is_instance_valid(_rival) and _rival.vida > 0 and _llego_a(_rival)
@@ -585,7 +563,7 @@ func _elegir_rival(delta: float) -> Unidad:
 ## El bloqueo acaba al separarse, morir o ser provocado por Gorak.
 func _sujetar(enemigo: Unidad) -> bool:
 	var plazas: int = datos.get("bloqueos", 0)
-	if plazas == 0:
+	if plazas == 0 or orden_marcha == Orden.MOVER:
 		return false
 	for i in range(sujetos.size() - 1, -1, -1):
 		var otro := sujetos[i]
