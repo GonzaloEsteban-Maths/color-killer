@@ -37,7 +37,7 @@ La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió 
 - **Bendiciones:** tres plaquetas de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
 - **Final de la partida:** al ganar o perder se ve un mural con una escena por oleada: quién luchó, qué dinosaurios vinieron y las bajas, en rayas rojas. Debajo, tres fichas dicen por dónde entraron, quién peleó más y qué faltó o qué costó.
 - **Poblado vivo:** el claro tiene ceniza, huellas, pieles a secar y huesos. Cada campamento cambia el suelo de alrededor y abre una senda hasta la hoguera.
-- **Mapa vivo:** el agua brilla, las hogueras echan humo y de vez en cuando cruza un pterosaurio muy alto, con su sombra. Es solo decorado.
+- **Mapa vivo:** el agua brilla y las hogueras echan humo. Es solo decorado.
 
 #### Cámara y escala
 
@@ -137,7 +137,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 - La calidad máxima de los efectos se elige en Ajustes.
 - No hay un máximo de coste para los efectos, pero cada uno se mide y se cuenta lo que cuesta.
 - La sangre se puede quitar del todo en Ajustes.
-- El decorado que se mueve (agua, humo y pterosaurio) no es un efecto de combate: no pasa por el gestor de efectos y no cambia la pelea.
+- El decorado que se mueve (agua y humo) no es un efecto de combate: no pasa por el gestor de efectos y no cambia la pelea.
 - Hoy la oleada normal más grande junta unas 100 unidades. Cuántas debe aguantar el juego está por decidir.
 
 Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/efectos-visuales.md).

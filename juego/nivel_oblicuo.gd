@@ -204,7 +204,7 @@ func _dar_vida() -> void:
 	$Mapa.add_sibling(poblado)
 	var vida := preload("res://juego/vida_mapa.gd").new()
 	vida.name = "VidaMapa"
-	vida.preparar(self, _tamano)
+	vida.preparar(self)
 	_mundo.add_sibling(vida)
 
 
