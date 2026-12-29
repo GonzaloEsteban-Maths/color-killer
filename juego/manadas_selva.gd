@@ -11,11 +11,11 @@ const PASO_RAPTOR := 0.24
 const PASO_GRANDE := 0.52
 const REFUERZOS := 7
 const COLORES := {"cazador": Color(1.2, 1.2, 1.2), "veloz": Color(1.2, 1.2, 1.2),
-	"acorazado": Color(0.62, 0.94, 1.27), "demoledor": Color(1.08, 0.62, 1.16)}
+	"acorazado": Color(1.2, 1.2, 1.2), "demoledor": Color(1.08, 0.62, 1.16)}
 ## Los que tienen dibujo propio. Los demas son el de su especie, tenido.
-const ASPECTOS := {"cazador": "pterodactilo", "veloz": "gallimimus"}
+const ASPECTOS := {"cazador": "pterodactilo", "veloz": "gallimimus", "acorazado": "anquilosaurio"}
 const TIPOS := {"cazador": "Pterodáctilo", "veloz": "Gallimimus",
-	"acorazado": "Acorazado azul", "demoledor": "Demoledor violeta"}
+	"acorazado": "Anquilosaurio", "demoledor": "Demoledor violeta"}
 
 var planes := {}
 var juego
@@ -71,8 +71,9 @@ static func plan(n: int, version: int) -> Array:
 			pesado = "demoledor" if n >= 9 and i == 1 else "acorazado"
 		var raros := ceili(r / 4.0) if especial else 0
 		var texto: String = "%s · %d raptores" % [CAMINOS[camino], r - raros]
-		if g > int(jefe):
-			texto += " · %d triceratops" % (g - int(jefe))
+		var triceratops := g - int(jefe) - int(pesado == "acorazado")
+		if triceratops > 0:
+			texto += " · %d triceratops" % triceratops
 		if jefe:
 			texto += " · Cuerno Rojo"
 		if demora:
@@ -81,7 +82,7 @@ static func plan(n: int, version: int) -> Array:
 		if especial:
 			variantes.append("%d %s" % [raros, "pterodáctilos" if especial == "cazador" else "gallimimus"])
 		if pesado:
-			variantes.append("1 × " + TIPOS[pesado])
+			variantes.append("1 anquilosaurio" if pesado == "acorazado" else "1 × " + TIPOS[pesado])
 		if variantes.size():
 			texto += "\n   " + " · ".join(variantes)
 		filas.append({"camino": camino, "r": r, "g": g, "jefe": jefe, "demora": demora,
@@ -173,6 +174,13 @@ func _variar(u: Unidad, variante: String) -> void:
 			u.datos.vida = 60
 			u.vida = 60
 			u.datos.velocidad = 2.8
+		"acorazado":
+			# Pega algo menos y mas despacio que un triceratops, pero a todos los que lo rodean. No embiste.
+			u.datos.embiste = false
+			u.datos.dano = 20
+			u.datos.pausa = 1.4
+			u.datos.velocidad = 1.0
+			u.datos.coletazo = 26.0
 
 
 ## Sin tipo: cuando cae Sarka y aun quedan refuerzos, aqui llega una unidad que ya no existe.

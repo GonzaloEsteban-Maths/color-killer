@@ -85,6 +85,26 @@ func _probar() -> void:
 	lancero._objetivo = coraza
 	comprobar(arquero._golpear(coraza, 25) == 13, "Armadura contra flechas")
 	comprobar(lancero._golpear(coraza, 20) == 35, "Lanza contra triceratops")
+	# El coletazo del anquilosaurio alcanza a los que lo rodean, pero no a los de lejos ni a los de una meseta.
+	var anqui: Unidad = juego._enemigo("triceratops", p + Vector2(0, 500), [] as Array[Vector2], "anquilosaurio")
+	juego.manadas._variar(anqui, "acorazado")
+	comprobar(anqui.vida == 400 and not anqui.datos.embiste and anqui.datos.radio == 32.0, "Datos del anquilosaurio")
+	var golpeados: Array[Unidad] = []
+	for sitio: Vector2 in [Vector2(40, 0), Vector2(-45, 0), Vector2(0, 50), Vector2(150, 0)]:
+		var t := Unidad.crear("lancero_1", anqui.position + sitio)
+		juego._unidades.add_child(t)
+		golpeados.append(t)
+	golpeados[2].en_meseta = true
+	var entera := golpeados[0].vida
+	anqui._objetivo = golpeados[0]
+	anqui._coletazo()
+	comprobar(golpeados[0].vida == entera - 20 and golpeados[1].vida == entera - 20, "El coletazo da a los de delante y a los de detrás")
+	comprobar(golpeados[2].vida == entera and golpeados[3].vida == entera, "El coletazo no llega a la meseta ni lejos")
+	# Con queue_free, su dibujo se va a la vez que ellos.
+	for t: Unidad in golpeados + ([anqui] as Array[Unidad]):
+		t.remove_from_group("aliados")
+		t.remove_from_group("enemigos")
+		t.queue_free()
 	var ptero: Unidad = juego._enemigo("velocirraptor", p + Vector2.DOWN * 65, [] as Array[Vector2], "pterodactilo")
 	juego.manadas._variar(ptero, "cazador")
 	comprobar(ptero._rival_mas_cercano() == arquero, "El pterodáctilo prefiere al arquero aunque el lancero esté más cerca")

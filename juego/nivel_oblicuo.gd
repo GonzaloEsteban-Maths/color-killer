@@ -16,6 +16,7 @@ const FIGURAS := {
 	"cuerno_rojo": "res://disenos/unidades/cuerno_rojo",
 	"pterodactilo": "res://disenos/unidades/pterodactilo",
 	"gallimimus": "res://disenos/unidades/gallimimus",
+	"anquilosaurio": "res://disenos/unidades/anquilosaurio",
 	"hoguera": "res://disenos/edificios/hoguera",
 }
 ## Los heroes que ya tienen dibujos propios. Los demas usan los de una tropa: ver _vestir_heroe.
@@ -31,10 +32,10 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
 	"res://disenos/edificios/campamento_jinetes"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
+const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
-const RADIOS := {"velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
+const RADIOS := {"velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
 ## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py.
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
 ## Las chozas grandes estan mas separadas y ya no hacen de escudo: las manadas llegan antes a la hoguera. Con esta vida la
@@ -50,6 +51,7 @@ const FASE_JEFA := 11
 const RONDA_CUERNO := 5
 const RONDA_PTERODACTILO := 6
 const RONDA_GALLIMIMUS := 7
+const RONDA_ANQUILOSAURIO := 7
 const ENTRADA_JEFA := 1
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
@@ -161,6 +163,7 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.FILA_HOGUERA_APAGADA] = [fieras, 5, 1]
 	ui.retratos_propios[ui.FILA_PTERODACTILO] = [fieras, 6, 8]
 	ui.retratos_propios[ui.FILA_GALLIMIMUS] = [fieras, 7, 8]
+	ui.retratos_propios[ui.FILA_ANQUILOSAURIO] = [fieras, 8, 8]
 	var heroes := load("res://disenos/interfaz/retratos_heroes.png")
 	ui.retratos_propios[ui.fila_heroe("bruk")] = [heroes, 0, 8]
 	ui.retratos_propios[ui.fila_heroe("ruk")] = [heroes, 1, 8]
@@ -251,6 +254,8 @@ func _vestir(u: Unidad) -> void:
 			u.puesto = u.position
 	if u.get_meta("aspecto", "") == "gallimimus":
 		u.set_meta("retrato", ui.FILA_GALLIMIMUS)
+	elif u.get_meta("aspecto", "") == "anquilosaurio":
+		u.set_meta("retrato", ui.FILA_ANQUILOSAURIO)
 	var talla: float = RADIOS.get(_que_es(u), 0.0)
 	if talla:
 		u.datos = u.datos.duplicate()
@@ -524,11 +529,12 @@ func _terminar(texto: String) -> void:
 	super(texto)
 
 
-## Los dibujos de un jefe, del pterodactilo y del gallimimus se cargan en segundo plano antes de que lleguen, para que no den un tiron.
+## Los dibujos de un jefe, del pterodactilo, del gallimimus y del anquilosaurio se cargan en segundo plano antes de que lleguen, para que no den un tiron.
 func _adelantar_jefe(ronda: int) -> void:
-	var cual: String = {RONDA_CUERNO: "cuerno_rojo", RONDA_PTERODACTILO: "pterodactilo", RONDA_GALLIMIMUS: "gallimimus", FASE_JEFA: "sarka"}.get(ronda, "")
-	if cual:
-		Figura.adelantar(FIGURAS[cual])
+	var llegan := {"cuerno_rojo": RONDA_CUERNO, "pterodactilo": RONDA_PTERODACTILO, "gallimimus": RONDA_GALLIMIMUS, "anquilosaurio": RONDA_ANQUILOSAURIO, "sarka": FASE_JEFA}
+	for cual: String in llegan:
+		if llegan[cual] == ronda:
+			Figura.adelantar(FIGURAS[cual])
 
 
 ## El suelo con sus arboles y rocas, reducido para el minimapa a los pixeles de la interfaz.

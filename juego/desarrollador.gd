@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Modo desarrollador: un panel para probar tropas, cartas, oleadas y enemigos sin jugar la partida entera.
 ## Se abre con F1 o con su boton. Solo existe al jugar desde Godot, no en el juego exportado.
 
-const MIDE := Vector2(260, 458)
+const MIDE := Vector2(260, 487)
 const ALTO := 27
 ## Sigue abierto al reiniciar la partida.
 static var abierto := false
@@ -45,9 +45,10 @@ func preparar(partida) -> void:
 	solo_en_calma.append_array(pasos)
 	_fila(6, [["Matar enemigos", matar_enemigos], ["Reiniciar", _reiniciar]])
 	_titulo(7, "Enemigos de prueba (no gastan oleada)", 12)
-	_fila(8, [["5 raptores", soltar.bind("velocirraptor", 5)], ["Pteros", soltar.bind("pterodactilo", 3)], ["Gallis", soltar.bind("gallimimus", 3)], ["Triceratops", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
-	_titulo(9, "Cartas: clic para dar, recargar o quitar", 12)
-	_fila(10, [["Dar todas", _todas.bind(true)], ["Quitar todas", _todas.bind(false)]])
+	_fila(8, [["5 raptores", soltar.bind("velocirraptor", 5)], ["Pteros", soltar.bind("pterodactilo", 3)], ["Gallis", soltar.bind("gallimimus", 3)]])
+	_fila(9, [["Anquilo", soltar.bind("anquilosaurio", 1)], ["Triceratops", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
+	_titulo(10, "Cartas: clic para dar, recargar o quitar", 12)
+	_fila(11, [["Dar todas", _todas.bind(true)], ["Quitar todas", _todas.bind(false)]])
 	efectos = ui._texto(Rect2(zona.position + Vector2(0, zona.size.y - 5), Vector2(zona.size.x, 24)), 11, ui.CREMA)
 	efectos.add_theme_constant_override("outline_size", 5)
 	efectos.add_theme_color_override("font_outline_color", ui.TINTA)
@@ -55,7 +56,7 @@ func preparar(partida) -> void:
 	var n := 0
 	for grupo: Array in cartas.GRUPOS:
 		for id: String in grupo:
-			var b := _boton(panel, Rect2(zona.position + Vector2(20 + n % 5 * 44, 326 + n / 5 * 43), Vector2(42, 41)), "", tocar_carta.bind(id))
+			var b := _boton(panel, Rect2(zona.position + Vector2(20 + n % 5 * 44, 355 + n / 5 * 43), Vector2(42, 41)), "", tocar_carta.bind(id))
 			b.draw.connect(_dibujar_carta.bind(b, id))
 			casillas[id] = b
 			n += 1
@@ -216,8 +217,8 @@ func matar_enemigos() -> void:
 		u.recibir_dano(u.vida)
 
 func soltar(tipo: String, cuantos: int) -> void:
-	# Estos dos solo salen en la selva.
-	var variante := {"pterodactilo": "cazador", "gallimimus": "veloz"}.get(tipo, "") as String
+	# Estos tres solo salen en la selva.
+	var variante := {"pterodactilo": "cazador", "gallimimus": "veloz", "anquilosaurio": "acorazado"}.get(tipo, "") as String
 	if ui.fin or variante and not juego.get("manadas"):
 		return
 	if not ui.activa:
@@ -227,7 +228,7 @@ func soltar(tipo: String, cuantos: int) -> void:
 		if tipo == "matriarca":
 			juego._llegar_jefa()
 		elif variante:
-			var u: Unidad = juego._formar("velocirraptor", i, [0, 1, 2], cuantos, 0, false, tipo)
+			var u: Unidad = juego._formar("triceratops" if tipo == "anquilosaurio" else "velocirraptor", i, [0, 1, 2], cuantos, 0, false, tipo)
 			juego.manadas._variar(u, variante)
 		else:
 			juego._llegar(tipo, i, [0, 1, 2])

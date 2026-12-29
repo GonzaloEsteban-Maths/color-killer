@@ -340,6 +340,9 @@ func _al_cambiar_fotograma() -> void:
 					total += _golpear(enemigo, datos.dano)
 			_acreditar(total)
 			return
+		if datos.has("coletazo"):
+			_coletazo()
+			return
 		var embiste: bool = datos.get("embiste", false) and _primer_golpe
 		if selva and embiste:
 			if get_meta("aspecto", "") == "cuerno_rojo":
@@ -349,6 +352,18 @@ func _al_cambiar_fotograma() -> void:
 		var multiplicador: int = datos.get("multiplicador_embestida", 2) if embiste else 1
 		_primer_golpe = false
 		_acreditar(_golpear(_objetivo, datos.dano * multiplicador))
+
+
+## El anquilosaurio da una vuelta entera: la maza alcanza a su rival y a todas las tropas que tenga alrededor.
+func _coletazo() -> void:
+	_primer_golpe = false
+	var principal := _objetivo
+	for u: Unidad in get_tree().get_nodes_in_group("aliados"):
+		if u == principal or u is Edificio or u.vida <= 0 or u.en_meseta != en_meseta:
+			continue
+		if position.distance_to(u.position) <= datos.radio + u.datos.radio + datos.coletazo:
+			_golpear(u, datos.dano)
+	_golpear(principal, datos.dano)
 
 
 func _golpear(rival: Unidad, cantidad: int) -> int:

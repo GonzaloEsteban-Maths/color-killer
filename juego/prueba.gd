@@ -612,14 +612,14 @@ func _preparar_oleada() -> void:
 
 ## desde: la primera unidad que llega con esta oleada, si se ha adelantado y se junta con la anterior.
 func _apuntar_oleada(desde := 0) -> void:
-	var datos := {"ronda": ui.ronda, "raptores": 0, "pterodactilos": 0, "gallimimus": 0, "triceratops": 0, "caminos": {}, "jefe": "", "tribu": [], "heroes": cartas.heroes.keys(), "bajas": 0, "superada": false}
+	var datos := {"ronda": ui.ronda, "raptores": 0, "pterodactilos": 0, "gallimimus": 0, "anquilosaurios": 0, "triceratops": 0, "caminos": {}, "jefe": "", "tribu": [], "heroes": cartas.heroes.keys(), "bajas": 0, "superada": false}
 	for u: Unidad in _unidades.get_children().slice(desde):
 		if u.datos.aliado:
 			continue
 		if u.has_meta("nombre"):
 			datos.jefe = u.get_meta("nombre")
 		else:
-			datos["pterodactilos" if u.volador else "gallimimus" if u.datos.get("variante", "") == "veloz" else "triceratops" if u.tipo == "triceratops" else "raptores"] += 1
+			datos["pterodactilos" if u.volador else "gallimimus" if u.datos.get("variante", "") == "veloz" else "anquilosaurios" if u.datos.get("variante", "") == "acorazado" else "triceratops" if u.tipo == "triceratops" else "raptores"] += 1
 		datos.caminos[u.get_meta("ruta", -1)] = true
 	for e: Escuadron in _escuadrones():
 		if e.desplegado():
