@@ -16,6 +16,8 @@ const CENIZAS := 10
 const MANO := 11
 const CAIDO := 12
 const SOL := 15
+const PTERODACTILO := 16
+const GALLIMIMUS := 17
 ## Todo se coloca en este tamano y va en el centro de la pantalla.
 const MIDE := Vector2(1240, 700)
 const PARED := Rect2(20, 98, 1200, 340)
@@ -144,6 +146,10 @@ func _pintar_oleada(o: Dictionary, r: Rect2, parte: float) -> void:
 	var bestias: Array = []
 	for k in ceili(o.raptores / 7.0):
 		bestias.append(RAPTOR)
+	for k in ceili(o.pterodactilos / 5.0):
+		bestias.append(PTERODACTILO)
+	for k in ceili(o.gallimimus / 5.0):
+		bestias.append(GALLIMIMUS)
 	for k in ceili(o.triceratops / 4.0):
 		bestias.append(TRICERATOPS)
 	if o.jefe:

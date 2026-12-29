@@ -85,16 +85,57 @@ func _probar() -> void:
 	lancero._objetivo = coraza
 	comprobar(arquero._golpear(coraza, 25) == 13, "Armadura contra flechas")
 	comprobar(lancero._golpear(coraza, 20) == 35, "Lanza contra triceratops")
-	var cazador: Unidad = juego._enemigo("velocirraptor", p + Vector2.DOWN * 65, [] as Array[Vector2])
-	juego.manadas._variar(cazador, "cazador")
-	comprobar(cazador._rival_mas_cercano() == lancero, "El cazador elige un tirador accesible")
-	cazador.position = juego._terreno.ajustar_salida(p + Vector2.LEFT * 240)
-	comprobar(cazador.position.distance_to(arquero.position) > Unidad.VISTA_ALIADO, "El arquero queda lejos de la zona de combate")
-	guerrero.position = cazador.position
-	cazador.bloqueado_por = guerrero
-	comprobar(cazador._rival_mas_cercano() == arquero and cazador.bloqueado_por == null, "Ignora al guerrero y busca un arquero lejano")
-	juego.manadas._variar(cazador, "veloz")
-	comprobar(cazador.vida == 45 and cazador.datos.velocidad > 2.5, "Velocidad y vida del veloz")
+	var ptero: Unidad = juego._enemigo("velocirraptor", p + Vector2.DOWN * 65, [] as Array[Vector2], "pterodactilo")
+	juego.manadas._variar(ptero, "cazador")
+	comprobar(ptero._rival_mas_cercano() == arquero, "El pterodáctilo prefiere al arquero aunque el lancero esté más cerca")
+	ptero.position = p + Vector2.LEFT * 240
+	guerrero.position = ptero.position
+	ptero.bloqueado_por = guerrero
+	comprobar(ptero._rival_mas_cercano() == arquero and ptero.bloqueado_por == null, "Ignora al guerrero y busca un arquero lejano")
+	comprobar(not guerrero._llego_a(ptero) and not guerrero.puede_atacar_a(ptero) and lancero._llego_a(ptero), "En vuelo solo le dan los que disparan")
+	arquero.position = Vector2(820, 700)
+	arquero.en_meseta = true
+	arquero.terreno = juego._cimas
+	arquero.vida = 100000
+	comprobar(ptero._rival_mas_cercano() == arquero, "Busca también al arquero de la meseta")
+	ptero.position = p
+	ptero.puede_correr = true
+	ptero.activa = true
+	ptero.vida = 100000
+	for i in 600:
+		await physics_frame
+		if arquero.vida < 100000:
+			break
+	comprobar(arquero.vida < 100000 and ptero.en_meseta and ptero._peleando, "Vuela por encima de la pared y ataca en lo alto")
+	guerrero.en_meseta = true
+	comprobar(guerrero._llego_a(ptero), "Al bajar a atacar se le puede golpear")
+	arquero.remove_from_group("aliados")
+	comprobar(ptero._rival_mas_cercano() == lancero, "Sin arqueros, va a por otro tirador")
+	lancero.remove_from_group("aliados")
+	comprobar(ptero._rival_mas_cercano() is Edificio, "Sin tiradores, va a por un edificio")
+	arquero.add_to_group("aliados")
+	lancero.add_to_group("aliados")
+	ptero.free()
+	# El gallimimus va a la hoguera, rodea a quien no puede pararlo y los guerreros lo sujetan.
+	guerrero.en_meseta = false
+	guerrero.sujetos.clear()
+	guerrero.position = p + Vector2(0, 300)
+	var galli: Unidad = juego._enemigo("velocirraptor", p, [] as Array[Vector2], "gallimimus")
+	juego.manadas._variar(galli, "veloz")
+	comprobar(galli.vida == 45 and galli.datos.velocidad > 4 and galli.datos.carrera > 134, "Velocidad y vida del gallimimus")
+	comprobar(galli._rival_mas_cercano() == juego.hoguera, "El gallimimus va a por la hoguera")
+	lancero.position = p + Vector2(50, 4)
+	comprobar(absf(p.direction_to(galli._esquivar(p + Vector2(200, 0))).angle()) > 0.5, "Rodea al lancero")
+	guerrero.position = p + Vector2(20, 0)
+	comprobar(galli._rival_mas_cercano() == guerrero and galli.bloqueado_por == guerrero, "El guerrero lo sujeta")
+	comprobar(galli._destino(guerrero) == guerrero.position, "Sujeto, pelea con el guerrero")
+	guerrero._presa = galli
+	galli.position = p + Vector2(400, 0)
+	guerrero._destino(null)
+	comprobar(guerrero._presa == null, "Nadie lo persigue por todo el mapa")
+	galli.free()
+	guerrero.position = p + Vector2.LEFT * 100
+	juego.manadas.revisar_jefa(galli)
 	var demoledor: Unidad = juego._enemigo("triceratops", juego.claro + Vector2.LEFT * 100, [] as Array[Vector2])
 	juego.manadas._variar(demoledor, "demoledor")
 	arquero.position = demoledor.position

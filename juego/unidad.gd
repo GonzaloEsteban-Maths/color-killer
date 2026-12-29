@@ -93,6 +93,10 @@ var origen_fuego: Unidad
 var terreno: Terreno
 ## En las mesetas sin rampas se dispara sin bajar a perseguir enemigos.
 var en_meseta := false
+## El pterodactilo: pasa por encima de paredes y tropas. En vuelo solo le alcanza quien dispara; baja para atacar.
+var volador := false
+## Dice si un punto esta en lo alto de una meseta. Solo lo necesita quien vuela.
+var en_cima: Callable
 ## Solo para las manadas RTS. La carrera afecta al paso, nunca a los ataques.
 var puede_correr := false
 var corriendo := false
@@ -198,6 +202,8 @@ func _physics_process(delta: float) -> void:
 		return
 	impulso -= delta
 	_espera -= delta * (1.3 if impulso > 0 else 1.0)
+	if volador:
+		en_meseta = en_cima.is_valid() and en_cima.call(position)
 	var rival := _elegir_rival(delta)
 	if animation == "atacar" and is_playing():
 		mov.avanzar(Vector2.ZERO, delta, rival.position if rival else Vector2.INF)
@@ -330,7 +336,7 @@ func _al_cambiar_fotograma() -> void:
 		if datos.has("area"):
 			var total := 0
 			for enemigo: Unidad in get_tree().get_nodes_in_group("enemigos"):
-				if enemigo.position.distance_to(_objetivo.position) <= datos.area * CASILLA + enemigo.datos.radio:
+				if _llego_a(enemigo) and enemigo.position.distance_to(_objetivo.position) <= datos.area * CASILLA + enemigo.datos.radio:
 					total += _golpear(enemigo, datos.dano)
 			_acreditar(total)
 			return
@@ -425,8 +431,13 @@ func ordenar(tipo_orden: Orden, meta := Vector2.INF, vuelta := Vector2.INF) -> v
 		stop()
 
 
+## Quien pelea cuerpo a cuerpo no llega a un volador hasta que baja a atacar.
+func _llego_a(otra: Unidad) -> bool:
+	return not otra.volador or otra._peleando or datos.has("alcance")
+
+
 func puede_atacar_a(blanco: Unidad) -> bool:
-	if not is_instance_valid(blanco) or blanco.vida <= 0 or blanco.datos.aliado or blanco.demora > 0:
+	if not is_instance_valid(blanco) or blanco.vida <= 0 or blanco.datos.aliado or blanco.demora > 0 or not _llego_a(blanco):
 		return false
 	if datos.has("alcance") and position.distance_to(blanco.position) <= datos.alcance * CASILLA:
 		return true
@@ -474,18 +485,21 @@ func _destino(rival: Unidad) -> Vector2:
 		# Quien esta en lo alto no baja a por un enemigo que pasa al pie de la pared: tendria que dar mucha vuelta.
 		if not en_meseta and rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
 			_presa = rival
-		if is_instance_valid(_presa) and _presa.vida > 0:
+		# Nadie persigue por todo el mapa a quien corre mucho mas: dejaria su puesto vacio.
+		if is_instance_valid(_presa) and _presa.datos.get("variante", "") == "veloz" and position.distance_to(_presa.position) > VISTA_ALIADO:
+			_presa = null
+		if is_instance_valid(_presa) and _presa.vida > 0 and _llego_a(_presa):
 			_sitio = Vector2.INF
 			return _presa.position
 		return Vector2.INF if _colocada() else puesto
 	if rival and rival == bloqueado_por:
 		return rival.position
 	if selva and rival and datos.has("variante"):
-		if datos.variante == "furia" or datos.variante == "demoledor" and rival is Edificio:
+		if datos.variante in ["furia", "veloz"] or datos.variante == "demoledor" and rival is Edificio:
 			if position.distance_to(rival.position) < 220 or ruta.is_empty():
-				return rival.position
-		if datos.variante == "cazador" and not rival is Edificio:
-			# Si cae el ultimo tirador, no volver a recorrer el camino desde la entrada.
+				return _esquivar(rival.position) if datos.variante == "veloz" else rival.position
+		if datos.variante == "cazador":
+			# Vuela en linea recta: no vuelve a necesitar el camino.
 			ruta.clear()
 			return rival.position
 	if not ruta.is_empty():
@@ -493,8 +507,27 @@ func _destino(rival: Unidad) -> Vector2:
 		if falta < CERCA_DEL_PUNTO or falta < PUNTO_PASADO and ruta.size() > 1 and (position - ruta[0]).dot(ruta[1] - ruta[0]) > 0:
 			ruta.pop_front()
 		if not ruta.is_empty():
-			return ruta[0]
+			return _esquivar(ruta[0]) if selva and datos.get("variante", "") == "veloz" else ruta[0]
 	return rival.position if rival else Vector2.INF
+
+
+## El gallimimus rodea chozas y tropas sin pararse. A quien puede sujetarlo no lo esquiva: ahi esta su punto debil.
+func _esquivar(destino: Vector2) -> Vector2:
+	var rumbo := position.direction_to(destino)
+	var estorbo: Unidad = null
+	var distancia := 80.0
+	for u: Unidad in get_tree().get_nodes_in_group("aliados"):
+		if u.tipo == "hoguera" or u.en_meseta != en_meseta or u.datos.has("bloqueos"):
+			continue
+		var resto := u.position - position
+		var d: float = resto.length() - u.datos.radio
+		if d < distancia and resto.dot(rumbo) > 0 and absf(resto.cross(rumbo)) < datos.radio + u.datos.radio + 4.0:
+			distancia = d
+			estorbo = u
+	if not estorbo:
+		return destino
+	var lado := -1.0 if rumbo.cross(estorbo.position - position) > 0 else 1.0
+	return position + rumbo.rotated(lado * PI / 3) * 40.0
 
 
 ## Si ya esta en su puesto. Cuando otra lo ocupa, vale el hueco libre que haya encontrado al lado.
@@ -516,13 +549,13 @@ func _colocada() -> bool:
 ## El rival no cambia a cada instante: entre dos igual de cerca, se queda con el que tenia.
 func _elegir_rival(delta: float) -> Unidad:
 	if is_instance_valid(blanco_marcado):
-		if blanco_marcado.vida > 0 and (en_meseta == blanco_marcado.en_meseta or puede_atacar_a(blanco_marcado)):
+		if blanco_marcado.vida > 0 and _llego_a(blanco_marcado) and (en_meseta == blanco_marcado.en_meseta or puede_atacar_a(blanco_marcado)):
 			return blanco_marcado
 		blanco_marcado = null
 		_rival = null
 	if orden_marcha == Orden.MOVER:
 		return null
-	var vale := is_instance_valid(_rival) and _rival.vida > 0
+	var vale := is_instance_valid(_rival) and _rival.vida > 0 and _llego_a(_rival)
 	_repaso -= delta
 	if vale and _repaso > 0:
 		return _rival
@@ -550,32 +583,27 @@ func _sujetar(enemigo: Unidad) -> bool:
 	return true
 
 
-## Los cazadores solo persiguen a tiradores a los que pueden llegar por tierra.
-## Si no queda ninguno, siguen el camino hasta el poblado.
+## Los cazadores van a por el arquero mas cercano, este donde este. Sin arqueros, a por otro tirador; y sin tiradores, a por un edificio.
 func _buscar_tirador() -> Unidad:
 	bloqueado_por = null
 	corriendo = puede_correr
-	var edificio: Unidad
-	var mejor: Unidad
+	var mejor: Unidad = null
+	var importa := 0
 	var distancia := INF
-	var distancia_edificio := INF
 	for u: Unidad in get_tree().get_nodes_in_group("aliados"):
-		if u.vida <= 0 or u.en_meseta != en_meseta:
+		if u.vida <= 0:
 			continue
-		var d := position.distance_squared_to(u.position)
-		if u is Edificio:
-			if d < distancia_edificio:
-				edificio = u
-				distancia_edificio = d
-		elif u.datos.has("alcance") and d < distancia:
-			if u == _rival or not terreno or terreno.alcanzable(position, u.position):
-				mejor = u
-				distancia = d
-	if mejor:
-		corriendo = puede_correr and distancia > (VISTA_ALIADO + CASILLA) ** 2
-		return mejor
-	corriendo = puede_correr and distancia_edificio > (VISTA_ALIADO + CASILLA) ** 2
-	return edificio
+		var valor := 1 if u is Edificio else 3 if u.tipo == "arquero_1" else 2 if u.datos.has("alcance") else 0
+		if valor == 0 or valor < importa:
+			continue
+		# Entre dos igual de cerca, sigue con el que tenia.
+		var d := position.distance_to(u.position) - (VENTAJA_RIVAL if u == _rival else 0.0)
+		if valor > importa or d < distancia:
+			mejor = u
+			importa = valor
+			distancia = d
+	corriendo = puede_correr and distancia > VISTA_ALIADO + CASILLA
+	return mejor
 
 
 func _rival_mas_cercano() -> Unidad:
@@ -597,7 +625,7 @@ func _rival_mas_cercano() -> Unidad:
 	var cerca := INF
 	var variante: String = datos.get("variante", "")
 	for u: Unidad in get_tree().get_nodes_in_group("enemigos" if datos.aliado else "aliados"):
-		if u.demora > 0:
+		if u.demora > 0 or not _llego_a(u):
 			continue
 		var d := position.distance_squared_to(u.position)
 		if corriendo:
@@ -614,7 +642,7 @@ func _rival_mas_cercano() -> Unidad:
 				corriendo = false
 				return u
 			if d < cerca:
-				var busca := variante == "furia" and u.tipo == "hoguera"
+				var busca := variante in ["furia", "veloz"] and u.tipo == "hoguera"
 				busca = busca or (variante == "demoledor" and u is Edificio and d < 220 * 220)
 				if busca:
 					preferido = u

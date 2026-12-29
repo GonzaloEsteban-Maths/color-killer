@@ -10,9 +10,11 @@ const GRUPOS := [[8, 0, 1], [14, 0, 1], [20, 0, 2], [18, 3, 1], [28, 4, 2],
 const PASO_RAPTOR := 0.24
 const PASO_GRANDE := 0.52
 const REFUERZOS := 7
-const COLORES := {"cazador": Color(1.15, 0.60, 0.52), "veloz": Color(1.25, 1.55, 0.52),
+const COLORES := {"cazador": Color(1.2, 1.2, 1.2), "veloz": Color(1.2, 1.2, 1.2),
 	"acorazado": Color(0.62, 0.94, 1.27), "demoledor": Color(1.08, 0.62, 1.16)}
-const TIPOS := {"cazador": "Cazador rojo", "veloz": "Veloz amarillo",
+## Los que tienen dibujo propio. Los demas son el de su especie, tenido.
+const ASPECTOS := {"cazador": "pterodactilo", "veloz": "gallimimus"}
+const TIPOS := {"cazador": "Pterodáctilo", "veloz": "Gallimimus",
 	"acorazado": "Acorazado azul", "demoledor": "Demoledor violeta"}
 
 var planes := {}
@@ -67,7 +69,8 @@ static func plan(n: int, version: int) -> Array:
 		var pesado := ""
 		if n >= 7 and g > 0:
 			pesado = "demoledor" if n >= 9 and i == 1 else "acorazado"
-		var texto: String = "%s · %d raptores" % [CAMINOS[camino], r]
+		var raros := ceili(r / 4.0) if especial else 0
+		var texto: String = "%s · %d raptores" % [CAMINOS[camino], r - raros]
 		if g > int(jefe):
 			texto += " · %d triceratops" % (g - int(jefe))
 		if jefe:
@@ -76,7 +79,7 @@ static func plan(n: int, version: int) -> Array:
 			texto += " · +%d s" % demora
 		var variantes := PackedStringArray()
 		if especial:
-			variantes.append("%d × %s" % [ceili(r / 4.0), TIPOS[especial]])
+			variantes.append("%d %s" % [raros, "pterodáctilos" if especial == "cazador" else "gallimimus"])
 		if pesado:
 			variantes.append("1 × " + TIPOS[pesado])
 		if variantes.size():
@@ -146,7 +149,7 @@ func lanzar(n: int) -> void:
 			elif i == fila.r:
 				variante = fila.pesado
 			var u: Unidad = juego._formar("triceratops" if grande else "velocirraptor", i,
-				[fila.camino], fila.r, fila.g, fila.jefe and i == fila.r)
+				[fila.camino], fila.r, fila.g, fila.jefe and i == fila.r, ASPECTOS.get(variante, ""))
 			u.demora = salida
 			salida += PASO_GRANDE if grande or i == fila.r - 1 else PASO_RAPTOR
 			if variante:
@@ -163,12 +166,17 @@ func _variar(u: Unidad, variante: String) -> void:
 		"veloz":
 			u.datos.vida = 45
 			u.vida = 45
-			u.datos.velocidad = 3.4
+			u.datos.velocidad = 4.5
+			# Lo que corre por segundo en los tramos sin defensas; los demas, 134.
+			u.datos.carrera = 180.0
 		"cazador":
+			u.datos.vida = 60
+			u.vida = 60
 			u.datos.velocidad = 2.8
 
 
-func revisar_jefa(jefa: Unidad) -> void:
+## Sin tipo: cuando cae Sarka y aun quedan refuerzos, aqui llega una unidad que ya no existe.
+func revisar_jefa(jefa) -> void:
 	if fase == 0 or not is_instance_valid(jefa) or jefa.vida <= 0:
 		return
 	if fase == 1 and jefa.vida <= jefa.datos.vida * 0.7:

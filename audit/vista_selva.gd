@@ -17,7 +17,7 @@ func _todo() -> void:
 	var i := 0
 	for variedad in juego.manadas.COLORES:
 		var tipo := "velocirraptor" if i < 2 else "triceratops"
-		var u: Unidad = juego._enemigo(tipo, p + Vector2(-160 + 95 * i, 0), [] as Array[Vector2])
+		var u: Unidad = juego._enemigo(tipo, p + Vector2(-160 + 95 * i, 0), [] as Array[Vector2], "pterodactilo" if variedad == "cazador" else "")
 		juego.manadas._variar(u, variedad)
 		i += 1
 	await esperar(6)

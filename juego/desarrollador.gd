@@ -45,7 +45,7 @@ func preparar(partida) -> void:
 	solo_en_calma.append_array(pasos)
 	_fila(6, [["Matar enemigos", matar_enemigos], ["Reiniciar", _reiniciar]])
 	_titulo(7, "Enemigos de prueba (no gastan oleada)", 12)
-	_fila(8, [["5 raptores", soltar.bind("velocirraptor", 5)], ["Triceratops", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
+	_fila(8, [["5 raptores", soltar.bind("velocirraptor", 5)], ["Pteros", soltar.bind("pterodactilo", 3)], ["Gallis", soltar.bind("gallimimus", 3)], ["Triceratops", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
 	_titulo(9, "Cartas: clic para dar, recargar o quitar", 12)
 	_fila(10, [["Dar todas", _todas.bind(true)], ["Quitar todas", _todas.bind(false)]])
 	efectos = ui._texto(Rect2(zona.position + Vector2(0, zona.size.y - 5), Vector2(zona.size.x, 24)), 11, ui.CREMA)
@@ -216,7 +216,9 @@ func matar_enemigos() -> void:
 		u.recibir_dano(u.vida)
 
 func soltar(tipo: String, cuantos: int) -> void:
-	if ui.fin:
+	# Estos dos solo salen en la selva.
+	var variante := {"pterodactilo": "cazador", "gallimimus": "veloz"}.get(tipo, "") as String
+	if ui.fin or variante and not juego.get("manadas"):
 		return
 	if not ui.activa:
 		juego._cancelar()
@@ -224,6 +226,9 @@ func soltar(tipo: String, cuantos: int) -> void:
 	for i in cuantos:
 		if tipo == "matriarca":
 			juego._llegar_jefa()
+		elif variante:
+			var u: Unidad = juego._formar("velocirraptor", i, [0, 1, 2], cuantos, 0, false, tipo)
+			juego.manadas._variar(u, variante)
 		else:
 			juego._llegar(tipo, i, [0, 1, 2])
 	if ui.activa:

@@ -272,7 +272,7 @@ Se compran con carne por campamento y valen para todos sus escuadrones. Cada mej
 
 #### Selva RTS
 
-Cada camino tiene una fila. Los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. El grupo sigue el centro del sendero hasta que entra en combate o un cazador detecta un tirador.
+Cada camino tiene una fila. Los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. El grupo sigue el centro del sendero hasta que entra en combate. Los pterodáctilos no siguen el sendero.
 
 Los cinco héroes tienen un 25 % menos de vida y daño base en la selva. Las habilidades con recarga tardan un 25 % más en volver a estar disponibles. Uma cura dos puntos por pulso y los lobos de Ruk tienen 90 de vida y 11 de daño.
 
@@ -291,7 +291,7 @@ La previsión indica los caminos, las cantidades y el retraso de salida en segun
 | 9. El asedio | 60 | 13 | 3 |
 | 10. La gran horda | 96 | 18 | 3 |
 
-Desde la sexta aparecen raptores cazadores rojos. Persiguen directamente al tirador accesible más cercano, aunque esté lejos, e ignoran los bloqueos y las tropas cuerpo a cuerpo. Si no pueden alcanzar a ningún tirador, atacan edificios. Desde la séptima pueden aparecer raptores veloces amarillos (45 de vida) y triceratops acorazados azules que reciben la mitad del daño de arqueros. Desde la novena los demoledores violetas priorizan edificios cercanos. Se reutilizan las figuras de cada especie con un tinte fijo.
+Desde la sexta aparecen **pterodáctilos**, que sustituyen a los raptores cazadores rojos (29 de diciembre de 2026). Vuelan en línea recta hacia el arquero más cercano, esté donde esté: pasan por encima de paredes y tropas, llegan a las mesetas y nadie los bloquea. Sin arqueros, van a por otro tirador, y sin tiradores, a por un edificio. En el aire solo les dan los que disparan y la hoguera; al bajar a atacar, también las tropas cuerpo a cuerpo. Tienen 60 de vida, 10 de daño y velocidad 2,8. Cuentan dentro de los raptores de la tabla: son uno de cada cuatro en los caminos donde salen. Desde la séptima pueden aparecer **gallimimus**, que sustituyen a los raptores veloces amarillos (29 de diciembre de 2026). Corren a 180 en los tramos sin defensas (los demás, a 134) y a 4,5 cerca de ellas. Siguen el sendero hasta la hoguera sin pararse a pelear y rodean chozas y tropas. Solo los sujetan los guerreros y los mamuts. Nadie los persigue lejos de su puesto. Tienen 45 de vida y 10 de daño, y también son uno de cada cuatro raptores en los caminos donde salen. También pueden aparecer triceratops acorazados azules que reciben la mitad del daño de arqueros. Desde la novena los demoledores violetas priorizan edificios cercanos. Los pterodáctilos y los gallimimus tienen modelo propio (`modelar_pterodactilo.py` y `modelar_gallimimus.py`, en `disenos/modelos/`); las demás variantes reutilizan la figura de su especie con un tinte fijo.
 
 #### Propuesta original de oleadas
 

@@ -93,7 +93,7 @@ func _init(de: Unidad) -> void:
 func avanzar(rumbo: Vector2, delta: float, rival := Vector2.INF) -> void:
 	var maxima: float = _u.datos.velocidad * Unidad.CASILLA
 	if _u.corriendo:
-		maxima = 134.0 if _u.selva else maxima * 3.0
+		maxima = _u.datos.get("carrera", 134.0) if _u.selva else maxima * 3.0
 	velocidad = velocidad.limit_length(maxima)
 	_buscar_cerca()
 	hacia = rumbo.normalized()
@@ -281,7 +281,7 @@ func _buscar_cerca() -> void:
 			while i >= 0:
 				var otra := _todas[i]
 				var tope := radio + otra.mov.radio + 2.0
-				if sitio.distance_squared_to(otra.position) < tope * tope and otra != _u and otra.vida > 0 and otra.en_meseta == _u.en_meseta:
+				if sitio.distance_squared_to(otra.position) < tope * tope and otra != _u and otra.vida > 0 and otra.volador == _u.volador and (_u.volador or otra.en_meseta == _u.en_meseta):
 					_cerca.append(otra)
 				i = _siguiente[i]
 

@@ -3,7 +3,7 @@
     blender --background --factory-startup --python iconos_fieras.py
 
 Crea en disenos/interfaz/ retratos_fieras.png (64x64, una fila por retrato). La hoguera tiene 6 fotogramas, y al final
-hay dos filas mas: la hoguera con poco fuego y, en un solo fotograma, apagada. Los demas, 8:
+hay cuatro filas mas: la hoguera con poco fuego, apagada (un solo fotograma), el pterodactilo y el gallimimus. Los demas, 8:
 4 respirando, 1 parpadeo y 3 rugiendo. La Matriarca aun no tiene modelo: es el velocirraptor con corona de plumas,
 cicatriz y collar de colmillos.
 """
@@ -18,6 +18,7 @@ from iconos_tropas import cielo, foto, material, pegar, preparar
 
 SELVA = cielo('1c2a22 27392b 354d35 48643f')
 RAPTOR, TRICE = V((0, -.80, 1.58)), V((0, -1.18, 1.38))      # donde tienen la cabeza en modelar_raptor.py y modelar_triceratops.py
+PTERO, GALLI = V((0, -.80, 1.32)), V((0, -.92, 2.78))          # y en modelar_pterodactilo.py y modelar_gallimimus.py
 
 
 def encuadrar(arm, punto, giro):
@@ -38,11 +39,11 @@ def hoguera(como='fuerte', cuantos=6, noche='1a1522 2a1c26 40242a 5a3029'):
     return np.concatenate(fotos + [base * 0] * (8 - cuantos), 1)
 
 
-def fiera(modelo, escala, punto, giro, ojo, radio, fondo_de, adornos=None, angulo=8, abre_mas=1):
-    """ojo: sitio del ojo izquierdo. Se le anaden pupila y parpado."""
+def fiera(modelo, escala, punto, giro, ojo, radio, fondo_de, adornos=None, angulo=8, abre_mas=1, respira='reposo', pasos=(0, 1, 2, 3)):
+    """ojo: sitio del ojo izquierdo. Se le anaden pupila y parpado. respira y pasos: la accion y los 4 fotogramas del principio."""
     e, _, arm = preparar(modelo, 64, escala, (32, 32), angulo)
     encuadrar(arm, punto, giro)
-    ad, accion = arm.animation_data, bpy.data.actions['reposo']
+    ad, accion = arm.animation_data, bpy.data.actions[respira]
     negro, parpados = material('negro', 'pelo', 0.0), []
     for s in (-1, 1):
         c = V((ojo.x * s, ojo.y, ojo.z))
@@ -51,7 +52,7 @@ def fiera(modelo, escala, punto, giro, ojo, radio, fondo_de, adornos=None, angul
     if adornos: adornos(arm)
     mats, base, fotos = R.preparar_materiales(mallas()), fondo(64, 99, fondo_de), []
     for k, (cerrado, abre) in enumerate([(0, 0)] * 4 + [(1, 0), (0, .35), (0, .65), (0, .45)]):
-        ad.action = accion; ad.action_slot = accion.slots[0]; e.frame_set(k if k < 4 else 0); ad.action = None
+        ad.action = accion; ad.action_slot = accion.slots[0]; e.frame_set(pasos[k] if k < 4 else pasos[0]); ad.action = None
         b = arm.pose.bones['boca']; b.matrix = b.matrix @ Matrix.Rotation(-abre * abre_mas, 4, 'X'); bpy.context.view_layer.update()
         for o in parpados: o.hide_render = not cerrado
         f = foto(mats); fotos.append(np.where(f[..., 3:] > 0, f, base))
@@ -76,6 +77,8 @@ if __name__ == '__main__':
              fiera('velocirraptor', 64, RAPTOR + V((0, -.12, -.10)), 58, ojo, .036, SELVA),
              fiera('triceratops', 24, TRICE + V((0, -.42, .16)), 48, TRICE + V((.33, -.42, .06)), .062, SELVA, angulo=-6),
              fiera('velocirraptor', 60, RAPTOR + V((0, -.08, -.04)), 58, ojo, .036, cielo('2c1220 44182a 621f30 802c36'), corona),
-             hoguera('debil', noche='171420 211a26 33222a 442a2c'), hoguera('apagada', 1, '14131a 1b1a22 23222b 2c2b34')]
+             hoguera('debil', noche='171420 211a26 33222a 442a2c'), hoguera('apagada', 1, '14131a 1b1a22 23222b 2c2b34'),
+             fiera('pterodactilo', 33, PTERO + V((0, -.12, .10)), 66, PTERO + V((.105, -.09, .06)), .05, SELVA, respira='caminar', pasos=(3, 4, 5, 4)),
+             fiera('gallimimus', 50, GALLI + V((0, -.02, -.12)), 60, GALLI + V((.095, -.06, .05)), .044, SELVA)]
     R.guardar_png(os.path.join(AQUI, '..', 'interfaz', 'retratos_fieras.png'), np.concatenate(filas, 0))
     print('HECHO')

@@ -10,6 +10,9 @@ var dueno: Unidad
 var direccion := 0
 ## Pixeles que sube el suelo donde pisa.
 var subida := 0.0
+## Pixeles que va por encima del suelo quien vuela, y lo mas que sube. Para atacar baja.
+var vuelo := 0.0
+const VUELO := 60.0
 var sombra := AnimatedSprite2D.new()
 
 var _terreno: Callable
@@ -54,6 +57,7 @@ func _ready() -> void:
 	if not dueno.is_node_ready():
 		await dueno.ready
 	direccion = _hacia(dueno.rotation)
+	vuelo = VUELO if dueno.volador else 0.0
 	_copiar(0.0)
 
 
@@ -106,6 +110,12 @@ func _copiar(delta: float) -> void:
 		_copiar_postura(delta)
 	sombra.position = position
 	sombra.offset = offset
+	if dueno.volador:
+		vuelo = move_toward(vuelo, VUELO if dueno.vida > 0 and not dueno._peleando else 0.0, delta * 150.0)
+		var alto := roundf(vuelo)
+		# Se ordena como si estuviera mas adelante, para que no lo tapen las tropas por encima de las que pasa.
+		position.y += alto * ESCALA
+		offset.y -= alto * 2.0
 	sombra.visible = visible
 	sombra.animation = animation
 	sombra.frame = frame
@@ -126,7 +136,7 @@ func _copiar_postura(delta: float) -> void:
 		frame = dueno.frame
 		return
 	_quieto = 0.0 if dueno.is_playing() else _quieto + delta
-	speed_scale = dueno.speed_scale * (3.0 if dueno.corriendo and dueno.is_playing() else 1.0)
+	speed_scale = dueno.speed_scale * ((1.5 if dueno.volador else 3.0) if dueno.corriendo and dueno.is_playing() else 1.0)
 	# Un paron de un instante no cuenta: si no, el paso se cortaria a cada momento.
 	_poner("caminar" if _quieto < 0.12 and dueno.activa else "reposo")
 

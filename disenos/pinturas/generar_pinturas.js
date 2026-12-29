@@ -78,6 +78,12 @@ const F = [d => raptor(d), d => d.con(2, 1, .6, triceratops), d => d.con(2, 1, .
   d => persona(d), d => persona(d, 'maza'), d => persona(d, 'arco'), d => persona(d, 'baston'),
   d => d.con(-4, -1, .62, mamut), d => d.con(0, 6, .95, fogata), d => d.con(0, 8, .95, p => fogata(p, false)), d => d.con(0, -2, 1, p => mano(p, 'azul')),
   d => { d.el('rojo', -13, 5, 2.6, 2.6); d.tu('rojo', -10, 5, 2, 1, 6, 1.6); d.ca('rojo', [[1, 6], [7, 4], [13, 7]], 1.3, 1); d.ca('rojo', [[-7, 6], [-3, 1], [3, 2]], 1, .8); },
-  d => { for (const a of [-.6, 0, .6]) d.tu('ocre', 0, 4, 2.4, Math.sin(a) * 15, 4 - Math.cos(a) * 15, 1.2); d.el('ocre', 0, 6, 4, 4); }, d => d.con(0, 0, 1, lobo), d => rayos(d, 'ocre', 0, 0, 7, 14, 12, 1.2)];
+  d => { for (const a of [-.6, 0, .6]) d.tu('ocre', 0, 4, 2.4, Math.sin(a) * 15, 4 - Math.cos(a) * 15, 1.2); d.el('ocre', 0, 6, 4, 4); }, d => d.con(0, 0, 1, lobo), d => rayos(d, 'ocre', 0, 0, 7, 14, 12, 1.2),
+  // Pterodactilo: alas de punta a punta, pico y cresta. Mira a la izquierda, como los demas animales.
+  d => { d.po('rojo', [[0, 1], [-5, -7], [-13, -13], [-9, -2], [-4, 5]]); d.po('rojo', [[0, 1], [8, -8], [22, -13], [15, -3], [10, 0], [4, 6]]); d.el('negro', 0, 2, 7, 3.2); d.tu('negro', 5, 3, 1.4, 14, 7, .6);
+    d.ca('negro', [[-5, 1], [-9, -1], [-12, 1]], 2, 1.8); d.el('negro', -13, 1, 3.4, 2.6); d.tu('negro', -14, 1, 1.8, -25, 5, .5); d.tu('negro', -12, 0, 1.6, -4, -6, .6); },
+  // Gallimimus: cuello de avestruz, cola recta y zancada larga.
+  d => { d.el('ocre', 0, 1, 9, 4.6); d.ca('ocre', [[7, 0], [17, -1], [28, -2]], 3, .6); d.ca('ocre', [[-7, -1], [-12, -7], [-11, -14], [-13, -18]], 2.6, 1.5); d.el('rojo', -15, -18, 3.4, 2.2); d.tu('negro', -17, -18, 1.1, -22, -16.5, .4);
+    d.ca('negro', [[2, 3], [-6, 9], [-13, 12], [-18, 17]], 2.2, .8); d.ca('negro', [[4, 3], [11, 8], [10, 14], [18, 16]], 2.2, .8); for (const x of [-3, 1, 5]) d.tu('negro', x, -3, .9, x + 1, 3, .5); }];
 const [A, B] = [48, 36], figuras = F.map(f => { const d = new Pared(A, B); d.con(A / 2, B / 2, .72, f); return d; });
-png(D + 'mural.png', A * 8, B * 2, (X, Y) => { const v = figuras[(Y / B | 0) * 8 + (X / A | 0)].color(X % A, Y % B); return v ? [...v, 255] : [0, 0, 0, 0]; });
+png(D + 'mural.png', A * 8, B * 3, (X, Y) => { const v = figuras[(Y / B | 0) * 8 + (X / A | 0)]?.color(X % A, Y % B); return v ? [...v, 255] : [0, 0, 0, 0]; });

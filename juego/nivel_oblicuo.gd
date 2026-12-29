@@ -14,6 +14,8 @@ const FIGURAS := {
 	"sarka": "res://disenos/unidades/sarka",
 	"triceratops": "res://disenos/unidades/triceratops",
 	"cuerno_rojo": "res://disenos/unidades/cuerno_rojo",
+	"pterodactilo": "res://disenos/unidades/pterodactilo",
+	"gallimimus": "res://disenos/unidades/gallimimus",
 	"hoguera": "res://disenos/edificios/hoguera",
 }
 ## Los heroes que ya tienen dibujos propios. Los demas usan los de una tropa: ver _vestir_heroe.
@@ -29,7 +31,7 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
 	"res://disenos/edificios/campamento_jinetes"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
+const ALTOS := {"guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
 const RADIOS := {"velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
@@ -46,6 +48,8 @@ const PLANTA := Vector2(78, 60)
 const BRILLO_TROPAS := Color(1.2, 1.2, 1.2)
 const FASE_JEFA := 11
 const RONDA_CUERNO := 5
+const RONDA_PTERODACTILO := 6
+const RONDA_GALLIMIMUS := 7
 const ENTRADA_JEFA := 1
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
@@ -155,6 +159,8 @@ func _poner_retratos() -> void:
 	ui.retratos_propios[ui.FILA_MATRIARCA] = [fieras, 3, 8]
 	ui.retratos_propios[ui.FILA_HOGUERA_DEBIL] = [fieras, 4, 6]
 	ui.retratos_propios[ui.FILA_HOGUERA_APAGADA] = [fieras, 5, 1]
+	ui.retratos_propios[ui.FILA_PTERODACTILO] = [fieras, 6, 8]
+	ui.retratos_propios[ui.FILA_GALLIMIMUS] = [fieras, 7, 8]
 	var heroes := load("res://disenos/interfaz/retratos_heroes.png")
 	ui.retratos_propios[ui.fila_heroe("bruk")] = [heroes, 0, 8]
 	ui.retratos_propios[ui.fila_heroe("ruk")] = [heroes, 1, 8]
@@ -233,12 +239,18 @@ func _vestir(u: Unidad) -> void:
 		elif u.tipo == "jinete_mamut_1":
 			u.datos.bloqueos = 3
 			u.datos.area = 2.5
-	if not u is Edificio:
+	if u.get_meta("aspecto", "") == "pterodactilo":
+		u.volador = true
+		u.en_cima = _en_cima
+		u.set_meta("retrato", ui.FILA_PTERODACTILO)
+	elif not u is Edificio:
 		u.en_meseta = u.datos.aliado and _en_cima(u.position)
 		u.terreno = _cimas if u.en_meseta else _terreno
 		if u.terreno and not u.terreno.se_pisa(u.position):
 			u.position = u.terreno.ajustar_salida(u.position)
 			u.puesto = u.position
+	if u.get_meta("aspecto", "") == "gallimimus":
+		u.set_meta("retrato", ui.FILA_GALLIMIMUS)
 	var talla: float = RADIOS.get(_que_es(u), 0.0)
 	if talla:
 		u.datos = u.datos.duplicate()
@@ -458,7 +470,7 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	_formar(tipo, i, caminos, oleada[0], oleada[1], es_cuerno)
 
 
-func _formar(tipo: String, i: int, caminos: Array, pequenos: int, grandes: int, es_cuerno: bool) -> Unidad:
+func _formar(tipo: String, i: int, caminos: Array, pequenos: int, grandes: int, es_cuerno: bool, aspecto := "") -> Unidad:
 	var camino: Array = rutas[caminos[i % caminos.size()]]
 	var k: int = i / caminos.size()
 	var fila := k / POR_FILA
@@ -482,7 +494,7 @@ func _formar(tipo: String, i: int, caminos: Array, pequenos: int, grandes: int, 
 		ruta.append(camino[n] + avance.orthogonal() * lado * clampf((camino.size() - 1 - n) / 6.0, 0.0, 1.0))
 	var salida: Vector2 = ruta.pop_front()
 	var fuera := ruta[0].direction_to(salida)
-	var enemigo := _enemigo(tipo, salida + fuera * atras, ruta, "cuerno_rojo" if es_cuerno else "")
+	var enemigo := _enemigo(tipo, salida + fuera * atras, ruta, "cuerno_rojo" if es_cuerno else aspecto)
 	enemigo.puede_correr = true
 	enemigo.set_meta("ruta", caminos[i % caminos.size()])
 	# En oleadas mixtas todos mantienen el mismo paso sin cambiar los datos compartidos.
@@ -512,9 +524,9 @@ func _terminar(texto: String) -> void:
 	super(texto)
 
 
-## Los dibujos de un jefe se cargan en segundo plano antes de que llegue, para que no de un tiron.
+## Los dibujos de un jefe, del pterodactilo y del gallimimus se cargan en segundo plano antes de que lleguen, para que no den un tiron.
 func _adelantar_jefe(ronda: int) -> void:
-	var cual: String = {RONDA_CUERNO: "cuerno_rojo", FASE_JEFA: "sarka"}.get(ronda, "")
+	var cual: String = {RONDA_CUERNO: "cuerno_rojo", RONDA_PTERODACTILO: "pterodactilo", RONDA_GALLIMIMUS: "gallimimus", FASE_JEFA: "sarka"}.get(ronda, "")
 	if cual:
 		Figura.adelantar(FIGURAS[cual])
 
@@ -604,7 +616,12 @@ func _cuerpo(u: Unidad) -> Rect2:
 	return Rect2(_pies(u) - Vector2(medio, alto), Vector2(medio * 2, alto))
 
 
+## Quien vuela se ve por encima del suelo que tiene debajo.
 func _alto(u: Unidad) -> float:
+	return _talla(u) + (u.get_meta("figura").vuelo * Figura.ESCALA if u.volador else 0.0)
+
+
+func _talla(u: Unidad) -> float:
 	if u.has_meta("invocado"):
 		return ALTO_LOBO
 	return ALTOS_HEROE.get(u.get_meta("id_heroe", ""), ALTOS.get(_que_es(u), u.datos.radio))
