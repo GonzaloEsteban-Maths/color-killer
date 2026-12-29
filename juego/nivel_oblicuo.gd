@@ -485,7 +485,7 @@ func _formar(tipo: String, i: int, caminos: Array, pequenos: int, grandes: int, 
 		lado = 0.0 if es_cuerno else (k % 2 - 0.5) * ENTRE_GRANDES.y
 		atras = delante + k / 2 * ENTRE_GRANDES.x + k % 2 * 16.0
 	if manadas and not ensayo:
-		lado = 0.0
+		# La demora marca la salida en la selva. Conservamos la columna de cada animal.
 		atras = 0.0
 	var ruta: Array[Vector2] = []
 	for n in camino.size():

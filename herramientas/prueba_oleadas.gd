@@ -26,13 +26,13 @@ func _probar() -> void:
 		ui.inicio.pressed.emit()
 		var primero: Unidad = get_nodes_in_group("enemigos")[0]
 		var origen := primero.position
+		var espera: Vector2 = get_nodes_in_group("enemigos")[5].position if mapa == "oblicuo" else Vector2.ZERO
 		for i in 60:
 			await physics_frame
 		var recorrido := primero.position.distance_to(origen)
 		if mapa == "oblicuo":
 			var cola := get_nodes_in_group("enemigos")
 			for k in range(1, 4):
-				var anterior: Unidad = cola[k - 1]
 				var siguiente: Unidad = cola[k]
 				# Tras la entrada el sendero gira hacia la izquierda.
 				var ruta: Array = juego.rutas[0]
@@ -40,8 +40,9 @@ func _probar() -> void:
 				for tramo in 6:
 					var pie := Geometry2D.get_closest_point_to_segment(siguiente.position, ruta[tramo], ruta[tramo + 1])
 					distancia = minf(distancia, siguiente.position.distance_to(pie))
-				comprobar(anterior.position.y > siguiente.position.y and distancia < 7, "raptores en fila")
-			comprobar(cola[5].position == origen and cola[5].demora > 0, "los ultimos esperan su turno")
+				comprobar(siguiente.demora <= 0 and distancia < 66, "raptores dentro del sendero")
+			comprobar(cola[1].position.x < origen.x - 20 and cola[2].position.x > origen.x + 20, "raptores a ambos lados")
+			comprobar(cola[5].position == espera and cola[5].demora > 0, "los ultimos esperan su turno")
 		print(mapa, " primer segundo: ", recorrido)
 		comprobar(primero.corriendo and recorrido > 60, "carrera inicial")
 		var aliado := Unidad.crear("arquero_1", primero.position + Vector2(180, 0))

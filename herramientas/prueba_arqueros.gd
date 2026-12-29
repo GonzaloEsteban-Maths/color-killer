@@ -60,7 +60,7 @@ func _probar() -> void:
 		_comprobar(juego._pisado(juego._visto(p)).distance_to(p) < 1, "Raton en " + str(p))
 		_comprobar(juego._pega_desplegar(grupo, p) == "", "Despliegue en " + str(p))
 	_comprobar(juego._pega_desplegar(grupo, Vector2(720, 45)) != "", "Meseta con bosque")
-	_comprobar(juego._pega_desplegar(grupo, Vector2(820, 602)) != "", "Grupo sobre el borde")
+	_comprobar(juego._pega_desplegar(grupo, Vector2(820, 624)) != "", "Grupo sobre el borde")
 	_comprobar(juego._pega_desplegar(grupo, Vector2(820, 520)) == "", "Despliegue en camino")
 	for indice in juego.ui.TIPOS.size():
 		var tienda := Edificio.levantar("campamento", juego.claro, indice)
@@ -87,16 +87,19 @@ func _probar() -> void:
 		for i in 100:
 			await physics_frame
 		_comprobar(arquero.position == grupo.puesto and rival.vida == vida - impacto, "No persigue ni dispara fuera de alcance")
-		var guerrero := Unidad.crear("guerrero_maza_1", Vector2(820, 615))
+		var guerrero := Unidad.crear("guerrero_maza_1", Vector2(820, 636))
 		juego._unidades.add_child(guerrero)
-		rival.position.y = 595
+		rival.position.y = 616
+		_comprobar(guerrero.en_meseta and rival.terreno.se_pisa(rival.position), "A ambos lados del muro")
 		_comprobar(guerrero._rival_mas_cercano() == null, "No golpea a traves de la pared")
 		for i in 20:
 			rival._andar(Vector2.DOWN * 2)
 		_comprobar(not juego._en_cima(rival.position), "El dinosaurio no trepa")
 		rival.position = Vector2(820, 520)
 		rival._andar(Vector2.DOWN * 300)
-		_comprobar(rival.position.y < 610 and rival.terreno.se_pisa(rival.position), "Un salto largo no atraviesa la meseta")
+		# Puede deslizarse hasta la esquina de la meseta y rodearla.
+		var rodea := rival.position.x < 724 or rival.position.x >= 896
+		_comprobar((rival.position.y < 632 or rodea) and rival.terreno.se_pisa(rival.position), "Un salto largo no atraviesa la meseta")
 		for i in 80:
 			arquero._andar(Vector2.UP * 2)
 		_comprobar(juego._en_cima(arquero.position), "La pared frena al arquero")

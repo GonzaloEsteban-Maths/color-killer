@@ -100,7 +100,7 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 - **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera es lo que más destaca del poblado.
 - **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
 - **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. En la selva se pueden desplegar escuadrones enteros sobre las cuatro mesetas despejadas entre caminos. Las tropas a distancia disparan desde arriba sin bajar. Las paredes impiden el paso y el combate cuerpo a cuerpo entre alturas. En el valle se mantiene el acceso al poblado por las rampas.
-- **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos son anchos, de unas 8 casillas, para que quepa una manada. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
+- **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos miden unas 11 casillas en la selva y unas 8 en el valle nevado. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
 - **Panel e iconos:** el panel de abajo es un zócalo de roca con piezas de piedra y cuero. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos de tropas y campamentos. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos. El menú de inicio rupestre usa el mismo tamaño de píxel que el resto de la interfaz.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
 
@@ -272,7 +272,7 @@ Se compran con carne por campamento y valen para todos sus escuadrones. Cada mej
 
 #### Selva RTS
 
-Cada camino tiene una fila. Los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. El grupo sigue el centro del sendero hasta que entra en combate. Los pterodáctilos no siguen el sendero.
+Los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. Los raptores se reparten en cinco columnas y los triceratops en dos, y se juntan al acercarse a la hoguera. Los pterodáctilos no siguen el sendero.
 
 Los cinco héroes tienen un 25 % menos de vida y daño base en la selva. Las habilidades con recarga tardan un 25 % más en volver a estar disponibles. Uma cura dos puntos por pulso y los lobos de Ruk tienen 90 de vida y 11 de daño.
 
