@@ -14,6 +14,25 @@ func _comprobar(bien: bool, mensaje: String) -> void:
 		printerr("FALLO: ", mensaje)
 
 
+func _defensa(juego) -> void:
+	var fuego: Edificio = juego.hoguera
+	var jefe: Unidad = juego._enemigo("triceratops", juego.claro, [] as Array[Vector2], "cuerno_rojo")
+	fuego.activa = true
+	for sitio: Vector2 in juego.sitios:
+		var contacto: float = juego.RADIOS.campamento + jefe.datos.radio + 2 + Unidad.MARGEN_PELEA
+		jefe.position = fuego.position + sitio + sitio.normalized() * contacto
+		var antes := fuego.get_child_count()
+		fuego._espera = 0
+		fuego._physics_process(0.0)
+		_comprobar(fuego.get_child_count() == antes + 1, "Defensa exterior " + str(sitio))
+		if fuego.get_child_count() > antes:
+			fuego.get_child(-1).free()
+	fuego.activa = false
+	fuego._espera = 0
+	juego._unidades.remove_child(jefe)
+	jefe.queue_free()
+
+
 func _probar() -> void:
 	var juego = load("res://juego/nivel_oblicuo.tscn").instantiate()
 	root.add_child(juego)
@@ -22,6 +41,18 @@ func _probar() -> void:
 	campamento.subir_nivel()
 	juego.edificios.add_child(campamento)
 	var grupo: Escuadron = campamento.escuadrones[0]
+	_defensa(juego)
+	var salida: Vector2 = juego._terreno.ajustar_salida(Vector2(820, 615))
+	_comprobar(juego._terreno.se_pisa(salida) and not juego._en_cima(salida), "Salida de manada junto a la pared")
+	# Coger por encima de los pies y soltar a ambos lados de la pared.
+	grupo.puesto = Vector2(820, 680)
+	var t: Transform2D = juego.get_canvas_transform()
+	var agarre := Vector2.UP * 18
+	juego._coger(grupo, t * (juego._visto(grupo.puesto) + agarre), -agarre)
+	for pies in [Vector2(820, 520), Vector2(820, 680)]:
+		var destino: Vector2 = juego._punto_despliegue(t * (juego._visto(pies) + agarre))
+		_comprobar(destino.distance_to(pies) < 1, "Arrastre entre alturas " + str(pies))
+	juego._soltar()
 	juego.ui._informar_escuadron(grupo)
 	_comprobar(juego.ui.titulo.text == "Arqueros" and juego.ui._fila_retrato == 2, "Panel de arqueros")
 	for p: Vector2 in [Vector2(750, 385), Vector2(1290, 330), Vector2(820, 680), Vector2(1500, 580)]:
@@ -62,6 +93,9 @@ func _probar() -> void:
 		for i in 20:
 			rival._andar(Vector2.DOWN * 2)
 		_comprobar(not juego._en_cima(rival.position), "El dinosaurio no trepa")
+		rival.position = Vector2(820, 520)
+		rival._andar(Vector2.DOWN * 300)
+		_comprobar(rival.position.y < 610 and rival.terreno.se_pisa(rival.position), "Un salto largo no atraviesa la meseta")
 		for i in 80:
 			arquero._andar(Vector2.UP * 2)
 		_comprobar(juego._en_cima(arquero.position), "La pared frena al arquero")
@@ -84,6 +118,7 @@ func _probar() -> void:
 	root.add_child(nieve)
 	await process_frame
 	_comprobar(nieve._cimas == null and nieve._terreno != null, "El valle conserva sus rampas")
+	_defensa(nieve)
 	if not OS.get_cmdline_user_args().has("solo_mapa"):
 		var tirador := Unidad.crear("arquero_1", nieve.claro)
 		nieve._unidades.add_child(tirador)

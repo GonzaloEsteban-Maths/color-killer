@@ -133,7 +133,10 @@ func _physics_process(delta: float) -> void:
 				invocado = true
 				Sonidos.sonar(get_tree(), "lobo_aullido")
 				for i in 3:
-					var lobo := Unidad.crear("guerrero_maza_1",position+Vector2.from_angle(i*TAU/3)*18)
+					var sitio := position + Vector2.from_angle(i * TAU / 3) * 18
+					if terreno and not terreno.alcanzable(position, sitio):
+						sitio = position
+					var lobo := Unidad.crear("guerrero_maza_1", sitio)
 					lobo.datos = lobo.datos.duplicate()
 					lobo.datos.velocidad = 4.0
 					lobo.activa = true

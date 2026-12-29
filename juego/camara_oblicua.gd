@@ -1,12 +1,12 @@
 extends "res://juego/camara.gd"
 ## Camara de juego de estrategia: se mueve llevando el raton al borde de la pantalla, ademas de con WASD, las flechas
-## o arrastrando. Solo tiene aumentos exactos: cada pixel del dibujo ocupa 1, 2 o 3 del monitor. Con uno intermedio, unos
-## pixeles saldrian mas grandes que otros y la imagen temblaria al moverse. Para ver lejos esta el minimapa.
+## o arrastrando. La vista lejana reduce cada bloque de 2x2 pixeles del dibujo a uno.
 
-const NIVELES := [1, 2, 3]
+const NIVELES := [0.5, 1.0, 2.0, 3.0]
+const NIVEL_INICIAL := 1
 ## Lo cerca del borde que tiene que estar el raton, en puntos de la pantalla.
 const BORDE := 10.0
-var nivel := 0
+var nivel := NIVEL_INICIAL
 ## Donde estaria la camara sin ajustarla a pixeles enteros.
 var _libre := Vector2.ZERO
 
@@ -58,7 +58,10 @@ func vista() -> Rect2:
 	return Rect2(_libre - mide / 2, mide)
 
 func _encuadrar() -> void:
-	zoom = Vector2.ONE * 2.0 * NIVELES[nivel] / _estirado()
+	var aumento: float = 2.0 * NIVELES[nivel] / _estirado()
+	if nivel == 0:
+		aumento = maxf(aumento, _zoom_minimo())
+	zoom = Vector2.ONE * aumento
 	offset.y = _subida() / zoom.y
 	mover(Vector2.ZERO)
 

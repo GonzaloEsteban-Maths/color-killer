@@ -122,7 +122,7 @@ func _abrir(caso: String) -> void:
 	var camara: Camera2D = juego.get_node("Camara")
 	camara.set_process(false)
 	if "nivel" in camara:
-		camara.nivel = 0
+		camara.nivel = camara.NIVEL_INICIAL
 		camara._encuadrar()
 		camara.ir_a(juego.claro if caso == "real" else _centro())
 

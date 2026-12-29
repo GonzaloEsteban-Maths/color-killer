@@ -283,11 +283,14 @@ func _input(evento: InputEvent) -> void:
 		else:
 			_soltar()
 
+func _punto_despliegue(pantalla: Vector2) -> Vector2:
+	return get_canvas_transform().affine_inverse() * pantalla + _desfase
+
 func _acabar_arrastre(evento: InputEventMouseButton) -> void:
 	var e := _cogido
 	var pega := "Prepara tus defensas"
 	if ui.en_mapa(evento.position):
-		var p := _en_mapa(evento) + _desfase
+		var p := _punto_despliegue(evento.position)
 		pega = _pega_desplegar(e, p)
 		if pega.is_empty():
 			_desplegar(p)
@@ -575,7 +578,7 @@ func _dibujar_despliegue() -> void:
 		suelo.draw_polyline(borde, Color("ffdc82"), 1)
 	if not _raton_en_mapa():
 		return
-	var punto := _punto_raton() + _desfase
+	var punto := _punto_despliegue(_raton)
 	var radio := _radio_de(ui.escuadron)
 	var tono := Color("ff6060") if _pega_desplegar(ui.escuadron, punto) else Color("87ff94")
 	for hueco in _huecos(ui.escuadron, punto, _giro):

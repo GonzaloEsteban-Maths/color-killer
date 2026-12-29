@@ -39,15 +39,59 @@ func se_pisa(p: Vector2) -> bool:
 	return not Rect2i(Vector2i.ZERO, _paso.get_size()).has_point(c) or _paso.get_pixelv(c).r > 0.5
 
 
+## Una fila de la manada puede salirse del sendero al aparecer. Busca suelo libre antes de andar.
+func ajustar_salida(p: Vector2) -> Vector2:
+	if se_pisa(p):
+		return p
+	var origen := Vector2i((p / CASILLA).floor())
+	for radio in maxi(_reja.region.size.x, _reja.region.size.y):
+		var mejor := p
+		var distancia := INF
+		for y in range(-radio, radio + 1):
+			var salto := 1 if absi(y) == radio else 2 * radio
+			for x in range(-radio, radio + 1, salto):
+				var celda := origen + Vector2i(x, y)
+				if not _reja.region.has_point(celda) or _reja.is_point_solid(celda):
+					continue
+				var centro := _reja.get_point_position(celda)
+				var d := centro.distance_squared_to(p)
+				if d < distancia:
+					mejor = centro
+					distancia = d
+		if distancia < INF:
+			return mejor
+	return p
+
+
 ## Hasta donde llega un paso. Al chocar con una pared, resbala a lo largo de ella.
 func frenar(desde: Vector2, hasta: Vector2) -> Vector2:
-	if se_pisa(hasta) or not se_pisa(desde):
+	# Una carga larga tampoco puede saltarse una franja de pared.
+	if desde.distance_squared_to(hasta) > PASO * PASO:
+		var trozos := ceili(desde.distance_to(hasta) / PASO)
+		var paso := (hasta - desde) / trozos
+		for i in trozos:
+			desde = _paso_corto(desde, desde + paso)
+		return desde
+	return _paso_corto(desde, hasta)
+
+
+func _paso_corto(desde: Vector2, hasta: Vector2) -> Vector2:
+	if _paso_libre(desde, hasta):
 		return hasta
 	for giro: float in [PI / 4, -PI / 4, PI / 2, -PI / 2]:
 		var p := desde + (hasta - desde).rotated(giro) * 0.7
-		if se_pisa(p):
+		if _paso_libre(desde, p):
 			return p
 	return desde
+
+
+## Al cambiar de fila y columna a la vez, evita colarse entre dos esquinas de roca.
+func _paso_libre(desde: Vector2, hasta: Vector2) -> bool:
+	if not se_pisa(hasta):
+		return false
+	if floori(desde.x / PASO) == floori(hasta.x / PASO) or floori(desde.y / PASO) == floori(hasta.y / PASO):
+		return true
+	return se_pisa(Vector2(desde.x, hasta.y)) or se_pisa(Vector2(hasta.x, desde.y))
 
 
 ## Hacia donde andar ahora para acabar en el destino.

@@ -38,6 +38,8 @@ const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20)
 ## Las chozas grandes estan mas separadas y ya no hacen de escudo: las manadas llegan antes a la hoguera. Con esta vida la
 ## partida cuesta lo mismo que con las chozas juntas y 1000 (medido con audit/simular.gd).
 const VIDA_HOGUERA := 1800
+## 132 hasta la choza mas lejana, 28 de choza, 37 de jefe y 5 de margen de combate.
+const ALCANCE_HOGUERA := 17
 ## Lo que ocupa un campamento en el suelo.
 const PLANTA := Vector2(78, 60)
 ## Tropas y animales se ven algo mas claros que el suelo, para que destaquen.
@@ -219,11 +221,15 @@ func _vestir(u: Unidad) -> void:
 	if not u is Edificio:
 		u.en_meseta = u.datos.aliado and _en_cima(u.position)
 		u.terreno = _cimas if u.en_meseta else _terreno
+		if u.terreno and not u.terreno.se_pisa(u.position):
+			u.position = u.terreno.ajustar_salida(u.position)
+			u.puesto = u.position
 	var talla: float = RADIOS.get(_que_es(u), 0.0)
 	if talla:
 		u.datos = u.datos.duplicate()
 		u.datos.radio = talla
 	if u.tipo == "hoguera":
+		u.datos.alcance = ALCANCE_HOGUERA
 		u.datos.vida = VIDA_HOGUERA
 		u.vida = VIDA_HOGUERA
 	var dibujos: String = LOBO if u.has_meta("invocado") else FIGURAS.get(u.get_meta("aspecto", u.tipo), "")
@@ -524,6 +530,17 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 func _raton_en_mapa() -> bool:
 	return super() and not _minimapa.get_global_rect().has_point(_raton)
+
+
+## Conserva el agarre en pantalla. El raton puede estar a otra altura que los pies.
+func _coger(e: Escuadron, donde: Vector2, desfase: Vector2) -> void:
+	if desfase != Vector2.ZERO:
+		desfase = _visto(e.puesto) - get_canvas_transform().affine_inverse() * donde
+	super(e, donde, desfase)
+
+
+func _punto_despliegue(pantalla: Vector2) -> Vector2:
+	return _pisado(super(pantalla))
 
 
 ## Soltar un escuadron encima del minimapa no lo coloca en lo que hay detras.
