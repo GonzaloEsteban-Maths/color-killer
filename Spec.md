@@ -136,7 +136,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 - La cantidad de efectos tiene un tope, haya las unidades que haya. Si el juego va lento, se reducen solos, primero los menos importantes.
 - La calidad máxima de los efectos se elige en Ajustes.
 - No hay un máximo de coste para los efectos, pero cada uno se mide y se cuenta lo que cuesta.
-- La sangre se puede quitar del todo en Ajustes.
+- La sangre se puede quitar del todo en Ajustes. Si está activada se mantiene incluso en Emergencia, con menos gotas y respetando los topes de la batalla.
 - El decorado que se mueve (agua y humo) no es un efecto de combate: no pasa por el gestor de efectos y no cambia la pelea.
 - Hoy la oleada normal más grande junta unas 100 unidades. Cuántas debe aguantar el juego está por decidir.
 

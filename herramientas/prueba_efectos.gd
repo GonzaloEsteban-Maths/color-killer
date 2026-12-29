@@ -82,6 +82,19 @@ func _todo() -> void:
 	await process_frame
 	_ver("al volver a ponerla salen otra vez", e.suelo.cuenta.vivas == 1 and e.emitidas == 18)
 	await _nuevo()
+	Efectos.automatica = true
+	for i in 120:
+		e.medir(40.0)
+	_ver("Ultra puede bajar a emergencia", e.calidad == Efectos.EMERGENCIA)
+	Efectos.avisar("herida", "velocirraptor", Vector2(100, 100), Vector2.RIGHT)
+	Efectos.avisar("muerte", "velocirraptor", Vector2(100, 100))
+	await process_frame
+	_ver("en emergencia quedan la herida, una gota y la mancha", e.emitidas == 3 and e.suelo.cuenta.vivas == 1)
+	Efectos.sangre = false
+	Efectos.avisar("herida", "velocirraptor", Vector2(100, 100))
+	await process_frame
+	_ver("en emergencia se respeta quitar sangre", e.emitidas == 3 and e.suelo.cuenta.vivas == 0)
+	await _nuevo()
 	Efectos.avisar("golpe", "lancero_1", Vector2(100, 100))
 	Efectos.avisar("disparo", "guerrero_maza_1", Vector2(100, 100))
 	_ver("un aviso sin efecto no hace nada", e.pedidos == 0)

@@ -146,7 +146,7 @@ const GRUPO_MAYOR := 3.0
 # --- Calidad: de EMERGENCIA a ULTRA. ---
 const NOMBRES := ["Emergencia", "Bajo", "Medio", "Alto", "Ultra"]
 const DENSIDAD := [0.08, 0.25, 0.5, 0.75, 1.0]
-const SANGRE := [0.0, 0.25, 0.5, 0.75, 1.0]
+const SANGRE := [0.125, 0.25, 0.5, 0.75, 1.0]
 ## Lo menos importante que se dibuja en cada una.
 const MINIMA := [ALTA, BAJA, BAJA, MUY_BAJA, MUY_BAJA]
 ## Cuanto puede pasarse un fotograma de lo que da la pantalla antes de bajar, y con cuanto se puede volver a subir.
@@ -370,7 +370,8 @@ func pedir(tipo: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, t
 	pedidos += 1
 	if ficha.get("sangre", false) and not sangre:
 		return
-	if prioridad < MINIMA[calidad]:
+	# En emergencia la sangre sigue con su prioridad baja y los mismos topes.
+	if prioridad < MINIMA[calidad] and not ficha.get("sangre", false):
 		descartados += 1
 		return
 	if not _vista.has_point(donde):
@@ -450,7 +451,8 @@ func _soltar() -> void:
 		# Media particula es una de cada dos veces. Lo importante siempre deja al menos una.
 		var cuantas: float = p[8] * partes[capa]
 		var n := floori(cuantas) + int(_azar.randf() < fposmod(cuantas, 1.0))
-		n = mini(maxi(n, int(p[0] >= ALTA)), quedan[capa])
+		var minimo: bool = p[0] >= ALTA or ficha.get("sangre", false)
+		n = mini(maxi(n, int(minimo)), quedan[capa])
 		var puestas := _emitir(ficha, p, n)
 		if puestas == 0:
 			descartados += 1

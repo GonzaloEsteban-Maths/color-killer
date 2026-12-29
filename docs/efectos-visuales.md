@@ -73,6 +73,7 @@ Está en `juego/efectos.gd` y funciona en los dos mapas RTS. Las unidades solo a
 - **Matanzas:** las muertes cercanas y simultáneas se juntan, y lo que cabe se reparte por toda la batalla.
 - **Fuera de la cámara** no se crea nada.
 - **Calidad automática:** de Ultra a Emergencia. Baja tras medio segundo lento y sube tras tres segundos fluidos. Si al subir vuelve a ir lento, espera cada vez más.
+- **Sangre activada.** En Emergencia se conserva un 12,5 % de la cantidad habitual, con un mínimo de una partícula por efecto mientras quede cupo. En ambos mapas se comprobaron cinco heridas y cinco muertes simuladas en Emergencia (15 partículas en total) y cinco muertes de raptores en Ultra (45). Las manchas se vieron en las capturas de ambos mapas.
 - **Su propio azar:** la pelea sale idéntica con efectos y sin ellos.
 - **Panel de desarrollo (F1):** debajo se ve la calidad, las partículas y los efectos descartados. También salen en los monitores de Godot.
 
