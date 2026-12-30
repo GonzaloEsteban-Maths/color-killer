@@ -30,6 +30,7 @@ const TIPOS := {
 }
 ## Distancia a la que un aliado sale al encuentro de un enemigo.
 const VISTA_ALIADO := 12.0 * CASILLA
+const VISTA_GUARDIAN := 16.0 * CASILLA
 ## Basta con pasar cerca de un punto de la ruta: si no, un grupo grande se atasca en el.
 const CERCA_DEL_PUNTO := 30.0
 ## Si las demas la han desviado pero ya ha dejado atras el punto, tampoco vuelve a por el.
@@ -614,21 +615,32 @@ func puede_atacar_a(blanco: Unidad) -> bool:
 	return en_meseta == blanco.en_meseta and (not terreno or terreno.alcanzable(position, blanco.position))
 
 
+func _defender_puesto(centro: Vector2, rival: Unidad) -> Vector2:
+	var vista := VISTA_GUARDIAN if tipo == GUARDIAN else VISTA_ALIADO
+	if rival and not datos.has("alcance") and centro.distance_to(rival.position) < vista:
+		if puede_atacar_a(rival) and (not terreno or terreno.rodeo(self, rival.position) < vista * 2):
+			_sitio = Vector2.INF
+			return rival.position
+	if orden_marcha == Orden.AUTOMATICA:
+		return Vector2.INF if _colocada() else centro
+	return centro if position.distance_to(centro) > 6.0 else Vector2.INF
+
+
 func _marchar(rival: Unidad) -> Vector2:
 	if orden_marcha == Orden.MANTENER:
 		return Vector2.INF
 	if orden_marcha == Orden.DEFENDER:
-		# Limitar la persecucion al entorno del puesto indicado con el clic.
-		if rival and not datos.has("alcance") and meta_marcha.distance_to(rival.position) < VISTA_ALIADO:
-			if puede_atacar_a(rival) and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
-				return rival.position
-		return meta_marcha if position.distance_to(meta_marcha) > 6.0 else Vector2.INF
+		return _defender_puesto(meta_marcha, rival)
 	if position.distance_to(meta_marcha) <= 6.0:
-		ordenar(Orden.MANTENER)
+		if tipo == GUARDIAN:
+			ordenar(Orden.DEFENDER, meta_marcha)
+		else:
+			ordenar(Orden.MANTENER)
 		return Vector2.INF
 	# Los tiradores disparan al entrar en alcance. Los demas interceptan por cualquier lado.
 	if orden_marcha == Orden.AVANZAR and rival and not datos.has("alcance"):
-		if position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
+		var vista := VISTA_GUARDIAN if tipo == GUARDIAN else VISTA_ALIADO
+		if position.distance_to(rival.position) < vista and (not terreno or terreno.rodeo(self, rival.position) < vista * 2):
 			return rival.position
 	return meta_marcha
 
@@ -637,8 +649,10 @@ func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
 		if orden_marcha != Orden.AUTOMATICA:
 			return _marchar(rival)
+		if tipo == GUARDIAN:
+			return _defender_puesto(puesto, rival)
 		# Quien esta en lo alto no baja a por un enemigo que pasa al pie de la pared: tendria que dar mucha vuelta.
-		if tipo != GUARDIAN and not en_meseta and rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
+		if not en_meseta and rival and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
 			_presa = rival
 		# Nadie persigue por todo el mapa a quien corre mucho mas: dejaria su puesto vacio.
 		if is_instance_valid(_presa) and _presa.datos.get("variante", "") == "veloz" and position.distance_to(_presa.position) > VISTA_ALIADO:

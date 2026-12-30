@@ -49,6 +49,35 @@ func _probar() -> void:
 		for k in 34:
 			await physics_frame
 		comprobar(defensor.en_guardia(), "Activa la guardia")
+		var origen := defensor.puesto
+		var lejano: Unidad = juego._enemigo("velocirraptor", origen + Vector2.RIGHT * 168, [] as Array[Vector2])
+		# Comprobar el radio con independencia de las curvas del terreno.
+		var suelo := defensor.terreno
+		defensor.terreno = null
+		lejano.position = origen + Vector2.RIGHT * 168
+		comprobar(defensor._destino(lejano) == lejano.position, "Intercepta a 14 casillas desde el puesto inicial")
+		defensor.ordenar(Unidad.Orden.DEFENDER, origen)
+		comprobar(defensor._destino(lejano) == lejano.position, "Defiende a 14 casillas tras una orden")
+		lejano.position = origen + Vector2.RIGHT * 204
+		comprobar(defensor._destino(lejano) == Vector2.INF, "No persigue a 17 casillas")
+		defensor.terreno = suelo
+		defensor.ordenar(Unidad.Orden.AUTOMATICA)
+		lejano.position = origen + Vector2.RIGHT * 65
+		var vida_inicial := lejano.vida
+		for k in 300:
+			await physics_frame
+			if lejano.vida < vida_inicial:
+				break
+		comprobar(lejano.vida < vida_inicial, "Sale del puesto y golpea al enemigo")
+		lejano.queue_free()
+		for k in 350:
+			await physics_frame
+			if defensor.en_guardia() and defensor.position.distance_to(origen) < 8:
+				break
+		comprobar(defensor.en_guardia() and defensor.position.distance_to(origen) < 8, "Regresa y recupera la guardia")
+		defensor.rotation = 0.0
+		for k in 2:
+			await physics_frame
 		var enemigos: Array[Unidad] = []
 		for i in 3:
 			var rival: Unidad = juego._enemigo("velocirraptor", centro + Vector2(25, i), [] as Array[Vector2])
