@@ -32,6 +32,6 @@ func _physics_process(delta: float) -> void:
 	if global_position.distance_to(objetivo.global_position) <= objetivo.datos.radio * 0.5:
 		var hacia := Vector2.from_angle(rotation)
 		Relato.pego(hoguera.tipo, mini(hoguera.datos.dano, int(objetivo.vida)))
-		Efectos.avisar("llegada", quien, objetivo.position - objetivo.alto_vuelo(), hacia)
+		Efectos.avisar("llegada", quien, objetivo.position - objetivo.alto_cuerpo(), hacia)
 		objetivo.recibir_golpe(hoguera.datos.dano, hacia)
 		hoguera.recoger(self)

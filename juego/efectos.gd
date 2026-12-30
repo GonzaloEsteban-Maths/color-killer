@@ -429,7 +429,8 @@ func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: boo
 	# Uno el doble de grande no salta el doble de lejos ni sale el doble de alto.
 	var escala: float = p[6]
 	var lejos := sqrt(escala)
-	var alto := Vector2(0, parte.get("alto", 0.0) * lejos)
+	var corrido: Vector2 = parte.get("sitio", Vector2.ZERO)
+	var alto := Vector2(0, parte.get("alto", 0.0) * lejos) - corrido
 	var donde: Vector2 = _visto.call(p[2]) - alto
 	var nace: float = _tiempo + p[7]
 	if p[8] != Vector2.ZERO and not recorre:

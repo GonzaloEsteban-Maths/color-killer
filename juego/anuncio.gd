@@ -94,7 +94,7 @@ func _vigilar_jefe() -> void:
 	# La jefa final no es una oleada mas: arriba tampoco lleva numero.
 	var rango: String = jefe.get_meta("rango", "Jefe")
 	_pendiente = [jefe.get_meta("nombre"), rango if _juego.ui.ronda == _juego.FASE_JEFA else "Oleada %d  ·  %s" % [_juego.ui.ronda, rango]]
-	Efectos.avisar("momento", "jefe", jefe.position)
+	Efectos.avisar("momento", jefe._quien(), jefe.position)
 	Efectos.temblar("jefe_llega", jefe.position)
 
 

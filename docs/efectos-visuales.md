@@ -106,7 +106,7 @@ La persona pidió que el combate dejara de verse plano, aprobó las diez juntas 
 |---|---|---:|
 | 1. Proyectiles | Salen de la mano y vuelan en curva. Al llegar, el enemigo reacciona y entonces baja su barra. El daño sigue siendo inmediato | 3 a 5 de estela |
 | 2. Golpes con peso | Destello de hueso de 0,05 a 0,09 s, retroceso de 2 a 8 píxeles, postura de dolor y pausa de 0,05 a 0,09 s en los fuertes | — |
-| 3. Muertes | Caída, polvo al tocar el suelo, el cuerpo se queda 1,6 s (los jefes, 5) y se deshace en 0,7 s | 13; los grandes, 26; los jefes, 69 |
+| 3. Muertes | Caída, polvo al tocar el suelo, el cuerpo se queda 1,6 s (los jefes, 5) y se deshace en 0,7 s | 13; los grandes, 26; los jefes, 69 (hoy, más: ver «Los jefes, a su tamaño») |
 | 4. Golpes normales | Cada arma tiene su dibujo, pequeño | 4 a 6; los grandes, 13 o 14 |
 | 5. Torreta, hoguera y Arqueros | La torreta da un tirón y deja polvo ocre; la hoguera lanza tizones que prenden; la flecha se clava | 4 a 6 |
 | 6. Edificios | Caen a su sitio y levantan polvo; brillan al mejorar; se desmontan al vender; se hunden entre maderos y humo. La muralla, de punta a punta | 6 a 55; la hoguera al caer, 150 |
@@ -146,6 +146,23 @@ Los hechiceros han pasado a curar y su estallido parecía un golpe: esta cura lo
 | Galope (`paso_galope`) | Una nube grande y dos pequeñas que se quedan atrás, y dos terrones que saltan hacia atrás. Dos veces en cada vuelta del paso | 5 | hasta 0,55 s |
 
 Las curas muy juntas se unen en una. El galope es de lo primero que se quita. La cruz de la lluvia que cura se ha bajado al pecho, porque salía detrás de la barra de vida. **Sin medir:** la persona pidió no medir más el rendimiento ese día.
+
+### Los jefes, a su tamaño (30 de diciembre de 2026)
+
+Sarka se agrandó desde Blender y sus efectos se le quedaron pequeños. Cada jefe tiene ahora los suyos, medidos sobre su dibujo: los de Sarka acaban en `_sarka` y los de Cuerno Rojo son los `_jefe` e `impacto_cuerno_rojo`. No se estira nada: salen más y más separados. Lo único dibujado de nuevo son sus huesos (`trozos_jefes.js`, casillas 112 a 117). Partículas, antes y ahora:
+
+| | Qué cambia | Antes, los dos | Cuerno Rojo | Sarka |
+|---|---|---:|---:|---:|
+| Golpe | La polvareda se abre alrededor de a quien pega. Sarka da tres zarpazos de ida y tres de vuelta | 22 | 24 | 39 |
+| Pisada | El polvo sale alrededor de las patas | 5 | 6 | 11 |
+| Llegada | La nube nace en el borde de su cuerpo | 21 | 24 | 39 |
+| Muerte, caída y huesos | El anillo rodea el cuerpo entero; el de Sarka sale en dos olas. La sangre se reparte por lo que ocupa y queda un esqueleto grande, con el cráneo de cada uno, montado con varias casillas (`"sitio"`) | 69 | 79 | 125 |
+
+Las flechas, lanzas, orbes y tizones les dan en el cuerpo y no en los tobillos (`ALTO_JEFE`, en `efectos_fichas.gd`). A quien vuela, también se le ve el golpe a su altura.
+
+El esqueleto mira siempre a la derecha, aunque el jefe caiga hacia el otro lado.
+
+**La pelea es la misma:** la batalla de prueba, con los dos jefes, los cuatro héroes y los cinco poderes, sale igual antes y después en la selva y en el valle. **Sin medir** lo que cuestan: la persona pidió no medir más el rendimiento ese día.
 
 ### Impactos (28 de diciembre de 2026, calidad espectacular)
 

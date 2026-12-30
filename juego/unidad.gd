@@ -362,6 +362,11 @@ func alto_golpe() -> float:
 	return figuras[0].alto_golpe() if figuras else 0.0
 
 
+## Donde se dibuja lo que hace en el un proyectil al llegar: mas arriba si vuela o si es un jefe.
+func alto_cuerpo() -> Vector2:
+	return Vector2(0, figuras[0].alto_cuerpo()) if figuras else Vector2.ZERO
+
+
 func alto_vuelo() -> Vector2:
 	return Vector2(0, figuras[0].vuelo * Figura.ESCALA) if volador and figuras else Vector2.ZERO
 
@@ -540,7 +545,7 @@ func _lanzar_proyectil(hasta: Vector2) -> void:
 	var altos := Vector2.ZERO
 	if figuras:
 		altos = Vector2(figuras[0].subida * Figura.ESCALA + FichasEfectos.VUELO[tipo].mano, _objetivo.alto_golpe())
-	Proyectiles.en(get_parent().get_parent()).lanzar(tipo, _quien(), SONIDO_ARMA[tipo], desde, hasta, altos, tarda)
+	Proyectiles.en(get_parent().get_parent()).lanzar(tipo, _quien(), SONIDO_ARMA[tipo], desde, hasta, altos, tarda, _objetivo.alto_cuerpo())
 	Efectos.avisar("disparo", _quien(), desde, hasta - desde, 1.0, tarda, altos)
 
 

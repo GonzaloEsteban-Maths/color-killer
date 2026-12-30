@@ -182,7 +182,12 @@ func _exit_tree() -> void:
 
 ## Lo que se ve por encima del suelo del mapa el sitio donde le dan.
 func alto_golpe() -> float:
-	return (subida + vuelo) * ESCALA + Fichas.ALTO_GOLPE
+	return subida * ESCALA + alto_cuerpo() + Fichas.ALTO_GOLPE
+
+
+## De eso, lo que es por ir volando o por ser un jefe, que es mucho mas alto.
+func alto_cuerpo() -> float:
+	return vuelo * ESCALA + Fichas.ALTO_JEFE.get(dueno._quien(), 0.0)
 
 
 ## Un golpe. Si es de algo que va por el aire, no se nota hasta que llega. quita: la vida que baja.

@@ -39,6 +39,7 @@ La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`,
 1. Cambia `"escala"` en su ficha de `disenos/modelos/` y vuelve a sacarla de Blender con `renderizar.py` (Sarka, con `sarka_sprites.py`). No la estires en Godot. Si se sale, amplía `"celda"` y `"apoyo"`.
 2. Ajusta en `juego/nivel_oblicuo.gd` su `RADIOS` (lo que ocupa al chocar) y su `ALTOS` (dónde va la barra de vida y dónde se pulsa).
 3. Vuelve a sacar los retratos con `iconos_fieras.py` si cambia su aspecto.
+4. Si es un jefe, ajusta en `juego/efectos_fichas.gd` sus efectos (los de Sarka acaban en `_sarka`) y su `ALTO_JEFE`, que es a qué altura le dan los proyectiles.
 
 **Sitios de los campamentos.** Están en `SITIOS_GRANDES` de `nivel_oblicuo.gd` y en `SITIOS` de `disenos/modelos/modelar_mapa.py`. **Tienen que ser iguales:** si cambias uno, cambia el otro y vuelve a sacar los mapas.
 

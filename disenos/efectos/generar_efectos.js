@@ -7,11 +7,11 @@
 //   38 gota de sangre, que vuela hacia la derecha · 39 gota redonda · 40 a 42 manchas de sangre en el suelo
 //   43 raya de aire, a lo largo del vuelo · 44 a 47 chorro de sangre, hacia la derecha
 // A partir del 48, los dibujos estan en archivos aparte, uno por tema, y todos van al pixel del juego (ver "tamano" en juego/efectos_fichas.gd):
-//   48 a 63 trozos_golpes.js · 64 a 79 trozos_poderes.js · 80 a 95 trozos_obras.js · 96 a 111 trozos_momentos.js
+//   48 a 63 trozos_golpes.js · 64 a 79 trozos_poderes.js · 80 a 95 trozos_obras.js · 96 a 111 trozos_momentos.js · 112 a 117 trozos_jefes.js
 // Lo pequeno (chispas, esquirlas, polvo, piedras...) esta dibujado a lo grande (cada pixel suyo ocupa 6): en el juego se ven muy pequenas.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-const LADO = 48, COLUMNAS = 8, FILAS = 14;
+const LADO = 48, COLUMNAS = 8, FILAS = 15;
 const W = LADO * COLUMNAS, H = LADO * FILAS, d = Buffer.alloc(W * H * 4);
 const rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
 // Los colores de hueso y fuego de disenos/modelos/paleta.json, y un blanco calido para el centro.
@@ -152,7 +152,7 @@ const porLetras = (casilla, renglones, colores, lado = 1) => { const x0 = Math.f
   renglones.forEach((r, j) => [...r].forEach((l, i) => { if (colores[l]) for (let k = 0; k < lado * lado; k++) pon(casilla, x0 + i * lado + k % lado, y0 + j * lado + Math.floor(k / lado), colores[l]); })); };
 const util = { LADO, rgb, pon, pinta, filas: porLetras, BLANCO, HUESO, HUESO_MEDIO, HUESO_SOMBRA, FUEGO, MAGIA, SANGRE, TIERRA, ROCA,
   MADERA: [rgb('a87648'), rgb('74492f'), rgb('3e2820')], CARBON: [rgb('756c6e'), rgb('4b4347'), rgb('2b2529')], OCRE: [rgb('e8b25a'), rgb('b8681f'), rgb('7a3f1c')], AZUL: [rgb('8cc8f5'), rgb('4f92dc'), rgb('2f6fc4')] };
-for (const tema of ['golpes', 'poderes', 'obras', 'momentos']) (await import(`./trozos_${tema}.js`)).default(util);
+for (const tema of ['golpes', 'poderes', 'obras', 'momentos', 'jefes']) (await import(`./trozos_${tema}.js`)).default(util);
 
 const trozo = (t, b) => { const c = Buffer.concat([Buffer.from(t), b]), o = Buffer.alloc(8 + c.length); o.writeUInt32BE(b.length); c.copy(o, 4); o.writeUInt32BE(zlib.crc32(c) >>> 0, 4 + c.length); return o; };
 const filas = Buffer.alloc((W * 4 + 1) * H), cab = Buffer.alloc(13);

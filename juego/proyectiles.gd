@@ -61,8 +61,8 @@ func _init() -> void:
 	material.shader = preload("res://juego/proyectiles.gdshader")
 
 
-## desde y hasta: puntos del mapa. altos: lo que se ven por encima de ellos al salir y al llegar.
-func lanzar(tipo: String, quien: String, sonido: String, desde: Vector2, hasta: Vector2, altos: Vector2, tarda: float) -> void:
+## desde y hasta: puntos del mapa. altos: lo que se ven por encima de ellos al salir y al llegar. sube: donde se dibuja su golpe, desde hasta.
+func lanzar(tipo: String, quien: String, sonido: String, desde: Vector2, hasta: Vector2, altos: Vector2, tarda: float, sube := Vector2.ZERO) -> void:
 	var v: Vuelo = _libres.pop_back() if _libres else Vuelo.new()
 	var ficha: Dictionary = Fichas.VUELO[tipo]
 	v.fila = ficha.fila
@@ -73,7 +73,7 @@ func lanzar(tipo: String, quien: String, sonido: String, desde: Vector2, hasta: 
 	v.tarda = maxf(tarda, 0.001)
 	v.quien = quien
 	v.sonido = sonido
-	v.donde = hasta
+	v.donde = hasta - sube
 	v.hacia = desde.direction_to(hasta)
 	_vuelan.append(v)
 

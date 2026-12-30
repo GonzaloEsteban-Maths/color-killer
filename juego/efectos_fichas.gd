@@ -24,6 +24,8 @@ const VUELO := {
 }
 ## A que altura del cuerpo dan los golpes y los proyectiles, y cuanto retrocede una torreta al disparar: pixeles y segundos.
 const ALTO_GOLPE := 9.0
+## Lo que se suma con los jefes, para que las flechas les den en el cuerpo y no en los tobillos.
+const ALTO_JEFE := {"cuerno_rojo": 14.0, "sarka": 27.0}
 const TIRON := [2.0, 0.12]
 ## Los cuerpos que quedan en el suelo.
 const CUERPOS := {
@@ -53,6 +55,7 @@ const TEMBLOR := {"meteorito": [3.0, 0.28], "gorak": [2.0, 0.22], "jefe_pega": [
 ##     "anillo": false        salen repartidas en circulo, a la misma distancia unas de otras
 ##     "desde": 0.0           a que distancia del centro nacen, hacia donde van
 ##     "reparte": 0.0         cuanto se desordena el sitio donde nacen, a cada lado
+##     "sitio": Vector2.ZERO  lo que se corre del centro: para juntar varias casillas en un dibujo grande
 ##     "retardo": [0, 0]      segundos que tardan en salir
 ##
 ## Tamano del pixel: el juego pinta 2 pixeles por unidad. Para que un efecto tenga el mismo pixel que las tropas, "tamano" es
@@ -103,7 +106,6 @@ const FICHAS := {
 		{"cantidad": 1, "dibujos": [14], "fotogramas": 2, "apunta": true, "dura": [0.14, 0.16], "tamano": [24, 24], "velocidad": [-15, -15], "abanico": 0.3, "alto": 9.0, "retardo": [0.12, 0.12], "colores": [Color("c4e8de")]},
 		{"cantidad": 2, "dibujos": [21], "dura": [0.3, 0.4], "tamano": [4, 4], "velocidad": [25, 50], "gravedad": -20.0, "alto": 3.0},
 	]},
-
 	# ---- Los heroes ----
 	# Ruk: maza y lascas de silex.
 	"impacto_ruk": {"prioridad": ALTA, "grupo": "impacto", "partes": [
@@ -133,7 +135,6 @@ const FICHAS := {
 		{"cantidad": 7, "dibujos": [51], "fotogramas": 4, "dura": [0.4, 0.58], "tamano": [24, 24], "velocidad": [40, 110], "abanico": 1.2, "aplasta": 0.6, "desde": 6.0, "alto": 3.0},
 		{"cantidad": 5, "dibujos": [56], "apunta": true, "dura": [0.35, 0.5], "tamano": [24, 24], "velocidad": [90, 170], "abanico": 1.6, "gravedad": 300.0, "alto": 12.0},
 	]},
-
 	# ---- Los dinosaurios ----
 	# Raptor: un zarpazo rapido y pequeno.
 	"impacto_garra": {"prioridad": ALTA, "grupo": "impacto", "partes": [
@@ -176,17 +177,19 @@ const FICHAS := {
 		{"cantidad": 1, "dibujos": [1], "fotogramas": 4, "dura": [0.28, 0.32], "tamano": [24, 24], "velocidad": [0, 0], "alto": 14.0},
 		{"cantidad": 3, "dibujos": [28], "fotogramas": 4, "apunta": true, "dura": [0.26, 0.32], "tamano": [24, 24], "velocidad": [60, 80], "abanico": 1.2, "desde": 6.0, "alto": 13.0, "colores": [Color("ffbe6a")]},
 		{"cantidad": 1, "dibujos": [16], "fotogramas": 4, "dura": [0.32, 0.36], "tamano": [24, 24], "velocidad": [0, 0], "alto": 1.0},
-		{"cantidad": 10, "dibujos": [51], "fotogramas": 4, "dura": [0.6, 0.85], "tamano": [24, 24], "velocidad": [60, 80], "anillo": true, "desde": 14.0, "aplasta": 0.6, "alto": 2.0, "retardo": [0.04, 0.08]},
+		{"cantidad": 12, "dibujos": [80], "fotogramas": 5, "dura": [0.6, 0.8], "tamano": [24, 24], "velocidad": [58, 70], "anillo": true, "desde": 17.0, "aplasta": 0.6, "alto": 2.0, "retardo": [0.04, 0.08]},
 		{"cantidad": 7, "dibujos": [62], "dura": [0.5, 0.8], "tamano": [24, 24], "velocidad": [90, 200], "abanico": 2.0, "gravedad": 340.0, "alto": 13.0},
 	]},
 	# Sarka: dos zarpazos cruzados, hueso que salta y una corona de polvo.
+	# Sarka: tres zarpazos de ida y tres de vuelta, la tierra se abre y saltan huesos y piedras.
 	"impacto_sarka": {"prioridad": MUY_ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [24], "fotogramas": 4, "apunta": true, "dura": [0.26, 0.28], "tamano": [24, 24], "velocidad": [40, 40], "abanico": 0.0, "alto": 13.0},
-		{"cantidad": 1, "dibujos": [24], "fotogramas": 4, "apunta": true, "dura": [0.26, 0.28], "tamano": [24, 24], "velocidad": [-40, -40], "abanico": 0.0, "alto": 13.0, "retardo": [0.14, 0.14]},
-		{"cantidad": 9, "dibujos": [6, 7], "dura": [0.4, 0.7], "tamano": [4, 4], "velocidad": [110, 230], "abanico": 1.8, "gravedad": 280.0, "alto": 14.0},
-		{"cantidad": 8, "dibujos": [51], "fotogramas": 4, "dura": [0.55, 0.75], "tamano": [24, 24], "velocidad": [50, 65], "anillo": true, "desde": 12.0, "aplasta": 0.6, "alto": 2.0},
-		{"cantidad": 3, "dibujos": [62], "dura": [0.45, 0.7], "tamano": [24, 24], "velocidad": [70, 140], "abanico": 2.4, "gravedad": 320.0, "alto": 10.0},
+		{"cantidad": 3, "dibujos": [24], "fotogramas": 4, "apunta": true, "dura": [0.28, 0.32], "tamano": [24, 24], "velocidad": [50, 60], "abanico": 2.6, "desde": 9.0, "alto": 16.0},
+		{"cantidad": 3, "dibujos": [24], "fotogramas": 4, "apunta": true, "dura": [0.28, 0.32], "tamano": [24, 24], "velocidad": [-60, -50], "abanico": 2.6, "desde": -9.0, "alto": 16.0, "retardo": [0.14, 0.18]},
+		{"cantidad": 12, "dibujos": [6, 7], "dura": [0.5, 0.8], "tamano": [4, 4], "velocidad": [130, 270], "abanico": 2.0, "gravedad": 280.0, "alto": 18.0},
+		{"cantidad": 14, "dibujos": [80], "fotogramas": 5, "dura": [0.6, 0.85], "tamano": [24, 24], "velocidad": [70, 84], "anillo": true, "desde": 20.0, "aplasta": 0.6, "alto": 2.0},
+		{"cantidad": 7, "dibujos": [62], "dura": [0.5, 0.85], "tamano": [24, 24], "velocidad": [90, 210], "abanico": 2.6, "gravedad": 320.0, "alto": 12.0},
 	]},
+
 
 	# ---- Lo construido que dispara ----
 	# Torreta: astillas, ocre y polvo. Cada nivel, algo mas.
@@ -229,6 +232,10 @@ const FICHAS := {
 		{"cantidad": 3, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.28, 0.36], "tamano": [12, 12], "velocidad": [60, 90], "abanico": 1.2, "desde": 10.0, "reparte": 5.0, "alto": 20.0},
 		{"cantidad": 6, "dibujos": [39], "dura": [0.35, 0.55], "tamano": [4, 4], "velocidad": [70, 170], "abanico": 1.8, "gravedad": 300.0, "alto": 20.0},
 	]},
+	"sangre_herida_sarka": {"prioridad": MEDIA, "grupo": "herida", "sangre": true, "agrupa": 10.0, "partes": [
+		{"cantidad": 4, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.3, 0.4], "tamano": [12, 12], "velocidad": [70, 110], "abanico": 1.4, "desde": 16.0, "reparte": 10.0, "alto": 36.0},
+		{"cantidad": 8, "dibujos": [39], "dura": [0.45, 0.7], "tamano": [4, 4], "velocidad": [80, 200], "abanico": 1.8, "reparte": 8.0, "gravedad": 300.0, "alto": 36.0},
+	]},
 	# El anquilosaurio va acorazado: saltan trozos de placa y casi nada de sangre.
 	"placas_herida": {"prioridad": BAJA, "grupo": "herida", "agrupa": 10.0, "cantidad": 3, "dibujos": [7],
 		"dura": [0.3, 0.45], "tamano": [4, 4], "velocidad": [-120, -60], "abanico": 1.8, "gravedad": 300.0, "alto": 15.0, "colores": [Color("cdb088"), Color("a08a70")]},
@@ -246,6 +253,10 @@ const FICHAS := {
 		{"cantidad": 6, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.35, 0.45], "tamano": [12, 12], "velocidad": [70, 90], "anillo": true, "desde": 12.0, "alto": 20.0},
 		{"cantidad": 14, "dibujos": [39], "dura": [0.5, 0.9], "tamano": [4, 4], "velocidad": [60, 170], "gravedad": 260.0, "alto": 22.0},
 	]},
+	"sangre_muerte_sarka": {"prioridad": ALTA, "grupo": "muerte", "sangre": true, "partes": [
+		{"cantidad": 9, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.4, 0.55], "tamano": [12, 12], "velocidad": [90, 120], "anillo": true, "desde": 20.0, "alto": 36.0},
+		{"cantidad": 22, "dibujos": [39], "dura": [0.6, 1.0], "tamano": [4, 4], "velocidad": [80, 230], "reparte": 10.0, "gravedad": 260.0, "alto": 38.0},
+	]},
 	"mancha_muerte": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "cantidad": 1, "dibujos": [58, 63],
 		"dura": [3.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0]},
 	"mancha_muerte_grande": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "partes": [
@@ -254,8 +265,13 @@ const FICHAS := {
 	]},
 	"mancha_muerte_jefe": {"prioridad": MEDIA, "suelo": true, "sangre": true, "partes": [
 		{"cantidad": 1, "dibujos": [59], "dura": [8.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0]},
-		{"cantidad": 3, "dibujos": [58, 63], "dura": [6.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "anillo": true, "desde": 24.0, "aplasta": 0.6},
+		{"cantidad": 4, "dibujos": [58, 63], "dura": [6.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "anillo": true, "desde": 32.0, "reparte": 4.0, "aplasta": 0.6},
 	]},
+	"mancha_muerte_sarka": {"prioridad": MEDIA, "suelo": true, "sangre": true, "partes": [
+		{"cantidad": 3, "dibujos": [59], "dura": [8.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "anillo": true, "desde": 18.0, "reparte": 5.0, "aplasta": 0.6},
+		{"cantidad": 7, "dibujos": [58, 63], "dura": [6.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "anillo": true, "desde": 52.0, "reparte": 7.0, "aplasta": 0.65},
+	]},
+
 
 	# ---- Cuando el cuerpo toca el suelo: polvo segun lo que pesa ----
 	"caida_pequena": {"prioridad": BAJA, "grupo": "muerte", "agrupa": 12.0, "cantidad": 3, "dibujos": [51], "fotogramas": 4,
@@ -267,17 +283,37 @@ const FICHAS := {
 		{"cantidad": 4, "dibujos": [62], "dura": [0.4, 0.55], "tamano": [24, 24], "velocidad": [50, 100], "anillo": true, "desde": 14.0, "aplasta": 0.6, "gravedad": 260.0, "alto": 8.0},
 	]},
 	"caida_jefe": {"prioridad": MUY_ALTA, "grupo": "muerte", "partes": [
-		{"cantidad": 14, "dibujos": [80], "fotogramas": 5, "dura": [0.8, 1.0], "tamano": [24, 24], "velocidad": [60, 66], "anillo": true, "desde": 26.0, "aplasta": 0.6, "alto": 1.0},
-		{"cantidad": 14, "dibujos": [51], "fotogramas": 4, "dura": [0.75, 0.9], "tamano": [24, 24], "velocidad": [120, 128], "anillo": true, "desde": 28.0, "aplasta": 0.6, "alto": 1.0, "retardo": [0.12, 0.14]},
-		{"cantidad": 9, "dibujos": [62], "dura": [0.6, 0.95], "tamano": [24, 24], "velocidad": [70, 150], "anillo": true, "desde": 18.0, "aplasta": 0.6, "gravedad": 260.0, "alto": 14.0},
+		{"cantidad": 18, "dibujos": [80], "fotogramas": 5, "dura": [0.8, 1.0], "tamano": [24, 24], "velocidad": [64, 70], "anillo": true, "desde": 40.0, "aplasta": 0.62, "alto": 8.0},
+		{"cantidad": 16, "dibujos": [51], "fotogramas": 4, "dura": [0.75, 0.9], "tamano": [24, 24], "velocidad": [126, 134], "anillo": true, "desde": 42.0, "aplasta": 0.62, "alto": 8.0, "retardo": [0.12, 0.14]},
+		{"cantidad": 10, "dibujos": [62], "dura": [0.6, 0.95], "tamano": [24, 24], "velocidad": [80, 160], "anillo": true, "desde": 28.0, "aplasta": 0.62, "gravedad": 260.0, "alto": 16.0},
+	]},
+	# Sarka ocupa casi el doble: la polvareda nace en el borde de su cuerpo y sale en dos olas.
+	"caida_sarka": {"prioridad": MUY_ALTA, "grupo": "muerte", "partes": [
+		{"cantidad": 26, "dibujos": [80], "fotogramas": 5, "dura": [0.9, 1.1], "tamano": [24, 24], "velocidad": [66, 74], "anillo": true, "desde": 58.0, "aplasta": 0.68, "alto": 6.0},
+		{"cantidad": 24, "dibujos": [80], "fotogramas": 5, "dura": [0.8, 1.0], "tamano": [24, 24], "velocidad": [134, 144], "anillo": true, "desde": 60.0, "aplasta": 0.68, "alto": 6.0, "retardo": [0.14, 0.18]},
+		{"cantidad": 16, "dibujos": [62], "dura": [0.7, 1.1], "tamano": [24, 24], "velocidad": [110, 230], "anillo": true, "desde": 44.0, "aplasta": 0.68, "gravedad": 260.0, "alto": 18.0},
 	]},
 	# ---- Lo que queda de un dinosaurio al deshacerse ----
 	"restos_pequenos": {"prioridad": BAJA, "suelo": true, "agrupa": 24.0, "cantidad": 1, "dibujos": [60], "dura": [5.0, 9.0], "tamano": [24, 24], "velocidad": [0, 0]},
 	"restos_grandes": {"prioridad": MEDIA, "suelo": true, "cantidad": 1, "dibujos": [61], "dura": [7.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0]},
+	# De los jefes queda el esqueleto entero, montado con varias casillas, y huesos sueltos alrededor.
 	"restos_jefe": {"prioridad": ALTA, "suelo": true, "partes": [
-		{"cantidad": 1, "dibujos": [61], "dura": [9.8, 10.0], "tamano": [24, 24], "velocidad": [0, 0]},
-		{"cantidad": 7, "dibujos": [6, 7], "dura": [8.0, 10.0], "tamano": [4, 4], "velocidad": [0, 0], "anillo": true, "desde": 20.0, "reparte": 4.0, "aplasta": 0.6},
+		{"cantidad": 1, "dibujos": [113], "dura": [10.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "sitio": Vector2(-17, -4)},
+		{"cantidad": 1, "dibujos": [114], "dura": [10.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "sitio": Vector2(7, -4)},
+		{"cantidad": 1, "dibujos": [116], "dura": [10.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "sitio": Vector2(27, -3)},
+		{"cantidad": 7, "dibujos": [6, 7], "dura": [8.0, 10.0], "tamano": [4, 4], "velocidad": [0, 0], "anillo": true, "desde": 34.0, "reparte": 5.0, "aplasta": 0.6},
 	]},
+	"restos_sarka": {"prioridad": ALTA, "suelo": true, "partes": [
+		{"cantidad": 1, "dibujos": [112], "dura": [10.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "sitio": Vector2(-38, -8)},
+		{"cantidad": 1, "dibujos": [113], "dura": [10.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "sitio": Vector2(-14, -8)},
+		{"cantidad": 1, "dibujos": [114], "dura": [10.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "sitio": Vector2(10, -8)},
+		{"cantidad": 1, "dibujos": [115], "dura": [10.0, 10.0], "tamano": [24, 24], "velocidad": [0, 0], "sitio": Vector2(30, -9)},
+		{"cantidad": 3, "dibujos": [117], "apunta": true, "dura": [9.0, 10.0], "tamano": [24, 24], "velocidad": [0.01, 0.01], "anillo": true, "desde": 44.0, "reparte": 4.0, "aplasta": 0.65},
+		{"cantidad": 11, "dibujos": [6, 7], "dura": [8.0, 10.0], "tamano": [4, 4], "velocidad": [0, 0], "anillo": true, "desde": 52.0, "reparte": 8.0, "aplasta": 0.65},
+	]},
+
+
+
 
 	# ---- Mientras vuela un proyectil. Es lo primero que se quita si falta sitio o va lento ----
 	"estela_jabalina": {"prioridad": MUY_BAJA, "grupo": "estela", "recorre": true, "cantidad": 5, "dibujos": [57], "apunta": true,
@@ -319,7 +355,7 @@ const AVISOS := {
 		"todos": ["sangre_herida"],
 		"jinete_mamut_1": ["sangre_herida_grande"], "triceratops": ["sangre_herida_grande"], "bruk": ["sangre_herida_grande"],
 		"gallimimus": ["sangre_herida"], "pterodactilo": ["sangre_herida"], "paquicefalosaurio": ["sangre_herida_grande"],
-		"anquilosaurio": ["placas_herida", "sangre_herida_poca"], "cuerno_rojo": ["sangre_herida_jefe"], "sarka": ["sangre_herida_jefe"],
+		"anquilosaurio": ["placas_herida", "sangre_herida_poca"], "cuerno_rojo": ["sangre_herida_jefe"], "sarka": ["sangre_herida_sarka"],
 	},
 	"muerte": {
 		"todos": ["sangre_muerte", "mancha_muerte"],
@@ -327,17 +363,17 @@ const AVISOS := {
 		"bruk": ["sangre_muerte_grande", "mancha_muerte_grande"],
 		"gallimimus": ["sangre_muerte", "mancha_muerte"], "pterodactilo": ["sangre_muerte", "mancha_muerte"],
 		"anquilosaurio": ["sangre_muerte_grande", "mancha_muerte_grande"], "paquicefalosaurio": ["sangre_muerte_grande", "mancha_muerte_grande"],
-		"cuerno_rojo": ["sangre_muerte_jefe", "mancha_muerte_jefe"], "sarka": ["sangre_muerte_jefe", "mancha_muerte_jefe"],
+		"cuerno_rojo": ["sangre_muerte_jefe", "mancha_muerte_jefe"], "sarka": ["sangre_muerte_sarka", "mancha_muerte_sarka"],
 	},
 	"desplome": {
 		"todos": ["caida_pequena"], "jinete_raptor_1": ["caida_media"], "jinete_mamut_1": ["caida_grande"], "bruk": ["caida_grande"],
 		"velocirraptor": ["caida_pequena"], "gallimimus": ["caida_pequena"], "pterodactilo": ["caida_pequena"], "paquicefalosaurio": ["caida_media"],
-		"triceratops": ["caida_grande"], "anquilosaurio": ["caida_grande"], "cuerno_rojo": ["caida_jefe"], "sarka": ["caida_jefe"],
+		"triceratops": ["caida_grande"], "anquilosaurio": ["caida_grande"], "cuerno_rojo": ["caida_jefe"], "sarka": ["caida_sarka"],
 	},
 	"restos": {
 		"velocirraptor": ["restos_pequenos"], "gallimimus": ["restos_pequenos"], "pterodactilo": ["restos_pequenos"],
 		"triceratops": ["restos_grandes"], "anquilosaurio": ["restos_grandes"], "paquicefalosaurio": ["restos_grandes"],
-		"cuerno_rojo": ["restos_jefe"], "sarka": ["restos_jefe"],
+		"cuerno_rojo": ["restos_jefe"], "sarka": ["restos_sarka"],
 	},
 }
 
@@ -562,7 +598,7 @@ const AVISOS_OBRAS := {
 }
 
 # ==== MOMENTOS Y AMBIENTE ====
-## Avisos: paso (pisada de un animal grande) y momento (inicio, superada, victoria y derrota, en la hoguera, hacia arriba; jefe, a sus
+## Avisos: paso (pisada de un animal grande) y momento (inicio, superada, victoria y derrota, en la hoguera, hacia arriba; cada jefe, a sus
 ## pies al pisar el mapa; entrada, por donde llega la oleada). Los momentos los manda anuncio.gd.
 const FICHAS_MOMENTOS := {
 	"paso": {"prioridad": MUY_BAJA, "agrupa": 10.0, "cantidad": 2, "dibujos": [102], "fotogramas": 4, "dura": [0.3, 0.45], "tamano": [24, 24], "velocidad": [4, 14], "aplasta": 0.5, "reparte": 4.0, "gravedad": -8.0, "alto": 1.0},
@@ -573,10 +609,16 @@ const FICHAS_MOMENTOS := {
 		{"cantidad": 2, "dibujos": [22, 23], "dura": [0.3, 0.42], "tamano": [4, 4], "velocidad": [50, 100], "abanico": 0.9, "gravedad": 240.0, "alto": 5.0},
 	]},
 	"paso_jefe": {"prioridad": BAJA, "partes": [
-		{"cantidad": 2, "dibujos": [106], "fotogramas": 5, "dura": [0.45, 0.6], "tamano": [24, 24], "velocidad": [6, 16], "aplasta": 0.5, "reparte": 5.0, "gravedad": -8.0, "alto": 2.0},
-		{"cantidad": 2, "dibujos": [102], "fotogramas": 4, "dura": [0.35, 0.5], "tamano": [24, 24], "velocidad": [16, 30], "aplasta": 0.5, "alto": 1.0},
+		{"cantidad": 3, "dibujos": [106], "fotogramas": 5, "dura": [0.45, 0.6], "tamano": [24, 24], "velocidad": [6, 16], "aplasta": 0.5, "reparte": 16.0, "gravedad": -8.0, "alto": 2.0},
+		{"cantidad": 2, "dibujos": [102], "fotogramas": 4, "dura": [0.35, 0.5], "tamano": [24, 24], "velocidad": [16, 30], "aplasta": 0.5, "reparte": 14.0, "alto": 1.0},
 		# Terrones que saltan
 		{"cantidad": 1, "dibujos": [111], "dura": [0.35, 0.45], "tamano": [24, 24], "velocidad": [30, 60], "gravedad": 220.0, "alto": 6.0},
+	]},
+	# Las patas de Sarka: el polvo se abre alrededor de la pisada.
+	"paso_sarka": {"prioridad": BAJA, "partes": [
+		{"cantidad": 6, "dibujos": [106], "fotogramas": 5, "dura": [0.5, 0.7], "tamano": [24, 24], "velocidad": [26, 36], "anillo": true, "desde": 12.0, "aplasta": 0.55, "reparte": 5.0, "gravedad": -8.0, "alto": 2.0},
+		{"cantidad": 2, "dibujos": [102], "fotogramas": 4, "dura": [0.4, 0.55], "tamano": [24, 24], "velocidad": [30, 50], "aplasta": 0.55, "reparte": 14.0, "alto": 1.0},
+		{"cantidad": 3, "dibujos": [111], "dura": [0.4, 0.55], "tamano": [24, 24], "velocidad": [50, 100], "gravedad": 220.0, "alto": 8.0},
 	]},
 	# La llamarada la pone el dibujo de la hoguera: esto son las ascuas que suelta
 	"ascuas_inicio": {"prioridad": MUY_ALTA, "cantidad": 26, "dibujos": [96], "fotogramas": 3, "dura": [0.7, 1.4], "tamano": [24, 24], "velocidad": [50, 130], "abanico": 1.6, "gravedad": -26.0, "alto": 20.0, "reparte": 6.0, "retardo": [0.0, 0.7]},
@@ -589,9 +631,14 @@ const FICHAS_MOMENTOS := {
 		{"cantidad": 24, "dibujos": [96], "fotogramas": 3, "dura": [1.0, 1.8], "tamano": [24, 24], "velocidad": [30, 90], "abanico": 1.7, "gravedad": -24.0, "alto": 18.0, "reparte": 9.0, "retardo": [0.0, 1.5]},
 	]},
 	"polvo_jefe": {"prioridad": ALTA, "partes": [
-		{"cantidad": 9, "dibujos": [106], "fotogramas": 5, "dura": [0.6, 0.85], "tamano": [24, 24], "velocidad": [30, 50], "aplasta": 0.55, "anillo": true, "desde": 14.0, "alto": 2.0},
-		{"cantidad": 7, "dibujos": [111], "dura": [0.4, 0.65], "tamano": [24, 24], "velocidad": [50, 110], "gravedad": 260.0, "alto": 6.0, "desde": 8.0},
-		{"cantidad": 5, "dibujos": [106], "fotogramas": 5, "dura": [0.8, 1.1], "tamano": [24, 24], "velocidad": [6, 16], "aplasta": 0.55, "reparte": 18.0, "gravedad": -10.0, "alto": 4.0, "retardo": [0.12, 0.4]},
+		{"cantidad": 12, "dibujos": [106], "fotogramas": 5, "dura": [0.6, 0.85], "tamano": [24, 24], "velocidad": [30, 50], "aplasta": 0.55, "anillo": true, "desde": 26.0, "alto": 2.0},
+		{"cantidad": 7, "dibujos": [111], "dura": [0.4, 0.65], "tamano": [24, 24], "velocidad": [50, 110], "gravedad": 260.0, "alto": 6.0, "desde": 18.0},
+		{"cantidad": 5, "dibujos": [106], "fotogramas": 5, "dura": [0.8, 1.1], "tamano": [24, 24], "velocidad": [6, 16], "aplasta": 0.55, "reparte": 28.0, "gravedad": -10.0, "alto": 4.0, "retardo": [0.12, 0.4]},
+	]},
+	"polvo_sarka": {"prioridad": ALTA, "partes": [
+		{"cantidad": 18, "dibujos": [106], "fotogramas": 5, "dura": [0.7, 0.95], "tamano": [24, 24], "velocidad": [54, 70], "aplasta": 0.6, "anillo": true, "desde": 40.0, "alto": 2.0},
+		{"cantidad": 12, "dibujos": [111], "dura": [0.5, 0.8], "tamano": [24, 24], "velocidad": [80, 170], "gravedad": 260.0, "alto": 8.0, "desde": 24.0},
+		{"cantidad": 9, "dibujos": [106], "fotogramas": 5, "dura": [0.8, 1.1], "tamano": [24, 24], "velocidad": [6, 16], "aplasta": 0.6, "reparte": 44.0, "gravedad": -10.0, "alto": 4.0, "retardo": [0.12, 0.4]},
 	]},
 	"polvo_entrada": {"prioridad": MEDIA, "partes": [
 		{"cantidad": 9, "dibujos": [106], "fotogramas": 5, "dura": [0.8, 1.2], "tamano": [24, 24], "velocidad": [6, 18], "aplasta": 0.6, "reparte": 30.0, "gravedad": -10.0, "alto": 4.0, "retardo": [0.0, 1.4]},
@@ -600,8 +647,8 @@ const FICHAS_MOMENTOS := {
 }
 const AVISOS_MOMENTOS := {
 	"paso": {"triceratops": ["paso"], "anquilosaurio": ["paso"], "paquicefalosaurio": ["paso"], "jinete_mamut_1": ["paso"], "bruk": ["paso"], "gorak": ["paso"], "jinete_raptor_1": ["paso_galope"],
-		"cuerno_rojo": ["paso_jefe"], "sarka": ["paso_jefe"]},
-	"momento": {"inicio": ["ascuas_inicio"], "superada": ["ascuas_superada"], "victoria": ["ascuas_victoria"], "jefe": ["polvo_jefe"], "entrada": ["polvo_entrada"]},
+		"cuerno_rojo": ["paso_jefe"], "sarka": ["paso_sarka"]},
+	"momento": {"inicio": ["ascuas_inicio"], "superada": ["ascuas_superada"], "victoria": ["ascuas_victoria"], "cuerno_rojo": ["polvo_jefe"], "sarka": ["polvo_sarka"], "entrada": ["polvo_entrada"]},
 }
 
 

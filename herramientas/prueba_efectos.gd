@@ -24,10 +24,11 @@ const APROBADOS := [
 	"impacto_bruk", "impacto_garra", "impacto_patada", "impacto_picotazo", "impacto_cuernos", "impacto_coletazo",
 	"impacto_cabezazo", "impacto_cuerno_rojo", "impacto_sarka", "impacto_torreta", "impacto_torreta_2", "impacto_torreta_3",
 	"impacto_ascuas", "boca_torreta", "boca_hoguera", "sangre_herida", "sangre_herida_grande", "sangre_herida_jefe",
-	"placas_herida", "sangre_herida_poca", "sangre_muerte", "sangre_muerte_grande", "sangre_muerte_jefe", "mancha_muerte",
-	"mancha_muerte_grande", "mancha_muerte_jefe", "caida_pequena", "caida_media", "caida_grande", "caida_jefe",
-	"restos_pequenos", "restos_grandes", "restos_jefe", "estela_jabalina", "estela_flecha", "estela_piedra",
-	"estela_orbe", "estela_torreta", "estela_ascuas",
+	"sangre_herida_sarka", "placas_herida", "sangre_herida_poca", "sangre_muerte", "sangre_muerte_grande", "sangre_muerte_jefe",
+	"sangre_muerte_sarka", "mancha_muerte", "mancha_muerte_grande", "mancha_muerte_jefe", "mancha_muerte_sarka", "caida_pequena",
+	"caida_media", "caida_grande", "caida_jefe", "caida_sarka", "restos_pequenos", "restos_grandes",
+	"restos_jefe", "restos_sarka", "estela_jabalina", "estela_flecha", "estela_piedra", "estela_orbe",
+	"estela_torreta", "estela_ascuas",
 	# Poderes y heroes
 	"poder_peligro", "poder_meteorito", "poder_crater", "poder_rayo", "poder_rayo_suelo", "poder_polvareda",
 	"poder_arrolla", "poder_cura", "poder_copos", "poder_escarcha", "habilidad_gorak", "habilidad_gorak_suelo",
@@ -39,8 +40,8 @@ const APROBADOS := [
 	"humo_muralla", "escombros_choza", "escombros_torre", "escombros_muralla", "derrumbe_hoguera", "humo_hoguera",
 	"ceniza_hoguera", "escombros_hoguera",
 	# Momentos y ambiente
-	"paso", "paso_galope", "paso_jefe", "ascuas_inicio", "ascuas_superada", "ascuas_victoria",
-	"polvo_jefe", "polvo_entrada",
+	"paso", "paso_galope", "paso_jefe", "paso_sarka", "ascuas_inicio", "ascuas_superada",
+	"ascuas_victoria", "polvo_jefe", "polvo_sarka", "polvo_entrada",
 ]
 var e: Efectos
 var fallos := 0

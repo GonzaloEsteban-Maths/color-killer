@@ -138,7 +138,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
   5. La torreta, la hoguera y los Arqueros tienen su propio disparo, estela e impacto.
   6. Los edificios se notan al construirlos, mejorarlos, venderlos, recibir golpes y caer.
   7. Los poderes y las habilidades de los héroes son píxel art, sin morado.
-  8. Cuerno Rojo y Sarka tienen golpe, pisada, llegada y caída propios.
+  8. Cuerno Rojo y Sarka tienen golpe, pisada, llegada y caída propios, cada uno a su tamaño, y los proyectiles les dan en el cuerpo.
   9. Se anuncian el inicio de la oleada, la oleada superada, los jefes y la victoria; al perder, la hoguera se apaga.
   10. Ambiente: caen hojas o copos, el fuego da luz y los animales grandes levantan polvo al andar.
 - También están hechos, aprobados el mismo día, la **cura del hechicero** (cruz, motas verdes y círculo a los pies) y el **polvo del jinete de raptor al galope**.
