@@ -542,12 +542,14 @@ const FICHAS_OBRAS := {
 }
 const AVISOS_OBRAS := {
 	"mella": {"todos": ["mella_madera"], "campamento": ["mella_choza"], "hoguera": ["mella_hoguera"]},
-	"levantar": {"campamento": ["levantar_choza"], "lena": ["levantar_choza"], "torreta": ["levantar_torre"], "puerta": ["levantar_torre"], "muralla": ["levantar_muralla"]},
+	"levantar": {"campamento": ["levantar_choza"], "lena": ["levantar_choza"], "trueque": ["levantar_choza"], "trampero": ["levantar_choza"], "torreta": ["levantar_torre"], "puerta": ["levantar_torre"], "muralla": ["levantar_muralla"]},
 	"mejorar": {"campamento": ["mejorar_choza"], "lena": ["mejorar_choza"], "torreta": ["mejorar_torre"]},
 	"vender": {"torreta": ["vender_torre"], "puerta": ["vender_torre"], "muralla": ["vender_muralla"]},
 	"derrumbe": {
 		"campamento": ["derrumbe_choza", "polvo_choza", "humo_choza", "escombros_choza"],
 		"lena": ["derrumbe_lena", "polvo_choza", "humo_choza", "escombros_choza"],
+		"trueque": ["derrumbe_lena", "polvo_choza", "humo_choza", "escombros_choza"],
+		"trampero": ["derrumbe_lena", "polvo_choza", "humo_choza", "escombros_choza"],
 		"torreta": ["derrumbe_torre", "polvo_torre", "humo_torre", "escombros_torre"],
 		"puerta": ["derrumbe_torre", "polvo_torre", "humo_torre", "escombros_torre"],
 		"muralla": ["derrumbe_muralla", "humo_muralla", "escombros_muralla"],

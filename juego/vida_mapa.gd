@@ -61,7 +61,7 @@ func _humear(p: Vector2, cuantas: int, fuerza: float, color: int) -> void:
 ## Cada pieza tiene su sitio en el mapa: al mover la camara no la siguen, y las que salen por un lado vuelven por el otro. Todo sale
 ## del tiempo y de su numero, sin azar ni nada que guardar.
 func _caer() -> void:
-	var nieve: int = _juego.numero
+	var nieve := 0 if _juego._es_selva else 1
 	var vista: Rect2 = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(PIEZA)
 	for k: int in CUANTAS[nieve]:
 		var edad: float = _tiempo / TARDA[nieve] + k * 0.618

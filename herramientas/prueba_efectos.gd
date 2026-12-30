@@ -95,6 +95,8 @@ func _todo() -> void:
 		var lanza: bool = FichasEfectos.VUELO.has(quien)
 		bien = bien and Efectos.eventos.llegada.has(quien) == lanza and Efectos.eventos.disparo.has(quien) == lanza and Efectos.eventos.golpe.has(quien) != lanza
 	_ver("todas las armas tienen su golpe, o su disparo y su llegada", bien)
+	_ver("todos los edificios se notan al levantarlos y al caer", Edificio.EDIFICIOS.keys().all(func(t: String) -> bool:
+		return Efectos.eventos.derrumbe.has(t) and (t == "hoguera" or Efectos.eventos.levantar.has(t))))
 	var raros := []
 	for tipo: String in Efectos.tipos:
 		for parte: Dictionary in Efectos._partes(Efectos.tipos[tipo]):
