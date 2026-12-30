@@ -51,7 +51,7 @@ func _draw() -> void:
 			var entrada: Vector2 = _juego.rutas[i][6] / _terreno * size
 			entrada = entrada.clamp(Vector2(10, 10), size - Vector2(10, 10))
 			draw_circle(entrada, 9, FONDO)
-			draw_string(Piezas.LETRA, entrada + Vector2(-8, 5), ["N", "C", "S"][i], HORIZONTAL_ALIGNMENT_CENTER, 16, 14, Piezas.ORO)
+			draw_string(Piezas.LETRA, entrada + Vector2(-8, 5), _juego.manadas.caminos[i].left(1), HORIZONTAL_ALIGNMENT_CENTER, 16, 14, Piezas.ORO)
 	for e: Edificio in _juego.edificios.get_children():
 		if e.vida > 0 and e.tipo in ["muralla", "puerta"]:
 			# Trazos finos y sin borde, para que una linea se vea como una linea.

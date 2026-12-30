@@ -4,6 +4,8 @@ const NOMBRES := ["Primeras huellas", "La manada", "Ataque dividido", "La embest
 	"Cuerno Rojo", "La contraofensiva", "La estampida", "La emboscada", "El asedio",
 	"La gran horda", "Sarka, la Matriarca"]
 const CAMINOS := ["Norte", "Centro", "Sur"]
+## Los de este mapa.
+var caminos: Array
 ## Raptores, triceratops (incluido Cuerno Rojo), caminos simultaneos o sucesivos.
 const GRUPOS := [[8, 0, 1], [14, 0, 1], [20, 0, 2], [18, 3, 1], [28, 4, 2],
 	[36, 4, 2], [30, 10, 2], [60, 5, 2], [60, 13, 3], [96, 18, 3]]
@@ -27,9 +29,10 @@ var _ultima := 0
 
 func _init(nivel) -> void:
 	juego = nivel
+	caminos = nivel.nivel.get("entradas", CAMINOS)
 	for n in range(1, 11):
-		planes[n] = plan(n, randi_range(0, 2) if n >= 3 else 0)
-	planes[11] = [{"texto": "Centro · Sarka"}, {"texto": "Norte y sur · %d raptores por lado al 70 %%" % REFUERZOS},
+		planes[n] = plan(n, randi_range(0, 2) if n >= 3 else 0, caminos)
+	planes[11] = [{"texto": caminos[1] + " · Sarka"}, {"texto": "Norte y sur · %d raptores por lado al 70 %%" % REFUERZOS},
 		{"texto": "Al 35 % buscará la hoguera"}]
 	cartel = juego.ui._texto(Rect2(0, 0, 340, 40), 15)
 	cartel.add_theme_stylebox_override("normal", Piezas.estilo("piedra"))
@@ -37,7 +40,7 @@ func _init(nivel) -> void:
 	actualizar()
 
 
-static func plan(n: int, version: int) -> Array:
+static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 	var datos: Array = GRUPOS[n - 1]
 	var cantidad: int = datos[2]
 	var filas := []
@@ -64,7 +67,7 @@ static func plan(n: int, version: int) -> Array:
 		if n >= 7 and g > 0:
 			pesado = "demoledor" if n >= 9 and i == 1 else "acorazado"
 		var raros := ceili(r / 4.0) if especial else 0
-		var texto: String = "%s · %d raptores" % [CAMINOS[camino], r - raros]
+		var texto: String = "%s · %d raptores" % [nombres[camino], r - raros]
 		var triceratops := g - int(jefe) - int(pesado != "")
 		if triceratops > 0:
 			texto += " · %d triceratops" % triceratops
@@ -157,7 +160,7 @@ func _variar(u: Unidad, variante: String) -> void:
 			u.vida = 45
 			u.datos.velocidad = 4.5
 			# Lo que corre por segundo en los tramos sin defensas; los demas, 134.
-			u.datos.carrera = 180.0
+			u.datos.carrera = 180.0 * juego.nivel.get("ritmo", 1.0)
 		"cazador":
 			u.datos.vida = 60
 			u.vida = 60

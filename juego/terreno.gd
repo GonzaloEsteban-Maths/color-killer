@@ -242,8 +242,8 @@ func guiar(quien: Node2D, destino: Vector2) -> Vector2:
 	var puntos: PackedVector2Array = camino[2]
 	if is_instance_valid(camino[4]):
 		muro = camino[4]
-	# Entre murallas los rodeos son largos: basta con mirar el primer trozo.
-	for i in range(mini(puntos.size() - 1, 25) if hay_obras() else puntos.size() - 1, 0, -1):
+	# Los rodeos pueden ser largos: basta con mirar el primer trozo. Mirarlos enteros costaba 25 ms por tropa.
+	for i in range(mini(puntos.size() - 1, 25), 0, -1):
 		if _despejado(quien.position, puntos[i], HOLGURA):
 			return puntos[i]
 	if puntos.is_empty():

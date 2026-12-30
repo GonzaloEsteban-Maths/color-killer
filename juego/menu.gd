@@ -11,7 +11,8 @@ const FUEGO := Color("ffc766")
 const SOMBRA := Color("221716")
 ## Cada opcion ocupa un tercio del ancho.
 const OPCIONES := Rect2(36, 572, 296, 124)
-const CUADROS := Rect2(36, 142, 296, 420)
+## Las pinturas ocupan mas que la pared: con cuatro, salen un poco por cada lado.
+const CUADROS := Rect2(-112, 142, 296, 420)
 ## Donde empieza la pared de los niveles.
 const PARED_NIVELES := 1500.0
 ## Cada pared se disena en este tamano y va en el centro de la pantalla. El dibujo de la cueva empieza antes: sobra roca.
@@ -76,7 +77,7 @@ func _ready() -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			Ajustes.yo.abrir())
 	_texto(_letreros, Rect2(PARED_NIVELES, 40, 960, 96), "Elige un nivel", 66, 5)
-	for i in Niveles.LISTA.size():
+	for i in Niveles.ORDEN.size():
 		_cuadro(i)
 	_opcion(1, "Volver", _andar.bind(0), 1)
 	_pared = 1 if Niveles.eligiendo else 0
@@ -129,7 +130,7 @@ func _activar_botones() -> void:
 			boton.focus_mode = FOCUS_ALL if sirve else FOCUS_NONE
 			boton.mouse_filter = MOUSE_FILTER_STOP if sirve else MOUSE_FILTER_IGNORE
 	if not _andando:
-		_botones[_pared][Niveles.elegido if _pared == 1 else 0].grab_focus()
+		_botones[_pared][Niveles.ORDEN.find(Niveles.elegido) if _pared == 1 else 0].grab_focus()
 
 
 func _process(delta: float) -> void:
@@ -167,7 +168,7 @@ func _opcion(i: int, rotulo: String, accion: Callable, pared := 0) -> void:
 
 ## La pintura de un nivel. La elegida se ilumina y la rodea un aro.
 func _cuadro(i: int) -> void:
-	var nivel: Dictionary = Niveles.LISTA[i]
+	var nivel: Dictionary = Niveles.LISTA[Niveles.ORDEN[i]]
 	var boton := _boton(CUADROS, i, 1)
 	var dibujo := TextureRect.new()
 	dibujo.texture = nivel.pintura
@@ -193,7 +194,7 @@ func _cuadro(i: int) -> void:
 		aro.hide()
 		dibujo.modulate = Color(0.6, 0.55, 0.55)
 		nombre.add_theme_color_override("font_color", HUESO))
-	boton.pressed.connect(_jugar.bind(i, boton))
+	boton.pressed.connect(_jugar.bind(Niveles.ORDEN[i], boton))
 
 
 ## Un boton invisible en su tercio de una de las dos paredes.

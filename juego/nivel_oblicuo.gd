@@ -85,6 +85,12 @@ var _alturas: Image
 var _tamano: Vector2
 var _piezas: Array
 var _apoyos: Dictionary
+## Donde estan los dibujos de los arboles y las rocas: algunos mapas usan los de otro.
+var _dibujos: String
+## Las reglas de la selva: ver niveles.gd.
+var _es_selva := false
+## El recuadro con las mesetas a las que se sube, si el mapa lo dice.
+var _cimas := Rect2()
 var _jefe: Unidad
 const Manadas := preload("res://juego/manadas_selva.gd")
 var manadas: Manadas
@@ -102,9 +108,13 @@ var _tribu: Terreno
 func _ready() -> void:
 	Niveles.elegido = numero
 	nivel = Niveles.actual()
+	_es_selva = nivel.get("selva", false)
+	if nivel.has("minimapa"):
+		ui.minimapa = nivel.minimapa
+		_minimapa.size = ui.minimapa
 	claro = nivel.mapa.centro
 	sitios = SITIOS_GRANDES.duplicate()
-	if numero == 0:
+	if _es_selva:
 		sitios.append(SITIO_MADERA)
 		obras = preload("res://juego/obras.gd").new(self)
 	radio_sitio = 28.0
@@ -113,7 +123,7 @@ func _ready() -> void:
 	if ResourceLoader.exists(carpeta + "paso.png"):
 		_terreno = Terreno.new((load(carpeta + "paso.png") as Texture2D).get_image())
 	_alturas = (load(carpeta + "alturas.png") as Texture2D).get_image()
-	if numero == 0:
+	if _es_selva:
 		_preparar_cimas()
 	_unidades.child_entered_tree.connect(_vestir)
 	edificios.child_entered_tree.connect(_vestir)
@@ -137,7 +147,7 @@ func _ready() -> void:
 	Efectos.montar(self, _visto, $Mapa, _vidas)
 	_minimapa.preparar(self, $Camara, _tamano, _mapa_pequeno())
 	ui.rondas = FASE_JEFA
-	if numero == 0:
+	if _es_selva:
 		manadas = Manadas.new(self)
 	ui.fase_extra = true
 	ui.actualizar("Pulsa un «+» y levanta una choza")
@@ -196,6 +206,9 @@ func _leer_mapa() -> void:
 	_tamano = Vector2(mapa.tamano[0], mapa.tamano[1])
 	_piezas = mapa.piezas
 	_apoyos = mapa.apoyos
+	_dibujos = mapa.get("dibujos", carpeta)
+	if mapa.has("despejada"):
+		_cimas = Rect2(mapa.despejada[0], mapa.despejada[1], 0, 0).expand(Vector2(mapa.despejada[2], mapa.despejada[3]))
 	var centro := Vector2(mapa.centro[0], mapa.centro[1])
 	var borde := PackedVector2Array(zonas[0].map(func(p: Vector2) -> Vector2: return (p - claro) * 1.14 + centro))
 	for sitio: Vector2 in sitios:
@@ -220,7 +233,7 @@ func _animar_agua() -> void:
 func _dar_vida() -> void:
 	var poblado := preload("res://juego/poblado.gd").new()
 	poblado.name = "Poblado"
-	poblado.preparar(self, numero)
+	poblado.preparar(self, 0 if _es_selva else numero)
 	$Mapa.add_sibling(poblado)
 	var vida := preload("res://juego/vida_mapa.gd").new()
 	vida.name = "VidaMapa"
@@ -242,7 +255,7 @@ func _sombrear() -> void:
 func _plantar() -> void:
 	for pieza: Dictionary in _piezas:
 		var p := Sprite2D.new()
-		p.texture = load(carpeta + pieza.n + ".png")
+		p.texture = load(_dibujos + pieza.n + ".png")
 		p.centered = false
 		p.scale = Vector2.ONE * Figura.ESCALA
 		p.position = Vector2(pieza.x, pieza.y) * Figura.ESCALA
@@ -252,7 +265,7 @@ func _plantar() -> void:
 
 ## Lo que aun no tiene dibujos nuevos, y solo se puede sacar con el panel de desarrollo, sale con los antiguos.
 func _vestir(u: Unidad) -> void:
-	u.selva = numero == 0
+	u.selva = _es_selva
 	if u.selva and u.has_meta("escuadron"):
 		if u.tipo == "guerrero_maza_1":
 			u.datos.bloqueos = 1
@@ -353,8 +366,12 @@ func _subida(p: Vector2) -> float:
 func _preparar_cimas() -> void:
 	var llano := Image.create_empty(_alturas.get_width(), _alturas.get_height(), false, Image.FORMAT_L8)
 	var tribu := llano.duplicate() as Image
+	# En la selva 2 el rio es hondo: nadie lo cruza.
+	var rio: Image = (load(carpeta + "agua.png") as Texture2D).get_image() if ResourceLoader.exists(carpeta + "agua.png") else null
 	for y in llano.get_height():
 		for x in llano.get_width():
+			if rio and rio.get_pixel(x, y).r > 0.5:
+				continue
 			var p := Vector2(x, y) * PASO_ALTURAS + Vector2.ONE * (PASO_ALTURAS / 2)
 			var bajo := _subida(p) <= SUBIDA_LLANO
 			if bajo:
@@ -368,6 +385,8 @@ func _preparar_cimas() -> void:
 
 ## Las cuatro mesetas entre caminos de modelar_mapa.py, con sus rampas. Las demas tienen bosque.
 func _despejada(p: Vector2) -> bool:
+	if _cimas.has_area():
+		return _cimas.has_point(p)
 	return p.x > 375 and p.y > 250 and p.y < 1062 and p.x + p.y < 2937
 
 
@@ -569,6 +588,9 @@ func _formar(tipo: String, i: int, caminos: Array, pequenos: int, grandes: int, 
 	var fuera := ruta[0].direction_to(salida)
 	var enemigo := _enemigo(tipo, salida + fuera * atras, ruta, "cuerno_rojo" if es_cuerno else aspecto)
 	enemigo.puede_correr = true
+	if nivel.has("ritmo"):
+		enemigo.datos = enemigo.datos.duplicate()
+		enemigo.datos.carrera = 134.0 * nivel.ritmo
 	enemigo.set_meta("ruta", caminos[i % caminos.size()])
 	# En oleadas mixtas todos mantienen el mismo paso sin cambiar los datos compartidos.
 	if ui.ronda == FASE_JEFA:

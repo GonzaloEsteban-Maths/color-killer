@@ -14,7 +14,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - Al abrirlo sale un menú de inicio de estilo rupestre: Jugar, Música y Salir. El ratón ilumina la pared como una antorcha y una mano pintada señala la opción elegida.
 - **Ajustes:** se abren con Esc o con el botón Menú y dejan la partida en pausa. Si se está colocando una tropa, un héroe o un poder, Esc primero lo cancela. En **Controles** se cambian las teclas, con dos por acción. En **Sonido** hay volumen general, música, ambiente, combate, animales y avisos. Todo se guarda en el ordenador del jugador.
 - Cada mapa tiene su sonido ambiente: la selva, el viento de la nieve o el volcán.
-- Al pulsar Jugar se camina por la cueva hasta otra pared, donde se elige el nivel. Hay tres, cada uno con su mapa: **la selva**, **el valle nevado** (río helado, los dinosaurios tienen 1,4 veces su vida) y **el volcán** (río de lava, 1,9 veces). Por ahora están todos abiertos; el desbloqueo se añadirá más adelante. **El mapa del volcán es del modo antiguo y está abandonado:** se abre, pero no se mejora ni se prueba.
+- Al pulsar Jugar se camina por la cueva hasta otra pared, donde se elige el nivel. Hay cuatro, cada uno con su mapa: **la selva**, **selva 2** (cuadrada, con el poblado rodeado de paredones), **el valle nevado** (río helado, los dinosaurios tienen 1,4 veces su vida) y **el volcán** (río de lava, 1,9 veces). Por ahora están todos abiertos; el desbloqueo se añadirá más adelante. **El mapa del volcán es del modo antiguo y está abandonado:** se abre, pero no se mejora ni se prueba.
 - Juego de ordenador en 2D, hecho con Godot 4.8 (versión normal, sin C#).
 - Píxel art con **vista oblicua**, en diagonal. Los detalles están en "Identidad visual".
 - Sin fecha límite: se avanza por versiones pequeñas que se puedan jugar.
@@ -173,6 +173,11 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 
 - En el valle nevado, el poblado está en alto y solo se puede subir por **dos rampas anchas**, una al oeste y otra al sur. Nadie puede cruzar las paredes. Las tropas se pueden desplegar arriba, en las rampas y abajo.
 - En la selva, los enemigos llegan desde la esquina superior derecha por tres senderos curvos. Cada sendero cruza el río por un vado distinto y conduce a la hoguera de la esquina inferior izquierda.
+- **Selva 2** (30 de diciembre de 2026) mide 2400 × 2400 y no tiene senderos pintados. Sale de la propuesta «Las cinco puertas», quedándose solo con lo que hay del río a la derecha:
+  - El río cierra el oeste y nadie lo cruza. Un anillo de paredones rodea el poblado y deja **tres pasos: norte, este y sur**, de unas 220 unidades de ancho. Cada uno se cierra con 10 sitios de muralla.
+  - El centro es grande, gris y sin árboles, para mover bien el ejército. La tribu sube a los cuatro paredones por sus rampas; los dinosaurios, no.
+  - Tiene las mismas reglas, oleadas, madera y dificultad que la selva. Sarka entra por el este.
+  - Los dinosaurios corren a 100 unidades por segundo (134 en la selva) porque el camino es más corto: así tardan lo mismo en llegar, de 16 a 18 segundos.
 - Con los dibujos nuevos, el mapa es mucho más grande que la pantalla: el jugador lo recorre con la cámara y puede acercarla más. Los enemigos llegan en manada, repartidos a lo ancho del sendero, y no en fila. En el juego principal, hasta que acabe el cambio, el mapa se sigue viendo entero. Puede haber ataques de 50 o 60 dinosaurios a la vez.
 - El edificio central es una gran hoguera. Tiene 1.800 de vida en la selva y el valle nevado. Se va apagando según la pierde: fuerte, débil y apagada. El retrato del panel también cambia. Los dibujos están en `disenos/edificios/hoguera/`.
 - Una tropa sale a por los enemigos que se acercan a menos de 12 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.

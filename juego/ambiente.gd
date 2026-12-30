@@ -3,7 +3,7 @@ extends AudioStreamPlayer
 ## Sonido de fondo de cada mapa, muy bajito y sin fin: la selva, el viento de la nieve o el volcan.
 
 ## En el orden de niveles.gd.
-const PISTAS := ["ambiente_selva.wav", "ambiente_nieve.wav", "ambiente_volcan.wav"]
+const PISTAS := ["ambiente_selva.wav", "ambiente_nieve.wav", "ambiente_volcan.wav", "ambiente_selva.wav"]
 
 
 func _ready() -> void:

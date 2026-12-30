@@ -36,7 +36,8 @@ const MEJORAS := [["Armas", "+25 % daño"], ["Resistencia", "+30 % vida"], ["Ins
 const MAPA_ARRIBA := 48.0
 ## Hueco entre las piezas de abajo y el borde, y sitio del minimapa.
 const BORDE := 6.0
-const MINIMAPA := Vector2(224, 126)
+## Lo que mide el minimapa. Lo cambia el nivel si su mapa es cuadrado.
+var minimapa := Vector2(224, 126)
 const MARCO := 10.0
 ## El retrato y la informacion, abajo a la derecha. Sus medidas se cuentan desde su esquina.
 const PANEL := Vector2(448, 168)
@@ -211,7 +212,7 @@ func despejado() -> Rect2:
 
 ## Abajo a la izquierda, con sitio para su marco.
 func sitio_minimapa() -> Vector2:
-	return _par(Vector2(BORDE + MARCO + 6, pantalla().y - BORDE - MARCO - MINIMAPA.y))
+	return _par(Vector2(BORDE + MARCO + 6, pantalla().y - BORDE - MARCO - minimapa.y))
 
 
 func _par(p: Vector2) -> Vector2:
@@ -296,7 +297,7 @@ func grupos() -> Array:
 
 ## En filas centradas entre el minimapa y el retrato, de abajo arriba.
 func _repartir_tropas() -> void:
-	var izquierda := sitio_minimapa().x + MINIMAPA.x + MARCO + 10
+	var izquierda := sitio_minimapa().x + minimapa.x + MARCO + 10
 	var ancho := panel.position.x - 10 - izquierda
 	var total := mini(grupos().size(), MAXIMO_TROPAS)
 	var mide := TROPA if total <= 2 * int(ancho / (TROPA.x + 2)) else TROPA_ESTRECHA

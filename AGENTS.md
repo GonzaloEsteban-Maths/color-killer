@@ -2,7 +2,7 @@
 
 Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con **Godot**, hecho en una jam familiar. Lo decidido y lo pendiente está en `Spec.md`: no des por hecho lo pendiente; pregúntalo.
 
-**El modo de juego actual es el RTS:** vista en diagonal y mapa grande, en `juego/nivel_oblicuo.tscn` (la selva) y `juego/nivel_nevado.tscn` (el valle nevado). Todo lo nuevo se hace, se prueba y se mide ahí. El modo antiguo, visto desde arriba (`juego/prueba.tscn`), está **abandonado**: no lo mejores ni lo uses de referencia. Pero no borres `juego/prueba.gd`: el RTS está construido encima de él. El **volcán** es del modo antiguo y está abandonado con él: sigue en el menú, pero no lo mejores, no lo pruebes ni lo midas.
+**El modo de juego actual es el RTS:** vista en diagonal y mapa grande, en `juego/nivel_oblicuo.tscn` (la selva), `juego/nivel_selva2.tscn` (selva 2) y `juego/nivel_nevado.tscn` (el valle nevado). Todo lo nuevo se hace, se prueba y se mide ahí. El modo antiguo, visto desde arriba (`juego/prueba.tscn`), está **abandonado**: no lo mejores ni lo uses de referencia. Pero no borres `juego/prueba.gd`: el RTS está construido encima de él. El **volcán** es del modo antiguo y está abandonado con él: sigue en el menú, pero no lo mejores, no lo pruebes ni lo midas.
 
 Quien te habla probablemente **no sabe programar ni usar git**. Habla en español sencillo, explica qué va a notar en el juego y encárgate tú de los comandos.
 
@@ -23,7 +23,7 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 - **Tamaño de los píxeles:** no estires un dibujo ni pongas un zoom que no sea entero. Lee «Escala, píxeles e interfaz».
 - Guarda también los archivos `.import` y `.uid` que crea Godot.
 - **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): sigue los pasos de «Cómo añadir un efecto visual». No se hace ninguno nuevo sin que la persona lo apruebe.
-- Si cambias la partida, pasa las pruebas de `herramientas/`: `prueba_ordenes.gd`, `prueba_oleadas.gd`, `prueba_recursos.gd`, `prueba_arqueros.gd` y `prueba_madera.gd`. Se lanzan igual que `prueba_efectos.gd` y tienen que acabar en `FALLOS: 0`.
+- Si cambias la partida, pasa las pruebas de `herramientas/`: `prueba_ordenes.gd`, `prueba_oleadas.gd`, `prueba_recursos.gd`, `prueba_arqueros.gd`, `prueba_madera.gd` y `prueba_selva2.gd`. Se lanzan igual que `prueba_efectos.gd` y tienen que acabar en `FALLOS: 0`.
 - Para medir si el juego va fluido con muchas unidades: `herramientas/prueba_rendimiento.gd`. Hazlo con el cargador puesto y de una en una.
 - Imágenes y sonidos solo propios o con licencia libre: el proyecto es público.
 - Nombres en español, sin tildes ni eñes en el código. Los textos que ve el jugador sí las llevan.
@@ -45,6 +45,8 @@ La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`,
 **Rampas de la selva.** Están en `SUBIDAS` de `modelar_mapa.py`, una por meseta despejada. `alturas.png` lleva su cuesta y de ahí sale por dónde se anda: la tribu, por `_tribu` (suelo, rampas y mesetas), y los dinosaurios, por `_terreno`, que no sube. Si las mueves, vuelve a sacar el mapa y cambia los sitios de `_rampas` en `prueba_arqueros.gd`.
 
 **Madera (solo la selva).** Todo está en `juego/obras.gd`: precios, madera por ronda, dónde se puede construir, el plano de la muralla (`esquinas`, `puertas` y `plano`), los cuatro sitios que ocupa cada trozo (`TROZO`, `POR_SITIO` y `sitios_de`) y cuándo se abren las puertas. El panel del plano es `_para_plano`, en `menu_mapa.gd`. La vida y el ataque de la choza (`lena`), la muralla, la puerta y la torreta están en `EDIFICIOS` de `edificio.gd`. Las obras tapan el paso en `terreno.gd` (`tapar` y `destapar`; la puerta, solo a los dinosaurios), que también dice qué muralla hay que romper cuando no queda ningún hueco. La casilla de un hueco vale aunque sea estrecha (`_cabe`): si tocas eso, comprueba que una muralla cerrada siga cerrada y que al caer un trozo pasen todos (`_manada`, en `prueba_madera.gd`). La choza va en cualquier «+»; el sexto, que solo tiene la selva, es `SITIO_MADERA`, igual en `nivel_oblicuo.gd` y en `modelar_mapa.py`. Los niveles de la torreta están en `NIVELES` de `obras.gd`. Los modelos salen de `modelar_madera.py`, y sus iconos y retratos, de `iconos_madera.py`.
+
+**Selva 2.** Usa el código y las reglas de la selva (`"selva": true` en `niveles.gd`; en `nivel_oblicuo.gd`, `_es_selva`). Su trazado está en el bloque `if SELVA2` de `modelar_mapa.py` y se saca con `-- selva2 mapa`: tarda unos 5 minutos y llena la memoria, así que cierra Godot antes. Usa los árboles de `selva_oblicua`. `agua.png` dice por dónde no se puede pasar, y `DESPEJADA`, a qué mesetas se sube. Si cambias algo, pasa `herramientas/prueba_selva2.gd`. Los niveles nuevos se apuntan al final de `LISTA`, y su sitio en el menú, en `ORDEN`.
 
 **Tamaño de la selva.** Lo manda `AMPLIA` en `modelar_mapa.py`. Si lo cambias, cambia también `_despejada` en `nivel_oblicuo.gd` y los sitios fijos de las pruebas.
 
