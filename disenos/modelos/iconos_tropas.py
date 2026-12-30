@@ -1,4 +1,4 @@
-"""Dibuja las caras y los iconos de las tropas a partir de sus modelos.
+﻿"""Dibuja las caras y los iconos de las tropas a partir de sus modelos.
 
     blender --background --factory-startup --python iconos_tropas.py
 
@@ -22,9 +22,9 @@ CARAS = {
     'hechicero_1': (52, (33, 118), 18, cielo('1f1a2c 2b233e 3a3052 4c4068')),
     'jinete_mamut_1': (20, (32, 85), 12, cielo('26303a 354650 4a6068 667d80')),
     'guardian_hueso_1': (59, (28, 118), 4, cielo('352022 50322b 62422e 896241')),
-    'jinete_raptor_1': (29, (42, 79), 39, cielo('352022 50322b 62422e 896241')),
+    'jinete_raptor_1': (48, (42, 110), 24, cielo('352022 50322b 62422e 896241')),
 }
-PERSONA = V((0, 0, 0)); MONTADOS = {'jinete_raptor_1': V((0, -.10, .59)), 'jinete_mamut_1': V((0, -.22, 2.0))}      # lo que se mueve la cabeza del jinete respecto a la de los demas
+PERSONA = V((0, 0, 0)); MONTADOS = {'jinete_raptor_1': V((0, -.10, .58)), 'jinete_mamut_1': V((0, -.22, 2.0))}      # lo que se mueve la cabeza del jinete respecto a la de los demas
 MONTURA = ('cabeza', 'trompa0', 'trompa1')
 
 
@@ -33,6 +33,10 @@ def material(nombre, paleta, brillo):
 
 
 def pegar(arm, hueso, c, radios, mat):
+    if hueso == 'jcabeza' and 'proporcion_jinete' in arm:
+        asiento = V(arm['asiento'])
+        c = asiento + (V(c) - asiento) * arm['proporcion_jinete']
+        radios = V(radios) * arm['proporcion_jinete']
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=1); o = bpy.context.object
     for v in o.data.vertices: v.co = V(c) + V([a * b for a, b in zip(v.co, radios)])
     o.data.materials.append(mat); o.vertex_groups.new(name=hueso).add(range(len(o.data.vertices)), 1, 'REPLACE')

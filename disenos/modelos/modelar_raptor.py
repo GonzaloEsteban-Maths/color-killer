@@ -1,4 +1,4 @@
-"""Modela el velocirraptor y lo anima. Crea velocirraptor.blend.
+﻿"""Modela el velocirraptor y lo anima. Crea velocirraptor.blend.
 
     blender --background --factory-startup --python modelar_raptor.py
     blender --background --factory-startup --python modelar_raptor.py -- sarka
@@ -20,7 +20,7 @@ if SARKA:
     materiales.update(raya=('pino', 0, 1), marfil=('hueso', .1, 6), oro=('rubio', .1, 6))
 if MONTADO:
     materiales.update(piel=('azul', .35, 11), lomo=('nieve', .4, 9), raya=('agua', 0, 1),
-                      rostro=('piel', .25, 9), cuero=('cuero', .4, 9), azul=('azul', .5, 9))
+                      rostro=('piel', .25, 9), cuero=('cuero', .4, 9), azul=('azul', .3, 8), pelo=('pelo', .6, 14), hueso=('hueso', .15, 6))
 T.empezar(materiales)
 C = V((0, .10, 1.02))                                       # cadera
 PECHO, CUELLO, CABEZA = V((0, -.42, 1.08)), V((0, -.62, 1.20)), V((0, -.80, 1.58))
@@ -36,8 +36,12 @@ for l, s in (('d', -1), ('i', 1)):
     H['brazo_' + l] = (V((HOMBRO.x * s, HOMBRO.y, HOMBRO.z)), FRENTE - ARRIBA * .6, ARRIBA)
 if MONTADO:
     asiento = V((0, -.10, 1.38))
-    H['jcabeza'] = (asiento + ARRIBA * .84, FRENTE, ARRIBA)
-    H['lanza'] = (asiento + V((-.42, -.24, .38)), FRENTE, ARRIBA)
+    # Compensar el aumento de la montura para igualar a las tropas a pie.
+    import json
+    with open(os.path.join(os.path.dirname(__file__), nombre + '.json')) as ficha:
+        proporcion = 1 / json.load(ficha)['escala']
+    H['jcabeza'] = (asiento + ARRIBA * .84 * proporcion, FRENTE, ARRIBA)
+    H['lanza'] = (asiento + V((-.42, -.24, .38)) * proporcion, FRENTE, ARRIBA)
 T.esqueleto(H)
 
 manguera([((0, .55, 1.05), .13), ((0, .35, 1.05), .22), ((0, .08, 1.04), .29), ((0, -.16, 1.05), .27)], 'piel', 'cadera', 14, .82)
@@ -81,24 +85,45 @@ if MONTADO:
     def j(x, y, z):
         return asiento + V((x, y, z))
     bola(asiento, (.36,.38,.13), 'cuero','pecho')
-    bola(j(0,0,.32), (.30,.20,.37), 'rostro','pecho')
-    bola(j(0,0,.54), (.36,.24,.15), 'azul','pecho')
-    bola(j(0,.19,.32), (.32,.12,.34), 'azul','pecho', (.38,0,0))
-    bola(j(0,-.04,.84), (.225,.225,.255), 'rostro','jcabeza')
-    bola(j(0,0,.97), (.25,.24,.20), 'boca','jcabeza')
-    bola(j(0,.12,1.14), (.13,.13,.14), 'boca','jcabeza')
-    bola(j(0,-.02,.92), (.26,.27,.065), 'azul','jcabeza')
-    for s in (-1,1):
-        manguera([(j(.15*s,0,.06),.15),(j(.35*s,-.30,-.20),.12),(j(.36*s,.02,-.58),.08)],'rostro','pecho')
-        bola(j(.36*s,-.03,-.57),(.11,.18,.11),'cuero','pecho')
+    inicio = len(T.piezas)
+    T.arm['proporcion_jinete'] = proporcion
+    T.arm['asiento'] = list(asiento)
+    bola(j(0, 0, .06), (.27, .23, .17), 'cuero', 'pecho'); bola(j(0, -.02, .24), (.25, .20, .22), 'rostro', 'pecho'); bola(j(0, 0, .44), (.36, .24, .23), 'rostro', 'pecho')
+    bola(j(0, .06, .60), (.41, .23, .13), 'azul', 'pecho', rugoso=.05)
+    for s in (-1, 1): bola(j(.30 * s, .03, .62), (.18, .19, .13), 'azul', 'pecho', (0, .35 * s, 0), rugoso=.06)
+    for k in range(11):
+        a = math.radians(-115 + k * 23); x, y = math.sin(a) * .36, math.cos(a) * .19 + .06
+        manguera([(j(x, y, .60), .085), (j(x * 1.12, y * 1.25 + .02, .60 - (.34 if abs(k - 5) < 3 else .22) - (k % 2) * .06), .03)], 'azul', 'pecho', 6)
+    for k in range(7): a = math.radians(-60 + k * 20); x, y = math.sin(a) * .22, -math.cos(a) * .20 - .06; cuerno([j(x, y, .60), j(x * 1.1, y - .04, .46)], .035, 'hueso', 'pecho', 5)
+    bola(j(0, -.12, .82), (.145, .155, .165), 'rostro', 'jcabeza'); bola(j(0, -.26, .80), (.04, .05, .045), 'rostro', 'jcabeza'); bola(j(0, -.235, .865), (.12, .05, .03), 'pelo', 'jcabeza')
+    bola(j(0, -.20, .71), (.125, .10, .12), 'pelo', 'jcabeza'); cuerno([j(0, -.24, .68), j(0, -.25, .50)], .09, 'pelo', 'jcabeza', 7)
+    bola(j(0,-.045,.93), (.18,.18,.15), 'pelo','jcabeza', rugoso=.07)
+    bola(j(0,.045,1.10), (.115,.115,.115), 'pelo','jcabeza', rugoso=.08)
+    bola(j(0,.04,1.025), (.107,.105,.04), 'azul','jcabeza')
+    for s in (-1, 1):
+        bola(j(.085*s,-.235,.80), (.045,.035,.022), 'azul','jcabeza', detalle=1)
+        cuerno([j(.13*s,-.05,.96), j(.16*s,.06,1.04), j(.19*s,.20,1.14)], .052, 'hueso','jcabeza', 6)
+        codo = j(.44*s,.01,.27)
         mano = j(-.42,-.24,.38) if s < 0 else j(.19,-.48,.20)
-        manguera([(j(.26*s,0,.48),.12),(j(.39*s,.03,.24),.10),(mano,.08)],'rostro','pecho')
-        bola(mano,(.10,.10,.10),'cuero','pecho')
-        tubo(j(.19*s,-.47,.2),j(.12*s,-.56,-.11),.025,.025,'cuero','pecho')
+        bola(j(.34*s,0,.52), (.15,)*3, 'rostro','pecho')
+        tubo(j(.34*s,0,.52), codo, .135,.10,'rostro','pecho')
+        bola(codo, (.105,)*3, 'rostro','pecho')
+        tubo(codo, mano, .11,.08,'rostro','pecho')
+        tubo(codo.lerp(mano,.43), codo.lerp(mano,.73), .114,.105,'azul','pecho')
+        bola(mano, (.105,)*3, 'rostro','pecho')
+    for k in range(5): a = math.radians(-80 + k * 40); cuerno([j(math.sin(a) * .12, math.cos(a) * .08, .86), j(math.sin(a) * .23, math.cos(a) * .22 + .02, .66)], .085, 'pelo', 'jcabeza', 6)
+    for s in (-1, 1):
+        ancho = .33 * s / proporcion
+        manguera([(j(.15*s,0,.06),.15),(j(ancho,-.30,-.20),.12),(j(ancho,.02,-.58),.08)],'rostro','pecho')
+        bola(j(ancho,-.03,-.57),(.11,.18,.11),'cuero','pecho')
+        tubo(j(.19,-.48,.2),asiento + V((.12*s,-.56,-.11)) / proporcion,.025,.025,'cuero','pecho')
     punta = j(-.42,-1.47,.38)
     tubo(j(-.42,.61,.38),punta,.038,.045,'cuero','lanza')
     tubo(punta,punta+FRENTE*.35,.105,.004,'garra','lanza')
     tubo(punta,punta-FRENTE*.14,.06,.06,'azul','lanza')
+    for pieza in T.piezas[inicio:]:
+        for v in pieza.data.vertices:
+            v.co = asiento + (v.co - asiento) * proporcion
 T.unir(nombre)
 
 def postura(k, cad=(0, .10, .98), cuerpo=0, cuello=0, cabeza=0, vira=0, boca=.05, cola=(0, 0), brazos=0, pies=None, todo=Matrix()):
