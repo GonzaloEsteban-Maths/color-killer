@@ -56,8 +56,8 @@ const BRILLO_TROPAS := Color(1.2, 1.2, 1.2)
 const FASE_JEFA := 11
 const RONDA_CUERNO := 5
 const RONDA_PTERODACTILO := Manadas.PRIMER_VUELO
-const RONDA_GALLIMIMUS := 7
-const RONDA_ANQUILOSAURIO := 7
+const RONDA_GALLIMIMUS := 6
+const RONDA_ANQUILOSAURIO := 8
 const RONDA_PAQUICEFALOSAURIO := 9
 const ENTRADA_JEFA := 1
 const PRIMERA_LLAMADA := 6.0
@@ -555,6 +555,11 @@ func _preparar_oleada() -> void:
 		_adelantar_jefe(ui.ronda + 1)
 	if manadas and not ensayo:
 		manadas.lanzar(ui.ronda)
+	elif not ensayo and ui.ronda in Manadas.AVALANCHAS:
+		var filas := []
+		for camino: int in OLEADAS[ui.ronda - 1][2]:
+			filas.append(Manadas.avalancha(ui.ronda, camino, Manadas.AVALANCHAS[ui.ronda], nivel.senderos[camino]))
+		Manadas.lanzar_filas(self, filas)
 	elif ui.ronda == FASE_JEFA:
 		_llegar_jefa()
 	else:
@@ -632,8 +637,8 @@ func _formar(tipo: String, i: int, caminos: Array, pequenos: int, grandes: int, 
 			delante = ceilf(float(pequenos) / caminos.size() / POR_FILA) * ENTRE_FILAS + 20.0 if pequenos else 0.0
 		lado = 0.0 if es_cuerno else (k % 2 - 0.5) * ENTRE_GRANDES.y
 		atras = delante + k / 2 * ENTRE_GRANDES.x + k % 2 * 16.0
-	if manadas and not ensayo:
-		# La demora marca la salida en la selva. Conservamos la columna de cada animal.
+	if not ensayo and (manadas or ui.ronda in Manadas.AVALANCHAS):
+		# La demora marca la salida en la selva y en las avalanchas del valle. Conservamos la columna de cada animal.
 		atras = 0.0
 	var ruta: Array[Vector2] = []
 	for n in camino.size():

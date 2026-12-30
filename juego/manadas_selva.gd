@@ -8,7 +8,10 @@ const CAMINOS := ["Norte", "Centro", "Sur"]
 var caminos: Array
 ## Raptores, triceratops (incluido Cuerno Rojo), caminos simultaneos o sucesivos.
 const GRUPOS := [[8, 0, 1], [14, 0, 1], [20, 0, 2], [18, 3, 1], [28, 4, 2],
-	[36, 4, 2], [30, 10, 2], [60, 5, 2], [60, 13, 3], [96, 18, 3]]
+	[80, 0, 2], [120, 0, 2], [60, 5, 2], [60, 13, 3], [216, 0, 3]]
+## En el valle se conservan sus propios caminos y se ajusta la cantidad por entrada.
+const AVALANCHAS := {6: 24, 7: 24, 10: 40}
+const PASO_AVALANCHA := 0.10
 const PRIMER_VUELO := 4
 const PASO_RAPTOR := 0.24
 const PASO_GRANDE := 0.52
@@ -42,6 +45,22 @@ func _init(nivel) -> void:
 	actualizar()
 
 
+static func avalancha(n: int, camino: int, cantidad: int, nombre: String) -> Dictionary:
+	var tipos := PackedStringArray()
+	for i in cantidad:
+		if n == 7:
+			tipos.append("veloz" if i % 2 else "")
+		elif i % 8 == 7:
+			tipos.append("cazador")
+		else:
+			tipos.append("veloz" if i % 8 in [1, 4, 6] else "")
+	var texto := "%s · %d raptores · %d gallimimus" % [nombre, tipos.count(""), tipos.count("veloz")]
+	if tipos.has("cazador"):
+		texto += "\n   %d pterodáctilos" % tipos.count("cazador")
+	return {"camino": camino, "r": cantidad, "g": 0, "jefe": false, "demora": 0, "tipos": tipos,
+		"pesado": "", "texto": texto, "paso": PASO_AVALANCHA}
+
+
 static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 	var datos: Array = GRUPOS[n - 1]
 	var cantidad: int = datos[2]
@@ -50,12 +69,13 @@ static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 	var grandes: int = datos[1]
 	for i in cantidad:
 		var camino := (n - 1 + version + i) % 3
+		if n in AVALANCHAS:
+			filas.append(avalancha(n, camino, raptores / cantidad, nombres[camino]))
+			continue
 		var r := ceili(float(raptores) / (cantidad - i))
 		var g := ceili(float(grandes) / (cantidad - i))
 		if i == 0 and cantidad > 1 and version != 0:
 			r += 2 if version == 1 else -2
-		if n == 7 and version == 0:
-			g = grandes
 		raptores -= r
 		grandes -= g
 		var demora := 0
@@ -63,7 +83,7 @@ static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 			demora = 12 if n == 8 else (i * 5 if n >= 6 and version == 2 else 0)
 		var jefe := n == 5 and i == 0
 		# Se reserva uno de cada cuatro puestos para los gallimimus en sus caminos.
-		var veloces := n == 7 or (n >= 8 and i > 0)
+		var veloces := n >= 8 and i > 0
 		var tipos := PackedStringArray()
 		for k in r:
 			tipos.append("veloz" if veloces and k % 4 == 0 else "")
@@ -139,10 +159,14 @@ func lanzar(n: int) -> void:
 		juego._llegar_jefa()
 		fase = 1
 		return
-	for fila in planes[n]:
+	lanzar_filas(juego, planes[n])
+
+
+static func lanzar_filas(nivel, filas: Array) -> void:
+	for fila in filas:
 		var salida: float = fila.demora
 		# Al adelantar, se respeta la cola de la oleada que ya esta saliendo.
-		for anterior: Unidad in juego.get_tree().get_nodes_in_group("enemigos"):
+		for anterior: Unidad in nivel.get_tree().get_nodes_in_group("enemigos"):
 			if anterior.get_meta("ruta", -1) == fila.camino and anterior.demora > 0:
 				salida = maxf(salida, anterior.demora + PASO_GRANDE)
 		for i in fila.r + fila.g:
@@ -152,12 +176,12 @@ func lanzar(n: int) -> void:
 				variante = fila.tipos[i]
 			elif i == fila.r:
 				variante = fila.pesado
-			var u: Unidad = juego._formar("triceratops" if grande else "velocirraptor", i,
+			var u: Unidad = nivel._formar("triceratops" if grande else "velocirraptor", i,
 				[fila.camino], fila.r, fila.g, fila.jefe and i == fila.r, ASPECTOS.get(variante, ""))
 			u.demora = salida
-			salida += PASO_GRANDE if grande or i == fila.r - 1 else PASO_RAPTOR
+			salida += PASO_GRANDE if grande or i == fila.r - 1 else fila.get("paso", PASO_RAPTOR)
 			if variante:
-				_variar(u, variante)
+				aplicar_variante(u, variante, nivel.nivel)
 
 
 func _variar(u: Unidad, variante: String) -> void:
@@ -172,8 +196,8 @@ static func aplicar_variante(u: Unidad, variante: String, nivel: Dictionary) -> 
 	figura.self_modulate = COLORES[variante]
 	match variante:
 		"veloz":
-			u.datos.vida = 45
-			u.vida = 45
+			u.datos.vida = roundi(45 * nivel.vida)
+			u.vida = u.datos.vida
 			u.datos.velocidad = 4.5
 			# Lo que corre por segundo en los tramos sin defensas; los demas, 134.
 			u.datos.carrera = 180.0 * nivel.get("ritmo", 1.0)

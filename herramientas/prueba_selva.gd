@@ -109,19 +109,25 @@ func _probar() -> void:
 		t.queue_free()
 	var ptero: Unidad = juego._enemigo("velocirraptor", p + Vector2.DOWN * 65, [] as Array[Vector2], "pterodactilo")
 	juego.manadas._variar(ptero, "cazador")
-	comprobar(ptero._rival_mas_cercano() == arquero, "El pterodáctilo prefiere al arquero aunque el lancero esté más cerca")
+	comprobar(ptero._rival_mas_cercano() == lancero, "Entre tiradores elige al mas cercano")
+	var mago := Unidad.crear("hechicero_1", ptero.position + Vector2(5, 0))
+	juego._unidades.add_child(mago)
+	comprobar(ptero._rival_mas_cercano() == mago, "Tambien prioriza hechiceros")
+	mago.remove_from_group("aliados")
+	mago.queue_free()
 	comprobar(ptero.vida == 100 and ptero.datos.dano == 15, "Vida y ataque del pterodáctilo")
 	ptero.position = p + Vector2.LEFT * 240
 	guerrero.position = ptero.position
 	ptero.bloqueado_por = guerrero
-	comprobar(ptero._rival_mas_cercano() == arquero and ptero.bloqueado_por == null, "Ignora al guerrero y busca un arquero lejano")
+	comprobar(ptero._rival_mas_cercano() == guerrero and ptero.bloqueado_por == null, "Combate cerca sin desviarse hacia tiradores lejanos")
 	comprobar(not guerrero._llego_a(ptero) and not guerrero.puede_atacar_a(ptero) and lancero._llego_a(ptero), "En vuelo solo le dan los que disparan")
 	arquero.position = Vector2(1025, 875)
 	arquero.en_meseta = true
 	arquero.terreno = juego._tribu
 	arquero.vida = 100000
-	comprobar(ptero._rival_mas_cercano() == arquero, "Busca también al arquero de la meseta")
 	ptero.position = p
+	lancero.position = p + Vector2.DOWN * 300
+	comprobar(ptero._rival_mas_cercano() == arquero, "Prefiere al arquero en la meseta al mamut cercano")
 	ptero.puede_correr = true
 	ptero.activa = true
 	ptero.vida = 100000
@@ -135,7 +141,7 @@ func _probar() -> void:
 	arquero.remove_from_group("aliados")
 	comprobar(ptero._rival_mas_cercano() == lancero, "Sin arqueros, va a por otro tirador")
 	lancero.remove_from_group("aliados")
-	comprobar(ptero._rival_mas_cercano() is Edificio, "Sin tiradores, va a por un edificio")
+	comprobar(ptero._rival_mas_cercano() == mamut, "Sin tiradores, combate con las tropas cercanas")
 	arquero.add_to_group("aliados")
 	lancero.add_to_group("aliados")
 	# Despejar la zona de los dinosaurios de las pruebas anteriores.
@@ -210,6 +216,7 @@ func _probar() -> void:
 			comprobar(get_node_count_in_group("enemigos") == 1 and juego._jefe.datos.variante == "furia", "La furia no duplica los refuerzos")
 			break
 		for fila in juego.manadas.planes[n]:
+			var veloces := 0
 			var voladores := 0
 			var cuantos := 0
 			var retraso := -1.0
@@ -222,8 +229,12 @@ func _probar() -> void:
 					comprobar(u.demora > retraso and (cuantos != 0 or u.demora == fila.demora), "Salida de uno en uno")
 					retraso = u.demora
 					cuantos += 1
+					veloces += int(u.datos.get("variante", "") == "veloz")
 					voladores += int(u.datos.get("variante", "") == "cazador")
-			if n >= 4:
+			if n in [6, 7, 10]:
+				comprobar(veloces == {6: 15, 7: 30, 10: 27}[n] and voladores == {6: 5, 7: 0, 10: 9}[n], "Composicion de la avalancha")
+				comprobar(fila.g == 0 and fila.demora == 0 and retraso < 7.2, "Avalancha simultanea y compacta")
+			elif n >= 4:
 				comprobar(voladores == ceili(fila.r / 3.0) and fila.texto.contains("%d pterodáctilos" % voladores), "Pterodáctilos anunciados y reales")
 			comprobar(cuantos == fila.r + fila.g, "Previsión de oleada %d" % n)
 		for u: Unidad in enemigos:

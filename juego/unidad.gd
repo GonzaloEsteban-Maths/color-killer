@@ -264,7 +264,7 @@ func _physics_process(delta: float) -> void:
 	var frente := punto_de(rival) if rival else Vector2.INF
 	_peleando = rival != null and position.distance_to(frente) <= alcance + (MARGEN_PELEA if _peleando else 0.0)
 	var desvio := Vector2.INF
-	if selva and datos.get("variante", "") == "veloz":
+	if datos.get("variante", "") == "veloz":
 		desvio = _flanquear(rival, delta)
 		if desvio != Vector2.INF:
 			_peleando = false
@@ -659,10 +659,6 @@ func _destino(rival: Unidad) -> Vector2:
 		if datos.variante == "acorazado" and rival is Edificio and rival.tipo != "hoguera":
 			_olvidar_pasados()
 			return rival.position
-		if datos.variante == "cazador":
-			# Vuela en linea recta: no vuelve a necesitar el camino.
-			ruta.clear()
-			return rival.position
 	if _persigue and rival and not rival is Edificio:
 		_olvidar_pasados()
 		return rival.position
@@ -671,7 +667,7 @@ func _destino(rival: Unidad) -> Vector2:
 		if falta < CERCA_DEL_PUNTO or falta < PUNTO_PASADO and ruta.size() > 1 and (position - ruta[0]).dot(ruta[1] - ruta[0]) > 0:
 			ruta.pop_front()
 		if not ruta.is_empty():
-			return _esquivar(ruta[0]) if selva and datos.get("variante", "") == "veloz" else ruta[0]
+			return _esquivar(ruta[0]) if datos.get("variante", "") == "veloz" else ruta[0]
 	return rival.position if rival else Vector2.INF
 
 
@@ -802,7 +798,7 @@ func _sujetar(enemigo: Unidad) -> bool:
 	return true
 
 
-## Los cazadores van a por el arquero mas cercano, este donde este. Sin arqueros, a por otro tirador; y sin tiradores, a por un edificio.
+## Los voladores siguen la ruta de la manada. Solo se desvian por tropas en la zona de combate.
 func _buscar_tirador() -> Unidad:
 	bloqueado_por = null
 	corriendo = puede_correr
@@ -812,15 +808,19 @@ func _buscar_tirador() -> Unidad:
 	for u: Unidad in get_tree().get_nodes_in_group("aliados"):
 		if u.vida <= 0 or u.tipo in ["muralla", "puerta"]:
 			continue
-		var valor := 1 if u is Edificio else 3 if u.tipo == "arquero_1" else 2 if u.datos.has("alcance") else 0
-		if valor == 0 or valor < importa:
+		var cerca := position.distance_to(u.position)
+		if cerca > AGRESION and (not u is Edificio or not ruta.is_empty()):
+			continue
+		var valor := 1 if u is Edificio else 3 if u.datos.has("alcance") else 2
+		if valor < importa:
 			continue
 		# Entre dos igual de cerca, sigue con el que tenia.
-		var d := position.distance_to(u.position) - (VENTAJA_RIVAL if u == _rival else 0.0)
+		var d := cerca - (VENTAJA_RIVAL if u == _rival else 0.0)
 		if valor > importa or d < distancia:
 			mejor = u
 			importa = valor
 			distancia = d
+	_persigue = importa > 1
 	corriendo = puede_correr and distancia > VISTA_ALIADO + CASILLA
 	return mejor
 
@@ -868,7 +868,7 @@ func _rival_mas_cercano() -> Unidad:
 				corriendo = false
 		if en_meseta != u.en_meseta and not datos.has("alcance"):
 			continue
-		if not datos.aliado and (selva or u.tipo == GUARDIAN):
+		if not datos.aliado and (selva or variante == "veloz" or u.tipo == GUARDIAN):
 			if u.vida <= 0:
 				continue
 			if u.datos.has("bloqueos") and d <= (datos.radio + u.datos.radio + 6.0) ** 2 and u._sujetar(self):
