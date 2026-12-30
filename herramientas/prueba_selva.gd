@@ -207,7 +207,7 @@ func _probar() -> void:
 			juego._jefe.vida = 2600
 			juego.manadas.revisar_jefa(juego._jefe)
 			juego.manadas.revisar_jefa(juego._jefe)
-			comprobar(get_node_count_in_group("enemigos") == 15 and juego._jefe.datos.variante == "furia", "Refuerzos una sola vez y furia")
+			comprobar(get_node_count_in_group("enemigos") == 1 and juego._jefe.datos.variante == "furia", "La furia no duplica los refuerzos")
 			break
 		for fila in juego.manadas.planes[n]:
 			var voladores := 0
@@ -223,7 +223,7 @@ func _probar() -> void:
 					retraso = u.demora
 					cuantos += 1
 					voladores += int(u.datos.get("variante", "") == "cazador")
-			if fila.especial == "cazador":
+			if n >= 4:
 				comprobar(voladores == ceili(fila.r / 3.0) and fila.texto.contains("%d pterodáctilos" % voladores), "Pterodáctilos anunciados y reales")
 			comprobar(cuantos == fila.r + fila.g, "Previsión de oleada %d" % n)
 		for u: Unidad in enemigos:

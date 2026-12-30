@@ -119,6 +119,13 @@ func _probar() -> void:
 		ui.ronda = 10
 		juego.empezar()
 		comprobar(ui.inicio.disabled, "La jefa no se adelanta")
+		var voladores := get_nodes_in_group("enemigos").filter(func(u: Unidad) -> bool: return u.volador)
+		comprobar(voladores.size() >= 15, "La horda trae muchos pterodactilos")
+		var arquero := Unidad.crear("arquero_1", juego.claro)
+		juego._unidades.add_child(arquero)
+		for ave: Unidad in voladores:
+			comprobar(ave._rival_mas_cercano() == arquero and ave._destino(arquero) == arquero.position, "Busca al arquero en vuelo directo")
+		arquero.queue_free()
 		cartas.usar("invierno")
 		comprobar("invierno" in cartas.agotadas and get_nodes_in_group("enemigos")[0].hielo > 0, "Poder usado")
 		cartas.usar("invierno")
@@ -130,6 +137,24 @@ func _probar() -> void:
 		comprobar("invierno" not in cartas.agotadas and not cartas.eleccion.visible, "Se recarga al acabar la oleada")
 		juego.empezar()
 		comprobar(ui.inicio.disabled and get_node_count_in_group("enemigos") == 1, "jefa sola")
+		var jefa: Unidad = juego._jefe
+		var figura: Figura = jefa.get_meta("figura")
+		var cuadro := figura.sprite_frames.get_frame_texture("caminar_0", 0)
+		comprobar(cuadro.get_size() == Vector2(480, 400) and figura.scale == Vector2.ONE * Figura.ESCALA, "Sarka grande a escala normal")
+		comprobar(jefa.datos.radio == 56 and juego._alto(jefa) == 76, "Radio y altura de Sarka")
+		juego._refuerzos_finales(5.9)
+		comprobar(get_node_count_in_group("enemigos") == 1, "Espera antes de la primera tanda")
+		juego._refuerzos_finales(0.2)
+		for lado in [0, 2]:
+			var grupo := get_nodes_in_group("enemigos").filter(func(u: Unidad) -> bool: return u.get_meta("ruta") == lado and u.activa)
+			comprobar(grupo.size() == 10 and grupo[-1].demora > 2.0, "Diez por lado con salida escalonada")
+		juego._refuerzos_finales(11.8)
+		comprobar(get_node_count_in_group("enemigos") == 21, "Sin duplicar tandas")
+		juego._refuerzos_finales(0.2)
+		comprobar(get_node_count_in_group("enemigos") == 41 and Relato.oleadas[-1].raptores == 40, "Dos tandas aunque Sarka siga ilesa")
+		jefa.recibir_dano(50000)
+		juego._refuerzos_finales(24.0)
+		comprobar(get_node_count_in_group("enemigos") == 40 and Relato.oleadas[-1].raptores == 40, "Sin nuevas llamadas tras la muerte de Sarka")
 		juego.free()
 		await process_frame
 	print("FALLOS: ", fallos)

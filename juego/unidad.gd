@@ -640,7 +640,7 @@ func _destino(rival: Unidad) -> Vector2:
 		return Vector2.INF if _colocada() else puesto
 	if rival and rival == bloqueado_por:
 		return rival.position
-	if selva and rival and datos.has("variante"):
+	if rival and datos.has("variante"):
 		if datos.variante == "veloz" and not rival is Edificio:
 			_olvidar_pasados()
 			return rival.position
@@ -772,7 +772,7 @@ func _elegir_rival(delta: float) -> Unidad:
 	# Tras quedarse sin rival, cada una espera un rato distinto: si no, buscarian todas en el mismo instante y daria un tiron.
 	_repaso = REPASO_RIVAL if vale else randf_range(0.0, REPASO_RIVAL)
 	var nuevo := _rival_mas_cercano()
-	if not vale or nuevo == null or is_same(nuevo, bloqueado_por) or (selva and datos.has("variante")) or not datos.aliado and (nuevo is Edificio) != (_rival is Edificio) or position.distance_to(nuevo.position) + VENTAJA_RIVAL < position.distance_to(_rival.position):
+	if not vale or nuevo == null or is_same(nuevo, bloqueado_por) or datos.has("variante") or not datos.aliado and (nuevo is Edificio) != (_rival is Edificio) or position.distance_to(nuevo.position) + VENTAJA_RIVAL < position.distance_to(_rival.position):
 		_rival = nuevo
 	return _rival
 
@@ -828,7 +828,7 @@ func _rival_mas_cercano() -> Unidad:
 	if datos.has("sanador"):
 		return null
 	_persigue = false
-	if selva and datos.get("variante", "") == "cazador":
+	if datos.get("variante", "") == "cazador":
 		return _buscar_tirador()
 	corriendo = false
 	if is_instance_valid(bloqueado_por) and bloqueado_por.en_meseta == en_meseta and bloqueado_por.vida > 0:

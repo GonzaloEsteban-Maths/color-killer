@@ -71,7 +71,7 @@ func momento(cual: String) -> void:
 func _entradas(ronda: int) -> Array:
 	if _juego.manadas:
 		return _juego.manadas.entradas(ronda)
-	return [_juego.ENTRADA_JEFA] if ronda == _juego.FASE_JEFA else _juego.OLEADAS[ronda - 1][2]
+	return [_juego.ENTRADA_JEFA, 0, 2] if ronda == _juego.FASE_JEFA else _juego.OLEADAS[ronda - 1][2]
 
 
 ## El primer punto del camino que cae dentro del mapa.

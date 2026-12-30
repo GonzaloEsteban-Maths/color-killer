@@ -1,8 +1,8 @@
 {
  "modelo": "sarka.blend",
- "escala": 2.2,
- "celda": [288, 240],
- "apoyo": [124, 138],
+ "escala": 3.63,
+ "celda": [480, 400],
+ "apoyo": [206, 230],
  "direcciones": 8,
  "animaciones": {
   "reposo": {

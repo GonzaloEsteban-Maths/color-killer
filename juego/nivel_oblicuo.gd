@@ -37,17 +37,17 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_raptores"]
 const OBRAS := {"trueque": "res://disenos/edificios/choza_madera", "trampero": "res://disenos/edificios/choza_madera", "lena": "res://disenos/edificios/choza_madera", "muralla": "res://disenos/edificios/muralla", "puerta": "res://disenos/edificios/puerta", "torreta": "res://disenos/edificios/torreta"}
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0, "trueque": 52.0, "trampero": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
+const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 76.0, "hoguera": 49.0, "campamento": 52.0, "trueque": 52.0, "trampero": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
-const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "trueque": 28.0, "trampero": 28.0, "lena": 28.0}
+const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 56.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "trueque": 28.0, "trampero": 28.0, "lena": 28.0}
 ## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py. El sexto solo esta en la selva; vale para cualquier choza.
 const SITIO_MADERA := Vector2(-132, -4)
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
 ## Las chozas grandes estan mas separadas y ya no hacen de escudo: las manadas llegan antes a la hoguera. Con esta vida la
 ## partida cuesta lo mismo que con las chozas juntas y 1000 (medido con audit/simular.gd).
 const VIDA_HOGUERA := 1800
-## 132 hasta la choza mas lejana, 28 de choza, 37 de jefe y 5 de margen de combate.
+## El alcance cubre el poblado y a Cuerno Rojo junto a la choza mas lejana.
 const ALCANCE_HOGUERA := 17
 ## Lo que ocupa un campamento en el suelo.
 const PLANTA := Vector2(78, 60)
@@ -55,11 +55,14 @@ const PLANTA := Vector2(78, 60)
 const BRILLO_TROPAS := Color(1.2, 1.2, 1.2)
 const FASE_JEFA := 11
 const RONDA_CUERNO := 5
-const RONDA_PTERODACTILO := 6
+const RONDA_PTERODACTILO := Manadas.PRIMER_VUELO
 const RONDA_GALLIMIMUS := 7
 const RONDA_ANQUILOSAURIO := 7
 const RONDA_PAQUICEFALOSAURIO := 9
 const ENTRADA_JEFA := 1
+const PRIMERA_LLAMADA := 6.0
+const ENTRE_LLAMADAS := 12.0
+const RAPTORES_POR_LADO := 10
 ## alturas.png tiene un punto cada 4 unidades del mapa.
 const PASO_ALTURAS := 4
 ## Hasta esta altura el terreno cuenta como llano.
@@ -92,6 +95,7 @@ var _es_selva := false
 ## El recuadro con las mesetas a las que se sube, si el mapa lo dice.
 var _cimas := Rect2()
 var _jefe: Unidad
+var _tiempo_refuerzos := 0.0
 ## El titulo de cada oleada y lo que se ve al empezarla, al superarla y al llegar un jefe.
 var anuncio
 const Manadas := preload("res://juego/manadas_selva.gd")
@@ -169,8 +173,10 @@ func _process(delta: float) -> void:
 		manadas.actualizar()
 	if ui.activa and cartas.apuntando == "" and is_instance_valid(_jefe) and _jefe.vida > 0:
 		ui.contar_combate("%s  ·  %d / %d PV" % [_jefe.get_meta("nombre"), _jefe.vida, _jefe.datos.vida])
-	if manadas and ui.activa and ui.ronda == FASE_JEFA and not ensayo:
-		manadas.revisar_jefa(_jefe)
+	if ui.activa and ui.ronda == FASE_JEFA and not ensayo:
+		_refuerzos_finales(delta)
+		if manadas:
+			manadas.revisar_jefa(_jefe)
 	_aros.queue_redraw()
 	if _terreno:
 		_alzar_disparos(delta)
@@ -568,7 +574,7 @@ func _radio_de(e: Escuadron) -> float:
 	return RADIOS.get(e.heroe, super(e))
 
 func _llegar_jefa() -> void:
-	# La Matriarca de la selva lucha sola, sin activar la llamada de la partida clasica.
+	_tiempo_refuerzos = PRIMERA_LLAMADA
 	var ruta: Array[Vector2] = []
 	ruta.assign(rutas[ENTRADA_JEFA])
 	var salida: Vector2 = ruta.pop_front()
@@ -582,12 +588,34 @@ func _llegar_jefa() -> void:
 	matriarca.datos.dano = 60
 
 
+## La primera tanda sale aunque nadie haya herido a Sarka. Al caer, solo quedan los que ya salieron.
+func _refuerzos_finales(delta: float) -> void:
+	if not is_instance_valid(_jefe) or _jefe.vida <= 0 or ui.fin:
+		return
+	_tiempo_refuerzos -= delta
+	if _tiempo_refuerzos > 0:
+		return
+	_tiempo_refuerzos += ENTRE_LLAMADAS
+	for camino in [0, 2]:
+		for i in RAPTORES_POR_LADO:
+			var u := _formar("velocirraptor", i, [camino], RAPTORES_POR_LADO, 0, false)
+			u.demora = i * Manadas.PASO_RAPTOR
+			u.activa = true
+	if not Relato.oleadas.is_empty() and Relato.oleadas[-1].ronda == FASE_JEFA:
+		Relato.oleadas[-1].raptores += 2 * RAPTORES_POR_LADO
+		Relato.oleadas[-1].caminos.merge({0: true, 2: true})
+
+
 ## En manada: varias filas a lo ancho del sendero. Cada dinosaurio sigue su propia linea, paralela a la del centro.
 ## Cuerno Rojo va solo, por el centro.
 func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var oleada: Array = OLEADAS[ui.ronda - 1]
 	var es_cuerno: bool = ui.ronda == RONDA_CUERNO and tipo == "triceratops" and i == oleada[0] and not ensayo
-	_formar(tipo, i, caminos, oleada[0], oleada[1], es_cuerno)
+	# En el valle se alternan las columnas para que los voladores salgan por varios caminos.
+	var vuelo: bool = not ensayo and ui.ronda >= RONDA_PTERODACTILO and tipo == "velocirraptor" and (i / caminos.size() + i % caminos.size()) % 3 == 0
+	var u := _formar(tipo, i, caminos, oleada[0], oleada[1], es_cuerno, "pterodactilo" if vuelo else "")
+	if vuelo:
+		Manadas.aplicar_variante(u, "cazador", nivel)
 
 
 func _formar(tipo: String, i: int, caminos: Array, pequenos: int, grandes: int, es_cuerno: bool, aspecto := "") -> Unidad:
@@ -748,7 +776,7 @@ func _dibujar_vidas() -> void:
 		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * vida / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
 	if ui.activa or ui.fin:
 		return
-	var entradas: Array = [ENTRADA_JEFA] if ui.ronda == FASE_JEFA else OLEADAS[ui.ronda - 1][2]
+	var entradas: Array = [ENTRADA_JEFA, 0, 2] if ui.ronda == FASE_JEFA else OLEADAS[ui.ronda - 1][2]
 	if manadas:
 		entradas = manadas.entradas(ui.ronda)
 	var pulso := 0.5 - 0.5 * cos(TAU * Time.get_ticks_msec() / 1200.0)

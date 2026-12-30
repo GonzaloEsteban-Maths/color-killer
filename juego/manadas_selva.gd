@@ -9,9 +9,9 @@ var caminos: Array
 ## Raptores, triceratops (incluido Cuerno Rojo), caminos simultaneos o sucesivos.
 const GRUPOS := [[8, 0, 1], [14, 0, 1], [20, 0, 2], [18, 3, 1], [28, 4, 2],
 	[36, 4, 2], [30, 10, 2], [60, 5, 2], [60, 13, 3], [96, 18, 3]]
+const PRIMER_VUELO := 4
 const PASO_RAPTOR := 0.24
 const PASO_GRANDE := 0.52
-const REFUERZOS := 7
 const COLORES := {"cazador": Color(1.2, 1.2, 1.2), "veloz": Color(1.2, 1.2, 1.2),
 	"acorazado": Color(1.2, 1.2, 1.2), "demoledor": Color(1.2, 1.2, 1.2)}
 ## Cada variante tiene dibujo propio.
@@ -32,7 +32,9 @@ func _init(nivel) -> void:
 	caminos = nivel.nivel.get("entradas", CAMINOS)
 	for n in range(1, 11):
 		planes[n] = plan(n, randi_range(0, 2) if n >= 3 else 0, caminos)
-	planes[11] = [{"texto": caminos[1] + " · Sarka"}, {"texto": "Norte y sur · %d raptores por lado al 70 %%" % REFUERZOS},
+	planes[11] = [{"texto": caminos[1] + " · Sarka"},
+		{"texto": "Norte y sur · %d raptores por lado" % juego.RAPTORES_POR_LADO},
+		{"texto": "A los %d s y luego cada %d s" % [juego.PRIMERA_LLAMADA, juego.ENTRE_LLAMADAS]},
 		{"texto": "Al 35 % buscará la hoguera"}]
 	cartel = juego.ui._texto(Rect2(0, 0, 340, 40), 15)
 	cartel.add_theme_stylebox_override("normal", Piezas.estilo("piedra"))
@@ -60,14 +62,21 @@ static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 		if i > 0:
 			demora = 12 if n == 8 else (i * 5 if n >= 6 and version == 2 else 0)
 		var jefe := n == 5 and i == 0
-		var especial := ""
-		if n >= 6:
-			especial = "cazador" if n == 6 or (n >= 8 and i == 0) else "veloz"
+		# Se reserva uno de cada cuatro puestos para los gallimimus en sus caminos.
+		var veloces := n == 7 or (n >= 8 and i > 0)
+		var tipos := PackedStringArray()
+		for k in r:
+			tipos.append("veloz" if veloces and k % 4 == 0 else "")
+		if n >= PRIMER_VUELO:
+			for k in range(0, r, 3):
+				var sitio := k
+				if tipos[k] == "veloz":
+					sitio += 1 if k + 1 < r else -1
+				tipos[sitio] = "cazador"
 		var pesado := ""
 		if n >= 7 and g > 0:
 			pesado = "demoledor" if n >= 9 and i == 1 else "acorazado"
-		var intervalo := 3 if especial == "cazador" else 4
-		var raros := ceili(float(r) / intervalo) if especial else 0
+		var raros := r - tipos.count("")
 		var texto: String = "%s · %d raptores" % [nombres[camino], r - raros]
 		var triceratops := g - int(jefe) - int(pesado != "")
 		if triceratops > 0:
@@ -77,14 +86,16 @@ static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 		if demora:
 			texto += " · +%d s" % demora
 		var variantes := PackedStringArray()
-		if especial:
-			variantes.append("%d %s" % [raros, "pterodáctilos" if especial == "cazador" else "gallimimus"])
+		if tipos.has("cazador"):
+			variantes.append("%d pterodáctilos" % tipos.count("cazador"))
+		if veloces:
+			variantes.append("%d gallimimus" % tipos.count("veloz"))
 		if pesado:
 			variantes.append("1 " + TIPOS[pesado].to_lower())
 		if variantes.size():
 			texto += "\n   " + " · ".join(variantes)
 		filas.append({"camino": camino, "r": r, "g": g, "jefe": jefe, "demora": demora,
-			"especial": especial, "intervalo": intervalo, "pesado": pesado, "texto": texto})
+			"tipos": tipos, "pesado": pesado, "texto": texto})
 	return filas
 
 
@@ -137,8 +148,8 @@ func lanzar(n: int) -> void:
 		for i in fila.r + fila.g:
 			var grande: bool = i >= fila.r
 			var variante := ""
-			if not grande and i % fila.intervalo == 0:
-				variante = fila.especial
+			if not grande:
+				variante = fila.tipos[i]
 			elif i == fila.r:
 				variante = fila.pesado
 			var u: Unidad = juego._formar("triceratops" if grande else "velocirraptor", i,
@@ -150,6 +161,10 @@ func lanzar(n: int) -> void:
 
 
 func _variar(u: Unidad, variante: String) -> void:
+	aplicar_variante(u, variante, juego.nivel)
+
+
+static func aplicar_variante(u: Unidad, variante: String, nivel: Dictionary) -> void:
 	u.datos = u.datos.duplicate()
 	u.datos.variante = variante
 	u.set_meta("variedad", TIPOS[variante])
@@ -161,9 +176,9 @@ func _variar(u: Unidad, variante: String) -> void:
 			u.vida = 45
 			u.datos.velocidad = 4.5
 			# Lo que corre por segundo en los tramos sin defensas; los demas, 134.
-			u.datos.carrera = 180.0 * juego.nivel.get("ritmo", 1.0)
+			u.datos.carrera = 180.0 * nivel.get("ritmo", 1.0)
 		"cazador":
-			u.datos.vida = 100
+			u.datos.vida = roundi(100 * nivel.vida)
 			u.vida = u.datos.vida
 			u.datos.dano = 15
 			u.datos.velocidad = 2.8
@@ -185,19 +200,9 @@ func _variar(u: Unidad, variante: String) -> void:
 func revisar_jefa(jefa) -> void:
 	if fase == 0 or not is_instance_valid(jefa) or jefa.vida <= 0:
 		return
-	if fase == 1 and jefa.vida <= jefa.datos.vida * 0.7:
+	if fase == 1 and jefa.vida <= jefa.datos.vida * 0.35:
 		fase = 2
-		if not Relato.oleadas.is_empty() and Relato.oleadas[-1].ronda == 11:
-			Relato.oleadas[-1].raptores += 2 * REFUERZOS
-			Relato.oleadas[-1].caminos.merge({0: true, 2: true})
-		for camino in [0, 2]:
-			for i in REFUERZOS:
-				var u: Unidad = juego._formar("velocirraptor", i, [camino], REFUERZOS, 0, false)
-				u.demora = i * PASO_RAPTOR
-				u.activa = true
-	if fase == 2 and jefa.vida <= jefa.datos.vida * 0.35:
-		fase = 3
 		jefa.datos.pausa *= 0.7
 		jefa.datos.variante = "furia"
 	if juego.cartas.apuntando == "":
-		juego.ui.contar_combate("%s · %d PV" % [["", "Sarka", "Sarka · Refuerzos", "Sarka · Furia"][fase], jefa.vida])
+		juego.ui.contar_combate("%s · %d PV" % [["", "Sarka", "Sarka · Furia"][fase], jefa.vida])
