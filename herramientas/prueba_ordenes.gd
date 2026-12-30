@@ -237,6 +237,18 @@ func _probar() -> void:
 		for i in 45:
 			await physics_frame
 		comprobar(a.position.distance_to(fijo) > 10 and blanco.vida == vida_blanco and cercano.vida == vida_cercano, "Retirada sin combatir")
+		blanco.set_physics_process(false)
+		blanco.position = p + Vector2.LEFT * 60
+		cercano.position = p + Vector2.RIGHT * 350
+		for i in 240:
+			await physics_frame
+			if blanco.vida < vida_blanco:
+				break
+		comprobar(a.orden_marcha == Unidad.Orden.DEFENDER and blanco.vida < vida_blanco, "Tras el clic derecho se acerca y golpea al enemigo cercano")
+		blanco.position = p + Vector2.LEFT * 350
+		for i in 180:
+			await physics_frame
+		comprobar(a.position.distance_to(p) <= 8, "Vuelve al punto del clic sin perseguir al enemigo lejano")
 		await control(true)
 		comprobar(ordenes.apuntando, "Lanza con un escuadron")
 		a.recibir_dano(500)

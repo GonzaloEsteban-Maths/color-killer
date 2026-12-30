@@ -90,6 +90,7 @@ func _para_construir(sitio: int) -> Dictionary:
 		if i not in ui.construidos:
 			filas.append({"icono": ui.ICONO_CAMPAMENTO + i, "nombre": ui.NOMBRES[i], "detalle": "%d de carne" % Edificio.CARNE_GRUPO[i],
 				"precio": ui.precio_choza(i), "hueso": true, "que": i, "hacer": juego._construir.bind(i, sitio)})
+	filas.sort_custom(func(a, b): return a.precio < b.precio if a.precio != b.precio else a.que < b.que)
 	return {"titulo": "¿Qué construyes aquí?", "filas": filas}
 
 

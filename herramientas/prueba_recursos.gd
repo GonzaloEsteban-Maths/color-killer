@@ -46,6 +46,9 @@ func _probar() -> void:
 		juego._abrir_menu(0)
 		await process_frame
 		comprobar(not juego.menu._filas[0].disabled and juego.menu._filas[1].disabled, "menu del mapa")
+		for i in range(1, juego.menu._datos.size()):
+			var opcion: Dictionary = juego.menu._datos[i]
+			comprobar(juego.menu._datos[i - 1].precio <= opcion.precio and opcion.hacer.get_bound_arguments()[0] == opcion.que, "Chozas por precio y con su accion correcta")
 		juego._construir(1)
 		comprobar(ui.construidos.is_empty(), "no gastar carne en chozas")
 		juego.menu._filas[0].pressed.emit()

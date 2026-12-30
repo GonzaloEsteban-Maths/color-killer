@@ -118,7 +118,7 @@ func congelar(segundos: float) -> void:
 	modulate = Color("7cdfff")
 ## Sitio que defiende una tropa: vuelve a el cuando no ve enemigos.
 var puesto := Vector2.ZERO
-enum Orden { AUTOMATICA, AVANZAR, MANTENER, MOVER }
+enum Orden { AUTOMATICA, AVANZAR, MANTENER, MOVER, DEFENDER }
 var orden_marcha := Orden.AUTOMATICA
 var meta_marcha := Vector2.INF
 
@@ -217,6 +217,8 @@ func _physics_process(delta: float) -> void:
 	_espera -= delta * (1.3 if impulso > 0 else 1.0)
 	if volador:
 		en_meseta = en_cima.is_valid() and en_cima.call(position)
+	if orden_marcha == Orden.MOVER and position.distance_to(meta_marcha) <= 6.0:
+		ordenar(Orden.DEFENDER, meta_marcha)
 	var rival := _elegir_rival(delta)
 	if animation == "atacar" and is_playing():
 		mov.avanzar(Vector2.ZERO, delta, rival.position if rival else Vector2.INF)
@@ -495,6 +497,12 @@ func puede_atacar_a(blanco: Unidad) -> bool:
 func _marchar(rival: Unidad) -> Vector2:
 	if orden_marcha == Orden.MANTENER:
 		return Vector2.INF
+	if orden_marcha == Orden.DEFENDER:
+		# Limitar la persecucion al entorno del puesto indicado con el clic.
+		if rival and not datos.has("alcance") and meta_marcha.distance_to(rival.position) < VISTA_ALIADO:
+			if puede_atacar_a(rival) and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
+				return rival.position
+		return meta_marcha if position.distance_to(meta_marcha) > 6.0 else Vector2.INF
 	if position.distance_to(meta_marcha) <= 6.0:
 		ordenar(Orden.MANTENER)
 		return Vector2.INF
