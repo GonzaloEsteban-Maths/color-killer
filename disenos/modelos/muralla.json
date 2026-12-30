@@ -1,0 +1,13 @@
+{
+ "modelo": "muralla.blend",
+ "escala": 1,
+ "celda": [104, 96],
+ "apoyo": [36, 64],
+ "direcciones": 1,
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 16,
+   "velocidad": 4
+  }
+ }
+}

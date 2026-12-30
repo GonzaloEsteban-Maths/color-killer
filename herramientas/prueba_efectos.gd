@@ -48,13 +48,13 @@ func _pedir(tipo: String, veces: int, separados := 0.0) -> void:
 
 func _todo() -> void:
 	await _nuevo()
-	# Las flechas no tienen estela ni impacto aprobados.
+	# Las flechas no tienen estela ni impacto aprobados. El golpe del jinete de raptor esta sin aprobar.
 	var bien := Efectos.eventos.keys() == ["golpe", "disparo", "llegada", "herida", "muerte"] and Efectos.tipos.keys().all(func(t: String) -> bool:
 		return t.begins_with("impacto_") or t.begins_with("estela_") or (t.contains("_muerte") or t.contains("_herida")) and Efectos.tipos[t].get("sangre", false))
 	for quien: String in Unidad.TIPOS.keys() + ["ruk", "gorak", "zara", "uma", "bruk", "lobo"]:
 		var lanza: bool = Unidad.TIPOS.get(quien, {}).has("proyectil")
 		var con_efecto := lanza and quien != "arquero_1"
-		bien = bien and Efectos.eventos.llegada.has(quien) == con_efecto and Efectos.eventos.disparo.has(quien) == con_efecto and Efectos.eventos.golpe.has(quien) != lanza
+		bien = bien and Efectos.eventos.llegada.has(quien) == con_efecto and Efectos.eventos.disparo.has(quien) == con_efecto and Efectos.eventos.golpe.has(quien) == (not lanza and quien != Unidad.JINETE_RAPTOR)
 	_ver("solo estan los efectos aprobados para cada unidad", bien)
 	for que: String in Efectos.eventos:
 		for quien: String in Efectos.eventos[que]:

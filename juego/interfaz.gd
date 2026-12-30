@@ -8,6 +8,8 @@ const NOMBRES := ["Guerreros", "Lanceros", "Arqueros", "Hechiceros", "Mamuts", "
 const HUESOS_CHOZA := [0, 40, 80, 120, 160, 120, 60]
 const HUESOS_OLEADA := 40
 const CARNE_OLEADA := 120
+## Lo que cuesta la choza de madera, en huesos. Lo que da y lo que se construye con ella esta en obras.gd.
+const HUESOS_MADERA := 40
 const EXTRA_HUESOS := roundi(HUESOS_OLEADA * 0.15)
 const EXTRA_CARNE := roundi(CARNE_OLEADA * 0.15)
 const CANTIDADES := [5, 3, 2, 2, 1, 3, 2]
@@ -57,6 +59,9 @@ const RETRATOS := preload("res://disenos/interfaz/retratos.png")
 ## Las siete tropas usan 0 a 6. Las chozas tienen su propia hoja a partir de 30.
 const ICONO_CAMPAMENTO := 30
 const ICONO_NIVEL := 10
+## La choza de madera, la muralla y la torreta, en iconos_madera.png y retratos_madera.png.
+const ICONO_MADERA := 40
+const FILA_MADERA := 33
 ## Filas de retratos.png. Las tropas empiezan en 0 y los campamentos tienen filas propias.
 const FILA_CAMPAMENTO := 25
 const FILA_HOGUERA := 10
@@ -80,6 +85,9 @@ signal iniciar
 signal salida_pedida
 var huesos := 0
 var carne := 200
+var madera := 0
+## La choza de madera ya se pago una vez: reconstruirla es gratis.
+var madera_desbloqueada := false
 var desbloqueadas := [0]
 var ronda := 1
 var rondas := 10
@@ -123,6 +131,8 @@ var panel: Control
 ## Los huesos y, a su lado, la carne.
 var saldo: Label
 var saldo_carne: Label
+## La madera solo se ve en los mapas donde la hay.
+var saldo_madera: Label
 var contador: Label
 var aviso: Label
 var inicio: Button
@@ -149,6 +159,7 @@ var _vidas := {}
 ## Dibujos propios de una escena, en lugar de los de iconos.png y retratos.png.
 var iconos_tropa: Texture2D
 var iconos_campamento: Texture2D
+var iconos_madera: Texture2D
 ## Fila de retratos.png -> [hoja, fila en esa hoja, fotogramas]
 var retratos_propios := {}
 ## Si se ensena una carta, su dibujo ocupa el sitio del retrato.
@@ -223,6 +234,9 @@ func _montar_arriba() -> void:
 	saldo_carne = _texto(Rect2(124, 2, 60, 42), 21, ORO, HORIZONTAL_ALIGNMENT_LEFT)
 	saldo.draw.connect(_recurso.bind(saldo, Vector2(-26, 10), true))
 	saldo_carne.draw.connect(_recurso.bind(saldo_carne, Vector2(-26, 10), false))
+	saldo_madera = _texto(Rect2(204, 2, 60, 42), 21, ORO, HORIZONTAL_ALIGNMENT_LEFT)
+	saldo_madera.draw.connect(_recurso.bind(saldo_madera, Vector2(-26, 10), false, true))
+	saldo_madera.hide()
 	contador = _texto(Rect2(192, 2, 178, 42), 19, CREMA, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
 	aviso = _texto(Rect2(376, 2, 400, 42), 18)
 	aviso.clip_text = true
@@ -236,6 +250,13 @@ func _montar_arriba() -> void:
 	add_child(Ambiente.new())
 	_boton_menu = _boton(Rect2(0, 4, 118, 40), "Menú")
 	_boton_menu.pressed.connect(Ajustes.yo.abrir)
+
+## Hace sitio a la madera arriba, junto a la carne.
+func ensenar_madera() -> void:
+	saldo_madera.show()
+	contador.position.x = 272
+	aviso.position.x = 456
+	_recolocar()
 
 func _montar_informacion() -> void:
 	panel = Control.new()
@@ -314,6 +335,9 @@ func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE, 
 	if iconos_campamento and n >= ICONO_CAMPAMENTO and n < ICONO_CAMPAMENTO + TIPOS.size():
 		donde.draw_texture_rect_region(iconos_campamento, rect, Rect2(trozo.position + Vector2((n - ICONO_CAMPAMENTO) * 32, 0), trozo.size), tono)
 		return
+	if iconos_madera and n >= ICONO_MADERA:
+		donde.draw_texture_rect_region(iconos_madera, rect, Rect2(trozo.position + Vector2((n - ICONO_MADERA) * 32, 0), trozo.size), tono)
+		return
 	donde.draw_texture_rect_region(ICONOS, rect, Rect2(trozo.position + Vector2(n * 32, 0), trozo.size), tono)
 
 ## Para las casillas pequenas, solo el centro del icono: encogerlo mezclaria tamanos de pixel.
@@ -350,8 +374,9 @@ func _letra(b: Button, texto: String, x: int, y: int, ancho: int, tam: int, colo
 	b.draw_string_outline(letra, Vector2(x, y), texto, lado, ancho, tam, 4, TINTA)
 	b.draw_string(letra, Vector2(x, y), texto, lado, ancho, tam, color)
 
-func _recurso(donde: CanvasItem, esquina: Vector2, hueso: bool) -> void:
-	donde.draw_texture_rect_region(RECURSOS, Rect2(esquina, Vector2(22, 22)), Rect2(0 if hueso else 22, 0, 22, 22))
+## Un hueso o, si no, un trozo de carne. Con tronco, madera.
+func _recurso(donde: CanvasItem, esquina: Vector2, hueso: bool, tronco := false) -> void:
+	donde.draw_texture_rect_region(RECURSOS, Rect2(esquina, Vector2(22, 22)), Rect2(44 if tronco else 0 if hueso else 22, 0, 22, 22))
 
 ## Lo que cambia en cada tropa al comprar la siguiente: "Daño 15 → 19".
 func efecto_mejora(e: Edificio, k: int) -> String:
@@ -473,6 +498,8 @@ func _informar(que: Variant) -> void:
 		_informar_varios(que)
 	elif que is String and que.begins_with("carta "):
 		_informar_carta(que.trim_prefix("carta "))
+	elif que is String and que in ["lena", "muralla", "puerta", "torreta", "tala", "refuerzo"]:
+		_informar_madera(que)
 	elif que is String and que == "adelantar":
 		_informar_adelanto()
 	elif que is String and que == "bendiciones":
@@ -582,6 +609,15 @@ func _informar_edificio(e: Edificio) -> void:
 		rango.text = "Se ha apagado" if e.vida <= 0 else "Si se apaga, pierdes"
 		detalle.text = "%d daño / %s s · Alcance %d\nDispara flechas durante la oleada.%s" % [e.datos.dano, String.num(e.datos.pausa,1).trim_suffix(".0"), e.datos.alcance, "" if activa else "\nEntre oleadas llama a los héroes."]
 		return
+	if e.tipo != "campamento":
+		_informar_madera(e.tipo)
+		if e.tipo == "lena":
+			rango.text = "%d de madera por ronda" % ordenes.juego.obras.por_ronda()
+		elif e.tipo == "torreta":
+			_fila_retrato = FILA_MADERA + ordenes.juego.obras.dibujo_de(e)
+			rango.text = "Nivel %d de 3" % (e.mejoras[0] + 1)
+			detalle.text = "%s\nDispara durante la oleada." % _numeros(e.datos)
+		return
 	_fila_retrato = FILA_CAMPAMENTO + e.indice
 	titulo.text = NOMBRES[e.indice]
 	rango.text = "Escuadrones %d de %d" % [e.nivel, Edificio.NIVEL_MAX]
@@ -590,6 +626,45 @@ func _informar_edificio(e: Edificio) -> void:
 	detalle.text = _papel(e.indice)
 	if e.escuadrones.is_empty() and not activa:
 		detalle.text += "\nRecluta un grupo por %d de carne." % Edificio.CARNE_GRUPO[e.indice]
+
+## La choza de madera, lo que construye y su mejora.
+func _informar_madera(que: String) -> void:
+	var obras = ordenes.juego.obras
+	_fila_retrato = FILA_MADERA + obras.DIBUJOS.get(que, 0)
+	if que == "lena":
+		titulo.text = "Leñadores"
+		var precio := precio_madera()
+		rango.text = "%d huesos" % precio if precio else "Gratis"
+		detalle.text = "%d de madera por ronda superada.\nCon ella se levantan murallas y torretas." % obras.POR_RONDA[0]
+		if not activa and huesos < precio:
+			detalle.text += "\nTe faltan %d huesos" % (precio - huesos)
+	elif que == "refuerzo":
+		var e: Edificio = edificio
+		if not is_instance_valid(e) or e.tipo != "torreta":
+			return
+		var nivel: Dictionary = obras.siguiente(e)
+		titulo.text = "Mejorar torreta"
+		if nivel.is_empty():
+			_fila_retrato = FILA_MADERA + obras.dibujo_de(e)
+			rango.text = "Al máximo"
+			detalle.text = "%d de vida\n%s" % [e.datos.vida, _numeros(e.datos)]
+			return
+		_fila_retrato = FILA_MADERA + 4 + e.mejoras[0]
+		rango.text = "Nivel %d · %d de madera" % [e.mejoras[0] + 2, nivel.cuesta]
+		detalle.text = "Daño: %d → %d\nVida: %d → %d\nAlcance: %d → %d" % [e.datos.dano, nivel.dano, e.datos.vida, nivel.vida, e.datos.alcance, nivel.alcance]
+	elif que == "tala":
+		var e: Edificio = obras.choza()
+		var n: int = e.mejoras[0] if e else 0
+		titulo.text = "Más madera"
+		rango.text = "Al máximo" if n >= Edificio.MEJORA_MAX else "%d de carne" % precio_mejora(n)
+		detalle.text = "Nivel %d de %d\nMadera por ronda: %s" % [n, Edificio.MEJORA_MAX, " · ".join(obras.POR_RONDA.map(func(m: int) -> String: return str(m)))]
+		if n < Edificio.MEJORA_MAX and carne < precio_mejora(n):
+			detalle.text += "\nTe faltan %d de carne" % (precio_mejora(n) - carne)
+	else:
+		var d: Dictionary = Edificio.EDIFICIOS[que]
+		titulo.text = obras.NOMBRES[que]
+		rango.text = "%d de madera%s" % [obras.PRECIOS[que], " cada trozo" if que == "muralla" else ""]
+		detalle.text = "%d de vida\n%s" % [d.vida, "Los dinosaurios la rodean. Si no queda hueco, la rompen." if que == "muralla" else "Se abre sola para la tribu. Los dinosaurios no pasan si no la rompen." if que == "puerta" else _numeros(d) + "\nTambién corta el paso."]
 
 func _informar_adelanto() -> void:
 	_fila_retrato = FILA_ENEMIGO.velocirraptor
@@ -743,6 +818,9 @@ func precio_choza(i: int) -> int:
 	return 0 if i in desbloqueadas else HUESOS_CHOZA[i]
 
 
+func precio_madera() -> int:
+	return 0 if madera_desbloqueada else HUESOS_MADERA
+
 func precio_reponer(i: int) -> int:
 	return Edificio.CARNE_GRUPO[i] / 2
 
@@ -774,6 +852,7 @@ func contar_combate(texto: String) -> void:
 func contar_recursos() -> void:
 	saldo.text = str(huesos)
 	saldo_carne.text = str(carne)
+	saldo_madera.text = str(madera)
 
 func actualizar(mensaje: String) -> void:
 	aviso.text = mensaje

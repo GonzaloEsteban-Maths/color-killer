@@ -10,8 +10,18 @@ const LISTA := {
 	"acercar": ["Acercar la vista", "r%d" % MOUSE_BUTTON_WHEEL_UP, ""],
 	"alejar": ["Alejar la vista", "r%d" % MOUSE_BUTTON_WHEEL_DOWN, ""],
 	"girar": ["Girar los escuadrones elegidos", "t%d" % KEY_R, ""],
+	"abrir_solar": ["Abrir el siguiente sitio libre", "t%d" % KEY_B, ""],
+	"obra_muralla": ["Dibujar una muralla", "t%d" % KEY_Q, ""],
+	"obra_puertas": ["Poner puertas", "t%d" % KEY_E, ""],
+	"obra_torreta": ["Colocar torretas", "t%d" % KEY_T, ""],
+	"obra_construir": ["Construir el plano", "t%d" % KEY_SPACE, "t%d" % KEY_ENTER],
+	"obra_deshacer": ["Deshacer el último tramo", "t%d" % KEY_Z, ""],
+	"obra_mejorar": ["Mejorar la torreta señalada", "t%d" % KEY_F, ""],
+	"obra_quitar": ["Quitar lo que señala el ratón", "t%d" % KEY_X, ""],
 	"desarrollador": ["Panel de desarrollador", "t%d" % KEY_F1, ""],
 }
+## Las que van en su propia pestana de Ajustes.
+const CONSTRUIR := ["abrir_solar", "obra_muralla", "obra_puertas", "obra_torreta", "obra_construir", "obra_deshacer", "obra_mejorar", "obra_quitar"]
 const RATON := {MOUSE_BUTTON_MIDDLE: "Botón central", MOUSE_BUTTON_WHEEL_UP: "Rueda arriba", MOUSE_BUTTON_WHEEL_DOWN: "Rueda abajo",
 	MOUSE_BUTTON_WHEEL_LEFT: "Rueda izquierda", MOUSE_BUTTON_WHEEL_RIGHT: "Rueda derecha", MOUSE_BUTTON_XBUTTON1: "Botón lateral 1", MOUSE_BUTTON_XBUTTON2: "Botón lateral 2"}
 const TECLAS := {KEY_UP: "Flecha arriba", KEY_DOWN: "Flecha abajo", KEY_LEFT: "Flecha izquierda", KEY_RIGHT: "Flecha derecha", KEY_SPACE: "Espacio",
@@ -102,6 +112,15 @@ static func leer(ajustes: ConfigFile) -> void:
 		var guardada: Variant = ajustes.get_value("controles", accion, [])
 		if guardada is Array and guardada.size() == 2 and guardada.all(func(c: Variant) -> bool: return c is String and (c == "" or c[0] in "tr" and c.substr(1).is_valid_int())):
 			puestas[accion] = guardada.duplicate()
+	# Una accion nueva no le quita la tecla a otra que el jugador ya habia cambiado.
+	for accion: String in LISTA:
+		if ajustes.has_section_key("controles", accion):
+			continue
+		for otra: String in LISTA:
+			if ajustes.has_section_key("controles", otra):
+				for n in 2:
+					if puestas[accion][n] in puestas[otra]:
+						puestas[accion][n] = ""
 	aplicar()
 
 

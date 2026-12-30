@@ -12,7 +12,7 @@ func _todo() -> void:
 	await esperar(4)
 	await foto("selva_prevision")
 	juego.empezar()
-	var p := Vector2(820, 520)
+	var p := Vector2(1025, 650)
 	juego.get_node("Camara").ir_a(p)
 	var i := 0
 	for variedad in juego.manadas.COLORES:

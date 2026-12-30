@@ -23,7 +23,7 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 - **Tamaño de los píxeles:** no estires un dibujo ni pongas un zoom que no sea entero. Lee «Escala, píxeles e interfaz».
 - Guarda también los archivos `.import` y `.uid` que crea Godot.
 - **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): sigue los pasos de «Cómo añadir un efecto visual». No se hace ninguno nuevo sin que la persona lo apruebe.
-- Si cambias la partida, pasa las pruebas de `herramientas/`: `prueba_ordenes.gd`, `prueba_oleadas.gd`, `prueba_recursos.gd` y `prueba_arqueros.gd`. Se lanzan igual que `prueba_efectos.gd` y tienen que acabar en `FALLOS: 0`.
+- Si cambias la partida, pasa las pruebas de `herramientas/`: `prueba_ordenes.gd`, `prueba_oleadas.gd`, `prueba_recursos.gd`, `prueba_arqueros.gd` y `prueba_madera.gd`. Se lanzan igual que `prueba_efectos.gd` y tienen que acabar en `FALLOS: 0`.
 - Para medir si el juego va fluido con muchas unidades: `herramientas/prueba_rendimiento.gd`. Hazlo con el cargador puesto y de una en una.
 - Imágenes y sonidos solo propios o con licencia libre: el proyecto es público.
 - Nombres en español, sin tildes ni eñes en el código. Los textos que ve el jugador sí las llevan.
@@ -42,6 +42,12 @@ La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`,
 
 **Sitios de los campamentos.** Están en `SITIOS_GRANDES` de `nivel_oblicuo.gd` y en `SITIOS` de `disenos/modelos/modelar_mapa.py`. **Tienen que ser iguales:** si cambias uno, cambia el otro y vuelve a sacar los mapas.
 
+**Rampas de la selva.** Están en `SUBIDAS` de `modelar_mapa.py`, una por meseta despejada. `alturas.png` lleva su cuesta y de ahí sale por dónde se anda: la tribu, por `_tribu` (suelo, rampas y mesetas), y los dinosaurios, por `_terreno`, que no sube. Si las mueves, vuelve a sacar el mapa y cambia los sitios de `_rampas` en `prueba_arqueros.gd`.
+
+**Madera (solo la selva).** Todo está en `juego/obras.gd`: precios, madera por ronda, dónde se puede construir, el plano de la muralla (`esquinas`, `puertas` y `plano`) y cuándo se abren las puertas. El panel del plano es `_para_plano`, en `menu_mapa.gd`. La vida y el ataque de la choza (`lena`), la muralla, la puerta y la torreta están en `EDIFICIOS` de `edificio.gd`. Las obras tapan el paso en `terreno.gd` (`tapar` y `destapar`; la puerta, solo a los dinosaurios), que también dice qué muralla hay que romper cuando no queda ningún hueco. El sitio de la choza es `SITIO_MADERA`, igual en `nivel_oblicuo.gd` y en `modelar_mapa.py`. Los niveles de la torreta están en `NIVELES` de `obras.gd`. Los modelos salen de `modelar_madera.py`, y sus iconos y retratos, de `iconos_madera.py`.
+
+**Tamaño de la selva.** Lo manda `AMPLIA` en `modelar_mapa.py`. Si lo cambias, cambia también `_despejada` en `nivel_oblicuo.gd` y los sitios fijos de las pruebas.
+
 **Dificultad.** Las chozas también paran a las manadas: moverlas o cambiar su tamaño cambia la dificultad. Compruébalo antes y después con `audit/simular.gd`, que juega partidas enteras solo.
 
 **Agua.** `modelar_mapa.py` marca el agua en `suelo.png` con una transparencia casi invisible: 250 el río y 245 el vado. `juego/agua.gdshader` la busca para poner los destellos. No la quites.
@@ -57,11 +63,13 @@ La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`,
 
 Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsalo para las nuevas.
 
-**Huesos y carne.** Todo precio lleva al lado su dibujo: `ui._recurso(donde, esquina, true)` pinta el hueso y `false`, la carne. Lo que explica un botón sale en el panel de información, abajo a la derecha, al señalarlo (`_que_ensenar` en `interfaz.gd`), no en un globo de Godot.
+**Huesos y carne.** Todo precio lleva al lado su dibujo: `ui._recurso(donde, esquina, true)` pinta el hueso; `false`, la carne, y `false, true`, la madera. Lo que explica un botón sale en el panel de información, abajo a la derecha, al señalarlo (`_que_ensenar` en `interfaz.gd`), no en un globo de Godot.
 
 **Interfaz de abajo.** Es solo para mandar a la tribu. No pongas ahí compras, pestañas ni una banda que tape el mapa: la persona lo pidió así. Todo lo del poblado sale en el menú del mapa (`juego/menu_mapa.gd`), al pulsar un «+», una choza o la hoguera. Lo que flote sobre el mapa se apunta en `ui.islas`, para que los clics no lo atraviesen.
 
 **Órdenes.** `juego/ordenes.gd` vale igual para la preparación y para el combate. Se elige y se manda a escuadrones enteros. No hagas controles distintos para cada fase ni plantillas para colocar: las tropas van andando a donde se pulsa.
+
+**Teclas.** Están en `juego/controles.gd`, y las de construir, en `CONSTRUIR`. Las de construir se atienden en `_atajo` de `prueba.gd` y en `atajo` de `obras.gd`. Si una fila de `menu_mapa.gd` tiene tecla propia, ponle `"atajo"` para que se vea.
 
 **Bendiciones.** Se eligen en tres plaquetas de piedra, sobre el mapa. No abras otra escena ni tapes el poblado: la persona lo pidió así. Las conseguidas están en la bolita de encima del minimapa, que abre un desplegable.
 

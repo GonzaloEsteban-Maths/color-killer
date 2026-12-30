@@ -1,0 +1,13 @@
+{
+ "modelo": "torreta.blend",
+ "escala": 1.1,
+ "celda": [208, 192],
+ "apoyo": [56, 128],
+ "direcciones": 1,
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 4,
+   "velocidad": 4
+  }
+ }
+}

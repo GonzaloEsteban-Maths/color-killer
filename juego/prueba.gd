@@ -14,6 +14,8 @@ const SITIOS := [Vector2(-60, -53), Vector2(26, -59), Vector2(79, 3), Vector2(10
 
 ## Cuantas veces mas deprisa que en combate van las tropas entre oleadas: prepararse no es esperar.
 const PRISA := 3.0
+## Y en combate, lo que se aligeran las tropas para que los refuerzos lleguen a tiempo. Solo el paso: pegan igual.
+const PRISA_COMBATE := 1.35
 
 ## A esta distancia de un camino, un grupo cuenta como que lo defiende.
 const DEFENDIDO := 150.0
@@ -26,6 +28,9 @@ var rutas: Array = nivel.mapa.rutas
 ## Los sitios de los campamentos de este mapa, y lo que mide el circulo de su «+».
 var sitios: Array = SITIOS
 var radio_sitio := 18.0
+## El de la choza de madera, que es solo suyo, o -1 si en este mapa no hay madera. Y lo que se construye con ella: obras.gd.
+var sitio_madera := -1
+var obras
 
 var cartas := preload("res://juego/bendiciones.gd").new()
 var jefa: Unidad
@@ -112,7 +117,9 @@ func _premiar_oleadas() -> String:
 		carne = roundi(carne * 1.15)
 	ui.huesos += huesos
 	ui.carne += carne
-	return "+%d huesos · +%d de carne" % [huesos, carne]
+	var madera: int = obras.por_ronda() * cantidad if obras else 0
+	ui.madera += madera
+	return "+%d huesos · +%d de carne" % [huesos, carne] + (" · +%d de madera" % madera if madera else "")
 
 
 func _ganar_oleada() -> void:
@@ -187,6 +194,14 @@ func _elegir_edificio(e: Edificio) -> void:
 	if e == hoguera:
 		menu.hoguera(donde)
 		ui.actualizar("Llama a un héroe con carne")
+	elif e.tipo == "lena":
+		ui.edificio = e
+		menu.lena(donde, e)
+		ui.actualizar("Construye con madera o mejora la choza")
+	elif e.tipo != "campamento":
+		ui.edificio = e
+		menu.obra(donde, e)
+		ui.actualizar("Prepara tus defensas")
 	else:
 		ui.edificio = e
 		menu.choza(donde, e)
@@ -256,6 +271,9 @@ func _unhandled_input(evento: InputEvent) -> void:
 		elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT and _raton_en_mapa():
 			cartas.aplicar(_en_mapa(evento))
 		return
+	if _atajo(evento) or obras and obras.entrada(evento):
+		get_viewport().set_input_as_handled()
+		return
 	if _ordenes.pulsar(evento):
 		get_viewport().set_input_as_handled()
 	elif evento.is_action_pressed("girar"):
@@ -314,9 +332,14 @@ func _pinchar(p: Vector2, sumar := false) -> void:
 
 func _edificio_en(p: Vector2) -> Edificio:
 	for e: Edificio in edificios.get_children():
-		if e.vida > 0 and (p.distance_to(claro) < e.datos.radio if e == hoguera else _huella(e.position).has_point(p)):
+		if e.vida > 0 and (p.distance_to(claro) < e.datos.radio if e == hoguera else _huella_de(e).has_point(p)):
 			return e
 	return null
+
+## Lo que ocupa un edificio en el suelo. visto: si se quiere donde se ve.
+func _huella_de(e: Edificio, visto := false) -> Rect2:
+	var p := _visto(e.position) if visto else e.position
+	return obras.hueco_de(e, p) if obras and obras.es_obra(e) else _huella(p)
 
 ## Lo que ocupa un campamento: 3 x 3 casillas.
 func _huella(p: Vector2) -> Rect2:
@@ -345,12 +368,50 @@ func _sitio_libre(n: int) -> bool:
 
 ## Donde va un campamento comprado en el panel: su sitio de siempre o, si esta ocupado, el primero libre.
 func _sitio_para(i: int) -> int:
-	if i < sitios.size() and _sitio_libre(i):
+	if i < sitios.size() and i != sitio_madera and _sitio_libre(i):
 		return i
 	for n in sitios.size():
-		if _sitio_libre(n):
+		if n != sitio_madera and _sitio_libre(n):
 			return n
 	return -1
+
+## Lo que se hace con el teclado en el poblado: los numeros eligen fila en el menu abierto, y hay teclas para construir.
+func _atajo(evento: InputEvent) -> bool:
+	if not evento is InputEventKey or not evento.pressed or evento.echo:
+		return false
+	if menu.visible:
+		var n: int = evento.physical_keycode - (KEY_KP_1 if evento.physical_keycode >= KEY_KP_0 and evento.physical_keycode <= KEY_KP_9 else KEY_1)
+		if n >= 0 and n < 9:
+			menu.pulsar(n)
+			return true
+	if evento.is_action_pressed("abrir_solar"):
+		_siguiente_solar()
+		return true
+	return obras != null and obras.atajo(evento)
+
+## Abre el menu del primer sitio libre; con el menu ya abierto, el del siguiente. La camara va si no se ve.
+func _siguiente_solar() -> void:
+	if ui.fin:
+		return
+	if ui.activa:
+		ui.avisar("Se construye entre oleadas")
+		return
+	if obras and obras.con_plano() and not obras.plano.is_empty():
+		ui.avisar("Antes construye o cancela el plano")
+		return
+	for k in range(1, sitios.size() + 1):
+		var n := (_sitio_menu + k) % sitios.size()
+		if not _sitio_libre(n):
+			continue
+		if obras:
+			obras.dejar()
+		if n != _sitio_menu:
+			var donde := _visto(claro + sitios[n])
+			if not ui.despejado().grow(-60).has_point(get_canvas_transform() * donde) and has_node("Camara"):
+				$Camara.ir_a(donde)
+			_abrir_menu(n)
+		return
+	ui.avisar("No quedan sitios libres")
 
 func _abrir_menu(sitio: int) -> void:
 	var otra_vez: bool = menu.visible and sitio == _sitio_menu
@@ -368,7 +429,7 @@ func _construir(i: int, sitio := -1) -> void:
 		return
 	if sitio < 0:
 		sitio = _sitio_para(i)
-	if sitio < 0 or not _sitio_libre(sitio):
+	if sitio < 0 or sitio == sitio_madera or not _sitio_libre(sitio):
 		return
 	var nuevo := Edificio.levantar("campamento", claro + sitios[sitio], i)
 	edificios.add_child(nuevo)
@@ -452,11 +513,11 @@ func _tropas_de(e: Escuadron) -> Array[Unidad]:
 			suyas.append(u)
 	return suyas
 
-## Si puede ir andando. A lo alto de las mesetas no sube ningun camino.
+## Si puede ir andando. A las mesetas despejadas de la selva se sube por sus rampas.
 func _llega(u: Unidad, p: Vector2) -> bool:
 	return not u.terreno or u.terreno.alcanzable(u.position, p)
 
-## Sale de su choza (los heroes, de la hoguera) y va andando a su puesto. Si esta en una meseta, aparece ya arriba.
+## Sale de su choza (los heroes, de la hoguera) y va andando a su puesto, tambien si esta en una meseta.
 func _salir(e: Escuadron, p: Vector2) -> void:
 	_llevar_grupo(e, p)
 	var casa := e.campamento if e.campamento else hoguera
@@ -474,7 +535,7 @@ func _salir(e: Escuadron, p: Vector2) -> void:
 			break
 	_andar(e)
 
-## Manda a un escuadron a otro puesto entre oleadas. Va andando; si no hay camino, porque sube a una meseta o baja de ella, aparece alli.
+## Manda a un escuadron a otro puesto entre oleadas. Va andando; si no hay camino, aparece alli.
 func _mandar_grupo(e: Escuadron, p: Vector2) -> void:
 	var suyas := _tropas_de(e)
 	if suyas.is_empty():
@@ -566,7 +627,7 @@ func _dibujar_zona() -> void:
 	if ui.activa or ui.fin:
 		return
 	if ui.edificio:
-		suelo.draw_rect(_huella(_visto(ui.edificio.position)).grow(3), Color("ffdc82"), false, 2)
+		suelo.draw_rect(_huella_de(ui.edificio, true).grow(3), Color("ffdc82"), false, 2)
 	# El campamento que se senala en el menu, en su sitio.
 	var senalado: Variant = menu.senalado()
 	var destino := _sitio_menu
@@ -582,14 +643,14 @@ func _dibujar_zona() -> void:
 			suelo.draw_circle(centro, radio_sitio + 7, Color("ffbf363d"))
 		suelo.draw_circle(centro, radio_sitio, Color("382419aa"))
 		suelo.draw_circle(centro, radio_sitio, color, false, 3 if elegido else 1)
-		if elegido and senalado is int:
+		if elegido and (senalado is int or senalado is String and senalado == "lena"):
 			_dibujar_previa(centro, senalado)
 		else:
 			suelo.draw_line(centro - Vector2(6,0), centro + Vector2(6,0), color, 3)
 			suelo.draw_line(centro - Vector2(0,6), centro + Vector2(0,6), color, 3)
 
 ## El campamento que se va a construir, en su sitio.
-func _dibujar_previa(centro: Vector2, i: int) -> void:
+func _dibujar_previa(centro: Vector2, i: Variant) -> void:
 	ui.dibujar_tienda(suelo, centro, i)
 
 func empezar() -> void:
@@ -601,6 +662,8 @@ func empezar() -> void:
 	if ui.activa:
 		return
 	_cerrar_menu()
+	if obras:
+		obras.dejar()
 	_preparar_oleada()
 	_apuntar_oleada()
 	_lanzar()
@@ -669,17 +732,25 @@ func _lanzar() -> void:
 	hoguera._espera = 0.0
 	for u: Unidad in _unidades.get_children():
 		u.activa = true
-		u.prisa = 1.0
+		u.prisa = PRISA_COMBATE if u.datos.aliado else 1.0
 		if u.datos.aliado and u.tipo != Unidad.GUARDIAN:
 			u.rotation = claro.angle_to_point(u.position)
+	_armar_torretas(true)
 	ui.activa = true
 	suelo.queue_redraw()
 	Engine.time_scale = ui.velocidad
 	ui.actualizar("¡Atacan los dinosaurios!")
 
 
+func _armar_torretas(si: bool) -> void:
+	for e: Edificio in edificios.get_children():
+		if e.tipo == "torreta":
+			e.activa = si
+			e._espera = 0.0
+
 func _terminar(texto: String) -> void:
 	hoguera.activa = false
+	_armar_torretas(false)
 	Engine.time_scale = 1.0
 	if ui.activa and not ensayo:
 		_contar_bajas()
@@ -718,7 +789,7 @@ func _actualizar_poblado() -> void:
 	ui.escuadrones = _escuadrones()
 	ui.construidos.clear()
 	for e: Edificio in edificios.get_children():
-		if e != hoguera and e.vida > 0:
+		if e.tipo == "campamento" and e.vida > 0:
 			ui.construidos[e.indice] = e
 
 ## Los escuadrones de todos los campamentos en pie.

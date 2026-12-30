@@ -60,9 +60,10 @@ const franja = (nombre, alto, abajo) => {
     return [...ROCA[l], 255]; }, 2); };
 franja('friso', 28, false); franja('zocalo', 84, true);
 
-// ---- Los dos recursos: huesos y carne, de 11 x 11 ----
-const TINTAS = { K: CONTORNO, H: hx('f4e8cc'), h: hx('c9b68c'), R: hx('b84a30'), P: hx('ea9464'), r: hx('7c2a1f') };
+// ---- Los tres recursos: huesos, carne y madera, de 11 x 11 ----
+const TINTAS = { K: CONTORNO, H: hx('f4e8cc'), h: hx('c9b68c'), R: hx('b84a30'), P: hx('ea9464'), r: hx('7c2a1f'), M: hx('a87648'), m: hx('74492f'), C: hx('e0b987') };
 const RECURSOS = [[
   '.......KK..', '......KHHK.', '......KHHHK', '.....KHHHhK', '....KHhKKK.', '...KHhK....', '.KKKhK.....', 'KHHHhK.....', 'KhHHK......', '.KhhK......', '..KK.......'], [
-  '.....KKKK..', '...KKRRRRK.', '..KRPPRRRRK', '..KRPRRRRRK', '.KRRRRRRRrK', '.KRRRRRRrrK', '.KRRRRRrrK.', '.KKRRrrrK..', 'KHHKKKKK...', 'KHHHK......', '.KhhK......']];
-png(D + 'recursos.png', 22, 11, (x, y) => { const c = TINTAS[RECURSOS[x / 11 | 0][y][x % 11]]; return c ? [...c, 255] : [0, 0, 0, 0]; }, 2);
+  '.....KKKK..', '...KKRRRRK.', '..KRPPRRRRK', '..KRPRRRRRK', '.KRRRRRRRrK', '.KRRRRRRrrK', '.KRRRRRrrK.', '.KKRRrrrK..', 'KHHKKKKK...', 'KHHHK......', '.KhhK......'], [
+  '...........', '...KKKKKK..', '..KCCKMMMK.', '.KCmCCKmmmK', '.KCCmCKmmmK', '..KCCKKKKKK', '.KKKKCCKMMK', 'KMMMKCmCCKK', 'KmmmKCCmCK.', 'KmmmmKCCK..', '.KKKKKKK...']];
+png(D + 'recursos.png', 33, 11, (x, y) => { const c = TINTAS[RECURSOS[x / 11 | 0][y][x % 11]]; return c ? [...c, 255] : [0, 0, 0, 0]; }, 2);

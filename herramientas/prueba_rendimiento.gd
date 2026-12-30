@@ -27,13 +27,13 @@ const TOPE_MEMORIA := 4_000_000_000
 const TODOS := ["guerrero_maza_1", "lancero_1", "guerrero_maza_1", "arquero_1", "guerrero_maza_1",
 	"hechicero_1", "guerrero_maza_1", "lancero_1", "jinete_mamut_1"]
 const FIERAS := ["velocirraptor", "velocirraptor", "velocirraptor", "velocirraptor", "velocirraptor", "velocirraptor", "triceratops"]
-## Unidades, tropas que se usan y cosas especiales.
+## Unidades, tropas que se usan y cosas especiales. muros: 300 dinosaurios contra los tres senderos de la selva cerrados con murallas; abierto: los mismos, sin murallas.
 const CASOS := {
 	"vacia": [0, TODOS], "basica": [100, TODOS], "media": [250, TODOS], "grande": [500, TODOS],
 	"muertes": [500, TODOS, "muertes"], "magica": [500, ["hechicero_1"]],
 	"proyectiles": [1000, ["lancero_1", "arquero_1"]],
 	"masiva": [1000, TODOS], "extrema": [2000, TODOS],
-	"real": [0, TODOS, "real"], "resistencia": [150, TODOS, "resistencia"],
+	"real": [0, TODOS, "real"], "muros": [300, TODOS, "muros"], "abierto": [300, TODOS, "abierto"], "resistencia": [150, TODOS, "resistencia"],
 }
 
 const RELLENO := {
@@ -180,6 +180,9 @@ func _caso(caso: String, vez: int) -> void:
 	var total: int = CASOS[caso][0]
 	if especial == "real":
 		total = await _oleada_real()
+	elif especial in ["muros", "abierto"]:
+		_manada(total, especial == "muros")
+		juego._lanzar()
 	else:
 		for i in total:
 			_poner(i, total, CASOS[caso][1], especial != "resistencia")
@@ -318,6 +321,23 @@ func _oleada_real() -> int:
 	await process_frame
 	juego.empezar()
 	return get_node_count_in_group("enemigos") + get_node_count_in_group("aliados")
+
+
+## Los dinosaurios buscan camino a la vez. Las murallas no caen, para medir siempre lo mismo.
+func _manada(total: int, cerrado: bool) -> void:
+	if cerrado:
+		juego.ui.madera = 100000
+		juego.obras.colocando = "muralla"
+		for y in range(0, int(juego._tamano.y), 12):
+			juego.obras.poner(Vector2(1000, y), false)
+		juego.obras.dejar()
+		for e: Edificio in juego.edificios.get_children():
+			e.vida = 1e9
+	for i in total:
+		var ruta: Array[Vector2] = []
+		ruta.assign(juego.rutas[i % 3].filter(func(p: Vector2) -> bool: return p.x < 1100))
+		var u: Unidad = juego._enemigo(FIERAS[i % FIERAS.size()], juego._terreno.ajustar_salida(ruta[0] + Vector2(i / 3 % 12 * 22, (i / 36 - 4) * 16)), ruta)
+		u.activa = true
 
 
 ## En la prueba larga, por cada caida entra otra.

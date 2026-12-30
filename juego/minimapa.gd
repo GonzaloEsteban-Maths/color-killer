@@ -53,7 +53,10 @@ func _draw() -> void:
 			draw_circle(entrada, 9, FONDO)
 			draw_string(Piezas.LETRA, entrada + Vector2(-8, 5), ["N", "C", "S"][i], HORIZONTAL_ALIGNMENT_CENTER, 16, 14, Piezas.ORO)
 	for e: Edificio in _juego.edificios.get_children():
-		if e.vida > 0:
+		if e.vida > 0 and e.tipo in ["muralla", "puerta"]:
+			# Trazos finos y sin borde, para que una linea se vea como una linea.
+			draw_rect(Rect2((e.position / _terreno * size / 2).round() * 2 - Vector2(1, 1), Vector2(4, 4)), TRIBU if e.tipo == "muralla" else Piezas.ORO)
+		elif e.vida > 0:
 			_punto(e.position, 8.0 if e == _juego.hoguera else 6.0, TRIBU)
 	for grupo: String in ["aliados", "enemigos"]:
 		for u: Unidad in get_tree().get_nodes_in_group(grupo):

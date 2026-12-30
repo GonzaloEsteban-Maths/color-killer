@@ -67,8 +67,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_centrar)
 	_centrar()
 	_texto(caja, Rect2(0, 14, 660, 42), "Ajustes", 30, ORO).add_theme_font_override("font", Piezas.TITULOS)
-	for i in 3:
-		var b := _boton(caja, Rect2(24 + i * 205, 58, 202, 38), ["Controles", "Sonido", "Efectos"][i], _ver.bind(i), "cuero")
+	for i in 4:
+		var b := _boton(caja, Rect2(24 + i * 154, 58, 150, 38), ["Controles", "Sonido", "Efectos", "Construir"][i], _ver.bind(i), "cuero")
 		_pestanas.append(b)
 		var p := Control.new()
 		p.size = CAJA
@@ -76,6 +76,7 @@ func _ready() -> void:
 		caja.add_child(p)
 		_paginas.append(p)
 	_montar_controles(_paginas[0])
+	_montar_construir(_paginas[3])
 	_montar_sonido(_paginas[1])
 	_montar_efectos(_paginas[2])
 	_aviso = _texto(caja, Rect2(24, 528, 612, 28), "", 14, ORO)
@@ -159,10 +160,26 @@ func _notification(que: int) -> void:
 # ---- Controles ----
 
 func _montar_controles(p: Control) -> void:
+	var y := _montar_teclas(p, Controles.LISTA.keys().filter(func(accion: String) -> bool:
+		return accion not in Controles.CONSTRUIR and (accion != "desarrollador" or OS.is_debug_build())))
+	_boton_borde = _boton(p, Rect2(24, y + 4, 612, 34), "", func() -> void:
+		borde = not borde
+		_rotular())
+	var fijos := _texto(p, Rect2(24, y + 42, 612, 52), "Clic en una tecla para cambiarla · Supr la deja vacía\nFijos: clic izquierdo elige (con Mayús, suma) · clic derecho mueve (con Ctrl, ataca) · Esc suelta o abre este menú", 12, Color("cdb99a"))
+	fijos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+## Las de construir, aparte para que quepan.
+func _montar_construir(p: Control) -> void:
+	var y := _montar_teclas(p, Controles.CONSTRUIR)
+	var fijos := _texto(p, Rect2(24, y + 12, 612, 90), "Clic en una tecla para cambiarla · Supr la deja vacía\nCon un menú del poblado abierto, los números del 1 al 8 eligen su fila.\nMayúsculas + la tecla de quitar se lleva la muralla entera.", 13, Color("cdb99a"))
+	fijos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+## Una fila por accion, con sus dos teclas. Devuelve donde acaba.
+func _montar_teclas(p: Control, acciones: Array) -> float:
 	var y := 108.0
-	for accion: String in Controles.LISTA:
-		if accion == "desarrollador" and not OS.is_debug_build():
-			continue
+	for accion: String in acciones:
 		_texto(p, Rect2(28, y, 290, 34), Controles.LISTA[accion][0], 15, CREMA, HORIZONTAL_ALIGNMENT_LEFT)
 		_teclas[accion] = []
 		for n in 2:
@@ -171,11 +188,7 @@ func _montar_controles(p: Control) -> void:
 			b.clip_text = true
 			_teclas[accion].append(b)
 		y += 40
-	_boton_borde = _boton(p, Rect2(24, y + 4, 612, 34), "", func() -> void:
-		borde = not borde
-		_rotular())
-	var fijos := _texto(p, Rect2(24, y + 42, 612, 52), "Clic en una tecla para cambiarla · Supr la deja vacía\nFijos: clic izquierdo elige (con Mayús, suma) · clic derecho mueve (con Ctrl, ataca) · Esc suelta o abre este menú", 12, Color("cdb99a"))
-	fijos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return y
 
 
 func _esperar(accion: String, cual: int) -> void:
@@ -291,7 +304,7 @@ func _ver(cual: int) -> void:
 
 func _restablecer() -> void:
 	_esperando = []
-	if _paginas[0].visible:
+	if _paginas[0].visible or _paginas[3].visible:
 		Controles.restablecer()
 		borde = true
 		_aviso.text = "Los controles vuelven a ser los de siempre."

@@ -28,7 +28,7 @@ func _probar() -> void:
 		juego.menu._filas[0].pressed.emit()
 		var grupo: Escuadron = ui.edificio.escuadrones[0]
 		comprobar(ui.carne == 20 and ui.precio_reponer(5) == 90, "Reclutar y reponer")
-		var centro := Vector2(820,520) if mapa == "oblicuo" else Vector2(160,150)
+		var centro := Vector2(1025,650) if mapa == "oblicuo" else Vector2(160,150)
 		grupo.puesto = centro
 		grupo.giro = 0.0
 		juego._colocar_aliados()

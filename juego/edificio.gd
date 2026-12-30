@@ -1,11 +1,16 @@
 class_name Edificio
 extends Unidad
-## Los edificios permanecen fijos. Solo la hoguera dispara durante la oleada.
+## Los edificios permanecen fijos. Solo la hoguera y las torretas disparan durante la oleada.
 
 ## La vida de los edificios es provisional.
 const EDIFICIOS := {
 	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0, "alcance": 12, "dano": 20, "pausa": 1.0},
 	"campamento": {"aliado": true, "vida": 300, "radio": 18.0},
+	# Lo de la madera: solo en la selva. Ver obras.gd.
+	"lena": {"aliado": true, "vida": 300, "radio": 18.0},
+	"muralla": {"aliado": true, "vida": 200, "radio": 14.0},
+	"puerta": {"aliado": true, "vida": 200, "radio": 20.0},
+	"torreta": {"aliado": true, "vida": 300, "radio": 14.0, "alcance": 14, "dano": 20, "pausa": 1.2},
 }
 const LADO_HOGUERA := 88
 const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes", "guardianes", "raptores"]
@@ -69,6 +74,8 @@ func mejorar_tropa(u: Unidad) -> void:
 func _ready() -> void:
 	add_to_group("aliados")
 	sprite_frames = SpriteFrames.new()
+	if tipo in ["lena", "muralla", "puerta", "torreta"]:
+		return      # solo existen en los mapas nuevos, con su Figura
 	if tipo == "campamento":
 		if CAMPAMENTOS[indice] not in ["guardianes", "raptores"]:
 			sprite_frames.add_frame("default", load("res://disenos/edificios/campamento_%s.png" % CAMPAMENTOS[indice]))
@@ -94,7 +101,7 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if tipo != "hoguera" or not activa or vida <= 0:
+	if not datos.has("alcance") or not activa or vida <= 0:
 		return
 	_espera -= delta
 	if _espera > 0:
@@ -104,6 +111,9 @@ func _physics_process(delta: float) -> void:
 		_espera = datos.pausa
 		var flecha := preload("res://juego/flecha.gd").new()
 		flecha.objetivo = rival
+		if tipo == "torreta":
+			flecha.set_meta("alto", get_meta("base", 0.0) + [24.0, 26.0, 32.0][mejoras[0]])      # sale de lo alto y va bajando
+			flecha.alzada = flecha.get_meta("alto")
 		add_child(flecha)
 
 

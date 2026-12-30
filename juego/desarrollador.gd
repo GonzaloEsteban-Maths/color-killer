@@ -36,7 +36,7 @@ func preparar(partida) -> void:
 	fondo.add_theme_stylebox_override("panel", _liso(ui.TINTA, ui.ORO))
 	panel.add_child(fondo)
 	_titulo(0, "MODO DESARROLLADOR", 14)
-	_fila(1, [["+1.000 huesos", _dar_recursos.bind(1000, 0)], ["+1.000 carne", _dar_recursos.bind(0, 1000)]])
+	_fila(1, [["+1.000 huesos", _dar_recursos.bind(1000, 0)], ["+1.000 carne", _dar_recursos.bind(0, 1000)]] + ([["+500 mad.", _dar_recursos.bind(0, 0, 500)]] if juego.obras else []))
 	solo_en_calma.append_array(_fila(2, [["Construir todo", construir_todo], ["Todo al máximo", mejorar_todo]]))
 	solo_en_calma.append_array(_fila(3, [["Desplegar todo", desplegar_todo], ["Reponer todo", reponer_todo]]))
 	inmortal = _fila(4, [["Cambiar rango", cambiar_rango], ["", _cambiar_inmortal]])[1]
@@ -130,7 +130,8 @@ func _dibujar_carta(b: Button, id: String) -> void:
 
 # ---- Dinero, poblado y tropas ----
 
-func _dar_recursos(huesos: int, carne: int) -> void:
+func _dar_recursos(huesos: int, carne: int, madera := 0) -> void:
+	ui.madera += madera
 	ui.huesos += huesos
 	ui.carne += carne
 	ui.actualizar(ui.aviso.text)
@@ -144,11 +145,14 @@ func construir_todo() -> void:
 			juego._construir(i)
 			ui.carne += Edificio.CARNE_GRUPO[i]
 			juego._subir_nivel()
+	if juego.obras and not juego.obras.choza():
+		ui.huesos += ui.precio_madera()
+		juego.obras.levantar_choza()
 	juego._cancelar()
 	ui.actualizar("Todos los solares ocupados")
 
 func _campamentos() -> Array:
-	return juego.edificios.get_children().filter(func(e: Edificio) -> bool: return e != juego.hoguera and e.vida > 0)
+	return juego.edificios.get_children().filter(func(e: Edificio) -> bool: return e.tipo == "campamento" and e.vida > 0)
 
 func mejorar_todo() -> void:
 	if ui.activa or ui.fin:

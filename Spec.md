@@ -43,7 +43,7 @@ La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió 
 
 - **Vista:** ortográfica, sin perspectiva, inclinada **45°** y siempre desde el mismo lado. No gira. Las casillas siguen siendo cuadradas: no es una vista isométrica de rombos.
 - **Escala:** una casilla mide 1 metro y ocupa **24 píxeles** de dibujo. Son 2 píxeles de dibujo por cada unidad del juego.
-- **Tamaño del mapa:** 1920 × 1080 unidades, es decir, 160 × 90 casillas y 3840 × 2160 píxeles. Tiene cuatro veces la superficie de los mapas del juego principal, y en pantalla se ve solo una parte.
+- **Tamaño del mapa:** la selva mide 2400 × 1350 unidades, es decir, 200 × 112 casillas y 4800 × 2700 píxeles: un 25 % más por cada lado desde el 30 de diciembre de 2026, para tener sitio donde construir con madera. El valle nevado sigue en 1920 × 1080 y se agrandará si gusta la selva. En pantalla se ve solo una parte.
 - **Zoom:** se empieza en 1×. La rueda permite alejar hasta 0,5× sin salir del mapa o acercar a 2×, 3×, 4×, 5× y 6×. La cámara se mueve por píxeles enteros.
 - **Pantalla:** panorámica, de 1280 × 720 puntos como base. Si la ventana es más ancha o más alta, se ve más mapa: no hay franjas negras.
 - **Tamaños de píxel:** dos como mucho, el del mundo y el de la interfaz. Un dibujo nunca se estira para hacer otro más grande: se vuelve a sacar de Blender.
@@ -99,7 +99,7 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 - **Superficies:** cada zona es de un solo material de la paleta. El volumen lo dan los tres tonos y un relieve suave, sin texturas dibujadas aparte.
 - **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera es lo que más destaca del poblado.
 - **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
-- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. En la selva se pueden desplegar escuadrones enteros sobre las cuatro mesetas despejadas entre caminos. Las tropas a distancia disparan desde arriba sin bajar. Las paredes impiden el paso y el combate cuerpo a cuerpo entre alturas. En el valle se mantiene el acceso al poblado por las rampas.
+- **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. En la selva se pueden desplegar escuadrones enteros sobre las cuatro mesetas despejadas entre caminos. Cada una tiene **una rampa** de tierra pisada que mira al poblado (30 de diciembre de 2026): la tribu sube y baja andando, también en combate. Los dinosaurios que van a pie no suben, y quien está en la rampa queda fuera de su alcance (provisional). Las tropas a distancia disparan desde arriba y no bajan si no se les manda. Las paredes impiden el paso y el combate cuerpo a cuerpo entre alturas. En el valle se mantiene el acceso al poblado por las rampas.
 - **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos miden unas 11 casillas en la selva y unas 8 en el valle nevado. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
 - **Panel e iconos:** no hay una banda que tape la parte de abajo del mapa. La interfaz son piezas sueltas de piedra y cuero: el minimapa, los botones de los escuadrones y el panel de información. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos de tropas y campamentos. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos. El menú de inicio rupestre usa el mismo tamaño de píxel que el resto de la interfaz.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
@@ -151,7 +151,7 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 **Los controles son los mismos en la preparación y en el combate** (30 de diciembre de 2026). Siempre se manda a escuadrones enteros, nunca a una tropa suelta. Los lobos van con Ruk.
 
 - **Elegir:** clic izquierdo en una tropa o en el botón de su escuadrón, o arrastrar un recuadro para elegir varios. Con Mayúsculas se suman o se quitan. Nadie se elige solo al reclutarlo. Pulsar otra vez el botón del que ya está elegido lleva la cámara hasta él. Esc suelta la selección, que se conserva al empezar y al acabar la oleada.
-- **Mover:** clic derecho, y van andando. No hay plantilla que enseñe antes dónde quedarán: la persona lo pidió así. En la preparación van al triple de velocidad, al hueco libre más cercano al clic, y al llegar miran hacia fuera del poblado. En combate van sin atacar, incluso si se pulsa encima de un enemigo, y al llegar defienden su posición. Los combatientes cuerpo a cuerpo se acercan a los enemigos que estén a menos de 12 casillas del destino y vuelven al puesto cuando ya no hay enemigos cerca. Los tiradores disparan desde su sitio. A lo alto de las mesetas no sube ningún camino: en la preparación, los escuadrones aparecen allí directamente.
+- **Mover:** clic derecho, y van andando. No hay plantilla que enseñe antes dónde quedarán: la persona lo pidió así. En la preparación van al triple de velocidad, al hueco libre más cercano al clic, y al llegar miran hacia fuera del poblado. En combate van sin atacar, incluso si se pulsa encima de un enemigo, y al llegar defienden su posición. Los combatientes cuerpo a cuerpo se acercan a los enemigos que estén a menos de 12 casillas del destino y vuelven al puesto cuando ya no hay enemigos cerca. Los tiradores disparan desde su sitio. A las mesetas despejadas de la selva se sube por su rampa, y en ella no se puede dejar plantado a un escuadrón entre oleadas. En combate la tribu, con los héroes y los lobos, anda un 35 % más deprisa que antes (30 de diciembre de 2026), para que los refuerzos lleguen a tiempo. El ritmo de ataque no cambia.
 - **Avanzar atacando:** Ctrl + clic derecho, en combate. Al mantener Ctrl con tropas elegidas aparece una lanza prehistórica sobre el mapa.
 - **Girar:** la tecla R, un octavo de vuelta (Mayúsculas + R, al revés). En combate solo giran las tropas que no están peleando.
 
@@ -163,7 +163,7 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 
 «Adelantar +15 %» llama a la siguiente manada durante el combate. Las tropas mantienen su vida y sus órdenes hasta que se despeja el mapa. Cada oleada adelantada suma 6 huesos y 18 de carne al premio conjunto. No se pueden saltar las pausas de bendiciones tras la quinta y la décima oleada. La jefa final llega sola.
 
-4. Se empieza con 0 huesos y 200 de carne. Cada oleada superada da 40 huesos y 120 de carne. Se cobra al vencer, sin pagos por bajas ni por derrotas. Las cantidades son provisionales.
+4. Se empieza con 0 huesos y 200 de carne. Cada oleada superada da 40 huesos y 120 de carne. Se cobra al vencer, sin pagos por bajas ni por derrotas. En la selva, la choza de madera da además madera (ver «Madera, murallas y torretas»). Las cantidades son provisionales.
 5. Tras las oleadas 5 y 10 se elige una bendición. Durante el combate se puede ajustar la velocidad, dar órdenes y usar poderes sobrenaturales.
 
 - **Derrota:** se pierde si cae el edificio central, la gran hoguera. Los demás edificios se pueden perder y reconstruir.
@@ -177,7 +177,7 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 - El edificio central es una gran hoguera. Tiene 1.800 de vida en la selva y el valle nevado. Se va apagando según la pierde: fuerte, débil y apagada. El retrato del panel también cambia. Los dibujos están en `disenos/edificios/hoguera/`.
 - Una tropa sale a por los enemigos que se acercan a menos de 12 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.
 - Durante las oleadas, la hoguera dispara flechas de asta fina, punta de sílex y plumas de ocre al enemigo más cercano como última defensa. Dispara una vez por segundo y causa 20 de daño por impacto. En la selva y el valle nevado alcanza 17 casillas para cubrir incluso a los jefes que atacan los campamentos desde el lado exterior.
-- El poblado tiene una única zona de construcción en el claro de la hoguera. Tiene cinco sitios marcados con un «+» y en cada uno cabe cualquier campamento, pero solo uno de cada tipo. Si un campamento cae, su sitio queda libre para construir el que se quiera.
+- El poblado tiene una única zona de construcción en el claro de la hoguera. Tiene cinco sitios marcados con un «+» y en cada uno cabe cualquier campamento, pero solo uno de cada tipo. En la selva hay un sexto «+», que es solo de la choza de madera. Si un campamento cae, su sitio queda libre para construir el que se quiera.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
 ### Poblado y escuadrones
@@ -191,6 +191,8 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 - **Un «+»:** enseña las chozas disponibles, el coste en huesos y la carne que cuesta reclutar un grupo. Las que no se pueden pagar salen apagadas y dicen cuánto falta. El desbloqueo se paga una sola vez por partida y se conserva si destruyen la choza.
 - **Una choza:** reclutar, reponer un escuadrón caído, las tres mejoras y, en la selva, la especialidad.
 - **La gran hoguera:** llamar a los héroes.
+- **La choza de madera (selva):** elegir muralla o torreta para colocarla en el mapa, y mejorar la choza.
+- **Una muralla, una puerta o una torreta:** quitarla y recuperar la mitad de la madera, también la de las mejoras. La torreta se puede mejorar. La muralla se puede quitar entera de una vez, y en un trozo se puede poner una puerta.
 
 Reglas:
 
@@ -198,6 +200,55 @@ Reglas:
 2. Cada escuadrón es de un solo tipo de tropa. Al reclutarlo sale de su choza y va andando a un punto de reunión delante del poblado. Desde ahí se elige y se mueve. Solo se queda en la choza, sin luchar, si no cabe fuera.
 3. Las bajas no vuelven durante la oleada.
 4. Si al acabar la oleada sobrevive al menos una tropa, el escuadrón se repone entero y gratis. Si cae entero, reponerlo cuesta la mitad de la carne de un grupo nuevo.
+
+#### Teclas para construir
+
+Desde el 30 de diciembre de 2026, en la selva y en el valle nevado. Se cambian en Ajustes, en la pestaña «Construir». Los números son fijos.
+
+| Tecla | Qué hace |
+|---|---|
+| B | Abre el menú del siguiente sitio libre |
+| 1 a 8 | Elige esa fila en el menú que esté abierto |
+| Q | Dibuja una muralla (selva) |
+| E | Pone puertas (selva) |
+| T | Coloca torretas (selva) |
+| Espacio o Intro | Construye el plano |
+| Z | Deshace el último tramo o la última puerta |
+| F | Mejora la torreta elegida o la que señala el ratón (selva) |
+| X | Quita la muralla, puerta o torreta que señala el ratón. Con Mayúsculas, la muralla entera |
+
+### Madera, murallas y torretas
+
+Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son provisionales.
+
+- **La choza de madera** se construye con 40 huesos en su propio sitio. No recluta tropas. Al levantarla por primera vez da 40 de madera. Si cae, reconstruirla es gratis, pero pierde sus mejoras y no vuelve a dar esos 40.
+- **La madera se cobra al superar cada ronda,** en una cantidad fija que depende de las mejoras de la choza. Si la choza ha caído en esa oleada, no hay madera. Si se adelantan oleadas, se cobra por cada una.
+
+| Mejora | Cuesta | Madera por ronda | Da para |
+|---|---|---|---|
+| Sin mejorar | — | 40 | 8 trozos de muralla |
+| Primera | 60 de carne | 60 | 1 torreta y 2 trozos |
+| Segunda | 120 de carne | 80 | 1 torreta y 6 trozos |
+| Tercera | 180 de carne | 100 | 2 torretas |
+
+- **Muralla:** 5 de madera cada trozo de 2 × 2 casillas, con 200 de vida. Primero se dibuja **el plano entero**: cada clic marca una esquina y se ve transparente, con su precio total. Lo que sale en rojo no cabe y no se cobra. Con el clic derecho se deshace el último tramo, y «Construir» lo levanta todo de golpe. Los trozos se unen solos. Cerrar un sendero junto al poblado son entre 8 y 12 trozos.
+- **Puerta:** 15 de madera, y ocupa dos trozos seguidos de un tramo recto. Se pone en el plano o en una muralla ya construida, pagando solo los 5 de diferencia. Tiene 200 de vida. Se abre sola cuando se acerca la tribu. Los dinosaurios no pasan nunca por ella: para ellos es muralla.
+- **Torreta:** 50 de madera. 300 de vida, 20 de daño cada 1,2 segundos y alcance de 14 casillas. También corta el paso. Se mejora una a una, con madera, y cada nivel tiene su dibujo:
+
+| Nivel | Cuesta | Daño | Vida | Alcance |
+|---|---|---|---|---|
+| 1 | 50 (construirla) | 20 | 300 | 14 casillas |
+| 2 | 30 | 32 | 450 | 15 casillas |
+| 3 | 45 | 50 | 650 | 16 casillas |
+
+- **Se construye donde se quiera** entre oleadas, también sobre las mesetas. No se puede en el agua, en el poblado, en las rampas, junto a las entradas ni encima de una tropa o de otra construcción.
+- **Los dinosaurios rodean las murallas** si queda algún hueco, aunque sea por otro sendero. Si está todo cerrado, rompen la que les corta el paso. Las torretas sí las atacan cuando pasan cerca. Los que vuelan pasan por encima.
+- **Las murallas también paran a la tribu,** así que hay que ponerles una puerta o dejarse una salida.
+- Lo que sobrevive a la oleada se arregla gratis. Lo que cae, se pierde.
+
+Comprobado con el robot que juega solo en la selva (8 partidas de cada, 30 de diciembre de 2026; es orientativo, porque las bendiciones cambian): con el mapa anterior no ganaba ninguna; con el mapa grande y sin madera gana 2, y con la choza de madera y solo torretas, 4. Si en vez de poner más torretas mejora las tres primeras antes de seguir, gana 3, pero llega a la última oleada en 7 de 8, frente a 5 de 8: las dos formas de gastar valen parecido. No se ha probado con murallas.
+
+Fluidez: con 100 y 500 unidades y sin murallas, cada fotograma tarda lo mismo que antes (12 y 60 ms). Con 300 dinosaurios contra un poblado cerrado del todo, unos 43 ms de media, frente a 34 sin murallas (`casos=abierto,muros` en `prueba_rendimiento.gd`).
 
 ### Experiencia de las tropas
 
@@ -368,10 +419,11 @@ Se deja para después: varios niveles.
 - [ ] Cómo ganan experiencia las tropas, cuánta necesitan para subir de rango y qué mejora en cada uno.
 - [ ] Si la experiencia es de cada unidad o de todo el grupo, y si se pierde al caer.
 - [x] Los huesos desbloquean chozas y la carne permite reclutar, reponer y mejorar tropas.
-- [ ] Si se puede encerrar del todo el poblado con defensas.
+- [x] Se puede encerrar del todo el poblado con murallas: entonces los dinosaurios las rompen.
 - [ ] Si la primera versión incluye otros edificios además del central.
 - [ ] Si la primera versión incluye alguna ronda de noche.
-- [ ] Ajustar tras las pruebas los costes en huesos y carne y los premios por oleada.
+- [ ] Ajustar tras las pruebas los costes en huesos, carne y madera y los premios por oleada.
+- [ ] Si el valle nevado se agranda y tiene también madera, murallas y torretas.
 - [ ] Nivel máximo de un campamento. Provisional: 3, es decir, 3 escuadrones.
 - [ ] Qué pasa con los escuadrones si destruyen su campamento. Provisional: se pierden con él al acabar la oleada.
 

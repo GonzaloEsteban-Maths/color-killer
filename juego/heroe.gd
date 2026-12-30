@@ -115,6 +115,7 @@ func _physics_process(delta: float) -> void:
 				if not en_meseta and not u.en_meseta:
 					u.position = position
 				u.activa = true
+				u.prisa = prisa
 				u.caida.connect(_registrar.bind(u))
 				cartas.destello(position,Color("75ffad"),60)
 				Sonidos.sonar(get_tree(), "uma")
@@ -151,6 +152,7 @@ func _physics_process(delta: float) -> void:
 						lobo.vida = 90
 						lobo.datos.dano = 11
 					lobo.activa = true
+					lobo.prisa = prisa
 					lobo.set_meta("nombre","Lobo de Ruk")
 					lobo.set_meta("invocado",true)
 					lobo.set_meta("sonido","lobo")

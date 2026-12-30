@@ -32,7 +32,7 @@ func _process(_delta: float) -> void:
 
 
 func _en_pie() -> Array:
-	return _juego.edificios.get_children().filter(func(e: Edificio) -> bool: return e != _juego.hoguera and e.vida > 0)
+	return _juego.edificios.get_children().filter(func(e: Edificio) -> bool: return e.tipo in ["campamento", "lena"] and e.vida > 0)
 
 
 func _draw() -> void:
@@ -41,9 +41,10 @@ func _draw() -> void:
 		var hacia := centro.direction_to(e.position)
 		var lejos := centro.distance_to(e.position)
 		var n := 0
+		var cual := maxi(e.indice, 0)      # la choza de madera no tiene numero
 		while EMPIEZA + n * CADA < lejos - 20:
-			var p := centro + hacia * (EMPIEZA + n * CADA) + hacia.orthogonal() * sin(n * 2.1 + e.indice) * 4.0
-			_poner(Rect2(Vector2(CASILLA.x * 5 + (n + e.indice) % PISADAS * PISADA.x, _fila * CASILLA.y), PISADA), p, PISADA / 2)
+			var p := centro + hacia * (EMPIEZA + n * CADA) + hacia.orthogonal() * sin(n * 2.1 + cual) * 4.0
+			_poner(Rect2(Vector2(CASILLA.x * 5 + (n + cual) % PISADAS * PISADA.x, _fila * CASILLA.y), PISADA), p, PISADA / 2)
 			n += 1
 	for e: Edificio in _en_pie():
 		if e.indice >= 0:

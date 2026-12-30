@@ -85,6 +85,16 @@ func _cambiar_rango() -> void:
 	set_frame_and_progress(antes, progreso)
 
 
+## Otro dibujo entero, con su sombra: una torreta al mejorarla.
+func cambiar(carpeta: String) -> void:
+	var listo := _preparar(carpeta)
+	_carpeta = carpeta
+	_apoyo = listo.apoyo
+	sprite_frames = listo.dibujos
+	sombra.sprite_frames = listo.sombras
+	play(&"reposo_0")
+
+
 func retirar() -> void:
 	sombra.queue_free()
 	queue_free()
@@ -103,7 +113,12 @@ func _copiar(delta: float) -> void:
 	offset = -_apoyo - Vector2(0, roundf(subida) * ESCALA / scale.y)
 	modulate = dueno.modulate
 	visible = dueno.visible
-	if dueno is Edificio:
+	if dueno.has_meta("forma"):
+		# La muralla no se mueve: cada fotograma es una manera de unirse a las de al lado.
+		animation = &"reposo_0"
+		pause()
+		frame = dueno.get_meta("forma")
+	elif dueno is Edificio:
 		if dueno.vida <= 0 or not _disparando:
 			_poner(dueno.animation if sprite_frames.has_animation(dueno.animation + "_0") else &"reposo")
 	else:

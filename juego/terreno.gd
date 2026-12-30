@@ -15,6 +15,18 @@ var _paso: Image
 var _reja := AStarGrid2D.new()
 ## Ultimo camino de cada tropa: [cuando se busco, hacia donde iba, puntos, largo].
 var _caminos := {}
+## Verdadero para los dinosaurios: si las obras les cierran el paso, van a romperlas. La tribu no.
+var rompe := false
+## Lo que ha construido la tribu: punto de paso.png -> el edificio que lo tapa.
+var _obras := {}
+## El mapa sin obras, para saber cual hay que romper. Solo existe si se ha construido algo.
+var _libre: AStarGrid2D
+## A que zona pertenece cada casilla: entre dos zonas distintas no se puede pasar. Se rehace al cambiar las obras.
+var _zonas := PackedInt32Array()
+## Caminos ya buscados entre dos casillas: [puntos, largo, obra que corta]. Valen para todos hasta que cambien las obras.
+var _tramos := {}
+## La obra que corta el ultimo camino que se ha pedido, o null.
+var muro: Unidad
 
 
 func _init(imagen: Image) -> void:
@@ -26,17 +38,102 @@ func _init(imagen: Image) -> void:
 	_reja.update()
 	for y in _reja.region.size.y:
 		for x in _reja.region.size.x:
-			# La casilla y una franja alrededor.
-			for k in 25:
-				if not se_pisa(Vector2(x * CASILLA + (k % 5 - 1) * PASO + 2, y * CASILLA + (k / 5 - 1) * PASO + 2)):
-					_reja.set_point_solid(Vector2i(x, y))
-					break
+			if not _cabe(x, y):
+				_reja.set_point_solid(Vector2i(x, y))
+
+
+## La casilla y una franja alrededor.
+func _cabe(x: int, y: int) -> bool:
+	for k in 25:
+		if not se_pisa(Vector2(x * CASILLA + (k % 5 - 1) * PASO + 2, y * CASILLA + (k / 5 - 1) * PASO + 2)):
+			return false
+	return true
+
+
+# ---- Obras ----
+
+func tapar(zona: Rect2, obra: Unidad) -> void:
+	if not _libre:
+		_libre = AStarGrid2D.new()
+		_libre.region = _reja.region
+		_libre.cell_size = _reja.cell_size
+		_libre.offset = _reja.offset
+		_libre.diagonal_mode = _reja.diagonal_mode
+		_libre.update()
+		for y in _reja.region.size.y:
+			for x in _reja.region.size.x:
+				_libre.set_point_solid(Vector2i(x, y), _reja.is_point_solid(Vector2i(x, y)))
+	_marcar(zona, obra)
+
+
+func destapar(zona: Rect2) -> void:
+	_marcar(zona, null)
+
+
+func _marcar(zona: Rect2, obra: Unidad) -> void:
+	for y in range(floori(zona.position.y / PASO), ceili(zona.end.y / PASO)):
+		for x in range(floori(zona.position.x / PASO), ceili(zona.end.x / PASO)):
+			if obra:
+				_obras[Vector2i(x, y)] = obra
+			else:
+				_obras.erase(Vector2i(x, y))
+	var cerca := Rect2i((zona.position / CASILLA).floor(), Vector2i.ONE).merge(Rect2i((zona.end / CASILLA).ceil(), Vector2i.ONE)).grow(1).intersection(_reja.region)
+	for y in range(cerca.position.y, cerca.end.y):
+		for x in range(cerca.position.x, cerca.end.x):
+			_reja.set_point_solid(Vector2i(x, y), not _cabe(x, y))
+	_zonas.clear()
+	_caminos.clear()
+	_tramos.clear()
+
+
+func hay_obras() -> bool:
+	return not _obras.is_empty()
+
+
+## Si una obra corta la linea entre dos puntos. Las paredes del mapa no cuentan.
+func corta(desde: Vector2, hasta: Vector2) -> bool:
+	var trozos := maxi(1, ceili(desde.distance_to(hasta) / 8.0))
+	for i in trozos + 1:
+		if _obras.has(Vector2i((desde.lerp(hasta, float(i) / trozos) / PASO).floor())):
+			return true
+	return false
+
+
+## Si queda algun camino entre dos casillas.
+func _unidas(a: Vector2i, b: Vector2i) -> bool:
+	var ancho := _reja.region.size.x
+	if _zonas.is_empty():
+		_repartir_zonas()
+	var zona := _zonas[a.y * ancho + a.x]
+	return zona > 0 and zona == _zonas[b.y * ancho + b.x]
+
+
+func _repartir_zonas() -> void:
+	var mide := _reja.region.size
+	_zonas.resize(mide.x * mide.y)
+	_zonas.fill(0)
+	var zona := 0
+	for y in mide.y:
+		for x in mide.x:
+			if _zonas[y * mide.x + x] or _reja.is_point_solid(Vector2i(x, y)):
+				continue
+			zona += 1
+			var faltan: Array[Vector2i] = [Vector2i(x, y)]
+			_zonas[y * mide.x + x] = zona
+			while not faltan.is_empty():
+				var c: Vector2i = faltan.pop_back()
+				for lado: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+					var q := c + lado
+					if q.x < 0 or q.y < 0 or q.x >= mide.x or q.y >= mide.y or _zonas[q.y * mide.x + q.x] or _reja.is_point_solid(q):
+						continue
+					_zonas[q.y * mide.x + q.x] = zona
+					faltan.append(q)
 
 
 ## Fuera del mapa se puede andar: por ahi llegan los enemigos.
 func se_pisa(p: Vector2) -> bool:
 	var c := Vector2i((p / PASO).floor())
-	return not Rect2i(Vector2i.ZERO, _paso.get_size()).has_point(c) or _paso.get_pixelv(c).r > 0.5
+	return not Rect2i(Vector2i.ZERO, _paso.get_size()).has_point(c) or _paso.get_pixelv(c).r > 0.5 and not _obras.has(c)
 
 
 ## Una fila de la manada puede salirse del sendero al aparecer. Busca suelo libre antes de andar.
@@ -96,12 +193,17 @@ func _paso_libre(desde: Vector2, hasta: Vector2) -> bool:
 
 ## Hacia donde andar ahora para acabar en el destino.
 func guiar(quien: Node2D, destino: Vector2) -> Vector2:
+	muro = null
 	if destino == Vector2.INF or _despejado(quien.position, destino, HOLGURA):
 		return destino
 	if quien.position.distance_to(destino) < CERCA and _despejado(quien.position, destino):
 		return destino
-	var puntos: PackedVector2Array = _camino(quien, destino)[2]
-	for i in range(puntos.size() - 1, 0, -1):
+	var camino := _camino(quien, destino)
+	var puntos: PackedVector2Array = camino[2]
+	if is_instance_valid(camino[4]):
+		muro = camino[4]
+	# Entre murallas los rodeos son largos: basta con mirar el primer trozo.
+	for i in range(mini(puntos.size() - 1, 25) if hay_obras() else puntos.size() - 1, 0, -1):
 		if _despejado(quien.position, puntos[i], HOLGURA):
 			return puntos[i]
 	if puntos.is_empty():
@@ -133,12 +235,42 @@ func _camino(quien: Node2D, destino: Vector2) -> Array:
 		return antes
 	if _caminos.size() > 300:
 		_caminos.clear()
-	var puntos := _reja.get_point_path(_casilla(quien.position), _casilla(destino), true)
+	var sale := _casilla(quien.position)
+	var llega := _casilla(destino)
+	var tramo := Vector4i(sale.x, sale.y, llega.x, llega.y)
+	if not _tramos.has(tramo):
+		if _tramos.size() > 3000:
+			_tramos.clear()
+		_tramos[tramo] = _buscar(sale, llega)
+	var hecho: Array = _tramos[tramo]
+	_caminos[clave] = [ahora, destino, hecho[0], hecho[1], hecho[2]]
+	return _caminos[clave]
+
+
+func _buscar(sale: Vector2i, llega: Vector2i) -> Array:
+	var cerrado := hay_obras() and not _unidas(sale, llega)
+	var puntos := (_libre if cerrado and rompe else _reja).get_point_path(sale, llega, true)
 	var largo := 0.0
 	for i in range(1, puntos.size()):
 		largo += puntos[i - 1].distance_to(puntos[i])
-	_caminos[clave] = [ahora, destino, puntos, largo]
-	return _caminos[clave]
+	# A la tribu, un camino cerrado no le vale: si no, se quedaria pegada a su propia muralla.
+	if cerrado and not rompe:
+		largo = INF
+	return [puntos, largo, _primer_muro(puntos) if cerrado and rompe else null]
+
+
+## La primera obra que se cruza por el camino.
+func _primer_muro(puntos: PackedVector2Array) -> Unidad:
+	if puntos.is_empty():
+		return null
+	var desde := puntos[0]
+	for p in puntos:
+		for i in range(1, 5):
+			var obra: Variant = _obras.get(Vector2i((desde.lerp(p, i / 4.0) / PASO).floor()))
+			if obra:
+				return obra
+		desde = p
+	return null
 
 
 ## La casilla libre mas cercana al punto.

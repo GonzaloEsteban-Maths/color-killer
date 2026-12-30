@@ -1,0 +1,13 @@
+{
+ "modelo": "puerta.blend",
+ "escala": 1,
+ "celda": [152, 152],
+ "apoyo": [56, 100],
+ "direcciones": 1,
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 6,
+   "velocidad": 4
+  }
+ }
+}

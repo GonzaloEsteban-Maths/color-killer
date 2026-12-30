@@ -26,7 +26,7 @@ const PARED := Rect2(20, 98, 1200, 340)
 ## Lo que tarda el campo de batalla en dar paso a la pared, y cada oleada en pintarse.
 const PAUSA := 2.2
 const POR_OLEADA := 0.55
-const COMO_SE_LLAMAN := {"hoguera": "La gran hoguera", "lobo": "Los lobos de Ruk", "poderes": "Los poderes ancestrales"}
+const COMO_SE_LLAMAN := {"hoguera": "La gran hoguera", "torreta": "Las torretas", "lobo": "Los lobos de Ruk", "poderes": "Los poderes ancestrales"}
 
 var _juego
 var _ui
@@ -276,6 +276,8 @@ func _cara(id: String) -> int:
 		return _ui.TIPOS.find(id)
 	if id in _ui.HEROES:
 		return _ui.fila_heroe(id)
+	if id == "torreta":
+		return _ui.FILA_MADERA + 2
 	return _ui.FILA_LOBO if id == "lobo" else _ui.FILA_HOGUERA
 
 

@@ -45,7 +45,7 @@ func _probar() -> void:
 	for id in ["ruk", "gorak", "uma", "zara", "bruk"]:
 		var heroe = juego.cartas.HEROE.new()
 		var grupo := Escuadron.new(null)
-		grupo.puesto = Vector2(820, 520)
+		grupo.puesto = Vector2(1025, 650)
 		heroe.preparar(id, grupo, juego.cartas)
 		comprobar(heroe.vida == roundi(heroe.FICHAS[id][1] * 0.6) and heroe.datos.dano == roundi(heroe.FICHAS[id][2] * 0.6) and grupo.umbrales[2] == 1800, "Héroe " + id)
 		heroe.free()
@@ -55,7 +55,7 @@ func _probar() -> void:
 	juego.menu._filas[0].pressed.emit()
 	juego.manadas.elegir_rama(2)
 	comprobar(tienda.rama == 1 and tienda.mejorar_datos(Unidad.TIPOS.guerrero_maza_1).dano == 18, "Ramas excluyentes")
-	var p := Vector2(820, 520)
+	var p := Vector2(1025, 650)
 	var guerrero: Unidad = juego._crear_tropa(tienda.escuadrones[0], p)
 	var rivales: Array[Unidad] = []
 	for i in 4:
@@ -114,9 +114,9 @@ func _probar() -> void:
 	ptero.bloqueado_por = guerrero
 	comprobar(ptero._rival_mas_cercano() == arquero and ptero.bloqueado_por == null, "Ignora al guerrero y busca un arquero lejano")
 	comprobar(not guerrero._llego_a(ptero) and not guerrero.puede_atacar_a(ptero) and lancero._llego_a(ptero), "En vuelo solo le dan los que disparan")
-	arquero.position = Vector2(820, 700)
+	arquero.position = Vector2(1025, 875)
 	arquero.en_meseta = true
-	arquero.terreno = juego._cimas
+	arquero.terreno = juego._tribu
 	arquero.vida = 100000
 	comprobar(ptero._rival_mas_cercano() == arquero, "Busca también al arquero de la meseta")
 	ptero.position = p

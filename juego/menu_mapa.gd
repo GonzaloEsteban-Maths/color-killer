@@ -14,7 +14,7 @@ var ui
 ## Funcion que dice donde se ve ahora en la ventana lo que se ha pulsado.
 var _donde: Callable
 ## Funcion que dice que poner: {titulo, sub, filas}. Cada fila tiene icono, nombre, detalle, precio y lo que hace. Tambien puede
-## llevar "hueso" (se paga con huesos), "nivel" (0 a 3), "estado" (en vez de precio) y "que" (lo que se explica abajo).
+## llevar "hueso" o "madera" (con lo que se paga, si no es carne), "devuelve" (lo que se recupera), "sin_precio" (no cuesta nada), "atajo" (su tecla: ver controles.gd), "nivel" (0 a 3), "estado" (en vez de precio) y "que" (lo que se explica abajo).
 var _contenido: Callable
 var _titulo: Label
 var _sub: Label
@@ -48,6 +48,18 @@ func hoguera(donde: Callable) -> void:
 	_abrir(donde, _para_heroes)
 
 
+func lena(donde: Callable, e: Edificio) -> void:
+	_abrir(donde, _para_lena.bind(e))
+
+func obra(donde: Callable, e: Edificio) -> void:
+	_abrir(donde, _para_obra.bind(e))
+
+
+## Mientras se dibuja el plano de la muralla.
+func plano(donde: Callable) -> void:
+	_abrir(donde, _para_plano)
+
+
 func _abrir(donde: Callable, contenido: Callable) -> void:
 	_donde = donde
 	_contenido = contenido
@@ -78,14 +90,28 @@ func refrescar() -> void:
 	size = Vector2(FILA.x + MARGEN * 2, y + 18)
 
 
+## La fila n, elegida con el teclado.
+func pulsar(n: int) -> void:
+	if not visible or n >= _datos.size():
+		return
+	if not _filas[n].disabled:
+		_filas[n].pressed.emit()
+	elif not _datos[n].has("estado"):
+		ui.avisar("Te faltan %d" % (_datos[n].precio - _saldo(_datos[n])))
+
+
 func _saldo(d: Dictionary) -> int:
-	return ui.huesos if d.get("hueso", false) else ui.carne
+	return ui.madera if d.get("madera", false) else ui.huesos if d.get("hueso", false) else ui.carne
 
 
 # ---- Que ensena ----
 
 func _para_construir(sitio: int) -> Dictionary:
 	var filas := []
+	if sitio == juego.sitio_madera:
+		filas.append({"icono": ui.ICONO_MADERA, "nombre": "Leñadores", "detalle": "Dan madera cada ronda",
+			"precio": ui.precio_madera(), "hueso": true, "que": "lena", "hacer": juego.obras.levantar_choza})
+		return {"titulo": "Choza de madera", "filas": filas}
 	for i in ui.TIPOS.size():
 		if i not in ui.construidos:
 			filas.append({"icono": ui.ICONO_CAMPAMENTO + i, "nombre": ui.NOMBRES[i], "detalle": "%d de carne" % Edificio.CARNE_GRUPO[i],
@@ -119,6 +145,72 @@ func _para_choza(e: Edificio) -> Dictionary:
 	if e.rama:
 		sub += " · " + RAMAS[e.rama - 1][0]
 	return {"titulo": ui.NOMBRES[i], "sub": sub, "filas": filas}
+
+
+## La choza de madera: que construir y la mejora que da mas madera.
+func _para_lena(e: Edificio) -> Dictionary:
+	var filas := []
+	for tipo: String in ["muralla", "torreta"]:
+		filas.append({"icono": ui.ICONO_MADERA + juego.obras.DIBUJOS[tipo], "nombre": juego.obras.NOMBRES[tipo],
+			"detalle": "Dibújala entera" if tipo == "muralla" else "Dispara flechas", "precio": juego.obras.PRECIOS[tipo],
+			"madera": true, "que": tipo, "atajo": "obra_" + tipo, "hacer": juego.obras.empezar.bind(tipo)})
+	var n: int = e.mejoras[0]
+	var fila := {"icono": ui.ICONO_MADERA, "nombre": "Más madera", "nivel": n, "que": "tala", "hacer": juego.obras.mejorar}
+	if n < Edificio.MEJORA_MAX:
+		fila.merge({"detalle": "%d → %d por ronda" % [juego.obras.POR_RONDA[n], juego.obras.POR_RONDA[n + 1]], "precio": ui.precio_mejora(n)})
+	else:
+		fila.merge({"detalle": "%d por ronda" % juego.obras.POR_RONDA[n], "precio": 0, "estado": "Máximo"})
+	filas.append(fila)
+	return {"titulo": "Leñadores", "sub": "%d de madera por ronda" % juego.obras.POR_RONDA[n], "filas": filas}
+
+
+func _para_obra(e: Edificio) -> Dictionary:
+	var obras = juego.obras
+	var icono: int = ui.ICONO_MADERA + obras.dibujo_de(e)
+	var filas := []
+	if e.tipo == "muralla":
+		filas.append({"icono": ui.ICONO_MADERA + obras.DIBUJOS.puerta, "nombre": "Poner puerta", "detalle": "Solo pasa la tribu",
+			"precio": obras.PRECIOS.puerta - obras.PRECIOS.muralla * 2, "madera": true, "que": "puerta", "hacer": obras.abrir_puerta.bind(e)})
+	if e.tipo == "torreta":
+		var nivel: Dictionary = obras.siguiente(e)
+		var fila := {"icono": icono, "nombre": "Mejorar", "que": "refuerzo", "atajo": "obra_mejorar", "madera": true, "hacer": obras.reforzar.bind(e)}
+		if nivel.is_empty():
+			fila.merge({"detalle": "Nivel 3 de 3", "precio": 0, "estado": "Máximo"})
+		else:
+			fila.icono = ui.ICONO_MADERA + 4 + e.mejoras[0]
+			fila.merge({"detalle": "Daño %d → %d" % [e.datos.dano, nivel.dano], "precio": nivel.cuesta})
+		filas.append(fila)
+	filas.append({"icono": icono, "nombre": "Quitar", "detalle": "Recuperas la mitad", "precio": 0,
+		"devuelve": obras.devuelve(e), "que": e.tipo, "hacer": obras.quitar.bind(e)})
+	if e.tipo != "torreta":
+		var suyas: Array = obras.entera(e)
+		filas.append({"icono": icono, "nombre": "Quitar entera", "detalle": "%d piezas" % suyas.size(), "precio": 0,
+			"devuelve": suyas.reduce(func(suma: int, otra: Edificio) -> int: return suma + obras.devuelve(otra), 0), "que": e.tipo, "hacer": obras.quitar_entera.bind(e)})
+	var menu := {"titulo": obras.NOMBRES[e.tipo], "filas": filas}
+	if e.tipo == "torreta":
+		menu.sub = "Nivel %d de 3" % (e.mejoras[0] + 1)
+	return menu
+
+
+## El plano de la muralla: lo que cuesta entero, las puertas y levantarlo.
+func _para_plano() -> Dictionary:
+	var obras = juego.obras
+	var trozos: int = obras.cuenta("muralla")
+	var puertas: int = obras.cuenta("puerta")
+	var construir := {"icono": ui.ICONO_MADERA + 1, "nombre": "Construir", "precio": obras.precio_plano(), "madera": true, "que": "muralla", "atajo": "obra_construir", "hacer": obras.construir,
+		"detalle": "%d %s · %d %s" % [trozos, "trozo" if trozos == 1 else "trozos", puertas, "puerta" if puertas == 1 else "puertas"]}
+	if trozos + puertas == 0:
+		construir.estado = ""
+		construir.detalle = "Marca la primera esquina"
+	var modo := {"icono": ui.ICONO_MADERA + 3, "nombre": "Poner puertas", "detalle": "%d de madera cada una" % obras.PRECIOS.puerta, "que": "puerta", "atajo": "obra_puertas", "hacer": obras.cambiar.bind("puerta")}
+	if obras.colocando == "puerta":
+		modo = {"icono": ui.ICONO_MADERA + 1, "nombre": "Seguir la muralla", "detalle": "Marca más esquinas", "que": "muralla", "atajo": "obra_muralla", "hacer": obras.cambiar.bind("muralla")}
+	var filas := [construir, modo,
+		{"icono": ui.ICONO_MADERA + 1, "nombre": "Deshacer", "detalle": "La última puerta" if obras.colocando == "puerta" else "El último tramo", "que": "muralla", "atajo": "obra_deshacer", "hacer": obras.deshacer},
+		{"icono": ui.ICONO_MADERA, "nombre": "Cancelar", "detalle": "Borra el plano", "que": "muralla", "hacer": obras.dejar}]
+	for fila: Dictionary in filas.slice(1):
+		fila.merge({"precio": 0, "sin_precio": true})
+	return {"titulo": "Plano de la muralla", "sub": "Con lo que señalas: %d de madera" % obras.precio_plano(true), "filas": filas}
 
 
 ## En la selva, con los tres escuadrones, la choza se especializa una sola vez.
@@ -169,15 +261,26 @@ func _dibujar(b: Button, i: int) -> void:
 	while tam > 12 and Piezas.TITULOS.get_string_size(d.nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > 140:
 		tam -= 1
 	ui._letra(b, d.nombre, 54, 21, 140, tam, ui.CREMA if claro else Color("a89f9a"), HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	if d.has("atajo"):
+		var ancho := Piezas.TITULOS.get_string_size(d.nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+		ui._letra(b, "[%s]" % Controles.tecla(d.atajo), 60 + ancho, 20, 90, 13, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
+	# El numero que la elige con el teclado.
+	b.draw_rect(Rect2(2, 28, 14, 16), Piezas.TINTA)
+	ui._letra(b, str(i + 1), 2, 41, 14, 13, ui.ORO if claro else Piezas.TENUE, HORIZONTAL_ALIGNMENT_CENTER)
 	ui._letra(b, d.detalle, 54, 37, 156, 13, Piezas.TENUE if claro else Color("8f8780"), HORIZONTAL_ALIGNMENT_LEFT)
 	var con_nivel := d.has("nivel")
 	if d.has("estado"):
 		ui._letra(b, d.estado, 160, 22 if con_nivel else 29, 106, 15, ui.VERDE if claro else ui.ROJO, HORIZONTAL_ALIGNMENT_RIGHT)
+	elif d.has("devuelve"):
+		ui._recurso(b, Vector2(194, 12), false, true)
+		ui._letra(b, "+%d" % d.devuelve, 200, 30, 66, 18, ui.VERDE, HORIZONTAL_ALIGNMENT_RIGHT)
+	elif d.get("sin_precio", false):
+		return
 	elif d.precio == 0:
 		ui._letra(b, "Gratis", 160, 30, 106, 17, ui.ORO, HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
 		var y := 22 if con_nivel or falta > 0 else 30
-		ui._recurso(b, Vector2(200, y - 18), d.get("hueso", false))
+		ui._recurso(b, Vector2(200, y - 18), d.get("hueso", false), d.get("madera", false))
 		ui._letra(b, str(d.precio), 200, y, 66, 18, ui.ROJO if falta > 0 else ui.ORO, HORIZONTAL_ALIGNMENT_RIGHT)
 		if falta > 0 and not con_nivel:
 			ui._letra(b, "Faltan %d" % falta, 160, 38, 106, 13, ui.ROJO, HORIZONTAL_ALIGNMENT_RIGHT)

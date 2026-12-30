@@ -98,16 +98,16 @@ var _puesto_guardia := Vector2.INF
 var origen_fuego: Unidad
 ## Solo en los mapas con paredes que no se cruzan.
 var terreno: Terreno
-## En las mesetas sin rampas se dispara sin bajar a perseguir enemigos.
+## En las mesetas de la selva se dispara sin bajar a perseguir enemigos. Solo se baja si lo manda el jugador.
 var en_meseta := false
 ## El pterodactilo: pasa por encima de paredes y tropas. En vuelo solo le alcanza quien dispara; baja para atacar.
 var volador := false
-## Dice si un punto esta en lo alto de una meseta. Solo lo necesita quien vuela.
+## Dice si un punto esta en lo alto de una meseta. Lo necesitan quien vuela y, en la selva, la tribu.
 var en_cima: Callable
 ## Solo para las manadas RTS. La carrera afecta al paso, nunca a los ataques.
 var puede_correr := false
 var corriendo := false
-## Entre oleadas van a la carrera a su puesto. En combate es siempre 1.
+## Entre oleadas la tribu va a la carrera a su puesto, y en combate, algo mas ligera. Los dinosaurios, siempre 1.
 var prisa := 1.0
 ## Como se mueve entre las demas.
 var mov := Movimiento.new(self)
@@ -139,7 +139,11 @@ var _puesto_del_sitio := Vector2.INF
 var _ultimo_destino := Vector2.INF
 ## Siguiente punto del camino alrededor de las paredes.
 var _paso_siguiente := Vector2.INF
+## La muralla o la torreta que hay que romper para seguir, si no queda otro camino.
+var _muro: Unidad
 var _repaso_camino := randf_range(0.0, REPASO_CAMINO)
+## Cada una repasa su camino a un ritmo algo distinto, entre 0,8 y 1,2.
+var _compas := 0.8 + 0.4 * _repaso_camino / REPASO_CAMINO
 var _golpe_dado := false
 var _primer_golpe := true
 var _sombra: AnimatedSprite2D
@@ -215,8 +219,9 @@ func _physics_process(delta: float) -> void:
 		return
 	impulso -= delta
 	_espera -= delta * (1.3 if impulso > 0 else 1.0)
-	if volador:
-		en_meseta = en_cima.is_valid() and en_cima.call(position)
+	# La tribu sube y baja por las rampas de la selva.
+	if en_cima.is_valid():
+		en_meseta = en_cima.call(position)
 	if orden_marcha == Orden.MOVER and position.distance_to(meta_marcha) <= 6.0:
 		ordenar(Orden.DEFENDER, meta_marcha)
 	var rival := _elegir_rival(delta)
@@ -236,6 +241,8 @@ func _physics_process(delta: float) -> void:
 		elif animation == "caminar":
 			stop()
 		return
+	if not datos.aliado and terreno and terreno.hay_obras() and _repaso_camino <= delta:
+		_dejar_atras_tapados()
 	var destino := _destino(rival)
 	if destino == Vector2.INF:
 		_ultimo_destino = Vector2.INF
@@ -249,8 +256,10 @@ func _physics_process(delta: float) -> void:
 	if terreno:
 		_repaso_camino -= delta
 		if orden or _repaso_camino <= 0 or position.distance_to(_paso_siguiente) < CASILLA / 2:
-			_repaso_camino = REPASO_CAMINO
+			# Cada una con un compas algo distinto: si no, una manada entera repasa su camino en el mismo instante y da un tiron.
+			_repaso_camino = REPASO_CAMINO * _compas * (3.0 if terreno.hay_obras() else 1.0)
 			_paso_siguiente = terreno.guiar(self, destino)
+			_muro = null if datos.aliado else terreno.muro
 		destino = _paso_siguiente
 	var rumbo := position.direction_to(destino) * ritmo
 	if orden:
@@ -265,6 +274,24 @@ func _physics_process(delta: float) -> void:
 	elif animation != "dano" or not is_playing():
 		play("caminar")
 	_acechar(delta)
+
+
+## Con una muralla en medio del sendero no se va punto por punto: se busca el primero que haya al otro lado.
+func _dejar_atras_tapados() -> void:
+	var antes := position
+	var ultimo := -1
+	for i in mini(ruta.size(), 10):
+		if terreno.corta(antes, ruta[i]):
+			ultimo = i
+		antes = ruta[i]
+	# El primer punto libre detras de lo ultimo que corta.
+	while ultimo >= 0 and ultimo < ruta.size() - 1 and not terreno.se_pisa(ruta[ultimo]):
+		ultimo += 1
+	for i in ultimo:
+		ruta.pop_front()
+	# Si hay que dar la vuelta por otro sendero, se olvida de este: si no, volveria atras a buscarlo.
+	if ultimo >= 0 and terreno.rodeo(self, ruta[0]) > position.distance_to(ruta[0]) * 2.0 + 150.0:
+		ruta.clear()
 
 
 func _andar(paso: Vector2) -> void:
@@ -390,7 +417,7 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 				cantidad = roundi(cantidad * 1.15)
 			if rival.datos.get("variante", "") == "acorazado":
 				cantidad = roundi(cantidad * 0.5)
-	if datos.has("ariete") and rival.tipo == "campamento":
+	if datos.has("ariete") and rival.tipo in ["campamento", "lena"]:
 		cantidad *= datos.ariete
 	if rival.tipo == GUARDIAN and rival.en_guardia() and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) >= 0.5:
 		cantidad = ceili(cantidad * 0.5)
@@ -552,7 +579,7 @@ func _esquivar(destino: Vector2) -> Vector2:
 	var estorbo: Unidad = null
 	var distancia := 80.0
 	for u: Unidad in get_tree().get_nodes_in_group("aliados"):
-		if u.tipo == "hoguera" or u.en_meseta != en_meseta or u.datos.has("bloqueos"):
+		if u.tipo in ["hoguera", "muralla", "puerta"] or u.en_meseta != en_meseta or u.datos.has("bloqueos"):
 			continue
 		var resto := u.position - position
 		var d: float = resto.length() - u.datos.radio
@@ -621,7 +648,7 @@ func _buscar_tirador() -> Unidad:
 	var importa := 0
 	var distancia := INF
 	for u: Unidad in get_tree().get_nodes_in_group("aliados"):
-		if u.vida <= 0:
+		if u.vida <= 0 or u.tipo in ["muralla", "puerta"]:
 			continue
 		var valor := 1 if u is Edificio else 3 if u.tipo == "arquero_1" else 2 if u.datos.has("alcance") else 0
 		if valor == 0 or valor < importa:
@@ -655,7 +682,8 @@ func _rival_mas_cercano() -> Unidad:
 	var cerca := INF
 	var variante: String = datos.get("variante", "")
 	for u: Unidad in get_tree().get_nodes_in_group("enemigos" if datos.aliado else "aliados"):
-		if u.demora > 0 or not _llego_a(u):
+		# La muralla y sus puertas solo se atacan si cierra el paso.
+		if u.demora > 0 or u.tipo in ["muralla", "puerta"] or not _llego_a(u):
 			continue
 		var d := position.distance_squared_to(u.position)
 		if corriendo:
@@ -680,6 +708,11 @@ func _rival_mas_cercano() -> Unidad:
 		if d < distancia:
 			distancia = d
 			mejor = u
+	if is_instance_valid(_muro) and _muro.vida > 0 and position.distance_to(_muro.position) <= datos.radio + _muro.datos.radio + 2.0 + MARGEN_PELEA:
+		# Si ademas tiene encima a una tropa, primero la tropa.
+		if not mejor or position.distance_to(mejor.position) > datos.radio + mejor.datos.radio + 2.0:
+			corriendo = false
+			return _muro
 	return preferido if preferido else mejor
 
 

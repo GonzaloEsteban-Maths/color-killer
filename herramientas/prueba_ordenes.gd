@@ -83,7 +83,7 @@ func _probar() -> void:
 		var juego = load("res://juego/nivel_" + mapa + ".tscn").instantiate()
 		root.add_child(juego)
 		var camara: Camera2D = juego.get_node("Camara")
-		var p := Vector2(820, 520) if mapa == "oblicuo" else Vector2(160, 150)
+		var p := Vector2(1025, 650) if mapa == "oblicuo" else Vector2(160, 150)
 		# La ventana virtual de Godot no tiene las dimensiones de una pantalla real.
 		camara.set_process(false)
 		camara.zoom = Vector2.ONE
@@ -166,16 +166,19 @@ func _probar() -> void:
 		await process_frame
 		comprobar(ui.botones_tropa[2].material != null, "sin salir, en blanco y negro")
 		if mapa == "oblicuo":
-			# A una meseta no se sube andando: aparecen arriba. Al bajar, tambien.
+			# A una meseta se sube andando por su rampa, y se baja igual.
 			var cima := Vector2.INF
-			for x in range(300, 1200, 20):
-				for y in range(200, 850, 20):
+			for x in range(375, 1500, 20):
+				for y in range(250, 1062, 20):
 					if juego._en_cima(Vector2(x, y)) and juego._pega_desplegar(uno, Vector2(x, y)).is_empty():
 						cima = Vector2(x, y)
 			ordenes.elegir([uno])
 			ordenes._colocar(cima)
+			comprobar(tropas(juego, uno).all(func(u: Unidad) -> bool: return not u.en_meseta), "no aparecen arriba de golpe")
+			comprobar(await llegar(juego, uno, 40.0) >= 0, "suben por la rampa")
 			comprobar(uno.puesto.distance_to(cima) < 60 and tropas(juego, uno).size() == 5 and tropas(juego, uno).all(func(u: Unidad) -> bool: return u.en_meseta and juego._en_cima(u.position)), "a la meseta")
 			ordenes._colocar(p - Vector2(45, 0))
+			comprobar(await llegar(juego, uno, 40.0) >= 0, "bajan por la rampa")
 			comprobar(tropas(juego, uno).size() == 5 and tropas(juego, uno).all(func(u: Unidad) -> bool: return not u.en_meseta), "y de vuelta")
 		choza.escuadrones.pop_back()
 		choza.nivel = 2
@@ -226,8 +229,9 @@ func _probar() -> void:
 		clic(t * juego._visto(a.position))
 		comprobar(ordenes.seleccion == [uno] and ordenes.tropas() == [a], "clic en combate")
 		if mapa == "oblicuo":
-			clic(t * juego._visto(Vector2(820, 680)), MOUSE_BUTTON_RIGHT)
-			comprobar(a.orden_marcha == Unidad.Orden.MANTENER, "no escalar paredes")
+			clic(t * juego._visto(Vector2(1025, 850)), MOUSE_BUTTON_RIGHT)
+			comprobar(a.orden_marcha == Unidad.Orden.MOVER and juego._en_cima(a.meta_marcha), "en combate tambien se sube")
+			a.ordenar(Unidad.Orden.MANTENER)
 		var blanco: Unidad = juego._enemigo("triceratops", fijo + Vector2.LEFT * 45, [] as Array[Vector2])
 		clic(t * juego._visto(blanco.position), MOUSE_BUTTON_RIGHT)
 		comprobar(a.orden_marcha == Unidad.Orden.MOVER and ordenes.seleccion == [uno], "Clic sobre enemigo solo mueve")

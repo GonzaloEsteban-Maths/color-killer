@@ -1,0 +1,13 @@
+{
+ "modelo": "choza_madera.blend",
+ "escala": 1.45,
+ "celda": [224, 200],
+ "apoyo": [80, 124],
+ "direcciones": 1,
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 4,
+   "velocidad": 4
+  }
+ }
+}

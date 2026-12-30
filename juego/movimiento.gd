@@ -294,7 +294,8 @@ static func _repartir(arbol: SceneTree) -> void:
 	for bando in 2:
 		_radio_mayor[bando] = 0.0
 		for u: Unidad in arbol.get_nodes_in_group("aliados" if bando else "enemigos"):
-			if u.demora > 0:
+			# A las murallas no se las esquiva: el paso lo cierra terreno.gd, y por sus puertas hay que caber.
+			if u.demora > 0 or u.tipo in ["muralla", "puerta"]:
 				continue
 			var clave := _clave(floori(u.position.x / LADO), floori(u.position.y / LADO), bando)
 			_siguiente.append(_primera.get(clave, -1))

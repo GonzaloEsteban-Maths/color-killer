@@ -35,12 +35,14 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
 	"res://disenos/edificios/campamento_jinetes", "res://disenos/edificios/campamento_guardianes",
 	"res://disenos/edificios/campamento_raptores"]
+const OBRAS := {"lena": "res://disenos/edificios/choza_madera", "muralla": "res://disenos/edificios/muralla", "puerta": "res://disenos/edificios/puerta", "torreta": "res://disenos/edificios/torreta"}
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
+const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
-const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
-## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py.
+const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "lena": 28.0}
+## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py. El de la madera solo esta en la selva.
+const SITIO_MADERA := Vector2(-132, -4)
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
 ## Las chozas grandes estan mas separadas y ya no hacen de escudo: las manadas llegan antes a la hoguera. Con esta vida la
 ## partida cuesta lo mismo que con las chozas juntas y 1000 (medido con audit/simular.gd).
@@ -62,6 +64,10 @@ const ENTRADA_JEFA := 1
 const PASO_ALTURAS := 4
 ## Hasta esta altura el terreno cuenta como llano.
 const SUBIDA_LLANO := 3.0
+## Lo que sube en alturas.png una meseta entera. Entre las dos es una rampa.
+const SUBIDA_MESETA := 51.0
+## Si entre dos puntos seguidos de alturas.png hay mas desnivel que este, es una pared.
+const ESCALON := 9
 ## Lo mas que se levanta el suelo en pantalla, en unidades del mapa: dos mesetas.
 const SUBIDA_MAXIMA := 52
 
@@ -82,9 +88,10 @@ var _apoyos: Dictionary
 var _jefe: Unidad
 const Manadas := preload("res://juego/manadas_selva.gd")
 var manadas: Manadas
-## En la selva las cimas no tienen rampas y forman una zona de paso independiente.
+## Por donde andan los dinosaurios. En el valle, tambien la tribu.
 var _terreno: Terreno
-var _cimas: Terreno
+## En la selva, por donde anda la tribu: el suelo, las rampas y las mesetas despejadas. Los dinosaurios no suben.
+var _tribu: Terreno
 
 @onready var _aros: Node2D = $Aros
 @onready var _mundo: Node2D = $Mundo
@@ -96,7 +103,11 @@ func _ready() -> void:
 	Niveles.elegido = numero
 	nivel = Niveles.actual()
 	claro = nivel.mapa.centro
-	sitios = SITIOS_GRANDES
+	sitios = SITIOS_GRANDES.duplicate()
+	if numero == 0:
+		sitio_madera = sitios.size()
+		sitios.append(SITIO_MADERA)
+		obras = preload("res://juego/obras.gd").new(self)
 	radio_sitio = 28.0
 	zonas = nivel.mapa.zonas
 	_leer_mapa()
@@ -110,8 +121,11 @@ func _ready() -> void:
 	_aros.draw.connect(_dibujar_aros)
 	ui.iconos_tropa = load("res://disenos/interfaz/iconos_tropas.png")
 	ui.iconos_campamento = load("res://disenos/interfaz/iconos_campamentos.png")
+	ui.iconos_madera = load("res://disenos/interfaz/iconos_madera.png")
 	_poner_retratos()
 	super()
+	if obras:
+		ui.ensenar_madera()
 	$Mapa.texture = load(carpeta + "suelo.png")
 	$Mapa.scale = Vector2.ONE * Figura.ESCALA
 	$Mapa.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
@@ -135,6 +149,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if obras:
+		obras.actualizar(delta)
 	if manadas:
 		manadas.actualizar()
 	if ui.activa and cartas.apuntando == "" and is_instance_valid(_jefe) and _jefe.vida > 0:
@@ -154,6 +170,8 @@ func _poner_retratos() -> void:
 	for i in ui.TIPOS.size():
 		ui.retratos_propios[i] = [tropas, i, 8]
 		ui.retratos_propios[ui.FILA_CAMPAMENTO + i] = [tiendas, i, 4]
+	for i in 6:
+		ui.retratos_propios[ui.FILA_MADERA + i] = [load("res://disenos/interfaz/retratos_madera.png"), i, 4]
 	ui.retratos_propios[ui.FILA_HOGUERA] = [fieras, 0, 6]
 	ui.retratos_propios[ui.FILA_ENEMIGO.velocirraptor] = [fieras, 1, 8]
 	ui.retratos_propios[ui.FILA_ENEMIGO.triceratops] = [fieras, 2, 8]
@@ -246,9 +264,15 @@ func _vestir(u: Unidad) -> void:
 		u.volador = true
 		u.en_cima = _en_cima
 		u.set_meta("retrato", ui.FILA_PTERODACTILO)
-	elif not u is Edificio:
-		u.en_meseta = u.datos.aliado and _en_cima(u.position)
-		u.terreno = _cimas if u.en_meseta else _terreno
+	elif u is Edificio:
+		u.en_meseta = _en_cima(u.position)
+		u.set_meta("base", _subida(u.position) * Figura.ESCALA)
+	else:
+		u.terreno = _terreno
+		if _tribu and u.datos.aliado:
+			u.terreno = _tribu
+			u.en_cima = _en_cima
+			u.en_meseta = _en_cima(u.position)
 		if u.terreno and not u.terreno.se_pisa(u.position):
 			u.position = u.terreno.ajustar_salida(u.position)
 			u.puesto = u.position
@@ -267,6 +291,8 @@ func _vestir(u: Unidad) -> void:
 		u.datos.vida = VIDA_HOGUERA
 		u.vida = VIDA_HOGUERA
 	var dibujos: String = LOBO if u.has_meta("invocado") else FIGURAS.get(u.get_meta("aspecto", u.tipo), "")
+	if OBRAS.has(u.tipo):
+		dibujos = OBRAS[u.tipo]
 	if u.tipo == "campamento" and u.indice < CAMPAMENTOS.size():
 		dibujos = CAMPAMENTOS[u.indice]
 	if _renovado(u):
@@ -318,21 +344,42 @@ func _subida(p: Vector2) -> float:
 
 func _preparar_cimas() -> void:
 	var llano := Image.create_empty(_alturas.get_width(), _alturas.get_height(), false, Image.FORMAT_L8)
-	var cimas := llano.duplicate() as Image
+	var tribu := llano.duplicate() as Image
 	for y in llano.get_height():
 		for x in llano.get_width():
 			var p := Vector2(x, y) * PASO_ALTURAS + Vector2.ONE * (PASO_ALTURAS / 2)
-			if _subida(p) <= SUBIDA_LLANO:
+			var bajo := _subida(p) <= SUBIDA_LLANO
+			if bajo:
 				llano.set_pixel(x, y, Color.WHITE)
-			# Las cuatro mesetas entre caminos de modelar_mapa.py.
-			elif p.x > 300 and p.y > 200 and p.y < 850 and p.x + p.y < 2350:
-				cimas.set_pixel(x, y, Color.WHITE)
+			if (bajo or _despejada(p)) and not _junto_a_pared(x, y):
+				tribu.set_pixel(x, y, Color.WHITE)
 	_terreno = Terreno.new(llano)
-	_cimas = Terreno.new(cimas)
+	_terreno.rompe = true
+	_tribu = Terreno.new(tribu)
 
 
+## Las cuatro mesetas entre caminos de modelar_mapa.py, con sus rampas. Las demas tienen bosque.
+func _despejada(p: Vector2) -> bool:
+	return p.x > 375 and p.y > 250 and p.y < 1062 and p.x + p.y < 2937
+
+
+## Una franja a cada lado de las paredes: asi solo se cambia de altura por las rampas.
+func _junto_a_pared(x: int, y: int) -> bool:
+	var alto := _alturas.get_pixel(x, y).r8
+	for v in range(maxi(y - 1, 0), mini(y + 2, _alturas.get_height())):
+		for h in range(maxi(x - 1, 0), mini(x + 2, _alturas.get_width())):
+			if absi(_alturas.get_pixel(h, v).r8 - alto) > ESCALON:
+				return true
+	return false
+
+
+## En una meseta despejada o subiendo por su rampa: fuera del alcance de los dinosaurios que van a pie.
 func _en_cima(p: Vector2) -> bool:
-	return _cimas != null and limites().has_point(p) and _cimas.se_pisa(p)
+	return _tribu != null and limites().has_point(p) and _despejada(p) and _subida(p) > SUBIDA_LLANO
+
+
+func _en_rampa(p: Vector2) -> bool:
+	return _en_cima(p) and _subida(p) < SUBIDA_MESETA
 
 
 func _misma_altura(a: Vector2, b: Vector2) -> bool:
@@ -348,8 +395,8 @@ func _visto(p: Vector2) -> Vector2:
 
 
 ## Un poco transparente, para que no parezca ya construido.
-func _dibujar_previa(centro: Vector2, i: int) -> void:
-	var listo := Figura._preparar(CAMPAMENTOS[i])
+func _dibujar_previa(centro: Vector2, i: Variant) -> void:
+	var listo := Figura._preparar(CAMPAMENTOS[i] if i is int else OBRAS[i])
 	var dibujo: Texture2D = listo.dibujos.get_frame_texture("reposo_0", 0)
 	suelo.draw_texture_rect(dibujo, Rect2(centro - listo.apoyo * Figura.ESCALA, dibujo.get_size() * Figura.ESCALA), false, Color(1, 1, 1, 0.8))
 
@@ -358,9 +405,9 @@ func _dibujar_previa(centro: Vector2, i: int) -> void:
 func _pisado(visto: Vector2) -> Vector2:
 	if not _terreno:
 		return visto
-	if _cimas:
-		var cima := visto + Vector2(0, 51 * Figura.ESCALA)
-		if _en_cima(cima):
+	if _tribu:
+		var cima := visto + Vector2(0, SUBIDA_MESETA * Figura.ESCALA)
+		if _en_cima(cima) and not _en_rampa(cima):
 			return cima
 	for y in range(SUBIDA_MAXIMA, 0, -1):
 		if _subida(visto + Vector2(0, y)) * Figura.ESCALA >= y - 0.5:
@@ -378,7 +425,11 @@ func _en_mapa(evento: InputEventMouse) -> Vector2:
 
 ## Flechas, orbes y jabalinas vuelan a la altura del suelo que tienen debajo, sin saltos en el borde de una pared.
 func _alzar_disparos(delta: float) -> void:
-	for d: Node in hoguera.get_children() + get_children():
+	var vuelan := hoguera.get_children() + get_children()
+	for e in edificios.get_children():
+		if e.tipo == "torreta":
+			vuelan += e.get_children()
+	for d: Node in vuelan:
 		if not "alzada" in d and (not d is Sprite2D or d == $Mapa):
 			continue
 		var alto: float = _subida(d.global_position) * Figura.ESCALA
@@ -400,12 +451,16 @@ func _pega_en(e: Escuadron, p: Vector2, estorbos: Array) -> String:
 			return "Busca espacio fuera del claro"
 		if not _se_pisa(punto) or _en_cima(punto) != arriba:
 			return "Busca un terreno llano"
+		if _en_rampa(punto):
+			return "Deja libre la rampa"
+		if obras and obras.en_puerta(punto, radio):
+			return "Deja libre la puerta"
 		if _ocupado(punto, radio, estorbos):
 			return "Busca un sitio libre"
-		if _cimas:
+		if _tribu:
 			for i in 8:
 				var borde := punto + Vector2.RIGHT.rotated(i * TAU / 8) * radio
-				if not (_cimas if arriba else _terreno).se_pisa(borde):
+				if not _tribu.se_pisa(borde) or _en_cima(borde) != arriba:
 					return "Deja espacio junto al borde"
 	return ""
 
@@ -546,6 +601,8 @@ func _adelantar_jefe(ronda: int) -> void:
 func _mapa_pequeno() -> Image:
 	var foto: Image = $Mapa.texture.get_image()
 	foto.convert(Image.FORMAT_RGBA8)
+	if obras:
+		obras.leer_agua(foto)
 	for p in _mundo.get_children():
 		if p is Sprite2D:
 			var pieza: Image = p.texture.get_image()
@@ -582,7 +639,7 @@ func _edificio_en(p: Vector2) -> Edificio:
 
 
 func _cuerpo(u: Unidad) -> Rect2:
-	var medio: float = PLANTA.x * 0.4 if u.tipo == "campamento" else u.datos.radio * 0.8
+	var medio: float = PLANTA.x * 0.4 if u.tipo in ["campamento", "lena"] else u.datos.radio * 0.8
 	var alto := _alto(u)
 	return Rect2(_pies(u) - Vector2(medio, alto), Vector2(medio * 2, alto))
 
@@ -595,7 +652,7 @@ func _alto(u: Unidad) -> float:
 func _talla(u: Unidad) -> float:
 	if u.has_meta("invocado"):
 		return ALTO_LOBO
-	return ALTOS_HEROE.get(u.get_meta("id_heroe", ""), ALTOS.get(_que_es(u), u.datos.radio))
+	return ALTOS_HEROE.get(u.get_meta("id_heroe", ""), ALTOS.get(_que_es(u), u.datos.radio)) + (4.0 * u.mejoras[0] if u.tipo == "torreta" else 0.0)
 
 
 ## Donde se ven los pies: en una meseta, mas arriba.
@@ -617,6 +674,8 @@ func _dibujar_aros() -> void:
 ## Como en prueba.gd, pero con la barra encima de la cabeza y sin los aros, que van bajo los pies.
 func _dibujar_vidas() -> void:
 	_ordenes.dibujar(_vidas)
+	if obras:
+		obras.dibujar(_vidas)
 	for u: Unidad in _unidades.get_children() + edificios.get_children():
 		if u == _jefe and u.vida > 0:
 			_dibujar_jefe(u)

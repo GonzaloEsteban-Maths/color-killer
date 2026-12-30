@@ -1,0 +1,16 @@
+{
+ "celda": [
+  208,
+  192
+ ],
+ "apoyo": [
+  56,
+  128
+ ],
+ "animaciones": {
+  "reposo": {
+   "fotogramas": 4,
+   "velocidad": 4
+  }
+ }
+}

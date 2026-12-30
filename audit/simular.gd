@@ -2,7 +2,7 @@ extends SceneTree
 ## Partidas completas sin pantalla, para comparar estrategias. Ejemplo:
 ## godot --headless --fixed-fps 60 --audio-driver Dummy --path . -s res://audit/simular.gd -- tipos=0 sitio=frente nivel=nivel_oblicuo semilla=1 carta=0 salida=C:/.../x.json
 const Robot := preload("res://audit/robot.gd")
-var o := {"tipos": "0", "sitio": "frente", "nivel": "nivel_oblicuo", "semilla": "1", "carta": "0", "salida": "", "nombre": ""}
+var o := {"tipos": "0", "sitio": "frente", "nivel": "nivel_oblicuo", "semilla": "1", "carta": "0", "salida": "", "nombre": "", "madera": "no"}
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -26,6 +26,8 @@ func _todo() -> void:
 	await process_frame
 	var tipos: Array = Array(o.tipos.split(",", false)).map(func(x: String) -> int: return int(x))
 	var r := Robot.new(juego, tipos, o.sitio)
+	r.torretas = o.madera in ["torretas", "mejoras"]
+	r.refuerza = o.madera == "mejoras"
 	var oleadas := []
 	var puestos := []
 	var ui = juego.ui
