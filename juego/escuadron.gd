@@ -10,6 +10,12 @@ var heroe := ""
 var puesto := Vector2.INF
 ## Hacia donde mira el grupo, en radianes. 0 es a la derecha.
 var giro := 0.0
+## Como se reparten sus tropas cuando va solo. Vacio: la primera de Formaciones.de_uno.
+var formacion := ""
+## Colocado con otros: el sitio de cada tropa suya desde el puesto, mirando a la derecha. Vacio si va solo.
+var forma: Array[Vector2] = []
+## La formacion que lleva con otros, {"formacion": "muro"}. La comparten todos los que se mandaron juntos.
+var juntos := {}
 ## Cayo entero en combate: hay que volver a comprarlo.
 var caido := false
 signal ascenso

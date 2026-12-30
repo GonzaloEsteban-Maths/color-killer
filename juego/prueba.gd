@@ -389,6 +389,10 @@ func _atajo(evento: InputEvent) -> bool:
 		if n >= 0 and n < 10:
 			menu.pulsar(n)
 			return true
+	# Antes que las de construir: la F tambien mejora la torreta senalada cuando no hay nadie elegido.
+	if evento.is_action_pressed("formacion") and not menu.visible and not _ordenes.seleccion.is_empty() and _ordenes.disponible():
+		_ordenes.formar(-1 if evento.shift_pressed else 1)
+		return true
 	if evento.is_action_pressed("abrir_solar"):
 		_siguiente_solar()
 		return true
@@ -467,9 +471,12 @@ func _ocupado(punto: Vector2, radio: float, estorbos: Array) -> bool:
 
 ## Las unidades que podrian estorbar a un escuadron colocado a menos de esa distancia de p. Cuenta el puesto al que van.
 func _estorbos(e: Escuadron, p: Vector2, lejos: float, sin: Array) -> Array:
+	var ancho := 60.0
+	for sitio in _huecos(e, Vector2.ZERO, 0.0):
+		ancho = maxf(ancho, sitio.length())
 	return _unidades.get_children().filter(func(u: Unidad) -> bool:
 		var g := _grupo_de(u)
-		return g != e and g not in sin and u.puesto.distance_to(p) < lejos + 60 + _radio_de(e) + u.datos.radio)
+		return g != e and g not in sin and u.puesto.distance_to(p) < lejos + ancho + _radio_de(e) + u.datos.radio)
 
 ## Falso si uno de los dos puntos esta en lo alto de una meseta y el otro no.
 func _misma_altura(_a: Vector2, _b: Vector2) -> bool:
@@ -505,6 +512,7 @@ func _frente() -> Vector2:
 ## Un escuadron o un heroe recien llegado va al punto de reunion, delante del poblado. Falso si no hay sitio.
 func _presentar(e: Escuadron) -> bool:
 	var frente := _frente()
+	e.forma = []
 	e.giro = snappedf(claro.angle_to_point(frente), PI / 4)
 	var sitio := _sitio_cercano(e, frente, 600.0)
 	if sitio.is_finite():
@@ -610,19 +618,18 @@ func _huecos(e: Escuadron, p: Vector2, giro: float) -> Array[Vector2]:
 	if not e.heroe.is_empty():
 		puntos.append(p)
 		return puntos
-	for j: int in ui.CANTIDADES[e.campamento.indice]:
-		puntos.append(_hueco(p, e.campamento.indice, j, giro))
+	for sitio in _forma_de(e):
+		puntos.append(p + sitio.rotated(giro))
 	return puntos
 
-## Los grupos grandes se reparten en filas de tres, con la ultima centrada. Todo gira alrededor del centro.
-func _hueco(p: Vector2, i: int, j: int, giro: float) -> Vector2:
-	var cantidad: int = ui.CANTIDADES[i]
-	if cantidad <= 3:
-		return p + Vector2(0, (j - (cantidad - 1) * 0.5) * 22).rotated(giro)
-	var fila := floori(j / 3.0)
-	var filas := ceili(cantidad / 3.0)
-	var ancho := mini(3, cantidad - fila * 3)
-	return p + (Vector2(j % 3 - (ancho - 1) * 0.5, fila - (filas - 1) * 0.5) * 22).rotated(giro)
+## El sitio de cada tropa desde el puesto, mirando a la derecha: la formacion que lleva con otros o la suya.
+func _forma_de(e: Escuadron) -> Array[Vector2]:
+	if not e.forma.is_empty():
+		return e.forma
+	var cuantas: int = ui.CANTIDADES[e.campamento.indice]
+	var suyas := Formaciones.de_uno(cuantas)
+	var cual: String = e.formacion if e.formacion in suyas else suyas[0] if suyas else ""
+	return Formaciones.solo(cual, cuantas, _radio_de(e))
 
 ## Donde se ve en pantalla un punto del mapa. Cambia en los mapas con sitios altos.
 func _visto(p: Vector2) -> Vector2:
@@ -847,8 +854,7 @@ func _renovar_aliados() -> void:
 
 
 func _sacar_tropa(e: Escuadron, j: int) -> void:
-	var i := e.campamento.indice
-	_crear_tropa(e, _hueco(e.puesto, i, j, e.giro))
+	_crear_tropa(e, _huecos(e, e.puesto, e.giro)[j])
 
 func _crear_tropa(e: Escuadron, punto: Vector2) -> Unidad:
 	var i := e.campamento.indice

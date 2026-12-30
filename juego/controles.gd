@@ -10,6 +10,7 @@ const LISTA := {
 	"acercar": ["Acercar la vista", "r%d" % MOUSE_BUTTON_WHEEL_UP, ""],
 	"alejar": ["Alejar la vista", "r%d" % MOUSE_BUTTON_WHEEL_DOWN, ""],
 	"girar": ["Girar los escuadrones elegidos", "t%d" % KEY_R, ""],
+	"formacion": ["Cambiar de formación", "t%d" % KEY_F, ""],
 	"abrir_solar": ["Abrir el siguiente sitio libre", "t%d" % KEY_B, ""],
 	"obra_muralla": ["Dibujar una muralla", "t%d" % KEY_Q, ""],
 	"obra_puertas": ["Poner puertas", "t%d" % KEY_E, ""],
@@ -27,6 +28,8 @@ const RATON := {MOUSE_BUTTON_MIDDLE: "Botón central", MOUSE_BUTTON_WHEEL_UP: "R
 const TECLAS := {KEY_UP: "Flecha arriba", KEY_DOWN: "Flecha abajo", KEY_LEFT: "Flecha izquierda", KEY_RIGHT: "Flecha derecha", KEY_SPACE: "Espacio",
 	KEY_ENTER: "Intro", KEY_KP_ENTER: "Intro (números)", KEY_TAB: "Tabulador", KEY_BACKSPACE: "Retroceso", KEY_INSERT: "Insertar", KEY_HOME: "Inicio",
 	KEY_END: "Fin", KEY_PAGEUP: "Re Pág", KEY_PAGEDOWN: "Av Pág", KEY_CAPSLOCK: "Bloq Mayús"}
+## Pueden llevar la misma tecla: con tropas elegidas cambia la formacion y, si no, mejora la torreta.
+const COMPARTEN := ["formacion", "obra_mejorar"]
 ## Solas no sirven: con Mayus se gira al otro lado.
 const SUELTAS := [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
 
@@ -75,7 +78,7 @@ static func poner(accion: String, cual: int, codigo: String) -> String:
 	if not codigo.is_empty():
 		for a: String in puestas:
 			for n in 2:
-				if puestas[a][n] == codigo and not (a == accion and n == cual):
+				if puestas[a][n] == codigo and not (a == accion and n == cual) and not (a != accion and a in COMPARTEN and accion in COMPARTEN):
 					puestas[a][n] = antes
 					otra = LISTA[a][0]
 	puestas[accion][cual] = codigo
@@ -117,7 +120,7 @@ static func leer(ajustes: ConfigFile) -> void:
 		if ajustes.has_section_key("controles", accion):
 			continue
 		for otra: String in LISTA:
-			if ajustes.has_section_key("controles", otra):
+			if ajustes.has_section_key("controles", otra) and not (accion in COMPARTEN and otra in COMPARTEN):
 				for n in 2:
 					if puestas[accion][n] in puestas[otra]:
 						puestas[accion][n] = ""

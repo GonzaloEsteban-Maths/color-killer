@@ -226,7 +226,9 @@ func _probar() -> void:
 			await physics_frame
 		comprobar(a.orden_marcha == Unidad.Orden.MANTENER and a.position == fijo, "mantener")
 		comprobar(cercano.vida < vida, "defender la posicion")
-		clic(t * juego._visto(a.position))
+		# En la cabeza: en formacion, el otro puede quedar justo delante y taparle los pies.
+		var cuerpo: Rect2 = juego._cuerpo(a)
+		clic(t * (cuerpo.position + Vector2(cuerpo.size.x / 2, 2)))
 		comprobar(ordenes.seleccion == [uno] and ordenes.tropas() == [a], "clic en combate")
 		if mapa == "oblicuo":
 			clic(t * juego._visto(Vector2(1025, 850)), MOUSE_BUTTON_RIGHT)

@@ -518,7 +518,7 @@ func _informar(que: Variant) -> void:
 
 ## Como se manda a los elegidos.
 func _ayudar() -> void:
-	ayuda.text = "Clic derecho mueve%s · %s gira" % [" · Ctrl ataca" if activa else "", Controles.tecla("girar")]
+	ayuda.text = "%s · %s gira · %s forma" % ["Ctrl ataca" if activa else "Clic derecho mueve", Controles.tecla("girar"), Controles.tecla("formacion")]
 
 ## Un dinosaurio, un heroe o uno de los animales que invoca.
 func _informar_suelto(u: Unidad) -> void:

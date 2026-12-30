@@ -331,7 +331,7 @@ func _con_el_teclado(ui, obras) -> void:
 	var usadas := []
 	for accion: String in Controles.LISTA:
 		for codigo: String in Controles.puestas[accion]:
-			_ver("tecla repetida " + accion, codigo == "" or codigo not in usadas)
+			_ver("tecla repetida " + accion, codigo == "" or codigo not in usadas or accion in Controles.COMPARTEN)
 			usadas.append(codigo)
 
 

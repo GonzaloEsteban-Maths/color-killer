@@ -1,12 +1,14 @@
 extends RefCounted
 ## Como se manda a la tribu. Es igual en la preparacion y en el combate: clic o recuadro para elegir, clic derecho para
-## mover, Ctrl + clic derecho para avanzar atacando y una tecla para girar. Siempre se manda a escuadrones enteros.
+## mover, Ctrl + clic derecho para avanzar atacando y una tecla para girar y otra para cambiar de formacion (formaciones.gd). Siempre se manda a escuadrones enteros.
 
 ## Lo lejos del clic que se busca un hueco para un escuadron entre oleadas, y lo que se anade por cada uno mas.
 const CERCA := 90.0
 const POR_CADA_UNO := 30.0
 ## Si no lo hay, se mira hasta aqui, con menos detalle.
 const LEJOS := 400.0
+## En combate, la formacion se pone de cara al enemigo mas cercano si esta a menos de esto.
+const VE_ENEMIGOS := 360.0
 
 var juego
 ## Los escuadrones y heroes elegidos. Son los mismos al empezar y al acabar la oleada.
@@ -174,39 +176,245 @@ func pulsar(evento: InputEvent) -> bool:
 
 # ---- Ordenes ----
 
-## En combate van andando, repartidos en cuadro alrededor del punto.
+## Cada uno a su sitio de la formacion, con el centro en el punto del clic y de cara al enemigo mas cercano.
 func _marchar(p: Vector2, atacar: bool) -> void:
 	if not juego.dentro_del_mapa(p, 3.0):
 		juego.ui.avisar("Elige un punto transitable")
 		return
 	var suyas := tropas()
-	var paso := 22.0
-	for u in suyas:
-		paso = maxf(paso, u.datos.radio * 2.0 + 2.0)
-	var columnas := ceili(sqrt(suyas.size()))
-	var filas := ceili(float(suyas.size()) / maxi(columnas, 1))
+	var sitios := _repartir(suyas, p, _de_cara(p))
 	var asignadas := 0
 	for i in suyas.size():
-		var u := suyas[i]
-		var fila := i / columnas
-		var ancho := mini(columnas, suyas.size() - fila * columnas)
-		var ajuste := Vector2(i % columnas - (ancho - 1) * 0.5, fila - (filas - 1) * 0.5) * paso
-		var destino := p + ajuste
-		if not juego.dentro_del_mapa(destino, 3.0) or u.terreno and not u.terreno.alcanzable(u.position, destino):
-			continue
-		u.ordenar(Unidad.Orden.AVANZAR if atacar else Unidad.Orden.MOVER, destino)
-		asignadas += 1
+		if _se_llega(suyas[i], sitios[i]):
+			suyas[i].ordenar(Unidad.Orden.AVANZAR if atacar else Unidad.Orden.MOVER, sitios[i])
+			asignadas += 1
 	if asignadas != suyas.size():
 		juego.ui.avisar("Llegan %d de %d · Revisa el terreno" % [asignadas, suyas.size()])
 
 
-## Entre oleadas cada escuadron va, formado, al hueco libre mas cercano al clic. Alli se queda, mirando hacia fuera del poblado.
+func _se_llega(u: Unidad, p: Vector2) -> bool:
+	return juego.dentro_del_mapa(p, 3.0) and (not u.terreno or u.terreno.alcanzable(u.position, p))
+
+
+## Hacia donde mira la formacion en combate: al enemigo mas cercano o, si no hay ninguno cerca, hacia fuera del poblado.
+func _de_cara(p: Vector2) -> float:
+	var frente := INF
+	var cerca := VE_ENEMIGOS
+	for u: Unidad in juego.get_tree().get_nodes_in_group("enemigos"):
+		var lejos := u.position.distance_to(p)
+		if u.activa and lejos < cerca:
+			cerca = lejos
+			frente = p.angle_to_point(u.position)
+	return snappedf(frente if is_finite(frente) else juego.claro.angle_to_point(p), PI / 4)
+
+
+## El sitio de cada tropa en combate. Las bajas no dejan hueco: se reparte entre las que quedan.
+func _repartir(suyas: Array[Unidad], p: Vector2, giro: float) -> Array[Vector2]:
+	var filas := []
+	var radios := []
+	var donde: Array[Vector2] = []
+	for u in suyas:
+		filas.append(Formaciones.fila_de(u))
+		radios.append(u.datos.radio)
+		donde.append((u.position - p).rotated(-giro))
+		u.mira = giro
+	var solo: bool = seleccion.size() == 1 and seleccion[0].heroe.is_empty()
+	var sitios := Formaciones.solo(_actual(), suyas.size(), radios[0]) if solo and not suyas.is_empty() else Formaciones.juntos(_actual(), filas, radios)
+	sitios = Formaciones.sin_cruces(sitios, filas, radios, donde)
+	for i in sitios.size():
+		sitios[i] = p + sitios[i].rotated(giro)
+	return sitios
+
+
+## Las formaciones que pueden hacer los elegidos.
+func _posibles() -> Array:
+	if seleccion.size() > 1:
+		return Formaciones.VARIOS
+	if seleccion.is_empty() or not seleccion[0].heroe.is_empty():
+		return []
+	return Formaciones.de_uno(juego.ui.CANTIDADES[seleccion[0].campamento.indice])
+
+
+## La que llevan. Unos cuantos de los que se mandaron juntos conservan la de todos.
+func _actual() -> String:
+	var lista := _posibles()
+	if lista.is_empty():
+		return "muro"
+	var cual: String = seleccion[0].formacion
+	if seleccion.size() > 1:
+		cual = seleccion[0].juntos.get("formacion", "") if _van_juntos() else ""
+	return cual if cual in lista else lista[0]
+
+
+func _van_juntos() -> bool:
+	return seleccion.all(func(e: Escuadron) -> bool: return not e.juntos.is_empty() and is_same(e.juntos, seleccion[0].juntos))
+
+
+func _apuntar(cual: String) -> void:
+	if seleccion.size() == 1:
+		seleccion[0].formacion = cual
+		return
+	var juntos := {"formacion": cual}
+	for e in seleccion:
+		e.juntos = juntos
+
+
+## Pasa a la formacion siguiente, o a la anterior. Entre oleadas se salta las que no caben.
+func formar(lado: int) -> void:
+	if not disponible() or seleccion.is_empty():
+		return
+	var lista := _posibles()
+	if lista.is_empty():
+		juego.ui.avisar("Una tropa sola no hace formaciones")
+		return
+	var cual := _actual()
+	if juego.ui.activa:
+		cual = Formaciones.siguiente(lista, cual, lado)
+		_apuntar(cual)
+		_recolocar(0)
+		juego.ui.avisar("Formación: " + Formaciones.NOMBRES[cual])
+		return
+	# Varios que aun no estaban juntos hacen primero la que les toca.
+	var sueltos := seleccion.size() > 1 and not _en_formacion()
+	for k in lista.size():
+		if k > 0 or not sueltos:
+			cual = Formaciones.siguiente(lista, cual, lado)
+		if _formar(cual, _centro(), _giro_comun(), CERCA + POR_CADA_UNO * (seleccion.size() - 1)):
+			juego.ui.actualizar("Formación: " + Formaciones.NOMBRES[cual])
+			return
+	juego.ui.actualizar("Aquí no cabe otra formación")
+
+
+## En combate: los elegidos se reparten otra vez sin irse de donde estan. Quien pelea acaba primero y luego va a su sitio.
+func _recolocar(lado: int) -> void:
+	var suyas := tropas()
+	if suyas.is_empty():
+		return
+	var metas: Array[Vector2] = []
+	for u in suyas:
+		metas.append(u.position if u.orden_marcha == Unidad.Orden.MANTENER else u.meta_marcha if u.meta_marcha.is_finite() else u.puesto)
+	var giro := suyas[0].mira if is_finite(suyas[0].mira) else seleccion[0].giro
+	var sitios := _repartir(suyas, Formaciones.centro(metas), wrapf(giro + lado * PI / 4, -PI, PI))
+	for i in suyas.size():
+		var u := suyas[i]
+		if not _se_llega(u, sitios[i]):
+			continue
+		if not u._peleando:
+			u.ordenar(Unidad.Orden.AVANZAR if u.orden_marcha in [Unidad.Orden.AVANZAR, Unidad.Orden.MANTENER] else Unidad.Orden.MOVER, sitios[i])
+		elif u.orden_marcha == Unidad.Orden.AUTOMATICA:
+			u.puesto = sitios[i]
+		elif u.orden_marcha != Unidad.Orden.MANTENER:
+			u.meta_marcha = sitios[i]
+
+
+# ---- Entre oleadas ----
+
+func _en_formacion() -> bool:
+	return _van_juntos() and seleccion.all(func(e: Escuadron) -> bool: return e.desplegado() and not e.forma.is_empty())
+
+
+## El centro de los puestos de todos los elegidos.
+func _centro() -> Vector2:
+	var sitios: Array[Vector2] = []
+	for e in seleccion:
+		if e.desplegado():
+			sitios.append_array(juego._huecos(e, e.puesto, e.giro))
+	return Formaciones.centro(sitios) if sitios else juego._frente()
+
+
+func _giro_comun() -> float:
+	if seleccion.all(func(e: Escuadron) -> bool: return is_equal_approx(e.giro, seleccion[0].giro)):
+		return seleccion[0].giro
+	return snappedf(juego.claro.angle_to_point(_centro()), PI / 4)
+
+
+## Manda a los elegidos, formados, al hueco mas cercano a p donde quepan todos. Si no lo hay, no toca nada y devuelve falso.
+func _formar(cual: String, p: Vector2, giro: float, lejos: float) -> bool:
+	var antes := seleccion.map(func(e: Escuadron) -> Array: return [e.formacion, e.forma, e.giro])
+	var centros: Array[Vector2] = []
+	if seleccion.size() == 1:
+		seleccion[0].formacion = cual
+		seleccion[0].forma = []
+		centros.append(Vector2.ZERO)
+	else:
+		centros = _dividir(cual)
+	for e in seleccion:
+		e.giro = giro
+	for i in centros.size():
+		centros[i] = centros[i].rotated(giro)
+	var sitio := _sitio_de_todos(p, centros, lejos)
+	if not sitio.is_finite():
+		for i in seleccion.size():
+			seleccion[i].formacion = antes[i][0]
+			seleccion[i].forma = antes[i][1]
+			seleccion[i].giro = antes[i][2]
+		return false
+	_apuntar(cual)
+	for i in seleccion.size():
+		juego._mandar_grupo(seleccion[i], sitio + centros[i])
+	return true
+
+
+## Reparte la formacion entre los escuadrones: a cada uno, los sitios de sus tropas. Devuelve donde queda el centro de cada uno.
+func _dividir(cual: String) -> Array[Vector2]:
+	var filas := []
+	var radios := []
+	var cuantas := []
+	for e in seleccion:
+		var ui = juego.ui
+		var quien: String = e.heroe if e.heroe else ui.TIPOS[e.campamento.indice]
+		cuantas.append(1 if e.heroe else ui.CANTIDADES[e.campamento.indice])
+		for j: int in cuantas[-1]:
+			filas.append(Formaciones.FILAS.get(quien, Formaciones.PEGA))
+			radios.append(juego._radio_de(e))
+	var sitios := Formaciones.juntos(cual, filas, radios)
+	var centros: Array[Vector2] = []
+	var desde := 0
+	for i in seleccion.size():
+		var suyos: Array[Vector2] = []
+		suyos.assign(sitios.slice(desde, desde + cuantas[i]))
+		desde += cuantas[i]
+		var centro := Formaciones.centro(suyos)
+		for k in suyos.size():
+			suyos[k] -= centro
+		seleccion[i].forma = suyos
+		centros.append(centro)
+	return centros
+
+
+## Como _sitio_cercano, pero para todos a la vez.
+func _sitio_de_todos(p: Vector2, centros: Array[Vector2], lejos: float) -> Vector2:
+	var estorbos := []
+	for i in seleccion.size():
+		estorbos.append(juego._estorbos(seleccion[i], p + centros[i], lejos, seleccion))
+	var paso := 10.0
+	var radio := 0.0
+	while radio <= lejos:
+		var vueltas := maxi(1, ceili(TAU * radio / paso))
+		for k in vueltas:
+			var otro := p + Vector2.from_angle(k * TAU / vueltas) * radio
+			if juego._misma_altura(p, otro) and range(seleccion.size()).all(func(i: int) -> bool:
+					return juego._misma_altura(otro, otro + centros[i]) and juego._pega_en(seleccion[i], otro + centros[i], estorbos[i]).is_empty()):
+				return otro
+		radio += paso
+	return Vector2.INF
+
+
+## Van al hueco libre mas cercano al clic y se quedan alli, mirando hacia fuera del poblado. Varios van en una sola
+## formacion; si ahi no cabe entera, cada escuadron busca su sitio.
 func _colocar(p: Vector2) -> void:
+	var varios := seleccion.size() > 1
+	if varios and _formar(_actual(), p, snappedf(juego.claro.angle_to_point(p), PI / 4), CERCA + POR_CADA_UNO * (seleccion.size() - 1)):
+		Sonidos.sonar(juego.get_tree(), "desplegar")
+		juego.ui.actualizar("Prepara tus defensas")
+		return
 	var faltan := seleccion.duplicate()
 	var fuera := 0
 	for e: Escuadron in seleccion.duplicate():
 		var antes := e.giro
+		var forma := e.forma
 		e.giro = snappedf(juego.claro.angle_to_point(p), PI / 4)
+		e.forma = []
 		var sitio: Vector2 = juego._sitio_cercano(e, p, CERCA + POR_CADA_UNO * (seleccion.size() - 1), faltan)
 		if not sitio.is_finite():
 			sitio = juego._sitio_cercano(e, p, LEJOS, faltan)
@@ -214,6 +422,7 @@ func _colocar(p: Vector2) -> void:
 		if not sitio.is_finite():
 			fuera += 1
 			e.giro = antes
+			e.forma = forma
 			# Se queda donde estaba, salvo que otro de los elegidos le haya quitado el sitio.
 			if not e.desplegado() or juego._pega_desplegar(e, e.puesto, faltan).is_empty():
 				continue
@@ -223,25 +432,23 @@ func _colocar(p: Vector2) -> void:
 		juego._mandar_grupo(e, sitio)
 	if fuera == 0:
 		Sonidos.sonar(juego.get_tree(), "desplegar")
-		juego.ui.actualizar("Prepara tus defensas")
+		juego.ui.actualizar("Ahí no cabe la formación: cada escuadrón busca su sitio" if varios else "Prepara tus defensas")
 	elif seleccion.size() == 1:
 		juego.ui.actualizar(juego._pega_desplegar(seleccion[0], p, seleccion))
 	else:
 		juego.ui.actualizar("Solo caben %d de %d ahí" % [seleccion.size() - fuera, seleccion.size()])
 
 
-## Un octavo de vuelta, a un lado o al otro. En combate, quien pelea o anda sigue mirando a lo suyo.
+## Un octavo de vuelta, a un lado o al otro. Varios en formacion giran todos a una. En combate, quien pelea sigue a lo suyo.
 func girar(lado: int) -> void:
 	if not disponible() or seleccion.is_empty():
 		return
 	if juego.ui.activa:
-		var suyas := tropas()
-		if suyas.is_empty():
-			return
-		var hacia := snappedf(suyas[0].rotation, PI / 4) + lado * PI / 4
-		for u in suyas:
-			if not u._peleando:
-				u.rotation = wrapf(hacia, -PI, PI)
+		_recolocar(lado)
+		return
+	if seleccion.size() > 1 and _en_formacion():
+		if not _formar(_actual(), _centro(), wrapf(_giro_comun() + lado * PI / 4, -PI, PI), 60.0):
+			juego.ui.actualizar("No cabe mirando hacia ahí")
 		return
 	for e in seleccion:
 		var antes := e.giro

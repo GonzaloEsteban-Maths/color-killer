@@ -125,6 +125,8 @@ var puesto := Vector2.ZERO
 enum Orden { AUTOMATICA, AVANZAR, MANTENER, MOVER, DEFENDER }
 var orden_marcha := Orden.AUTOMATICA
 var meta_marcha := Vector2.INF
+## Hacia donde mira su formacion en combate, en radianes. INF: hacia donde estuviera.
+var mira := INF
 
 ## Los dibujos que la siguen: uno, o uno por cada sitio en una muralla. Les cuenta los golpes para que se vean.
 var figuras: Array[Figura] = []
@@ -281,6 +283,8 @@ func _physics_process(delta: float) -> void:
 	if destino == Vector2.INF:
 		_ultimo_destino = Vector2.INF
 		mov.avanzar(Vector2.ZERO, delta)
+		if is_finite(mira) and orden_marcha in [Orden.DEFENDER, Orden.MANTENER]:
+			_girar_hacia(position + Vector2.from_angle(mira) * 50, delta)
 		if animation == "caminar":
 			stop()
 		return

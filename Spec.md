@@ -165,7 +165,14 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 - **Elegir:** clic izquierdo en una tropa o en el botón de su escuadrón, o arrastrar un recuadro para elegir varios. Con Mayúsculas se suman o se quitan. Nadie se elige solo al reclutarlo. Pulsar otra vez el botón del que ya está elegido lleva la cámara hasta él. Esc suelta la selección, que se conserva al empezar y al acabar la oleada.
 - **Mover:** clic derecho, y van andando. No hay plantilla que enseñe antes dónde quedarán: la persona lo pidió así. En la preparación van al triple de velocidad, al hueco libre más cercano al clic, y al llegar miran hacia fuera del poblado. En combate van sin atacar, incluso si se pulsa encima de un enemigo, y al llegar defienden su posición. Los combatientes cuerpo a cuerpo se acercan a los enemigos que estén a menos de 12 casillas del destino y vuelven al puesto cuando ya no hay enemigos cerca. Los tiradores disparan desde su sitio. A las mesetas despejadas de la selva se sube por su rampa, y en ella no se puede dejar plantado a un escuadrón entre oleadas. En combate la tribu, con los héroes y los lobos, anda un 35 % más deprisa que antes (30 de diciembre de 2026), para que los refuerzos lleguen a tiempo. El ritmo de ataque no cambia.
 - **Avanzar atacando:** Ctrl + clic derecho, en combate. Al mantener Ctrl con tropas elegidas aparece una lanza prehistórica sobre el mapa.
-- **Girar:** la tecla R, un octavo de vuelta (Mayúsculas + R, al revés). En combate solo giran las tropas que no están peleando.
+- **Girar:** la tecla R, un octavo de vuelta (Mayúsculas + R, al revés). Varios escuadrones en formación giran todos a una. En combate, quien pelea acaba primero.
+- **Formaciones** (aprobado el 30 de diciembre de 2026): la tecla F pasa a la siguiente y Mayúsculas + F, a la anterior. El nombre sale arriba y se recuerda al moverse, en la preparación y en el combate. No dan puntos de daño ni de vida: la ventaja es solo la posición.
+  - **Un escuadrón:** Línea, Columna, Cuña y Dispersa. Los de cinco tienen además Grupo, que es como salen de la choza. Los de dos no hacen cuña, y los mamuts y los héroes, que van solos, no tienen.
+  - **Varios a la vez:** Muro (la que sale si no se elige otra), Cuña, Círculo y Columna. Si en el sitio no cabe entera, cada escuadrón busca su hueco.
+  - **Quién va delante:** guardianes, mamuts, Gorak y Bruk; luego guerreros; lanceros y Zara; hechiceros y Uma; y arqueros. Los jinetes de raptor y Ruk van a los lados. Los hechiceros van delante de los arqueros porque curan de cerca.
+  - En combate, al moverse, la formación se pone de cara al enemigo más cercano.
+  - La F también mejora la torreta señalada, si no hay tropas elegidas.
+  - **Para más adelante:** Media luna, y Dispersa para varios escuadrones.
 
 Las tropas respetan paredes y rampas. Al terminar la oleada vuelven a los puestos de preparación.
 

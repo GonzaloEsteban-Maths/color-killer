@@ -23,7 +23,7 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 - **Tamaño de los píxeles:** no estires un dibujo ni pongas un zoom que no sea entero. Lee «Escala, píxeles e interfaz».
 - Guarda también los archivos `.import` y `.uid` que crea Godot.
 - **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): sigue los pasos de «Cómo añadir un efecto visual». No se hace ninguno nuevo sin que la persona lo apruebe.
-- Si cambias la partida, pasa las pruebas de `herramientas/`: `prueba_ordenes.gd`, `prueba_oleadas.gd`, `prueba_recursos.gd`, `prueba_arqueros.gd`, `prueba_madera.gd` y `prueba_selva2.gd`. Se lanzan igual que `prueba_efectos.gd` y tienen que acabar en `FALLOS: 0`.
+- Si cambias la partida, pasa las pruebas de `herramientas/`: `prueba_ordenes.gd`, `prueba_oleadas.gd`, `prueba_recursos.gd`, `prueba_arqueros.gd`, `prueba_madera.gd`, `prueba_selva2.gd` y `prueba_formaciones.gd`. Se lanzan igual que `prueba_efectos.gd` y tienen que acabar en `FALLOS: 0`.
 - Para medir si el juego va fluido con muchas unidades: `herramientas/prueba_rendimiento.gd`. Hazlo con el cargador puesto y de una en una.
 - Imágenes y sonidos solo propios o con licencia libre: el proyecto es público.
 - Nombres en español, sin tildes ni eñes en el código. Los textos que ve el jugador sí las llevan.
@@ -75,6 +75,8 @@ Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsal
 **Interfaz de abajo.** Es solo para mandar a la tribu. No pongas ahí compras, pestañas ni una banda que tape el mapa: la persona lo pidió así. Todo lo del poblado sale en el menú del mapa (`juego/menu_mapa.gd`), al pulsar un «+» o una choza. Lo que flote sobre el mapa se apunta en `ui.islas`, para que los clics no lo atraviesen.
 
 **Órdenes.** `juego/ordenes.gd` vale igual para la preparación y para el combate. Se elige y se manda a escuadrones enteros. No hagas controles distintos para cada fase ni plantillas para colocar: las tropas van andando a donde se pulsa.
+
+**Formaciones.** La forma de cada una y quién va en cada fila (`FILAS`) están en `juego/formaciones.gd`; cuándo se usan, en `ordenes.gd`. Una tropa o un héroe nuevos necesitan su línea en `FILAS`. Si las cambias, pasa `herramientas/prueba_formaciones.gd`.
 
 **Teclas.** Están en `juego/controles.gd`, y las de construir, en `CONSTRUIR`. Las de construir se atienden en `_atajo` de `prueba.gd` y en `atajo` de `obras.gd`. Si una fila de `menu_mapa.gd` tiene tecla propia, ponle `"atajo"` para que se vea.
 
