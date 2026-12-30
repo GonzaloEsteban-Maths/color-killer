@@ -99,6 +99,8 @@ const F = [d => raptor(d), d => d.con(2, 1, .6, triceratops), d => d.con(2, 1, .
   // Paquicefalosaurio: a dos patas, cola recta y la cupula por delante, con sus picos.
   d => { d.el('negro', 1, 0, 11, 6.4); d.ca('negro', [[9, -1], [19, -4], [29, -6]], 4, .7); d.tu('negro', -8, -2, 4, -14, -4, 3.4); d.tu('negro', -15, -1, 2.6, -21, 3, 1.4); d.el('ocre', -16, -8, 6.6, 6);
     for (const [x, y] of [[-9, -11], [-8, -7], [-12, -14]]) d.tu('ocre', x, y, 1.6, x + 4, y - 2, .5); for (const x of [-3, 2, 7]) d.tu('rojo', x, -5, 1.2, x + 1, 1, .7);
-    d.ca('negro', [[-1, 4], [-5, 10], [-3, 14], [-9, 17]], 3, 1.2); d.ca('negro', [[5, 4], [10, 9], [8, 14], [13, 17]], 3, 1.2); }];
+    d.ca('negro', [[-1, 4], [-5, 10], [-3, 14], [-9, 17]], 3, 1.2); d.ca('negro', [[5, 4], [10, 9], [8, 14], [13, 17]], 3, 1.2); },
+  d => { d.con(0, 6, .9, p => raptor(p, 'azul')); d.con(0, -6, .64, p => persona(p)); }
+];
 const [A, B] = [48, 36], figuras = F.map(f => { const d = new Pared(A, B); d.con(A / 2, B / 2, .72, f); return d; });
 png(D + 'mural.png', A * 8, B * 3, (X, Y) => { const v = figuras[(Y / B | 0) * 8 + (X / A | 0)]?.color(X % A, Y % B); return v ? [...v, 255] : [0, 0, 0, 0]; });

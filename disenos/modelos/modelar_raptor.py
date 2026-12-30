@@ -2,6 +2,7 @@
 
     blender --background --factory-startup --python modelar_raptor.py
     blender --background --factory-startup --python modelar_raptor.py -- sarka
+    blender --background --factory-startup --python modelar_raptor.py -- jinete
 
 Unos 3 m con la cola. Rojo con el lomo naranja, cresta de plumas, garras y dientes de hueso.
 """
@@ -12,10 +13,14 @@ import taller as T
 from taller import V, Matrix, FRENTE, ARRIBA, bola, tubo, manguera, cuerno, marco, doblar, accion, poner
 
 SARKA = 'sarka' in sys.argv
-nombre = 'sarka' if SARKA else 'velocirraptor'
+MONTADO = 'jinete' in sys.argv
+nombre = 'jinete_raptor_1' if MONTADO else 'sarka' if SARKA else 'velocirraptor'
 materiales = {'piel': ('rojo', .35, 11), 'lomo': ('lomo', .4, 9), 'raya': ('rojo', 0, 1, .15), 'garra': ('hueso', 0, 1), 'boca': ('pelo', 0, 1), 'ojo': ('fuego', 0, 1, .95)}
 if SARKA:
     materiales.update(raya=('pino', 0, 1), marfil=('hueso', .1, 6), oro=('rubio', .1, 6))
+if MONTADO:
+    materiales.update(piel=('azul', .35, 11), lomo=('nieve', .4, 9), raya=('agua', 0, 1),
+                      rostro=('piel', .25, 9), cuero=('cuero', .4, 9), azul=('azul', .5, 9))
 T.empezar(materiales)
 C = V((0, .10, 1.02))                                       # cadera
 PECHO, CUELLO, CABEZA = V((0, -.42, 1.08)), V((0, -.62, 1.20)), V((0, -.80, 1.58))
@@ -29,6 +34,10 @@ for l, s in (('d', -1), ('i', 1)):
     g = C + V((INGLE.x * s, INGLE.y, INGLE.z)); H['muslo_' + l] = (g, -ARRIBA, FRENTE); H['pierna_' + l] = (g - ARRIBA * L1, -ARRIBA, FRENTE)
     H['zanca_' + l] = (g - ARRIBA * (L1 + L2), -ARRIBA, FRENTE); H['pie_' + l] = (g - ARRIBA * (L1 + L2 + L3), FRENTE, ARRIBA)
     H['brazo_' + l] = (V((HOMBRO.x * s, HOMBRO.y, HOMBRO.z)), FRENTE - ARRIBA * .6, ARRIBA)
+if MONTADO:
+    asiento = V((0, -.10, 1.38))
+    H['jcabeza'] = (asiento + ARRIBA * .84, FRENTE, ARRIBA)
+    H['lanza'] = (asiento + V((-.42, -.24, .38)), FRENTE, ARRIBA)
 T.esqueleto(H)
 
 manguera([((0, .55, 1.05), .13), ((0, .35, 1.05), .22), ((0, .08, 1.04), .29), ((0, -.16, 1.05), .27)], 'piel', 'cadera', 14, .82)
@@ -68,6 +77,28 @@ for l, s in (('d', -1), ('i', 1)):
 if SARKA:
     import sarka
     sarka.modelar(CABEZA, COLA[-1])
+if MONTADO:
+    def j(x, y, z):
+        return asiento + V((x, y, z))
+    bola(asiento, (.36,.38,.13), 'cuero','pecho')
+    bola(j(0,0,.32), (.30,.20,.37), 'rostro','pecho')
+    bola(j(0,0,.54), (.36,.24,.15), 'azul','pecho')
+    bola(j(0,.19,.32), (.32,.12,.34), 'azul','pecho', (.38,0,0))
+    bola(j(0,-.04,.84), (.225,.225,.255), 'rostro','jcabeza')
+    bola(j(0,0,.97), (.25,.24,.20), 'boca','jcabeza')
+    bola(j(0,.12,1.14), (.13,.13,.14), 'boca','jcabeza')
+    bola(j(0,-.02,.92), (.26,.27,.065), 'azul','jcabeza')
+    for s in (-1,1):
+        manguera([(j(.15*s,0,.06),.15),(j(.35*s,-.30,-.20),.12),(j(.36*s,.02,-.58),.08)],'rostro','pecho')
+        bola(j(.36*s,-.03,-.57),(.11,.18,.11),'cuero','pecho')
+        mano = j(-.42,-.24,.38) if s < 0 else j(.19,-.48,.20)
+        manguera([(j(.26*s,0,.48),.12),(j(.39*s,.03,.24),.10),(mano,.08)],'rostro','pecho')
+        bola(mano,(.10,.10,.10),'cuero','pecho')
+        tubo(j(.19*s,-.47,.2),j(.12*s,-.56,-.11),.025,.025,'cuero','pecho')
+    punta = j(-.42,-1.47,.38)
+    tubo(j(-.42,.61,.38),punta,.038,.045,'cuero','lanza')
+    tubo(punta,punta+FRENTE*.35,.105,.004,'garra','lanza')
+    tubo(punta,punta-FRENTE*.14,.06,.06,'azul','lanza')
 T.unir(nombre)
 
 def postura(k, cad=(0, .10, .98), cuerpo=0, cuello=0, cabeza=0, vira=0, boca=.05, cola=(0, 0), brazos=0, pies=None, todo=Matrix()):
@@ -88,6 +119,10 @@ def postura(k, cad=(0, .10, .98), cuerpo=0, cuello=0, cabeza=0, vira=0, boca=.05
         P['muslo_' + l], P['pierna_' + l], P['zanca_' + l] = marco(g, r - g, FRENTE), marco(r, t - r, FRENTE), marco(t, dedo - t, FRENTE)
         P['pie_' + l] = marco(t + (dedo - t).normalized() * L3, V((0, -math.cos(talon), -math.sin(talon) * .8)), ARRIBA)
         A = B @ Rx(brazos); P['brazo_' + l] = marco(lleva((HOMBRO.x * s, HOMBRO.y, HOMBRO.z)), A @ (FRENTE - ARRIBA * .6), A @ ARRIBA)
+    if MONTADO:
+        P['jcabeza'] = marco(lleva(H['jcabeza'][0]), B @ FRENTE, B @ ARRIBA)
+        inclinacion = .47 - .68 * min(1, max(0, (.10 - c.y) / .4))
+        P['lanza'] = marco(lleva(H['lanza'][0]), B @ Rx(inclinacion) @ FRENTE, B @ Rx(inclinacion) @ ARRIBA)
     poner(k, P, todo)
 
 PLANTA = {'d': (.19, -.16, 0, 0), 'i': (.19, .12, 0, 0)}

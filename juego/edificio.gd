@@ -8,13 +8,13 @@ const EDIFICIOS := {
 	"campamento": {"aliado": true, "vida": 300, "radio": 18.0},
 }
 const LADO_HOGUERA := 88
-const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes", "guardianes"]
+const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes", "guardianes", "raptores"]
 
 ## Que campamento es, en el mismo orden que las tarjetas de la interfaz.
 var indice := -1
 ## Cada choza admite tres compras de escuadron, todas al mismo precio.
 const NIVEL_MAX := 3
-const CARNE_GRUPO := [100, 120, 150, 180, 250, 180]
+const CARNE_GRUPO := [100, 120, 150, 180, 250, 180, 120]
 const MEJORA_MAX := 3
 var nivel: int:
 	get:
@@ -70,7 +70,7 @@ func _ready() -> void:
 	add_to_group("aliados")
 	sprite_frames = SpriteFrames.new()
 	if tipo == "campamento":
-		if CAMPAMENTOS[indice] != "guardianes":
+		if CAMPAMENTOS[indice] not in ["guardianes", "raptores"]:
 			sprite_frames.add_frame("default", load("res://disenos/edificios/campamento_%s.png" % CAMPAMENTOS[indice]))
 		# Ocupa 3 x 3 casillas, como al colocarlo.
 		scale = Vector2.ONE * 0.75

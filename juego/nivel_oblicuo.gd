@@ -5,6 +5,7 @@ extends "res://juego/prueba.gd"
 @export var carpeta := "res://disenos/mapas/selva_oblicua/"
 @export var numero := 0
 const FIGURAS := {
+	"jinete_raptor_1": "res://disenos/unidades/jinete_raptor_1",
 	"guardian_hueso_1": "res://disenos/unidades/guardian_hueso_1",
 	"guerrero_maza_1": "res://disenos/unidades/guerrero_maza_1",
 	"lancero_1": "res://disenos/unidades/lancero_1",
@@ -32,12 +33,13 @@ const ALTO_LOBO := 16.0
 ## Los campamentos que ya tienen dibujos nuevos, en el orden de las tarjetas.
 const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://disenos/edificios/campamento_lanceros",
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
-	"res://disenos/edificios/campamento_jinetes", "res://disenos/edificios/campamento_guardianes"]
+	"res://disenos/edificios/campamento_jinetes", "res://disenos/edificios/campamento_guardianes",
+	"res://disenos/edificios/campamento_raptores"]
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
+const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
-const RADIOS := {"velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
+const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0}
 ## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py.
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
 ## Las chozas grandes estan mas separadas y ya no hacen de escudo: las manadas llegan antes a la hoguera. Con esta vida la
@@ -127,7 +129,7 @@ func _ready() -> void:
 	ui.fase_extra = true
 	ui.actualizar("Pulsa un «+» y levanta una choza")
 	# Los dibujos de los dinosaurios son grandes. Se cargan al abrir el mapa, para que la primera oleada no de un tiron.
-	for fiera: String in ["velocirraptor", "triceratops", "guardian_hueso_1"]:
+	for fiera: String in ["velocirraptor", "triceratops", "guardian_hueso_1", "jinete_raptor_1"]:
 		Figura._preparar(FIGURAS[fiera])
 
 

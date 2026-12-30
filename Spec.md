@@ -90,7 +90,7 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 
 - **Contorno:** 1 píxel alrededor de cada figura, oscuro y teñido: `#2A1A18` para colores cálidos, `#1C2413` para vegetación y `#16233F` para azul, malva y agua. Nunca negro puro. El suelo no lleva contorno.
 - **Límite:** 24 colores por unidad y 32 por edificio o terreno.
-- **Bandos:** el azul claro es solo de la tribu, en mantos, telas y pintura de guerra. El rojo es de los dinosaurios: los raptores llevan el lomo naranja y el triceratops, la cresta roja.
+- **Bandos:** el azul claro es solo de la tribu, en mantos, telas y pintura de guerra. Los raptores de la tribu son azules. Los enemigos llevan el lomo naranja y el triceratops tiene la cresta roja.
 - **Contraste:** el terreno tiene su propia paleta, más oscura y apagada que la de las tropas: seis tonos por suelo, en el apartado `suelo` de `paleta.json`. Las tropas y los animales se aclaran un 20 % en el juego.
 
 #### Formas y superficies
@@ -240,7 +240,7 @@ Queda por decidir si la primera versión pasa de tres defensas y tres animales a
 
 ### Campamentos y tropas
 
-Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lanceros, arqueros, hechiceros, mamuts y guardianes cuestan respectivamente 40, 80, 120, 160 y 120 huesos al construirlos por primera vez. Se puede ahorrar para cualquier choza sin desbloquear las anteriores.
+Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lanceros, arqueros, hechiceros, mamuts, guardianes y jinetes de raptor cuestan respectivamente 40, 80, 120, 160, 120 y 60 huesos al construirlos por primera vez. Se puede ahorrar para cualquier choza sin desbloquear las anteriores.
 
 | Tropa | Carne por grupo | Unidades | Vida por unidad | Ataque | Papel |
 |---|---:|---:|---:|---|---|
@@ -249,9 +249,10 @@ Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lance
 | Arqueros | 150 | 2 | 70 | 25 cada 1,5 s, alcance 16 | Flechas contra un solo enemigo |
 | Hechiceros | 180 | 2 | 50 | 15 cada 2 s, alcance 5, área de radio 1,5 | Ralentizan un 30 % y alcanzan a los voladores |
 | Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
+| Jinetes de raptor | 120 | 2 | 150 | 20 cada 1 s, cuerpo a cuerpo | Raptores azules con lanza. Velocidad 5. Campamento propio de 60 huesos. Valores provisionales |
 | Guardianes de Hueso | 180 | 3 | 240 | 10 cada 1,5 s, cuerpo a cuerpo | Bloquean a dos enemigos terrestres por guardián tras un segundo quietos |
 
-**Muro de costillas.** En la selva y en el valle, el guardián mantiene el puesto y la orientación elegida hasta que tenga que combatir. Tras un segundo quieto reduce a la mitad el daño recibido dentro de un arco frontal de 120°. Los flancos y la espalda reciben el daño completo. Al moverse suelta a los enemigos y baja el escudo. Avanza al 70 % de la velocidad de un guerrero. El panel del grupo muestra cuántos están en guardia. Hay seis tipos de campamento para cinco solares.
+**Muro de costillas.** En la selva y en el valle, el guardián mantiene el puesto y la orientación elegida hasta que tenga que combatir. Tras un segundo quieto reduce a la mitad el daño recibido dentro de un arco frontal de 120°. Los flancos y la espalda reciben el daño completo. Al moverse suelta a los enemigos y baja el escudo. Avanza al 70 % de la velocidad de un guerrero. El panel del grupo muestra cuántos están en guardia. Hay siete tipos de campamento para cinco solares.
 
 ### Mejoras
 

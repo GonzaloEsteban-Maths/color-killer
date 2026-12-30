@@ -15,8 +15,10 @@ const FOTOGRAMA_GOLPE := 3
 signal caida(tipo_caido: String)
 signal ascendida
 
+const JINETE_RAPTOR := "jinete_raptor_1"
 const GUARDIAN := "guardian_hueso_1"
 const TIPOS := {
+	JINETE_RAPTOR: {"aliado": true, "vida": 150, "dano": 20, "pausa": 1.0, "velocidad": 5.0, "radio": 14.0},
 	"guardian_hueso_1": {"aliado": true, "vida": 240, "dano": 10, "pausa": 1.5, "velocidad": 1.4, "radio": 10.0, "bloqueos": 2},
 	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "jabalina"},
 	"arquero_1": {"aliado": true, "vida": 70, "dano": 25, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 16, "proyectil": "flecha"},
@@ -52,6 +54,7 @@ const VUELO := 350.0
 
 ## Que suena cuando el arma de cada tropa hace dano.
 const SONIDO_ARMA := {
+	JINETE_RAPTOR: "jabalina",
 	"guerrero_maza_1": "maza", "lancero_1": "jabalina", "arquero_1": "jabalina",
 	"hechicero_1": "orbe", "jinete_mamut_1": "pisoton", "lobo": "mordisco",
 	"velocirraptor": "raptor_mordisco",
@@ -702,12 +705,12 @@ func aplicar_rango() -> void:
 
 func _cargar_dibujos() -> SpriteFrames:
 	var nombre_hoja := tipo
-	if datos.aliado:
+	if datos.aliado and tipo != JINETE_RAPTOR:
 		nombre_hoja = nombre_hoja.trim_suffix("_1") + "_" + str(rango + 1)
 	if _dibujos_listos.has(nombre_hoja):
 		return _dibujos_listos[nombre_hoja]
 	var hoja: Texture2D
-	var oblicua := tipo in ["arquero_1", GUARDIAN]
+	var oblicua := tipo in ["arquero_1", GUARDIAN, JINETE_RAPTOR]
 	if not oblicua:
 		hoja = load("res://disenos/unidades/%s.png" % nombre_hoja)
 	var dibujos := SpriteFrames.new()
@@ -716,15 +719,17 @@ func _cargar_dibujos() -> SpriteFrames:
 		dibujos.add_animation(nombre)
 		dibujos.set_animation_loop(nombre, nombre == "caminar")
 		dibujos.set_animation_speed(nombre, 5.0 if nombre == "morir" else 10.0)
-		# El arquero y el guardian usan directamente la fila que mira a la derecha del modelo de Blender.
+		# Las tropas con modelo oblicuo usan directamente la fila que mira a la derecha del modelo de Blender.
 		if oblicua:
 			hoja = load("res://disenos/unidades/%s/%s.png" % [nombre_hoja, nombre])
 			fila = 6
 		var lado := hoja.get_height() / (8.0 if oblicua else 4.0)
-		for columna: int in FILAS[nombre]:
+		var columnas: int = 8 if tipo == JINETE_RAPTOR and nombre == "caminar" else FILAS[nombre]
+		var ancho := hoja.get_width() / float(columnas) if tipo == JINETE_RAPTOR else lado
+		for columna in columnas:
 			var trozo := AtlasTexture.new()
 			trozo.atlas = hoja
-			trozo.region = Rect2(columna * lado, fila * lado, lado, lado)
+			trozo.region = Rect2(columna * ancho, fila * lado, ancho, lado)
 			dibujos.add_frame(nombre, trozo)
 		fila += 1
 	_dibujos_listos[nombre_hoja] = dibujos

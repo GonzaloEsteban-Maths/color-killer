@@ -10,7 +10,7 @@ import bpy, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); sys.dont_write_bytecode = True
 import renderizar as R
 
-CAMPAMENTOS = ('guerreros', 'lanceros', 'lanzapiedras', 'hechiceros', 'jinetes', 'guardianes')
+CAMPAMENTOS = ('guerreros', 'lanceros', 'lanzapiedras', 'hechiceros', 'jinetes', 'guardianes', 'raptores')
 ANGULO = 24
 CIELO = [R.rgb(c) for c in ('23283A', '34405A', '4F5F78', '74808E')]
 SUELO = [R.rgb(c) for c in ('5C4A33', '7A6446')]
@@ -53,12 +53,13 @@ def actualizar(ruta, nuevo, eje, indice):
     R.guardar_png(ruta, np.concatenate(partes, eje))
 
 
-if __name__ == '__main__' and '--guardianes' in sys.argv:
+if __name__ == '__main__' and ('--guardianes' in sys.argv or '--raptores' in sys.argv):
+    indice = 6 if '--raptores' in sys.argv else 5
     salida = os.path.join(AQUI, '..', 'interfaz')
-    actualizar(os.path.join(salida, 'iconos_campamentos.png'), dibujar('guardianes',32,6.7,(15,26),1),1,5)
-    hoja = dibujar('guardianes',64,13.4,(30,52),4)
+    actualizar(os.path.join(salida, 'iconos_campamentos.png'), dibujar(CAMPAMENTOS[indice],32,6.7,(15,26),1),1,indice)
+    hoja = dibujar(CAMPAMENTOS[indice],64,13.4,(30,52),4)
     base = np.tile(fondo(64,42),(1,4,1))
-    actualizar(os.path.join(salida,'retratos_campamentos.png'),np.where(hoja[...,3:] > 0,hoja,base),0,5)
+    actualizar(os.path.join(salida,'retratos_campamentos.png'),np.where(hoja[...,3:] > 0,hoja,base),0,indice)
     print('HECHO')
 elif __name__ == '__main__':
     iconos = [dibujar(n, 32, 6.7, (15, 26), 1) for n in CAMPAMENTOS]

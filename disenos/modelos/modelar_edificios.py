@@ -60,7 +60,8 @@ for nombre, fuerza in (('atacar', 1), ('atacar_debil', .5)):      # sube de golp
     accion(nombre)
     for k, (a, w) in enumerate(((1.40, 1.12), (1.62, 1.22), (1.48, 1.18), (1.28, 1.1), (1.12, 1.04), (1.0, 1))): fuego(k, k / 6, a * fuerza, .10, w)
 GUARDIANES = 'guardianes' in sys.argv
-if not GUARDIANES: T.guardar('hoguera', 'fuerte')
+RAPTORES = 'raptores' in sys.argv
+if not GUARDIANES and not RAPTORES: T.guardar('hoguera', 'fuerte')
 
 # ---- Campamento de los guerreros con maza: tienda redonda de pieles ----
 limpio()
@@ -91,6 +92,14 @@ for k in range(8): bola(f + giro(k * math.tau / 8, .32, .07), (.12, .11, .11), '
 for m, r, h, d in (('fuera', .21, .72, 0), ('medio', .15, .50, .12), ('dentro', .09, .30, .22)): manguera([(f + V((0, -d, .10)), r * .6), (f + V((0, -d, .10 + h * .25)), r), (f + V((.02, -d, .10 + h * .6)), r * .5), (f + V((0, -d, .10 + h)), .01)], m, 'fuego', 8)
 p = V((-1.58, -.55, 0)); tubo(p, p + ARRIBA * 2.75, .07, .05, 'madera', 'fijo', 7); bola(p + ARRIBA * 2.82, (.11, .13, .11), 'hueso', 'fijo', detalle=2)
 malla([p + V((x, -.06, z)) for z in (2.55, 1.85) for x in (.04, .36, .66)] + [p + V((.20, -.06, 1.62)), p + V((.52, -.06, 1.66))], [(0, 1, 4, 3), (1, 2, 5, 4), (3, 4, 6), (4, 5, 7)], 'azul', 'tela')
+if RAPTORES:
+    bola((0,-.84,1.98),(.68,.18,.68),'azul','fijo',(-.4,0,0))
+    for s in (-1,1):
+        a,b = V((-.98*s,-1.23,.89)),V((.92*s,-.79,2.77))
+        tubo(a,b,.055,.06,'madera','fijo')
+        tubo(b,b+V((.29*s,.055,.32)),.14,.005,'hueso','fijo')
+    for k in (-1,0,1):
+        cuerno([V((.23*k,-1.12,2.31)),V((.21*k,-1.19,2.04)),V((.17*k-.09,-1.24,1.75))],.086,'hueso','fijo',8)
 if GUARDIANES:
     # Costillar sobre las pieles y escudo de la guardia sobre la entrada.
     for s in (-1, 1):
@@ -109,4 +118,4 @@ T.unir('campamento')
 accion('reposo')
 for k in range(4):
     o = math.sin(k * math.tau / 4); poner(k, {'fuego': marco((1.25, -1.35, .15), ARRIBA + V((.12 * o, 0, 0)), FRENTE), 'tela': marco((-1.55, -.55, 2.5), V((1, .22 * o, -.05 * o)), FRENTE)}, escalas={'fuego': (1, 1 + .18 * math.cos(k * math.tau / 4), 1)})
-T.guardar('campamento_guardianes' if GUARDIANES else 'campamento_guerreros', 'reposo')
+T.guardar('campamento_raptores' if RAPTORES else 'campamento_guardianes' if GUARDIANES else 'campamento_guerreros', 'reposo')

@@ -99,6 +99,34 @@ func _probar() -> void:
 		comprobar(ui.carne == 153 and ui.huesos == 40, "cazadores expertos")
 		juego._mejorar(0)
 		comprobar(ui.carne == 93 and ui.edificio.mejoras[0] == 1, "mejora con carne")
+		# La pareja montada conserva su velocidad y su lanza en los dos mapas.
+		ui.huesos += 60
+		ui.carne += 120
+		juego._abrir_menu(juego._sitio_para(ui.TIPOS.find(Unidad.JINETE_RAPTOR)))
+		await process_frame
+		fila(juego, "Jinetes de raptor").pressed.emit()
+		await process_frame
+		comprobar(ui.huesos == 40 and ui.edificio.has_meta("figura"), "campamento de raptores")
+		fila(juego, "Reclutar").pressed.emit()
+		await process_frame
+		var pareja: Escuadron = ui.edificio.escuadrones[0]
+		var jinetes: Array = juego._tropas_de(pareja)
+		comprobar(ui.carne == 93 and jinetes.size() == 2, "dos jinetes por 120 de carne")
+		for jinete: Unidad in jinetes:
+			comprobar(jinete.tipo == Unidad.JINETE_RAPTOR and jinete.has_meta("figura") and jinete.datos.dano == 20 and jinete.vida == 150, "jinete equipado")
+		if not jinetes.is_empty():
+			var primero: Unidad = jinetes[0]
+			var rival: Unidad = juego._enemigo("velocirraptor", primero.position + Vector2(28, 0), [] as Array[Vector2], "")
+			var antes := rival.vida
+			primero._atacar(rival)
+			primero.frame = Unidad.FOTOGRAMA_GOLPE
+			comprobar(rival.vida == antes - 20, "la lanza hace 20 de dano al contacto")
+			juego._unidades.remove_child(rival)
+			rival.queue_free()
+		pareja.ganar_experiencia(1800)
+		await process_frame
+		for jinete: Unidad in jinetes:
+			comprobar(jinete.rango == 2 and jinete.datos.velocidad == 5 and not jinete.datos.has("alcance"), "jinete veterano rapido de cuerpo a cuerpo")
 		juego.empezar()
 		juego._perder()
 		await process_frame

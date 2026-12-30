@@ -3,14 +3,14 @@ extends CanvasLayer
 ## el minimapa, un boton por escuadron y, si hay algo elegido o senalado, su retrato y sus datos. Lo del poblado se
 ## compra en el mapa, con menu_mapa.gd.
 
-const TIPOS := ["guerrero_maza_1", "lancero_1", "arquero_1", "hechicero_1", "jinete_mamut_1", "guardian_hueso_1"]
-const NOMBRES := ["Guerreros", "Lanceros", "Arqueros", "Hechiceros", "Mamuts", "Guardianes"]
-const HUESOS_CHOZA := [0, 40, 80, 120, 160, 120]
+const TIPOS := ["guerrero_maza_1", "lancero_1", "arquero_1", "hechicero_1", "jinete_mamut_1", "guardian_hueso_1", "jinete_raptor_1"]
+const NOMBRES := ["Guerreros", "Lanceros", "Arqueros", "Hechiceros", "Mamuts", "Guardianes", "Jinetes de raptor"]
+const HUESOS_CHOZA := [0, 40, 80, 120, 160, 120, 60]
 const HUESOS_OLEADA := 40
 const CARNE_OLEADA := 120
 const EXTRA_HUESOS := roundi(HUESOS_OLEADA * 0.15)
 const EXTRA_CARNE := roundi(CARNE_OLEADA * 0.15)
-const CANTIDADES := [5, 3, 2, 2, 1, 3]
+const CANTIDADES := [5, 3, 2, 2, 1, 3, 2]
 const EDIFICIOS := Edificio.CAMPAMENTOS
 const PAPELES := [
 	"Cada guerrero bloquea a un enemigo",
@@ -19,6 +19,7 @@ const PAPELES := [
 	"Magia con daño en área",
 	"Pocos, pero aguantan muchísimo",
 	"Quieto 1 s · Bloquea a 2 · -50 % frontal",
+	"Velocidad 5 · Lanza cuerpo a cuerpo",
 ]
 const TINTA := Piezas.TINTA
 const ORO := Piezas.ORO
@@ -53,7 +54,7 @@ const CUERPO_ICONO := Rect2(3, 3, 26, 26)
 const RECURSOS := preload("res://disenos/interfaz/piezas/recursos.png")
 const ICONOS := preload("res://disenos/interfaz/iconos.png")
 const RETRATOS := preload("res://disenos/interfaz/retratos.png")
-## Las seis tropas usan 0 a 5. Las chozas tienen su propia hoja a partir de 30.
+## Las siete tropas usan 0 a 6. Las chozas tienen su propia hoja a partir de 30.
 const ICONO_CAMPAMENTO := 30
 const ICONO_NIVEL := 10
 ## Filas de retratos.png. Las tropas empiezan en 0 y los campamentos tienen filas propias.
@@ -72,7 +73,7 @@ const FILA_HOGUERA_APAGADA := 21
 const FILA_PTERODACTILO := 22
 const FILA_GALLIMIMUS := 23
 const FILA_ANQUILOSAURIO := 24
-const FILA_PAQUICEFALOSAURIO := 31
+const FILA_PAQUICEFALOSAURIO := 32
 
 signal iniciar
 ## El jugador deja la partida para escoger otro nivel.
@@ -568,7 +569,7 @@ func _informar_campamento(i: int) -> void:
 		detalle.text += "\nTe faltan %d huesos" % (precio - huesos)
 
 func _papel(i: int) -> String:
-	if not hoguera.selva or TIPOS[i] == "guardian_hueso_1":
+	if not hoguera.selva or TIPOS[i] in [Unidad.GUARDIAN, Unidad.JINETE_RAPTOR]:
 		return PAPELES[i]
 	return ["Bloquea a un enemigo", "+75 % de daño a triceratops", "+15 % de daño desde la meseta",
 		"Magia con daño en área", "Bloquea a tres y frena embestidas"][i]

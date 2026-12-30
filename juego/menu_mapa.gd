@@ -164,7 +164,10 @@ func _dibujar(b: Button, i: int) -> void:
 	var falta: int = d.precio - _saldo(d)
 	var claro: bool = not b.disabled or d.get("estado", "") in ["En pie", "Máximo"]
 	ui._pintar_mini(b, d.icono, Vector2(6, 2), Color.WHITE if claro else Color(1, 1, 1, 0.4))
-	ui._letra(b, d.nombre, 54, 21, 140, 16, ui.CREMA if claro else Color("a89f9a"), HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	var tam := 16
+	while tam > 12 and Piezas.TITULOS.get_string_size(d.nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > 140:
+		tam -= 1
+	ui._letra(b, d.nombre, 54, 21, 140, tam, ui.CREMA if claro else Color("a89f9a"), HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
 	ui._letra(b, d.detalle, 54, 37, 156, 13, Piezas.TENUE if claro else Color("8f8780"), HORIZONTAL_ALIGNMENT_LEFT)
 	var con_nivel := d.has("nivel")
 	if d.has("estado"):
