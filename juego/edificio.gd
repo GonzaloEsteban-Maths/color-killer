@@ -7,6 +7,7 @@ const EDIFICIOS := {
 	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0, "alcance": 12, "dano": 20, "pausa": 1.0},
 	"campamento": {"aliado": true, "vida": 300, "radio": 18.0},
 	# Lo de la madera: solo en la selva. Ver obras.gd.
+	"explorador": {"aliado": true, "vida": 300, "radio": 18.0},
 	"trueque": {"aliado": true, "vida": 300, "radio": 18.0},
 	"trampero": {"aliado": true, "vida": 300, "radio": 18.0},
 	"lena": {"aliado": true, "vida": 300, "radio": 18.0},
@@ -20,7 +21,7 @@ const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "ji
 
 ## Que campamento es, en el mismo orden que las tarjetas de la interfaz.
 var indice := -1
-## Cada choza admite tres compras de escuadron, todas al mismo precio.
+## Cada choza admite tres compras de escuadron, cada una cuesta un cuarto del precio base mas.
 const NIVEL_MAX := 3
 const CARNE_GRUPO := [100, 120, 150, 180, 250, 180, 120]
 const MEJORA_MAX := 3
@@ -47,7 +48,7 @@ static func levantar(nuevo_tipo: String, donde: Vector2, cual := -1) -> Edificio
 
 ## Carne para reclutar un grupo, o -1 si la choza esta llena.
 func coste_nivel() -> int:
-	return CARNE_GRUPO[indice] if indice >= 0 and nivel < NIVEL_MAX else -1
+	return roundi(CARNE_GRUPO[indice] * (1.0 + nivel * 0.25)) if indice >= 0 and nivel < NIVEL_MAX else -1
 
 
 func subir_nivel() -> void:
@@ -79,7 +80,7 @@ func mejorar_tropa(u: Unidad) -> void:
 func _ready() -> void:
 	add_to_group("aliados")
 	sprite_frames = SpriteFrames.new()
-	if tipo in ["trueque", "trampero", "lena", "muralla", "puerta", "torreta"]:
+	if tipo in ["explorador", "trueque", "trampero", "lena", "muralla", "puerta", "torreta"]:
 		return      # solo existen en los mapas nuevos, con su Figura
 	if tipo == "campamento":
 		if CAMPAMENTOS[indice] not in ["guardianes", "raptores"]:

@@ -11,7 +11,7 @@ const LISTA := {
 	"alejar": ["Alejar la vista", "r%d" % MOUSE_BUTTON_WHEEL_DOWN, ""],
 	"girar": ["Girar los escuadrones elegidos", "t%d" % KEY_R, ""],
 	"formacion": ["Cambiar de formación", "t%d" % KEY_F, ""],
-	"abrir_solar": ["Abrir el siguiente sitio libre", "t%d" % KEY_B, ""],
+	"abrir_solar": ["Abrir construcción", "t%d" % KEY_B, ""],
 	"obra_muralla": ["Dibujar una muralla", "t%d" % KEY_Q, ""],
 	"obra_puertas": ["Poner puertas", "t%d" % KEY_E, ""],
 	"obra_torreta": ["Colocar torretas", "t%d" % KEY_T, ""],

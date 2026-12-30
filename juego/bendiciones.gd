@@ -275,7 +275,7 @@ func elegir(id: String) -> void:
 		llamar(id)
 		return
 	desplegar(true)      # para que se vea donde queda guardada
-	ui.actualizar(CARTAS[id][0] + (" · Construye su choza en un «+»" if id in GRUPOS[3] else ""))
+	ui.actualizar(CARTAS[id][0] + (" · Construye su choza con el martillo" if id in GRUPOS[3] else ""))
 
 # ---- La bolita y su desplegable ----
 

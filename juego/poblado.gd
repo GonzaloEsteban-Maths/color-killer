@@ -32,7 +32,7 @@ func _process(_delta: float) -> void:
 
 
 func _en_pie() -> Array:
-	return _juego.edificios.get_children().filter(func(e: Edificio) -> bool: return e.tipo in ["campamento", "lena", "trueque", "trampero"] and e.vida > 0)
+	return _juego.edificios.get_children().filter(func(e: Edificio) -> bool: return e.tipo in ["campamento", "lena", "trueque", "trampero", "explorador"] and e.vida > 0)
 
 
 func _draw() -> void:

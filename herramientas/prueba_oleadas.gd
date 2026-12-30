@@ -35,13 +35,13 @@ func _probar() -> void:
 			for k in range(1, 4):
 				var siguiente: Unidad = cola[k]
 				# Tras la entrada el sendero gira hacia la izquierda.
-				var ruta: Array = juego.rutas[0]
+				var ruta: Array = juego.rutas[primero.get_meta("ruta")]
 				var distancia := INF
 				for tramo in 6:
 					var pie := Geometry2D.get_closest_point_to_segment(siguiente.position, ruta[tramo], ruta[tramo + 1])
 					distancia = minf(distancia, siguiente.position.distance_to(pie))
 				comprobar(siguiente.demora <= 0 and distancia < 66, "raptores dentro del sendero")
-			comprobar(cola[1].position.x < origen.x - 20 and cola[2].position.x > origen.x + 20, "raptores a ambos lados")
+			comprobar(cola[1].position.distance_to(cola[2].position) > 30, "raptores a ambos lados")
 			comprobar(cola[5].position == espera and cola[5].demora > 0, "los ultimos esperan su turno")
 		print(mapa, " primer segundo: ", recorrido)
 		comprobar(primero.corriendo and recorrido > 60, "carrera inicial")
@@ -50,7 +50,7 @@ func _probar() -> void:
 		aliado.vida = 30
 		aliado.ordenar(Unidad.Orden.MANTENER)
 		primero._rival_mas_cercano()
-		comprobar(not primero.corriendo, "frenar ante los arqueros")
+		comprobar(primero.corriendo, "No frena bajo las flechas")
 		aliado.position = juego.claro
 		primero._rival_mas_cercano()
 		comprobar(primero.corriendo, "reanudar carrera")
@@ -164,7 +164,7 @@ func _probar() -> void:
 		juego._refuerzos_finales(5.9)
 		comprobar(get_node_count_in_group("enemigos") == 1, "Espera antes de la primera tanda")
 		juego._refuerzos_finales(0.2)
-		for lado in [0, 2]:
+		for lado in juego.sorteos[11].slice(1):
 			var grupo := get_nodes_in_group("enemigos").filter(func(u: Unidad) -> bool: return u.get_meta("ruta") == lado and u.activa)
 			comprobar(grupo.size() == 10 and grupo[-1].demora > 2.0, "Diez por lado con salida escalonada")
 		juego._refuerzos_finales(11.8)

@@ -49,7 +49,6 @@ func _probar() -> void:
 		heroe.preparar(id, grupo, juego.cartas)
 		comprobar(heroe.vida == roundi(heroe.FICHAS[id][1] * 0.6) and heroe.datos.dano == roundi(heroe.FICHAS[id][2] * 0.6) and grupo.umbrales[2] == 1800, "Héroe " + id)
 		heroe.free()
-	juego.manadas.actualizar()
 	juego._elegir_edificio(tienda)
 	comprobar(juego.menu._datos[0].nombre == "Fuerza" and juego.menu._datos[1].nombre == "Fortaleza", "Especialidad disponible")
 	juego.menu._filas[0].pressed.emit()
@@ -85,7 +84,7 @@ func _probar() -> void:
 	juego.manadas._variar(coraza, "acorazado")
 	arquero._objetivo = coraza
 	lancero._objetivo = coraza
-	comprobar(arquero._golpear(coraza, 25) == 13, "Armadura contra flechas")
+	comprobar(arquero._golpear(coraza, arquero.datos.dano) == 11, "Armadura contra flechas")
 	comprobar(lancero._golpear(coraza, 20) == 35, "Lanza contra triceratops")
 	# El coletazo del anquilosaurio alcanza a los que lo rodean, pero no a los de lejos ni a los de una meseta.
 	var anqui: Unidad = juego._enemigo("triceratops", p + Vector2(0, 500), [] as Array[Vector2], "anquilosaurio")
@@ -137,7 +136,7 @@ func _probar() -> void:
 			break
 	comprobar(arquero.vida < 100000 and ptero.en_meseta and ptero._peleando, "Vuela por encima de la pared y ataca en lo alto")
 	guerrero.en_meseta = true
-	comprobar(guerrero._llego_a(ptero), "Al bajar a atacar se le puede golpear")
+	comprobar(not guerrero._llego_a(ptero) and ptero.get_meta("figura").vuelo == Figura.VUELO, "Ataca sin aterrizar")
 	arquero.remove_from_group("aliados")
 	comprobar(ptero._rival_mas_cercano() == lancero, "Sin arqueros, va a por otro tirador")
 	lancero.remove_from_group("aliados")
@@ -203,7 +202,6 @@ func _probar() -> void:
 	await process_frame
 	for n in range(1, 12):
 		juego.ui.ronda = n
-		juego.manadas.actualizar()
 		juego.empezar()
 		var enemigos := get_nodes_in_group("enemigos")
 		if n == 11:

@@ -53,10 +53,8 @@ func momento(cual: String) -> void:
 		"inicio":
 			# La jefa llega enseguida y trae su propio rotulo.
 			if not _juego.ensayo and ronda != _juego.FASE_JEFA:
-				_pintar("Oleada %d" % ronda + (" · " + _juego.manadas.NOMBRES[ronda - 1] if _juego.manadas else ""))
+				_pintar("Oleada %d" % ronda)
 			hoguera.get_meta("figura").disparar()
-			for i: int in _entradas(ronda):
-				Efectos.avisar("momento", "entrada", _asoma(_juego.rutas[i]))
 		"superada":
 			_pintar("Oleada %d superada" % (ronda - 1))
 		"victoria":
@@ -65,22 +63,6 @@ func momento(cual: String) -> void:
 			tandas.tween_callback(hoguera.get_meta("figura").disparar)
 			tandas.tween_interval(0.6)
 	Efectos.avisar("momento", cual, hoguera.position, Vector2.UP)
-
-
-## Los caminos por los que llega la oleada, los mismos que senalan las huellas.
-func _entradas(ronda: int) -> Array:
-	if _juego.manadas:
-		return _juego.manadas.entradas(ronda)
-	return [_juego.ENTRADA_JEFA, 0, 2] if ronda == _juego.FASE_JEFA else _juego.OLEADAS[ronda - 1][2]
-
-
-## El primer punto del camino que cae dentro del mapa.
-func _asoma(ruta: Array) -> Vector2:
-	var dentro: Rect2 = _juego.limites().grow(-16)
-	for p: Vector2 in ruta:
-		if dentro.has_point(p):
-			return p
-	return ruta[0]
 
 
 ## Un jefe se anuncia cuando pisa el mapa, no cuando empieza su oleada.

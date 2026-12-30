@@ -164,6 +164,7 @@ func _probar() -> void:
 	if not OS.get_cmdline_user_args().has("solo_mapa"):
 		var tirador := Unidad.crear("arquero_1", nieve.claro)
 		nieve._unidades.add_child(tirador)
+		_comprobar(tirador.datos.dano == 22 and tirador.datos.pausa == 1.7, "Dano y pausa base del arquero")
 		_comprobar(tirador.has_meta("figura") and tirador.terreno == nieve._terreno, "Arquero en el valle")
 	nieve.free()
 	await process_frame

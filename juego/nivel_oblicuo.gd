@@ -35,12 +35,12 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
 	"res://disenos/edificios/campamento_jinetes", "res://disenos/edificios/campamento_guardianes",
 	"res://disenos/edificios/campamento_raptores"]
-const OBRAS := {"trueque": "res://disenos/edificios/choza_madera", "trampero": "res://disenos/edificios/choza_madera", "lena": "res://disenos/edificios/choza_madera", "muralla": "res://disenos/edificios/muralla", "puerta": "res://disenos/edificios/puerta", "torreta": "res://disenos/edificios/torreta"}
+const OBRAS := {"explorador": "res://disenos/edificios/choza_madera", "trueque": "res://disenos/edificios/choza_madera", "trampero": "res://disenos/edificios/choza_madera", "lena": "res://disenos/edificios/choza_madera", "muralla": "res://disenos/edificios/muralla", "puerta": "res://disenos/edificios/puerta", "torreta": "res://disenos/edificios/torreta"}
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 76.0, "hoguera": 49.0, "campamento": 52.0, "trueque": 52.0, "trampero": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
+const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 76.0, "hoguera": 49.0, "campamento": 52.0, "trueque": 52.0, "explorador": 52.0, "trampero": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
-const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 56.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "trueque": 28.0, "trampero": 28.0, "lena": 28.0}
+const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 56.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "trueque": 28.0, "explorador": 28.0, "trampero": 28.0, "lena": 28.0}
 ## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py. El sexto solo esta en la selva; vale para cualquier choza.
 const SITIO_MADERA := Vector2(-132, -4)
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
@@ -59,7 +59,9 @@ const RONDA_PTERODACTILO := Manadas.PRIMER_VUELO
 const RONDA_GALLIMIMUS := 6
 const RONDA_ANQUILOSAURIO := 8
 const RONDA_PAQUICEFALOSAURIO := 9
-const ENTRADA_JEFA := 1
+var nombres_rutas: Array
+var sorteos := {}
+var _valle := {}
 const PRIMERA_LLAMADA := 6.0
 const ENTRE_LLAMADAS := 12.0
 const RAPTORES_POR_LADO := 10
@@ -156,10 +158,20 @@ func _ready() -> void:
 	Efectos.montar(self, _visto, $Mapa, _vidas)
 	_minimapa.preparar(self, $Camara, _tamano, _mapa_pequeno())
 	ui.rondas = FASE_JEFA
+	nombres_rutas = nivel.get("entradas", Manadas.CAMINOS)
+	for n in range(1, FASE_JEFA + 1):
+		var orden := [0, 1, 2]
+		orden.shuffle()
+		sorteos[n] = orden
 	if _es_selva:
 		manadas = Manadas.new(self)
+	else:
+		for n in range(1, FASE_JEFA):
+			_valle[n] = _plan_valle(n)
+		_valle[FASE_JEFA] = plan_final()
 	ui.fase_extra = true
-	ui.actualizar("Pulsa un «+» y levanta una choza")
+	construccion = preload("res://juego/construccion.gd").new(self)
+	ui.actualizar("Pulsa el martillo para construir")
 	# Los dibujos de los dinosaurios son grandes. Se cargan al abrir el mapa, para que la primera oleada no de un tiron.
 	for fiera: String in ["velocirraptor", "triceratops", "guardian_hueso_1", "jinete_raptor_1"]:
 		Figura._preparar(FIGURAS[fiera])
@@ -169,8 +181,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	if obras:
 		obras.actualizar(delta)
-	if manadas:
-		manadas.actualizar()
+	construccion.actualizar()
 	if ui.activa and cartas.apuntando == "" and is_instance_valid(_jefe) and _jefe.vida > 0:
 		ui.contar_combate("%s  ·  %d / %d PV" % [_jefe.get_meta("nombre"), _jefe.vida, _jefe.datos.vida])
 	if ui.activa and ui.ronda == FASE_JEFA and not ensayo:
@@ -333,7 +344,9 @@ func _vestir(u: Unidad) -> void:
 		return
 	var f := Figura.vestir(u, dibujos, _subida)
 	u.set_meta("figura", f)
-	if u.tipo == "trueque":
+	if u.tipo == "explorador":
+		f.self_modulate = Color("e4b7ed")
+	elif u.tipo == "trueque":
 		f.self_modulate = Color("ffcb86")
 	elif u.tipo == "trampero":
 		f.self_modulate = Color("a6cd91")
@@ -548,6 +561,48 @@ func _anunciar(momento: String) -> void:
 	anuncio.momento(momento)
 
 
+func prevision(n: int) -> Array:
+	return manadas.planes[n] if manadas else _valle[n]
+
+
+func plan_final() -> Array:
+	var filas := []
+	for i in 3:
+		var camino: int = sorteos[FASE_JEFA][i]
+		var texto := "Sarka" if i == 0 else "%d raptores a los %d s y cada %d s" % [RAPTORES_POR_LADO, PRIMERA_LLAMADA, ENTRE_LLAMADAS]
+		filas.append({"camino": camino, "texto": "%s · %s" % [nombres_rutas[camino], texto]})
+	return filas
+
+
+func _plan_valle(n: int) -> Array:
+	var datos: Array = OLEADAS[n - 1]
+	var cantidad: int = datos[2].size()
+	var filas := []
+	for j in cantidad:
+		var camino: int = sorteos[n][j]
+		var nombre: String = nombres_rutas[camino]
+		if n in Manadas.AVALANCHAS:
+			filas.append(Manadas.avalancha(n, camino, Manadas.AVALANCHAS[n], nombre))
+			continue
+		var partes := PackedStringArray()
+		var cuentas := {}
+		for i in range(j, datos[0] + datos[1], cantidad):
+			var tipo := "raptores"
+			if i >= datos[0]:
+				tipo = "Cuerno Rojo" if n == RONDA_CUERNO and i == datos[0] else "triceratops"
+			elif _vuela(n, i, cantidad):
+				tipo = "pterodáctilos"
+			cuentas[tipo] = cuentas.get(tipo, 0) + 1
+		for tipo: String in cuentas:
+			partes.append("%d %s" % [cuentas[tipo], tipo])
+		filas.append({"camino": camino, "texto": "%s · %s" % [nombre, " · ".join(partes)]})
+	return filas
+
+
+func _vuela(n: int, i: int, cantidad: int) -> bool:
+	return n >= RONDA_PTERODACTILO and (i / cantidad + i % cantidad) % 3 == 0
+
+
 func _preparar_oleada() -> void:
 	# No se puede saltar la eleccion de carta, y la jefa llega sola.
 	ui.puede_adelantar = ui.ronda < FASE_JEFA - 1 and not cartas.RONDAS.has(ui.ronda)
@@ -556,12 +611,14 @@ func _preparar_oleada() -> void:
 	if manadas and not ensayo:
 		manadas.lanzar(ui.ronda)
 	elif not ensayo and ui.ronda in Manadas.AVALANCHAS:
-		var filas := []
-		for camino: int in OLEADAS[ui.ronda - 1][2]:
-			filas.append(Manadas.avalancha(ui.ronda, camino, Manadas.AVALANCHAS[ui.ronda], nivel.senderos[camino]))
-		Manadas.lanzar_filas(self, filas)
+		Manadas.lanzar_filas(self, prevision(ui.ronda))
 	elif ui.ronda == FASE_JEFA:
 		_llegar_jefa()
+	elif not ensayo:
+		var datos: Array = OLEADAS[ui.ronda - 1]
+		var entradas := prevision(ui.ronda).map(func(f): return f.camino)
+		for i in datos[0] + datos[1]:
+			_llegar("triceratops" if i >= datos[0] else "velocirraptor", i, entradas)
 	else:
 		super()
 
@@ -581,11 +638,12 @@ func _radio_de(e: Escuadron) -> float:
 func _llegar_jefa() -> void:
 	_tiempo_refuerzos = PRIMERA_LLAMADA
 	var ruta: Array[Vector2] = []
-	ruta.assign(rutas[ENTRADA_JEFA])
+	var entrada: int = sorteos[FASE_JEFA][0]
+	ruta.assign(rutas[entrada])
 	var salida: Vector2 = ruta.pop_front()
 	var matriarca := _enemigo("velocirraptor", salida, ruta, "sarka")
 	matriarca.puede_correr = true
-	matriarca.set_meta("ruta", ENTRADA_JEFA)
+	matriarca.set_meta("ruta", entrada)
 	matriarca.set_meta("retrato", ui.FILA_MATRIARCA)
 	matriarca.set_meta("rango", "Jefa final")
 	_destacar(matriarca, "Sarka, la Matriarca", 8000)
@@ -601,14 +659,16 @@ func _refuerzos_finales(delta: float) -> void:
 	if _tiempo_refuerzos > 0:
 		return
 	_tiempo_refuerzos += ENTRE_LLAMADAS
-	for camino in [0, 2]:
+	var laterales: Array = sorteos[FASE_JEFA].slice(1)
+	for camino in laterales:
 		for i in RAPTORES_POR_LADO:
 			var u := _formar("velocirraptor", i, [camino], RAPTORES_POR_LADO, 0, false)
 			u.demora = i * Manadas.PASO_RAPTOR
 			u.activa = true
 	if not Relato.oleadas.is_empty() and Relato.oleadas[-1].ronda == FASE_JEFA:
 		Relato.oleadas[-1].raptores += 2 * RAPTORES_POR_LADO
-		Relato.oleadas[-1].caminos.merge({0: true, 2: true})
+		for camino in laterales:
+			Relato.oleadas[-1].caminos[camino] = true
 
 
 ## En manada: varias filas a lo ancho del sendero. Cada dinosaurio sigue su propia linea, paralela a la del centro.
@@ -617,7 +677,7 @@ func _llegar(tipo: String, i: int, caminos: Array) -> void:
 	var oleada: Array = OLEADAS[ui.ronda - 1]
 	var es_cuerno: bool = ui.ronda == RONDA_CUERNO and tipo == "triceratops" and i == oleada[0] and not ensayo
 	# En el valle se alternan las columnas para que los voladores salgan por varios caminos.
-	var vuelo: bool = not ensayo and ui.ronda >= RONDA_PTERODACTILO and tipo == "velocirraptor" and (i / caminos.size() + i % caminos.size()) % 3 == 0
+	var vuelo: bool = not ensayo and tipo == "velocirraptor" and _vuela(ui.ronda, i, caminos.size())
 	var u := _formar(tipo, i, caminos, oleada[0], oleada[1], es_cuerno, "pterodactilo" if vuelo else "")
 	if vuelo:
 		Manadas.aplicar_variante(u, "cazador", nivel)
@@ -730,7 +790,7 @@ func _edificio_en(p: Vector2) -> Edificio:
 
 
 func _cuerpo(u: Unidad) -> Rect2:
-	var medio: float = PLANTA.x * 0.4 if u.tipo in ["campamento", "lena", "trueque", "trampero"] else u.datos.radio * 0.8
+	var medio: float = PLANTA.x * 0.4 if u.tipo in ["campamento", "lena", "trueque", "trampero", "explorador"] else u.datos.radio * 0.8
 	var alto := _alto(u)
 	return Rect2(_pies(u) - Vector2(medio, alto) - u.medio_largo, Vector2(medio * 2, alto) + u.medio_largo * 2)
 
@@ -781,9 +841,9 @@ func _dibujar_vidas() -> void:
 		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * vida / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
 	if ui.activa or ui.fin:
 		return
-	var entradas: Array = [ENTRADA_JEFA, 0, 2] if ui.ronda == FASE_JEFA else OLEADAS[ui.ronda - 1][2]
-	if manadas:
-		entradas = manadas.entradas(ui.ronda)
+	if not construccion.informe.visible:
+		return
+	var entradas := prevision(ui.ronda).map(func(f): return f.camino)
 	var pulso := 0.5 - 0.5 * cos(TAU * Time.get_ticks_msec() / 1200.0)
 	for i: int in entradas:
 		var ruta: Array = rutas[i]

@@ -95,7 +95,11 @@ func _probar() -> void:
 		await process_frame
 		comprobar(ui.carne == 100 and choza.nivel == 1 and choza.escuadrones[0].desplegado() and juego.menu.visible, "primer grupo, con su puesto")
 		comprobar(ui.botones_tropa[0].visible and juego._ordenes.seleccion.is_empty(), "su boton, sin elegir")
+		comprobar(choza.coste_nivel() == 125 and fila(juego, "Reclutar").disabled, "El segundo grupo cuesta 125")
+		ui.carne += 25
+		juego.menu.refrescar()
 		fila(juego, "Reclutar").pressed.emit()
+		comprobar(choza.coste_nivel() == 150, "El tercero cuesta 150")
 		juego._subir_nivel()
 		comprobar(choza.nivel == 2 and ui.carne == 0 and fila(juego, "Reclutar").disabled, "sin carne")
 		for ronda in [1, 2]:

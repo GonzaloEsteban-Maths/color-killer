@@ -21,7 +21,7 @@ const TIPOS := {
 	JINETE_RAPTOR: {"aliado": true, "vida": 150, "dano": 20, "pausa": 1.0, "velocidad": 5.0, "radio": 14.0},
 	"guardian_hueso_1": {"aliado": true, "vida": 240, "dano": 10, "pausa": 1.5, "velocidad": 1.4, "radio": 10.0, "bloqueos": 2},
 	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 8, "proyectil": "jabalina"},
-	"arquero_1": {"aliado": true, "vida": 70, "dano": 25, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 16, "proyectil": "flecha"},
+	"arquero_1": {"aliado": true, "vida": 70, "dano": 22, "pausa": 1.7, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 16, "proyectil": "flecha"},
 	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "sanador": true},
 	"guerrero_maza_1": {"aliado": true, "vida": 110, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},
 	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
@@ -269,6 +269,8 @@ func _physics_process(delta: float) -> void:
 		desvio = _flanquear(rival, delta)
 		if desvio != Vector2.INF:
 			_peleando = false
+	if not datos.aliado:
+		corriendo = puede_correr and not _peleando
 	if _peleando:
 		_ultimo_destino = Vector2.INF
 		mov.avanzar(Vector2.ZERO, delta, frente)
@@ -499,7 +501,7 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 				cantidad = roundi(cantidad * 1.15)
 			if rival.datos.get("variante", "") == "acorazado":
 				cantidad = roundi(cantidad * 0.5)
-	if datos.has("ariete") and rival.tipo in ["campamento", "lena", "trueque", "trampero"]:
+	if datos.has("ariete") and rival.tipo in ["campamento", "lena", "trueque", "trampero", "explorador"]:
 		cantidad *= datos.ariete
 	if datos.has("derribo") and rival is Edificio and rival.tipo != "hoguera":
 		cantidad *= datos.derribo
@@ -595,9 +597,9 @@ func ordenar(tipo_orden: Orden, meta := Vector2.INF) -> void:
 		stop()
 
 
-## Quien pelea cuerpo a cuerpo no llega a un volador hasta que baja a atacar.
+## Los voladores atacan sin aterrizar.
 func _llego_a(otra: Unidad) -> bool:
-	return not otra.volador or otra._peleando or datos.has("alcance")
+	return not otra.volador or datos.has("alcance")
 
 
 ## Lo que queda mas cerca de alguien: a una muralla se la golpea por donde se llega, no por el centro.
@@ -835,7 +837,6 @@ func _buscar_tirador() -> Unidad:
 			importa = valor
 			distancia = d
 	_persigue = importa > 1
-	corriendo = puede_correr and distancia > VISTA_ALIADO + CASILLA
 	return mejor
 
 
@@ -844,7 +845,7 @@ func _buscar_tirador() -> Unidad:
 func _para_derribar(e: Unidad, d: float) -> float:
 	if e.tipo == "torreta":
 		return d if d < VISTA_TORRETA ** 2 and (not terreno or terreno.rodeo(self, e.position) < VISTA_TORRETA * 2) else INF
-	return d + VISTA_TORRETA ** 2 if e.tipo in ["campamento", "lena", "trueque", "trampero"] and d < 220 * 220 else INF
+	return d + VISTA_TORRETA ** 2 if e.tipo in ["campamento", "lena", "trueque", "trampero", "explorador"] and d < 220 * 220 else INF
 
 
 func _rival_mas_cercano() -> Unidad:
@@ -875,11 +876,6 @@ func _rival_mas_cercano() -> Unidad:
 		if u.demora > 0 or u.tipo in ["muralla", "puerta"] or not _llego_a(u):
 			continue
 		var d := position.distance_squared_to(u.position)
-		if corriendo:
-			# Una casilla de margen hasta la siguiente revision, incluso ante arqueros en alto.
-			var freno := maxf(VISTA_ALIADO, u.datos.get("alcance", 0) * CASILLA) + CASILLA
-			if d <= freno * freno:
-				corriendo = false
 		if en_meseta != u.en_meseta and not datos.has("alcance"):
 			continue
 		if not datos.aliado and (selva or variante == "veloz" or u.tipo == GUARDIAN):

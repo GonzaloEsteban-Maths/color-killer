@@ -178,7 +178,7 @@ Las tropas respetan paredes y rampas. Al terminar la oleada vuelven a los puesto
 
 En la selva y el valle nevado, una huella de dinosaurio rojiza flota sobre cada camino por el que entrará la próxima oleada. Apunta hacia el poblado, pulsa cada 1,2 segundos y desaparece al comenzar el combate.
 
-En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tramos sin defensas. En el valle se mantiene la carrera a triple velocidad. Recuperan su paso normal al acercarse a una tropa o edificio, teniendo en cuenta el alcance de los arqueros, y vuelven a correr cuando queda libre el camino. El ritmo de ataque no cambia durante la carrera.
+En la selva los dinosaurios corren a 134 unidades de mapa por segundo y en el valle a triple velocidad. Solo dejan de correr al entrar en combate. Recibir disparos no los frena.
 
 «Adelantar +15 %» llama a la siguiente manada durante el combate. Las tropas mantienen su vida y sus órdenes hasta que se despeja el mapa. Cada oleada adelantada suma 6 huesos y 18 de carne al premio conjunto. No se pueden saltar las pausas de bendiciones tras las oleadas 3, 6 y 9. La jefa final llega sola.
 
@@ -195,13 +195,13 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 - **Selva 2** (30 de diciembre de 2026) mide 2400 × 2400 y no tiene senderos pintados. Sale de la propuesta «Las cinco puertas», quedándose solo con lo que hay del río a la derecha:
   - El río cierra el oeste y nadie lo cruza. Un anillo de paredones rodea el poblado y deja **tres pasos: norte, este y sur**, de unas 220 unidades de ancho. Cada uno se cierra con 10 sitios de muralla.
   - El centro es grande, gris y sin árboles, para mover bien el ejército. La tribu sube a los cuatro paredones por sus rampas; los dinosaurios, no.
-  - Tiene las mismas reglas, oleadas, madera y dificultad que la selva. Sarka entra por el este.
+  - Tiene las mismas reglas, oleadas, madera y dificultad que la selva. La entrada de Sarka se sortea.
   - Los dinosaurios corren a 100 unidades por segundo (134 en la selva) porque el camino es más corto: así tardan lo mismo en llegar, de 16 a 18 segundos.
 - Con los dibujos nuevos, el mapa es mucho más grande que la pantalla: el jugador lo recorre con la cámara y puede acercarla más. Los enemigos llegan en manada, repartidos a lo ancho del sendero, y no en fila. En el juego principal, hasta que acabe el cambio, el mapa se sigue viendo entero. Puede haber ataques de 50 o 60 dinosaurios a la vez.
 - El edificio central es una gran hoguera. Tiene 1.800 de vida en la selva y el valle nevado. Se va apagando según la pierde: fuerte, débil y apagada. El retrato del panel también cambia. Los dibujos están en `disenos/edificios/hoguera/`.
 - Una tropa sale a por los enemigos que se acercan a menos de 12 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.
 - Durante las oleadas, la hoguera dispara flechas de asta fina, punta de sílex y plumas de ocre al enemigo más cercano como última defensa. Dispara una vez por segundo y causa 20 de daño por impacto. En la selva y el valle nevado alcanza 17 casillas para cubrir incluso a los jefes que atacan los campamentos desde el lado exterior.
-- El poblado tiene una única zona de construcción en el claro de la hoguera. Tiene cinco sitios marcados con un «+», seis en la selva, y en cada uno cabe cualquier campamento, pero solo uno de cada tipo. En la selva, la choza de madera sale en el mismo menú y también va en cualquiera de los seis. Si un campamento cae, su sitio queda libre para construir el que se quiera.
+- En el claro de la hoguera se puede colocar libremente una choza de cada tipo. Hay que dejar espacio entre edificios y evitar las tropas. Las murallas, puertas y torretas se pueden repetir.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
 ### Poblado y escuadrones
@@ -212,14 +212,14 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 
 **El poblado se maneja entero pulsando en el mapa,** con un menú que sale al lado de lo que se pulsa. No hay otro sitio donde comprar:
 
-- **Un «+»:** enseña las chozas disponibles, el coste en huesos y la carne que cuesta reclutar un grupo. Las que no se pueden pagar salen apagadas y dicen cuánto falta. El desbloqueo se paga una sola vez por partida y se conserva si destruyen la choza.
+- **Martillo (B)** abre las categorías militar y civil. Elige la choza y pulsa en el claro para colocarla. El borde verde indica que cabe y el rojo que hay un obstáculo. El clic derecho cancela. Reconstruir una choza destruida es gratis.
 - **Una choza:** reclutar, reponer un escuadrón caído, las tres mejoras y, en la selva, la especialidad.
 - **La choza de madera (selva):** elegir muralla o torreta para colocarla en el mapa, y mejorar la choza.
 - **Una muralla, una puerta o una torreta:** quitarla y recuperar la mitad de la madera, también la de las mejoras. La torreta se puede mejorar. La muralla se puede quitar entera de una vez, y en un trozo se puede poner una puerta.
 
 Reglas:
 
-1. Las chozas se construyen vacías. «Reclutar» compra un escuadrón con carne hasta un máximo de tres grupos por choza. Todos los grupos de un tipo cuestan lo mismo.
+1. Las chozas se construyen vacías. «Reclutar» compra un escuadrón con carne hasta un máximo de tres grupos por choza. Cada grupo adicional del mismo tipo suma un 25 % del precio base, redondeando al entero más cercano. Los guerreros cuestan 100, 125 y 150 de carne.
 2. Cada escuadrón es de un solo tipo de tropa. Al reclutarlo sale de su choza y va andando a un punto de reunión delante del poblado. Desde ahí se elige y se mueve. Solo se queda en la choza, sin luchar, si no cabe fuera.
 3. Las bajas no vuelven durante la oleada.
 4. Si al acabar la oleada sobrevive al menos una tropa, el escuadrón se repone entero y gratis. Si cae entero, reponerlo cuesta la mitad de la carne de un grupo nuevo.
@@ -230,7 +230,7 @@ Desde el 30 de diciembre de 2026, en la selva y en el valle nevado. Se cambian e
 
 | Tecla | Qué hace |
 |---|---|
-| B | Abre el menú del siguiente sitio libre |
+| B | Abre el menú de construcción |
 | 1 a 8 | Elige esa fila en el menú que esté abierto |
 | Q | Dibuja una muralla (selva) |
 | E | Pone puertas (selva) |
@@ -242,7 +242,7 @@ Desde el 30 de diciembre de 2026, en la selva y en el valle nevado. Se cambian e
 
 ### Intercambios y trampería (selva)
 
-Dos chozas independientes de 300 de vida. Cada una cuesta 40 huesos, ocupa un «+» y se puede reconstruir gratis. Se usan entre oleadas.
+Dos chozas independientes de 300 de vida. Cada una cuesta 40 huesos, se coloca en el claro y se puede reconstruir gratis. Se usan entre oleadas.
 
 - **Intercambios.** Por 100 huesos se reciben 50 de carne o 60 de madera. Por 100 de madera se reciben 40 de carne.
 - **Trampería.** Las trampas se pagan al colocarlas. Dejan pasar a la tribu y se conservan hasta que un enemigo terrestre las activa una vez. Las estacas cuestan 10 huesos y 30 de madera e infligen 60 de daño en un radio de 3 casillas. El foso cuesta 30 huesos y 40 de madera e inmoviliza a un enemigo durante 4 segundos.
@@ -251,15 +251,15 @@ Dos chozas independientes de 300 de vida. Cada una cuesta 40 huesos, ocupa un «
 
 Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son provisionales.
 
-- **La choza de madera** se construye con 40 huesos en cualquier «+», como las demás. No recluta tropas. Al levantarla por primera vez da 40 de madera. Si cae, reconstruirla es gratis, pero pierde sus mejoras y no vuelve a dar esos 40.
+- **La choza de madera** se construye con 40 huesos en el claro, como las demás. No recluta tropas. Al levantarla por primera vez da 40 de madera. Si cae, reconstruirla es gratis, pero pierde sus mejoras y no vuelve a dar esos 40.
 - **La madera se cobra al superar cada ronda,** en una cantidad fija que depende de las mejoras de la choza. Si la choza ha caído en esa oleada, no hay madera. Si se adelantan oleadas, se cobra por cada una.
 
 | Mejora | Cuesta | Madera por ronda | Da para |
 |---|---|---|---|
 | Sin mejorar | — | 40 | 2 trozos de muralla |
-| Primera | 60 huesos | 60 | 3 trozos, o 1 torreta |
-| Segunda | 120 huesos | 80 | 1 torreta y 1 trozo |
-| Tercera | 180 huesos | 100 | 1 torreta y 2 trozos |
+| Primera | 60 huesos | 60 | 3 trozos |
+| Segunda | 120 huesos | 80 | 1 torreta |
+| Tercera | 180 huesos | 100 | 1 torreta y 1 trozo |
 
 - **Muralla:** 20 de madera cada trozo, que mide 8 × 2 casillas (cuatro sitios), aguanta 800 de vida y cae entero (30 de diciembre de 2026; antes, un sitio, 5 de madera y 200 de vida). Si topa con la roca, con otra obra o con una puerta, se recorta: cada sitio cuesta 5 y da 200 de vida. Primero se dibuja **el plano entero**: cada clic marca una esquina y se ve transparente, con su precio total. Lo que sale en rojo no cabe y no se cobra. Con el clic derecho se deshace el último tramo, y «Construir» lo levanta todo de golpe. Los trozos se unen solos. Cerrar un sendero junto al poblado son entre 2 y 3 trozos, de 40 a 60 de madera.
 - **Puerta:** 15 de madera, y ocupa dos sitios seguidos de un tramo recto: medio trozo. Lo que sobra a los lados se queda. Se pone en el plano o en una muralla ya construida, pagando solo los 5 de diferencia. Tiene 200 de vida. Se abre sola cuando se acerca la tribu. Los dinosaurios no pasan nunca por ella: para ellos es muralla.
@@ -267,7 +267,7 @@ Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son pro
 
 | Nivel | Cuesta | Daño | Vida | Alcance |
 |---|---|---|---|---|
-| 1 | 60 (construirla) | 18 | 300 | 14 casillas |
+| 1 | 80 (construirla) | 18 | 300 | 14 casillas |
 | 2 | 35 | 28 | 450 | 15 casillas |
 | 3 | 50 | 44 | 650 | 16 casillas |
 
@@ -312,7 +312,7 @@ Desde el 30 de diciembre de 2026 hay tres elecciones por partida, obligatorias. 
 
 No hay elección inicial. Lo elegido se pierde al reiniciar. Las tropas y los poderes conseguidos se guardan en una bolita de piedra con una estrella, encima del minimapa. Al pulsarla abre un desplegable con todos. Los poderes se usan desde ahí.
 
-- **Tropas.** Esas cuatro empiezan bloqueadas: salen apagadas al final del menú de los «+». La carta permite construir la choza de la elegida, que se sigue pagando con huesos. Las demás no se pueden conseguir en esa partida y dejan de salir en el menú.
+- **Tropas.** Esas cuatro empiezan bloqueadas: salen apagadas al final del menú militar. La carta permite construir la choza de la elegida, que se sigue pagando con huesos. Las demás no se pueden conseguir en esa partida y dejan de salir en el menú.
 - **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. **Ya no se compran en la hoguera:** el elegido sale gratis de ella y va al punto de reunión. Entre oleadas se mueve y se gira igual que los escuadrones. Conserva su puesto y experiencia y recupera su vida entre rondas. Si muere no puede volver ni ser resucitado.
 - **Poderes.** Se usan **una vez por oleada** y se recargan al acabarla. Si se adelanta una oleada, no se recargan hasta despejar el mapa. Cada meteorito causa 70 de daño, el rayo causa 300 y salta dos veces por 125, la estampida causa 225, la lluvia cura un 30 % y el invierno congela durante 2,5 segundos. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar el poder. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
 - **Mejoras de tribu: deshabilitadas.** Sangre de mamut, Furia primitiva, Sabiduría de los ancianos, Cazadores expertos y Espíritu indomable ya no se ofrecen.
@@ -335,13 +335,13 @@ Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lance
 |---|---:|---:|---:|---|---|
 | Guerreros con maza | 100 | 5 | 110 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
 | Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 8 | Lanzan jabalinas a media distancia, la mitad que los arqueros (30 de diciembre de 2026; antes, alcance 5) y alcanzan a los voladores |
-| Arqueros | 150 | 2 | 70 | 25 cada 1,5 s, alcance 16 | Flechas contra un solo enemigo |
+| Arqueros | 150 | 2 | 70 | 22 cada 1,7 s, alcance 16 | Flechas contra un solo enemigo |
 | Hechiceros | 180 | 2 | 50 | Curan 15 cada 2 s, alcance 5 | Curan a una sola unidad aliada herida, la de menos puntos de vida restantes. No atacan, no se curan a sí mismos ni reparan edificios. Ganan experiencia por la vida recuperada. Las mejoras de fuerza aumentan la cura. |
 | Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
 | Jinetes de raptor | 120 | 2 | 150 | 20 cada 1 s, cuerpo a cuerpo | Raptores azules con lanza. Velocidad 5. Campamento propio de 60 huesos. Valores provisionales |
 | Guardianes de Hueso | 180 | 3 | 240 | 10 cada 1,5 s, cuerpo a cuerpo | Bloquean a dos enemigos terrestres por guardián tras un segundo quietos |
 
-**Muro de costillas.** En la selva y en el valle, el guardián sale a interceptar enemigos a menos de 16 casillas de su puesto, tanto al empezar como al llegar a un destino. Cuando se despeja la zona vuelve a su puesto. La orden de mantener posición impide la persecución. Tras un segundo quieto reduce a la mitad el daño recibido dentro de un arco frontal de 120°. Los flancos y la espalda reciben el daño completo. Al moverse suelta a los enemigos y baja el escudo. Avanza al 70 % de la velocidad de un guerrero. El panel del grupo muestra cuántos están en guardia. Hay siete tipos de campamento para cinco solares.
+**Muro de costillas.** En la selva y en el valle, el guardián sale a interceptar enemigos a menos de 16 casillas de su puesto, tanto al empezar como al llegar a un destino. Cuando se despeja la zona vuelve a su puesto. La orden de mantener posición impide la persecución. Tras un segundo quieto reduce a la mitad el daño recibido dentro de un arco frontal de 120°. Los flancos y la espalda reciben el daño completo. Al moverse suelta a los enemigos y baja el escudo. Avanza al 70 % de la velocidad de un guerrero. El panel del grupo muestra cuántos están en guardia.
 
 ### Mejoras
 
@@ -375,7 +375,7 @@ Fuera de las avalanchas, los raptores salen de uno en uno cada 0,24 s y los tric
 
 Los cinco héroes conservan el 60 % de la vida y el daño de su ficha en la selva y el 80 % en el valle. Las recargas avanzan al 64 % y al 80 % del ritmo base, respectivamente. Uma cura dos puntos por pulso y los lobos de Ruk tienen 90 de vida y 11 de daño.
 
-La previsión indica los caminos, las cantidades y el retraso de salida en segundos. Las letras N, C y S identifican las entradas en el minimapa. Durante el combate se puede consultar el siguiente ataque pasando el ratón sobre Adelantar. Desde la tercera oleada se sortea una de tres distribuciones por partida. Los especiales se incluyen en las cantidades de su especie.
+Cada partida sortea las entradas de cada oleada. La choza del explorador cuesta 80 huesos y revela automáticamente los caminos de la próxima oleada durante la preparación. Por 150 huesos se mejora para identificar las manadas de cada camino. Los informes son gratuitos.
 
 | Oleada | Raptores | Triceratops | Caminos |
 |---|---:|---:|---:|
@@ -398,7 +398,7 @@ La previsión indica los caminos, las cantidades y el retraso de salida en segun
 | 7 | 60 / 60 / 0 | 36 / 36 / 0 |
 | 10 | 108 / 81 / 27 | 60 / 45 / 15 |
 
-Desde la cuarta oleada hasta la décima, salvo la séptima, aparecen **pterodáctilos** en la selva y en el valle, que sustituyen a los raptores cazadores rojos (29 de diciembre de 2026). Siguen su sendero hasta encontrar tropas a 20 casillas o menos. Entonces dan la misma prioridad a arqueros, hechiceros y lanceros, eligiendo por cercanía. Si no hay tiradores, atacan a las demás tropas cercanas. Al despejarse la zona retoman el sendero. Pueden sobrevolar paredes y tropas, llegar a las mesetas y nadie los bloquea. En el aire solo les dan los que disparan y la hoguera; al bajar a atacar, también las tropas cuerpo a cuerpo. Tienen 100 de vida, 15 de daño y velocidad 2,8. Cuentan dentro de los raptores de la tabla. Fuera de las avalanchas, en la selva sale uno de cada tres por cada camino, redondeando hacia arriba. En el valle se reparten por columnas y tienen 140 de vida. Desde la sexta pueden aparecer **gallimimus**, que sustituyen a los raptores veloces amarillos (29 de diciembre de 2026). Corren a 180 en los tramos sin defensas (los demás, a 134) y a 4,5 cerca de ellas. Siguen el sendero hacia la hoguera. Al encontrar a una tropa cercana intentan rodearla y morderla por la espalda. Si no tienen espacio o tardan demasiado, atacan directamente. Solo los sujetan los guerreros y los mamuts. Nadie los persigue lejos de su puesto. Tienen 45 de vida y 10 de daño, y fuera de las avalanchas son uno de cada cuatro raptores en los caminos donde salen. También puede aparecer un **anquilosaurio** por camino, que sustituye al triceratops acorazado azul (29 de diciembre de 2026). Tiene 400 de vida y las flechas de los arqueros le hacen la mitad de daño; las lanzas, un 75 % más, como a los triceratops. Su **coletazo** hace 20 de daño cada 1,4 segundos a su rival y a todas las tropas que tenga alrededor, menos a las que están en una meseta. No embiste y es algo más lento que un triceratops (1,0). **Va a por las torretas** desde 40 casillas, aunque tenga tropas más cerca; si no hay ninguna a su alcance, a por las chozas que tenga al lado. Hace el triple de daño (60) a torretas, murallas, puertas y chozas, pero no a la hoguera (30 de diciembre de 2026). Desde la novena sale un **paquicefalosaurio** por el segundo camino, que sustituye al demoledor violeta (29 de diciembre de 2026). Va a por los edificios cercanos y sus cabezazos hacen el doble de daño a las chozas (50), pero no a la hoguera ni a las tropas (25). Tiene 400 de vida, embiste como un triceratops y las lanzas también le hacen un 75 % más. Los pterodáctilos, los gallimimus, los anquilosaurios y los paquicefalosaurios tienen modelo propio (`modelar_pterodactilo.py`, `modelar_gallimimus.py`, `modelar_anquilosaurio.py` y `modelar_paquicefalosaurio.py`, en `disenos/modelos/`). Ya no queda ninguna variante hecha solo con un tinte.
+Desde la cuarta oleada hasta la décima, salvo la séptima, aparecen **pterodáctilos** en la selva y en el valle, que sustituyen a los raptores cazadores rojos (29 de diciembre de 2026). Siguen su sendero hasta encontrar tropas a 20 casillas o menos. Entonces dan la misma prioridad a arqueros, hechiceros y lanceros, eligiendo por cercanía. Si no hay tiradores, atacan a las demás tropas cercanas. Al despejarse la zona retoman el sendero. Pueden sobrevolar paredes y tropas, llegar a las mesetas y nadie los bloquea. Atacan en vuelo. Solo les dan los que disparan y la hoguera. Tienen 100 de vida, 15 de daño y velocidad 2,8. Cuentan dentro de los raptores de la tabla. Fuera de las avalanchas, en la selva sale uno de cada tres por cada camino, redondeando hacia arriba. En el valle se reparten por columnas y tienen 140 de vida. Desde la sexta pueden aparecer **gallimimus**, que sustituyen a los raptores veloces amarillos (29 de diciembre de 2026). Corren a 180 en los tramos sin defensas (los demás, a 134) y a 4,5 cerca de ellas. Siguen el sendero hacia la hoguera. Al encontrar a una tropa cercana intentan rodearla y morderla por la espalda. Si no tienen espacio o tardan demasiado, atacan directamente. Solo los sujetan los guerreros y los mamuts. Nadie los persigue lejos de su puesto. Tienen 45 de vida y 10 de daño, y fuera de las avalanchas son uno de cada cuatro raptores en los caminos donde salen. También puede aparecer un **anquilosaurio** por camino, que sustituye al triceratops acorazado azul (29 de diciembre de 2026). Tiene 400 de vida y las flechas de los arqueros le hacen la mitad de daño; las lanzas, un 75 % más, como a los triceratops. Su **coletazo** hace 20 de daño cada 1,4 segundos a su rival y a todas las tropas que tenga alrededor, menos a las que están en una meseta. No embiste y es algo más lento que un triceratops (1,0). **Va a por las torretas** desde 40 casillas, aunque tenga tropas más cerca; si no hay ninguna a su alcance, a por las chozas que tenga al lado. Hace el triple de daño (60) a torretas, murallas, puertas y chozas, pero no a la hoguera (30 de diciembre de 2026). Desde la novena sale un **paquicefalosaurio** por el segundo camino, que sustituye al demoledor violeta (29 de diciembre de 2026). Va a por los edificios cercanos y sus cabezazos hacen el doble de daño a las chozas (50), pero no a la hoguera ni a las tropas (25). Tiene 400 de vida, embiste como un triceratops y las lanzas también le hacen un 75 % más. Los pterodáctilos, los gallimimus, los anquilosaurios y los paquicefalosaurios tienen modelo propio (`modelar_pterodactilo.py`, `modelar_gallimimus.py`, `modelar_anquilosaurio.py` y `modelar_paquicefalosaurio.py`, en `disenos/modelos/`). Ya no queda ninguna variante hecha solo con un tinte.
 
 #### Propuesta original de oleadas
 
@@ -437,7 +437,7 @@ La **aldea** ocupa las columnas 3 a 4 y las filas 15 a 18.
 
 En la selva RTS hay 10 oleadas de dificultad creciente. En la quinta aparece **Cuerno Rojo**, un triceratops de 10 metros, con dibujo propio y 800 de vida. Embiste con daño triple en su primer golpe y recarga la embestida cada 8 segundos. Tras superar las oleadas 3, 6 y 9 es obligatorio elegir una bendición.
 
-Después de la décima oleada llega **Sarka, la Matriarca**. Tiene 8.000 de vida, velocidad 1,2 y daño 60. En la selva y en el valle llega sola. A los 6 segundos y después cada 12 segundos mientras esté viva, entran 10 raptores por cada sendero lateral, 20 por tanda. En la selva, al 35 % de vida prioriza la hoguera y reduce un 30 % la pausa entre golpes. Hay que derrotarla y eliminar a los refuerzos. Las cifras de ambos jefes son provisionales.
+Después de la décima oleada llega **Sarka, la Matriarca**. Tiene 8.000 de vida, velocidad 1,2 y daño 60. En la selva y en el valle llega sola. A los 6 segundos y después cada 12 segundos mientras esté viva, entran 10 raptores por cada uno de los otros dos senderos, 20 por tanda. En la selva, al 35 % de vida prioriza la hoguera y reduce un 30 % la pausa entre golpes. Hay que derrotarla y eliminar a los refuerzos. Las cifras de ambos jefes son provisionales.
 
 En la partida clásica de 15 rondas, la Matriarca conserva sus 2.000 de vida y llama a 3 velocirraptores cada 10 segundos.
 

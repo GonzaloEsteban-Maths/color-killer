@@ -272,12 +272,13 @@ func _tecla(cual: Key) -> void:
 func _con_el_teclado(ui, obras) -> void:
 	juego._cancelar()
 	_tecla(KEY_B)
-	_ver("B abre el primer sitio libre", juego.menu.visible and juego._sitio_menu == 0)
-	_tecla(KEY_B)
-	_ver("B otra vez, el siguiente", juego._sitio_menu == 1)
-	ui.huesos = 0
+	_ver("B abre el martillo", juego.menu.visible and juego.menu._datos.size() == 2)
 	_tecla(KEY_1)
-	_ver("el 1 construye la primera choza", _obras("campamento").size() == 1 and juego.menu.visible)
+	_ver("Abre militares", juego.menu._titulo.text == "Edificios militares")
+	ui.huesos = 0
+	juego.menu.refrescar()
+	_tecla(KEY_1)
+	_ver("Sin huesos no se compra otra choza", _obras("campamento").size() == 1 and juego.menu.visible)
 	_tecla(KEY_9)
 	_ver("un numero sin fila no hace nada", juego.menu.visible)
 	juego._cancelar()
@@ -558,7 +559,7 @@ func _quitar(ui, obras) -> void:
 	_ver("menu de la torreta", juego.menu._datos.size() == 2 and ui.titulo.text == "Torreta")
 	var madera: int = ui.madera
 	juego.menu._filas[1].pressed.emit()
-	_ver("quitarla devuelve la mitad de todo", ui.madera == madera + 72 and _obras("torreta").is_empty())
+	_ver("quitarla devuelve la mitad de todo", ui.madera == madera + 82 and _obras("torreta").is_empty())
 
 
 func _servicios(ui, obras) -> void:

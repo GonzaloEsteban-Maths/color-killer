@@ -459,6 +459,8 @@ func _se_puede_mirar() -> bool:
 
 ## Manda el boton que hay bajo el raton; luego lo elegido; luego lo que se senala en el mapa. Si no hay nada, null.
 func _que_ensenar() -> Variant:
+	if ordenes and ordenes.juego.construccion and ordenes.juego.construccion.martillo.is_hovered():
+		return "martillo"
 	if menu and menu.senalado() != null:
 		return menu.senalado()
 	if activa and puede_adelantar and inicio.is_hovered():
@@ -501,6 +503,8 @@ func _informar(que: Variant) -> void:
 		_informar_carta(que.trim_prefix("carta "))
 	elif que is String and que in ["lena", "muralla", "puerta", "torreta", "tala", "refuerzo", "trueque", "trampero", "estacas", "foso", "carne_huesos", "carne_madera", "madera_huesos"]:
 		_informar_madera(que)
+	elif que is String and que in ["militares", "civiles", "volver", "explorador", "explorar", "martillo"]:
+		_informar_construccion(que)
 	elif que is String and que == "adelantar":
 		_informar_adelanto()
 	elif que is String and que == "bendiciones":
@@ -528,7 +532,7 @@ func _informar_suelto(u: Unidad) -> void:
 	_vida = Vector2(u.vida, u.datos.vida)
 	detalle.text = _numeros(u.datos)
 	if u.datos.has("variante"):
-		detalle.text += "\n" + str({"cazador": "Vuela sobre todo y va a por los arqueros.\nEn el aire solo le dan los que disparan", "acorazado": "Va a por las torretas. Pega el triple a lo construido.\nResiste las flechas, pero no las lanzas",
+		detalle.text += "\n" + str({"cazador": "Ataca en vuelo y prefiere a las tropas a distancia.\nEn el aire solo le dan los que disparan", "acorazado": "Va a por las torretas. Pega el triple a lo construido.\nResiste las flechas, pero no las lanzas",
 			"veloz": "Pasa de tus tropas y corre a la hoguera.\nGuerreros, mamuts y guardianes lo frenan", "demoledor": "Va a por las chozas y les pega el doble", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))
 	if u.datos.get("embiste", false):
 		var fuerza := "triple" if u.datos.get("multiplicador_embestida", 2) == 3 else "doble"
@@ -582,7 +586,7 @@ func _informar_campamento(i: int) -> void:
 	_fila_retrato = FILA_CAMPAMENTO + i
 	titulo.text = NOMBRES[i]
 	var precio := precio_choza(i)
-	rango.text = "%d huesos · %d de carne por grupo" % [precio, Edificio.CARNE_GRUPO[i]] if precio else "Gratis · %d de carne por grupo" % Edificio.CARNE_GRUPO[i]
+	rango.text = "%d huesos · %d de carne el primer grupo" % [precio, Edificio.CARNE_GRUPO[i]] if precio else "Gratis · %d de carne el primer grupo" % Edificio.CARNE_GRUPO[i]
 	var d: Dictionary = Unidad.TIPOS[TIPOS[i]]
 	if hoguera.selva and i == 4:
 		d = d.duplicate()
@@ -606,6 +610,10 @@ func _informar_edificio(e: Edificio) -> void:
 		titulo.text = "Gran hoguera"
 		rango.text = "Se ha apagado" if e.vida <= 0 else "Si se apaga, pierdes"
 		detalle.text = "%d daño / %s s · Alcance %d\nDispara flechas durante la oleada." % [e.datos.dano, String.num(e.datos.pausa,1).trim_suffix(".0"), e.datos.alcance]
+		return
+	if e.tipo == "explorador":
+		_informar_construccion("explorador")
+		rango.text = "Rutas y enemigos" if e.mejoras[0] else "Rutas"
 		return
 	if e.tipo != "campamento":
 		_informar_madera(e.tipo)
@@ -679,6 +687,20 @@ func _informar_madera(que: String) -> void:
 		titulo.text = obras.NOMBRES[que]
 		rango.text = "%d de madera%s" % [obras.PRECIOS[que], " cada trozo" if que == "muralla" else ""]
 		detalle.text = "%d de vida\n%s" % [d.vida * (obras.TROZO if que == "muralla" else 1), "Los dinosaurios la rodean. Si no queda hueco, la rompen." if que == "muralla" else "Se abre sola para la tribu. Los dinosaurios no pasan si no la rompen." if que == "puerta" else _numeros(d) + "\nTambién corta el paso."]
+
+func _informar_construccion(que: String) -> void:
+	_fila_retrato = FILA_MADERA
+	var datos: Array = {
+		"militares": ["Militares", "Construye una choza para reclutar y mejorar escuadrones."],
+		"civiles": ["Civiles", "Elige un servicio para tu poblado."],
+		"volver": ["Volver", "Vuelve a elegir la categoría del edificio."],
+		"explorador": ["Explorador", "Revela las rutas de la próxima oleada. Mejora la choza para conocer los enemigos."],
+		"explorar": ["Exploración", "Identifica los enemigos de cada ruta antes de cada oleada."],
+		"martillo": ["Construir", "Elige una choza y pulsa en un lugar libre del claro. Clic derecho para cancelar."]
+	}[que]
+	titulo.text = datos[0]
+	detalle.text = datos[1]
+
 
 func _informar_adelanto() -> void:
 	_fila_retrato = FILA_ENEMIGO.velocirraptor

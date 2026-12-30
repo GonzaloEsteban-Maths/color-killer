@@ -24,25 +24,15 @@ const TIPOS := {"cazador": "Pterodáctilo", "veloz": "Gallimimus",
 
 var planes := {}
 var juego
-var cartel: Label
 var fase := 0
-var anunciada := 0
-var _ultima := 0
 
 
 func _init(nivel) -> void:
 	juego = nivel
-	caminos = nivel.nivel.get("entradas", CAMINOS)
+	caminos = juego.nombres_rutas
 	for n in range(1, 11):
-		planes[n] = plan(n, randi_range(0, 2) if n >= 3 else 0, caminos)
-	planes[11] = [{"texto": caminos[1] + " · Sarka"},
-		{"texto": "Norte y sur · %d raptores por lado" % juego.RAPTORES_POR_LADO},
-		{"texto": "A los %d s y luego cada %d s" % [juego.PRIMERA_LLAMADA, juego.ENTRE_LLAMADAS]},
-		{"texto": "Al 35 % buscará la hoguera"}]
-	cartel = juego.ui._texto(Rect2(0, 0, 340, 40), 15)
-	cartel.add_theme_stylebox_override("normal", Piezas.estilo("piedra"))
-	cartel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	actualizar()
+		planes[n] = plan(n, randi_range(0, 2) if n >= 3 else 0, caminos, juego.sorteos[n])
+	planes[11] = juego.plan_final()
 
 
 static func avalancha(n: int, camino: int, cantidad: int, nombre: String) -> Dictionary:
@@ -61,14 +51,14 @@ static func avalancha(n: int, camino: int, cantidad: int, nombre: String) -> Dic
 		"pesado": "", "texto": texto, "paso": PASO_AVALANCHA}
 
 
-static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
+static func plan(n: int, version: int, nombres := CAMINOS, orden := [0, 1, 2]) -> Array:
 	var datos: Array = GRUPOS[n - 1]
 	var cantidad: int = datos[2]
 	var filas := []
 	var raptores: int = datos[0]
 	var grandes: int = datos[1]
 	for i in cantidad:
-		var camino := (n - 1 + version + i) % 3
+		var camino: int = orden[i]
 		if n in AVALANCHAS:
 			filas.append(avalancha(n, camino, raptores / cantidad, nombres[camino]))
 			continue
@@ -119,25 +109,6 @@ static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 	return filas
 
 
-func actualizar() -> void:
-	var ui = juego.ui
-	var preparar: bool = not ui.activa and not ui.fin and not juego.cartas.eleccion.visible
-	anunciada = ui.ronda if preparar else 0
-	if ui.activa and ui.puede_adelantar and ui.inicio.is_hovered() and not ui.fin and not juego.ensayo:
-		anunciada = ui.ronda + 1
-	cartel.visible = planes.has(anunciada) and not juego.menu.visible and juego.cartas.apuntando == ""
-	if not cartel.visible:
-		return
-	if _ultima != anunciada:
-		_ultima = anunciada
-		var lineas := PackedStringArray(["%d  ·  %s" % [anunciada, NOMBRES[anunciada - 1]]])
-		for fila in planes[anunciada]:
-			lineas.append(fila.texto)
-		cartel.text = "\n".join(lineas)
-		cartel.size = Vector2(340, 18 + 24 * (cartel.text.count("\n") + 1))
-	cartel.position = ui.franja().position + Vector2(16, 46)
-
-
 func elegir_rama(rama: int) -> void:
 	var e: Edificio = juego.ui.edificio
 	if rama not in [1, 2] or juego.ui.activa or juego.ui.fin or not is_instance_valid(e) or e.nivel != 3 or e.rama != 0:
@@ -145,12 +116,6 @@ func elegir_rama(rama: int) -> void:
 	e.rama = rama
 	juego._renovar_aliados()
 	juego.ui.actualizar("Especialidad elegida para toda la choza")
-
-
-func entradas(n: int) -> Array:
-	if n == 11:
-		return [1, 0, 2]
-	return planes.get(n, []).map(func(f): return f.camino)
 
 
 func lanzar(n: int) -> void:

@@ -10,7 +10,7 @@ var dueno: Unidad
 var direccion := 0
 ## Pixeles que sube el suelo donde pisa.
 var subida := 0.0
-## Pixeles que va por encima del suelo quien vuela, y lo mas que sube. Para atacar baja.
+## Pixeles que va por encima del suelo quien vuela, y lo mas que sube. Mantiene la altura al atacar.
 var vuelo := 0.0
 const VUELO := 60.0
 var sombra := AnimatedSprite2D.new()
@@ -433,7 +433,7 @@ func _copiar(delta: float) -> void:
 	sombra.position = position
 	sombra.offset = offset
 	if dueno.volador:
-		vuelo = move_toward(vuelo, VUELO if dueno.vida > 0 and not dueno._peleando else 0.0, delta * 150.0)
+		vuelo = move_toward(vuelo, VUELO if dueno.vida > 0 else 0.0, delta * 150.0)
 		var alto := roundf(vuelo)
 		# Se ordena como si estuviera mas adelante, para que no lo tapen las tropas por encima de las que pasa.
 		position.y += alto * ESCALA

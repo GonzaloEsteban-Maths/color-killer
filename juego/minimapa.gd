@@ -46,12 +46,13 @@ func _draw() -> void:
 	draw_style_box(Piezas.estilo("piedra"), Rect2(Vector2.ZERO, size).grow(_juego.ui.MARCO))
 	draw_rect(Rect2(Vector2.ZERO, size).grow(2), FONDO)
 	draw_texture_rect(_dibujo, Rect2(Vector2.ZERO, size), false)
-	if _juego.manadas and _juego.manadas.anunciada:
-		for i: int in _juego.manadas.entradas(_juego.manadas.anunciada):
+	if _juego.construccion and _juego.construccion.informe.visible:
+		for fila: Dictionary in _juego.prevision(_juego.ui.ronda):
+			var i: int = fila.camino
 			var entrada: Vector2 = _juego.rutas[i][6] / _terreno * size
 			entrada = entrada.clamp(Vector2(10, 10), size - Vector2(10, 10))
 			draw_circle(entrada, 9, FONDO)
-			draw_string(Piezas.LETRA, entrada + Vector2(-8, 5), _juego.manadas.caminos[i].left(1), HORIZONTAL_ALIGNMENT_CENTER, 16, 14, Piezas.ORO)
+			draw_string(Piezas.LETRA, entrada + Vector2(-8, 5), _juego.nombres_rutas[i].left(1), HORIZONTAL_ALIGNMENT_CENTER, 16, 14, Piezas.ORO)
 	for e: Edificio in _juego.edificios.get_children():
 		if e.vida > 0 and e.tipo in ["muralla", "puerta"]:
 			# Trazos finos y sin borde, para que una linea se vea como una linea.
@@ -61,7 +62,7 @@ func _draw() -> void:
 			_punto(e.position, 8.0 if e == _juego.hoguera else 6.0, TRIBU)
 	for grupo: String in ["aliados", "enemigos"]:
 		for u: Unidad in get_tree().get_nodes_in_group(grupo):
-			if not u is Edificio:
+			if not u is Edificio and u.demora <= 0:
 				_punto(u.position, 6.0 if u.datos.radio > 20 else 4.0, TRIBU if u.datos.aliado else ENEMIGO)
 	var vista: Rect2 = _camara.vista()
 	var ventana := Rect2(vista.position / _terreno * size, vista.size / _terreno * size).intersection(Rect2(Vector2.ZERO, size))

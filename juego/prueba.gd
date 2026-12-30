@@ -44,6 +44,7 @@ var _ordenes: Ordenes
 var menu := preload("res://juego/menu_mapa.gd").new()
 ## El «+» en el que se ha abierto, o -1.
 var _sitio_menu := -1
+var construccion
 ## Donde esta el raton en la ventana.
 var _raton := Vector2.ZERO
 ## El final, pintado en la pared de la cueva.
@@ -171,6 +172,8 @@ func _defendido(camino: int) -> bool:
 
 ## Cierra el menu del poblado, pero no suelta a los escuadrones elegidos.
 func _cerrar_menu() -> void:
+	if construccion:
+		construccion.pendiente = null
 	menu.hide()
 	ui.edificio = null
 	ui.mirado = null
@@ -190,7 +193,11 @@ func _elegir_edificio(e: Edificio) -> void:
 	if ui.activa or ui.fin or e == hoguera:
 		return
 	var donde := func() -> Rect2: return get_canvas_transform() * _cuerpo(e)
-	if obras and e.tipo in obras.CHOZAS:
+	if e.tipo == "explorador":
+		ui.edificio = e
+		menu._abrir(donde, construccion.opciones_explorador.bind(e))
+		ui.actualizar("El informe aparece al cerrar el menú")
+	elif obras and e.tipo in obras.CHOZAS:
 		ui.edificio = e
 		menu.servicio(donde, e)
 		ui.actualizar(obras.CHOZAS[e.tipo].detalle)
@@ -274,7 +281,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 		elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT and _raton_en_mapa():
 			cartas.aplicar(_en_mapa(evento))
 		return
-	if _atajo(evento) or obras and obras.entrada(evento):
+	if (construccion and construccion.entrada(evento)) or _atajo(evento) or obras and obras.entrada(evento):
 		get_viewport().set_input_as_handled()
 		return
 	if _ordenes.pulsar(evento):
@@ -359,6 +366,8 @@ func _en_claro(p: Vector2, radio: float) -> bool:
 
 ## El «+» libre que hay en ese punto, o -1. Durante la oleada no se construye.
 func _sitio_en(p: Vector2) -> int:
+	if construccion:
+		return -1
 	if ui.activa or ui.fin:
 		return -1
 	for n in sitios.size():
@@ -400,6 +409,9 @@ func _atajo(evento: InputEvent) -> bool:
 
 ## Abre el menu del primer sitio libre; con el menu ya abierto, el del siguiente. La camara va si no se ve.
 func _siguiente_solar() -> void:
+	if construccion:
+		construccion.abrir()
+		return
 	if ui.fin:
 		return
 	if ui.activa:
@@ -432,15 +444,17 @@ func _abrir_menu(sitio: int) -> void:
 	var medio := Vector2.ONE * radio_sitio
 	menu.construir(func() -> Rect2: return get_canvas_transform() * Rect2(_visto(claro + sitios[sitio]) - medio, medio * 2), sitio)
 
-func _construir(i: int, sitio := -1) -> void:
+func _construir(i: int, sitio := -1, punto := Vector2.INF) -> void:
 	var precio: int = ui.precio_choza(i)
 	if ui.activa or ui.fin or ui.huesos < precio or i in ui.construidos or cartas.bloqueada(i):
 		return
-	if sitio < 0:
-		sitio = _sitio_para(i)
-	if sitio < 0 or not _sitio_libre(sitio):
-		return
-	var nuevo := Edificio.levantar("campamento", claro + sitios[sitio], i)
+	if not punto.is_finite():
+		if sitio < 0:
+			sitio = _sitio_para(i)
+		if sitio < 0 or not _sitio_libre(sitio):
+			return
+		punto = claro + sitios[sitio]
+	var nuevo := Edificio.levantar("campamento", punto, i)
 	edificios.add_child(nuevo)
 	ui.huesos -= precio
 	if i not in ui.desbloqueadas:
@@ -640,6 +654,9 @@ func _dibujar_zona() -> void:
 		return
 	if ui.edificio:
 		suelo.draw_rect(_huella_de(ui.edificio, true).grow(3), Color("ffdc82"), false, 2)
+	if construccion:
+		construccion.dibujar()
+		return
 	# El campamento que se senala en el menu, en su sitio.
 	var senalado: Variant = menu.senalado()
 	var destino := _sitio_menu

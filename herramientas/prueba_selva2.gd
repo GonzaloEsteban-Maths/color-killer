@@ -52,7 +52,7 @@ func _probar() -> void:
 	_ver("es cuadrada", juego._tamano.x == juego._tamano.y)
 	_ver("lleva las reglas de la selva", juego.obras != null and juego.manadas != null and juego.sitios.size() == 6)
 	_ver("minimapa cuadrado", juego._minimapa.size.x == juego._minimapa.size.y)
-	_ver("se llaman norte, este y sur", juego.manadas.caminos == ["Norte", "Este", "Sur"] and juego.manadas.planes[11][0].texto.begins_with("Este"))
+	_ver("se llaman norte, este y sur", juego.manadas.caminos == ["Norte", "Este", "Sur"] and juego.manadas.planes[11][0].texto.begins_with(juego.manadas.caminos[juego.sorteos[11][0]]))
 	for y in range(20, 2400, 40):
 		_ver("el rio no se cruza en %d" % y, not juego._terreno.se_pisa(Vector2(60, y)) and not juego._tribu.se_pisa(Vector2(60, y)))
 	for s: Vector2 in juego.sitios:

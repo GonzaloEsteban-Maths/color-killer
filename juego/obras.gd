@@ -8,7 +8,7 @@ extends RefCounted
 const TROZO := 4
 const POR_SITIO := 5
 ## Lo que cuesta cada una; la muralla, el trozo entero.
-const PRECIOS := {"muralla": 20, "torreta": 60, "puerta": 15}
+const PRECIOS := {"muralla": 20, "torreta": 80, "puerta": 15}
 const NOMBRES := {"muralla": "Muralla", "torreta": "Torreta", "puerta": "Puerta"}
 ## Lo que hay de mas en cada retrato e icono de la madera: ver iconos_madera.py.
 const DIBUJOS := {"muralla": 1, "torreta": 2, "puerta": 3}
@@ -80,16 +80,18 @@ func por_ronda() -> int:
 
 
 ## En cualquier sitio, como las demas. Sin decir cual, en el del oeste o en el primero libre.
-func levantar_choza(sitio := -1) -> void:
+func levantar_choza(sitio := -1, punto := Vector2.INF) -> void:
 	var ui = juego.ui
 	var precio: int = ui.precio_madera()
 	if ui.activa or ui.fin or choza() or ui.huesos < precio:
 		return
-	if sitio < 0:
-		sitio = juego._sitio_para(juego.sitios.size() - 1)
-	if sitio < 0 or not juego._sitio_libre(sitio):
-		return
-	var e := Edificio.levantar("lena", juego.claro + juego.sitios[sitio])
+	if not punto.is_finite():
+		if sitio < 0:
+			sitio = juego._sitio_para(juego.sitios.size() - 1)
+		if sitio < 0 or not juego._sitio_libre(sitio):
+			return
+		punto = juego.claro + juego.sitios[sitio]
+	var e := Edificio.levantar("lena", punto)
 	juego.edificios.add_child(e)
 	ui.huesos -= precio
 	if not ui.madera_desbloqueada:
@@ -122,12 +124,12 @@ func precio_servicio(tipo: String) -> int:
 	return 0 if pagadas.has(tipo) else 40
 
 
-func levantar_servicio(sitio: int, tipo: String) -> void:
+func levantar_servicio(sitio: int, tipo: String, punto := Vector2.INF) -> void:
 	var ui = juego.ui
 	var precio := precio_servicio(tipo)
-	if ui.activa or ui.fin or choza(tipo) or ui.huesos < precio or not juego._sitio_libre(sitio):
+	if ui.activa or ui.fin or choza(tipo) or ui.huesos < precio or (not punto.is_finite() and not juego._sitio_libre(sitio)):
 		return
-	var e := Edificio.levantar(tipo, juego.claro + juego.sitios[sitio])
+	var e := Edificio.levantar(tipo, punto if punto.is_finite() else juego.claro + juego.sitios[sitio])
 	juego.edificios.add_child(e)
 	ui.huesos -= precio
 	pagadas[tipo] = true
