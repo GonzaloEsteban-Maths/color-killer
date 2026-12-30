@@ -58,12 +58,17 @@ func por_ronda() -> int:
 	return POR_RONDA[e.mejoras[0]] if e else 0
 
 
-func levantar_choza() -> void:
+## En cualquier sitio, como las demas. Sin decir cual, en el del oeste o en el primero libre.
+func levantar_choza(sitio := -1) -> void:
 	var ui = juego.ui
 	var precio: int = ui.precio_madera()
 	if ui.activa or ui.fin or choza() or ui.huesos < precio:
 		return
-	var e := Edificio.levantar("lena", juego.claro + juego.sitios[juego.sitio_madera])
+	if sitio < 0:
+		sitio = juego._sitio_para(juego.sitios.size() - 1)
+	if sitio < 0 or not juego._sitio_libre(sitio):
+		return
+	var e := Edificio.levantar("lena", juego.claro + juego.sitios[sitio])
 	juego.edificios.add_child(e)
 	ui.huesos -= precio
 	if not ui.madera_desbloqueada:

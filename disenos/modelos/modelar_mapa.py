@@ -30,7 +30,7 @@ SOMBRA = (45, 16)                                       # lo que se aleja la som
 SENDA, RIO, CENTRO, RADIO_CLARO = 46 if NIEVE else 66, 44, (1590, 580) if NIEVE else (388, 988), 202 if NIEVE else 228
 # Donde van la hoguera (en el centro) y los campamentos: los mismos SITIOS que nivel_oblicuo.gd.
 SITIOS = [(-94, -72), (38, -102), (130, -20), (84, 86), (-104, 64)]
-SITIO_MADERA = (-132, -4)                               # solo en la selva: el de la choza de madera
+SITIO_MADERA = (-132, -4)                               # solo en la selva: el sexto
 
 # ---- Trazado: cada tramo va en una de las 8 direcciones ----
 PUNTOS = [

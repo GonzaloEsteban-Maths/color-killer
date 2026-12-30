@@ -26,6 +26,8 @@ const NUCLEO := 0.75
 ## Lo mas deprisa que se deshace un solape (pixeles por segundo) y el que se deja estar (pixeles).
 const VELOCIDAD_ARREGLO := 60.0
 const SOLAPE_TOLERADO := 0.5
+## Parte del radio que ocupa entre las suyas quien pasa por el hueco de una muralla.
+const APRETADA := 0.3
 ## Cuantas velocidades maximas gana o pierde por segundo.
 const ACELERACION := 6.0
 ## Una unidad quieta o peleando cuesta mas de mover.
@@ -270,7 +272,7 @@ func _buscar_cerca() -> void:
 		_repartir(_u.get_tree())
 	_cerca.clear()
 	var bando := int(_u.datos.aliado)
-	radio = _u.datos.radio
+	radio = _bulto(_u)
 	var sitio := _u.position
 	var alcance: float = radio + _radio_mayor[bando] + 2.0
 	var desde := Vector2i(((sitio - Vector2(alcance, alcance)) / LADO).floor())
@@ -301,8 +303,12 @@ static func _repartir(arbol: SceneTree) -> void:
 			_siguiente.append(_primera.get(clave, -1))
 			_primera[clave] = _todas.size()
 			_todas.append(u)
-			u.mov.radio = u.datos.radio
+			u.mov.radio = _bulto(u)
 			_radio_mayor[bando] = maxf(_radio_mayor[bando], u.mov.radio)
+
+
+static func _bulto(u: Unidad) -> float:
+	return u.datos.radio * (APRETADA if u.apretada else 1.0)
 
 
 static func _clave(x: int, y: int, bando: int) -> int:

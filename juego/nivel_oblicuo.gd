@@ -41,7 +41,7 @@ const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maz
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
 const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "lena": 28.0}
-## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py. El de la madera solo esta en la selva.
+## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py. El sexto solo esta en la selva; vale para cualquier choza.
 const SITIO_MADERA := Vector2(-132, -4)
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
 ## Las chozas grandes estan mas separadas y ya no hacen de escudo: las manadas llegan antes a la hoguera. Con esta vida la
@@ -105,7 +105,6 @@ func _ready() -> void:
 	claro = nivel.mapa.centro
 	sitios = SITIOS_GRANDES.duplicate()
 	if numero == 0:
-		sitio_madera = sitios.size()
 		sitios.append(SITIO_MADERA)
 		obras = preload("res://juego/obras.gd").new(self)
 	radio_sitio = 28.0

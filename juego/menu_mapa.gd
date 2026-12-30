@@ -108,15 +108,16 @@ func _saldo(d: Dictionary) -> int:
 
 func _para_construir(sitio: int) -> Dictionary:
 	var filas := []
-	if sitio == juego.sitio_madera:
-		filas.append({"icono": ui.ICONO_MADERA, "nombre": "Leñadores", "detalle": "Dan madera cada ronda",
-			"precio": ui.precio_madera(), "hueso": true, "que": "lena", "hacer": juego.obras.levantar_choza})
-		return {"titulo": "Choza de madera", "filas": filas}
 	for i in ui.TIPOS.size():
 		if i not in ui.construidos:
 			filas.append({"icono": ui.ICONO_CAMPAMENTO + i, "nombre": ui.NOMBRES[i], "detalle": "%d de carne" % Edificio.CARNE_GRUPO[i],
 				"precio": ui.precio_choza(i), "hueso": true, "que": i, "hacer": juego._construir.bind(i, sitio)})
-	filas.sort_custom(func(a, b): return a.precio < b.precio if a.precio != b.precio else a.que < b.que)
+	if juego.obras and not juego.obras.choza():
+		filas.append({"icono": ui.ICONO_MADERA, "nombre": "Leñadores", "detalle": "Dan madera por ronda",
+			"precio": ui.precio_madera(), "hueso": true, "que": "lena", "hacer": juego.obras.levantar_choza.bind(sitio)})
+	# De mas barata a mas cara. Con el mismo precio, por el orden de las tropas y la de madera al final.
+	var turno := func(d: Dictionary) -> int: return ui.TIPOS.size() if d.que is String else d.que
+	filas.sort_custom(func(a, b): return a.precio < b.precio if a.precio != b.precio else turno.call(a) < turno.call(b))
 	return {"titulo": "¿Qué construyes aquí?", "filas": filas}
 
 

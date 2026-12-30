@@ -177,7 +177,7 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 - El edificio central es una gran hoguera. Tiene 1.800 de vida en la selva y el valle nevado. Se va apagando según la pierde: fuerte, débil y apagada. El retrato del panel también cambia. Los dibujos están en `disenos/edificios/hoguera/`.
 - Una tropa sale a por los enemigos que se acercan a menos de 12 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.
 - Durante las oleadas, la hoguera dispara flechas de asta fina, punta de sílex y plumas de ocre al enemigo más cercano como última defensa. Dispara una vez por segundo y causa 20 de daño por impacto. En la selva y el valle nevado alcanza 17 casillas para cubrir incluso a los jefes que atacan los campamentos desde el lado exterior.
-- El poblado tiene una única zona de construcción en el claro de la hoguera. Tiene cinco sitios marcados con un «+» y en cada uno cabe cualquier campamento, pero solo uno de cada tipo. En la selva hay un sexto «+», que es solo de la choza de madera. Si un campamento cae, su sitio queda libre para construir el que se quiera.
+- El poblado tiene una única zona de construcción en el claro de la hoguera. Tiene cinco sitios marcados con un «+», seis en la selva, y en cada uno cabe cualquier campamento, pero solo uno de cada tipo. En la selva, la choza de madera sale en el mismo menú y también va en cualquiera de los seis. Si un campamento cae, su sitio queda libre para construir el que se quiera.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
 ### Poblado y escuadrones
@@ -221,7 +221,7 @@ Desde el 30 de diciembre de 2026, en la selva y en el valle nevado. Se cambian e
 
 Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son provisionales.
 
-- **La choza de madera** se construye con 40 huesos en su propio sitio. No recluta tropas. Al levantarla por primera vez da 40 de madera. Si cae, reconstruirla es gratis, pero pierde sus mejoras y no vuelve a dar esos 40.
+- **La choza de madera** se construye con 40 huesos en cualquier «+», como las demás. No recluta tropas. Al levantarla por primera vez da 40 de madera. Si cae, reconstruirla es gratis, pero pierde sus mejoras y no vuelve a dar esos 40.
 - **La madera se cobra al superar cada ronda,** en una cantidad fija que depende de las mejoras de la choza. Si la choza ha caído en esa oleada, no hay madera. Si se adelantan oleadas, se cobra por cada una.
 
 | Mejora | Cuesta | Madera por ronda | Da para |
@@ -242,7 +242,7 @@ Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son pro
 | 3 | 45 | 50 | 650 | 16 casillas |
 
 - **Se construye donde se quiera** entre oleadas, también sobre las mesetas. No se puede en el agua, en el poblado, en las rampas, junto a las entradas ni encima de una tropa o de otra construcción.
-- **Los dinosaurios rodean las murallas** si queda algún hueco, aunque sea por otro sendero. Si está todo cerrado, rompen la que les corta el paso. Las torretas sí las atacan cuando pasan cerca. Los que vuelan pasan por encima.
+- **Los dinosaurios rodean las murallas** si queda algún hueco, aunque sea por otro sendero. Si está todo cerrado, rompen la que les corta el paso. **En cuanto cae un trozo, todos pasan por ese hueco** y dejan de romper los demás; para caber, se aprietan al cruzarlo. Un hueco de un trozo que deje el jugador también vale. Las torretas sí las atacan cuando pasan cerca. Los que vuelan pasan por encima.
 - **Las murallas también paran a la tribu,** así que hay que ponerles una puerta o dejarse una salida.
 - Lo que sobrevive a la oleada se arregla gratis. Lo que cae, se pierde.
 

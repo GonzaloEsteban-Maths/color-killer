@@ -139,15 +139,15 @@ func _dar_recursos(huesos: int, carne: int, madera := 0) -> void:
 func construir_todo() -> void:
 	if ui.activa or ui.fin:
 		return
+	if juego.obras and not juego.obras.choza():
+		ui.huesos += ui.precio_madera()
+		juego.obras.levantar_choza()
 	for i in ui.TIPOS.size():
 		if i not in ui.construidos and juego._sitio_para(i) >= 0:
 			ui.huesos += ui.precio_choza(i)
 			juego._construir(i)
 			ui.carne += Edificio.CARNE_GRUPO[i]
 			juego._subir_nivel()
-	if juego.obras and not juego.obras.choza():
-		ui.huesos += ui.precio_madera()
-		juego.obras.levantar_choza()
 	juego._cancelar()
 	ui.actualizar("Todos los solares ocupados")
 

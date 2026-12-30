@@ -28,8 +28,7 @@ var rutas: Array = nivel.mapa.rutas
 ## Los sitios de los campamentos de este mapa, y lo que mide el circulo de su «+».
 var sitios: Array = SITIOS
 var radio_sitio := 18.0
-## El de la choza de madera, que es solo suyo, o -1 si en este mapa no hay madera. Y lo que se construye con ella: obras.gd.
-var sitio_madera := -1
+## La madera y lo que se construye con ella: obras.gd. Nada, si en este mapa no hay madera.
 var obras
 
 var cartas := preload("res://juego/bendiciones.gd").new()
@@ -368,10 +367,10 @@ func _sitio_libre(n: int) -> bool:
 
 ## Donde va un campamento comprado en el panel: su sitio de siempre o, si esta ocupado, el primero libre.
 func _sitio_para(i: int) -> int:
-	if i < sitios.size() and i != sitio_madera and _sitio_libre(i):
+	if i < sitios.size() and _sitio_libre(i):
 		return i
 	for n in sitios.size():
-		if n != sitio_madera and _sitio_libre(n):
+		if _sitio_libre(n):
 			return n
 	return -1
 
@@ -429,7 +428,7 @@ func _construir(i: int, sitio := -1) -> void:
 		return
 	if sitio < 0:
 		sitio = _sitio_para(i)
-	if sitio < 0 or sitio == sitio_madera or not _sitio_libre(sitio):
+	if sitio < 0 or not _sitio_libre(sitio):
 		return
 	var nuevo := Edificio.levantar("campamento", claro + sitios[sitio], i)
 	edificios.add_child(nuevo)

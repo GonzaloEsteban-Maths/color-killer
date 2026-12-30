@@ -25,6 +25,10 @@ var _libre: AStarGrid2D
 var _zonas := PackedInt32Array()
 ## Caminos ya buscados entre dos casillas: [puntos, largo, obra que corta]. Valen para todos hasta que cambien las obras.
 var _tramos := {}
+## Donde habia una obra que ya no esta, hasta que se construya otra al lado.
+var _caidas: Array[Rect2] = []
+## Sube cada vez que se pone o cae una obra: quien estaba rompiendo una mira si ya hay hueco.
+var cambios := 0
 ## La obra que corta el ultimo camino que se ha pedido, o null.
 var muro: Unidad
 
@@ -42,12 +46,31 @@ func _init(imagen: Image) -> void:
 				_reja.set_point_solid(Vector2i(x, y))
 
 
-## La casilla y una franja alrededor.
+## La casilla y una franja alrededor. Junto a las obras hay dos huecos mas estrechos por los que tambien se pasa: el que
+## deja un trozo al caer y el que queda entre dos trozos. La rendija entre una muralla y la roca sigue cerrada.
 func _cabe(x: int, y: int) -> bool:
+	var entero := true
 	for k in 25:
-		if not se_pisa(Vector2(x * CASILLA + (k % 5 - 1) * PASO + 2, y * CASILLA + (k / 5 - 1) * PASO + 2)):
+		if se_pisa(Vector2(x * CASILLA + (k % 5 - 1) * PASO + 2, y * CASILLA + (k / 5 - 1) * PASO + 2)):
+			continue
+		if _obras.is_empty() or k % 5 in [1, 2, 3] and k / 5 in [1, 2, 3]:
 			return false
+		entero = false
+	return entero or _franja_de_suelo(x, y, 1) and (_junto_a_caida(x, y) or _franja_de_suelo(x, y, 3))
+
+
+## Si alrededor de la casilla no hay roca, sin contar las obras. ancho: cuantos puntos se miran a cada lado.
+func _franja_de_suelo(x: int, y: int, ancho: int) -> bool:
+	for j in range(-ancho, 3 + ancho):
+		for i in range(-ancho, 3 + ancho):
+			if not _es_suelo(Vector2(x * CASILLA + i * PASO + 2, y * CASILLA + j * PASO + 2)):
+				return false
 	return true
+
+
+func _junto_a_caida(x: int, y: int) -> bool:
+	var casilla := Rect2(x * CASILLA, y * CASILLA, CASILLA, CASILLA).grow(CASILLA)
+	return _caidas.any(func(zona: Rect2) -> bool: return zona.intersects(casilla))
 
 
 # ---- Obras ----
@@ -63,10 +86,12 @@ func tapar(zona: Rect2, obra: Unidad) -> void:
 		for y in _reja.region.size.y:
 			for x in _reja.region.size.x:
 				_libre.set_point_solid(Vector2i(x, y), _reja.is_point_solid(Vector2i(x, y)))
+	_caidas = _caidas.filter(func(z: Rect2) -> bool: return not z.intersects(zona.grow(CASILLA)))
 	_marcar(zona, obra)
 
 
 func destapar(zona: Rect2) -> void:
+	_caidas.append(zona)
 	_marcar(zona, null)
 
 
@@ -81,6 +106,7 @@ func _marcar(zona: Rect2, obra: Unidad) -> void:
 	for y in range(cerca.position.y, cerca.end.y):
 		for x in range(cerca.position.x, cerca.end.x):
 			_reja.set_point_solid(Vector2i(x, y), not _cabe(x, y))
+	cambios += 1
 	_zonas.clear()
 	_caminos.clear()
 	_tramos.clear()
@@ -88,6 +114,15 @@ func _marcar(zona: Rect2, obra: Unidad) -> void:
 
 func hay_obras() -> bool:
 	return not _obras.is_empty()
+
+
+## Si hay alguna obra a menos de unas 40 unidades.
+func obra_cerca(p: Vector2) -> bool:
+	for lejos: float in [20.0, 40.0]:
+		for i in 8:
+			if _obras.has(Vector2i(((p + Vector2.from_angle(i * PI / 4) * lejos) / PASO).floor())):
+				return true
+	return false
 
 
 ## Si una obra corta la linea entre dos puntos. Las paredes del mapa no cuentan.
@@ -132,8 +167,13 @@ func _repartir_zonas() -> void:
 
 ## Fuera del mapa se puede andar: por ahi llegan los enemigos.
 func se_pisa(p: Vector2) -> bool:
+	return _es_suelo(p) and not _obras.has(Vector2i((p / PASO).floor()))
+
+
+## Lo mismo, sin contar lo que ha construido la tribu.
+func _es_suelo(p: Vector2) -> bool:
 	var c := Vector2i((p / PASO).floor())
-	return not Rect2i(Vector2i.ZERO, _paso.get_size()).has_point(c) or _paso.get_pixelv(c).r > 0.5 and not _obras.has(c)
+	return not Rect2i(Vector2i.ZERO, _paso.get_size()).has_point(c) or _paso.get_pixelv(c).r > 0.5
 
 
 ## Una fila de la manada puede salirse del sendero al aparecer. Busca suelo libre antes de andar.
@@ -208,6 +248,12 @@ func guiar(quien: Node2D, destino: Vector2) -> Vector2:
 			return puntos[i]
 	if puntos.is_empty():
 		return destino
+	# Pegado a una muralla nunca hay holgura: vale el punto mas lejano que se vea. Si no, los lentos volverian una y otra
+	# vez al centro de su casilla.
+	if hay_obras():
+		for i in range(mini(puntos.size() - 1, 6), 0, -1):
+			if _despejado(quien.position, puntos[i]):
+				return puntos[i]
 	# Pegado a una esquina no se ve ningun punto: primero, al centro de la casilla.
 	return puntos[0] if puntos.size() == 1 or quien.position.distance_to(puntos[0]) > 2 else puntos[1]
 

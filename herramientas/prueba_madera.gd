@@ -77,7 +77,7 @@ func _probar() -> void:
 	var nieve = load("res://juego/nivel_nevado.tscn").instantiate()
 	root.add_child(nieve)
 	await _esperar(2)
-	_ver("en el valle todavia no hay madera", nieve.obras == null and nieve.sitio_madera < 0 and nieve.sitios.size() == 5 and not nieve.ui.saldo_madera.visible)
+	_ver("en el valle todavia no hay madera", nieve.obras == null and nieve.sitios.size() == 5 and not nieve.ui.saldo_madera.visible)
 	nieve._premiar_oleadas()
 	_ver("ni la da al superar una oleada", nieve.ui.madera == 0)
 	nieve.free()
@@ -92,11 +92,23 @@ func _choza(ui, obras) -> void:
 	_ver("sin choza no hay madera", ui.madera == 0)
 	ui.huesos = 100
 	ui.carne = 1000
-	juego._construir(0, juego.sitio_madera)
-	_ver("las demas chozas no caben en su sitio", _obras("campamento").is_empty() and ui.huesos == 100)
-	juego._abrir_menu(juego.sitio_madera)
-	_ver("su sitio solo ofrece la choza de madera", juego.menu._datos.size() == 1)
-	juego.menu._filas[0].pressed.emit()
+	for sitio in 6:
+		juego._abrir_menu(sitio)
+		_ver("el sitio %d ofrece todas" % sitio, juego.menu._datos.size() == 8 and juego.menu._datos.any(func(d: Dictionary) -> bool: return d.nombre == "Leñadores"))
+		juego._cancelar()
+	# En un sitio cualquiera, y en el del oeste, una de tropas.
+	juego._construir(0, 5)
+	_ver("en el del oeste cabe otra choza", _obras("campamento").size() == 1 and _obras("campamento")[0].position == juego.claro + juego.sitios[5])
+	juego._abrir_menu(2)
+	for k in juego.menu._datos.size():
+		if juego.menu._datos[k].nombre == "Leñadores":
+			juego.menu._filas[k].pressed.emit()
+			break
+	_ver("la de madera va donde se elige", obras.choza() != null and obras.choza().position == juego.claro + juego.sitios[2])
+	juego._abrir_menu(3)
+	_ver("solo hay una", juego.menu._datos.size() == 6)
+	juego._cancelar()
+	juego._elegir_edificio(obras.choza())
 	_ver("cuesta 40 huesos y da 40 de madera", ui.huesos == 60 and ui.madera == 40 and obras.choza() != null)
 	_ver("se abre su menu: muralla, torreta y mejora", juego.menu._datos.size() == 3 and ui.edificio == obras.choza())
 	for n in 4:
@@ -358,6 +370,7 @@ func _dinosaurios(ui, obras) -> void:
 	_ver("se marcha hacia el otro: " + str(u.position), u.position.distance_to(Vector2(1000, 645)) > 100)
 	_parar()
 	# Los tres cerrados: a romper.
+	await _manada()
 	_muro(1000, 0, 1349)
 	u = _dino("triceratops")
 	_ver("no queda ningun hueco", not juego._terreno.alcanzable(Vector2(1130, 645), juego.claro + Vector2(80, 0)))
@@ -368,7 +381,28 @@ func _dinosaurios(ui, obras) -> void:
 		if u.position.x < 940:
 			break
 	_ver("rompe y pasa: " + str(u.position), u.position.x < 940)
-	_ver("rompe lo justo: %d" % (cuantas - _obras("muralla").size()), cuantas - _obras("muralla").size() in [1, 2, 3])
+	_ver("rompe lo justo: %d" % (cuantas - _obras("muralla").size()), cuantas - _obras("muralla").size() == 1)
+	_parar()
+	juego._colocar_aliados()
+	_quitar_todo()
+
+
+## Todo cerrado: al caer un trozo pasan todos por ahi, sin romper mas.
+func _manada() -> void:
+	_quitar_todo()
+	_muro(1000, 0, 1349)
+	var cuantas := _obras("muralla").size()
+	var manada := []
+	for k in 8:
+		var u := _dino("triceratops" if k == 7 else "velocirraptor")
+		u.position = Vector2(1080 + k / 4 * 40, 610 + k % 4 * 22)
+		manada.append(u)
+	for i in 4000:
+		await physics_frame
+		if manada.all(func(u: Unidad) -> bool: return u.position.x < 960):
+			break
+	_ver("pasan todos por el hueco", manada.all(func(u: Unidad) -> bool: return u.position.x < 960))
+	_ver("y no rompen mas: %d" % (cuantas - _obras("muralla").size()), cuantas - _obras("muralla").size() == 1)
 	_parar()
 	juego._colocar_aliados()
 	_quitar_todo()

@@ -141,6 +141,9 @@ var _ultimo_destino := Vector2.INF
 var _paso_siguiente := Vector2.INF
 ## La muralla o la torreta que hay que romper para seguir, si no queda otro camino.
 var _muro: Unidad
+var _cambios_vistos := 0
+## Pasa junto a una muralla con el camino abierto: se aprieta con las demas, para que quepan por el hueco sin hacer tapon.
+var apretada := false
 var _repaso_camino := randf_range(0.0, REPASO_CAMINO)
 ## Cada una repasa su camino a un ritmo algo distinto, entre 0,8 y 1,2.
 var _compas := 0.8 + 0.4 * _repaso_camino / REPASO_CAMINO
@@ -224,6 +227,12 @@ func _physics_process(delta: float) -> void:
 		en_meseta = en_cima.call(position)
 	if orden_marcha == Orden.MOVER and position.distance_to(meta_marcha) <= 6.0:
 		ordenar(Orden.DEFENDER, meta_marcha)
+	# Ha caido un trozo de muralla: deja el que estaba rompiendo y vuelve a mirar por donde se pasa.
+	if terreno and _cambios_vistos != terreno.cambios:
+		_cambios_vistos = terreno.cambios
+		if is_same(_rival, _muro):
+			_rival = null
+		_muro = null
 	var rival := _elegir_rival(delta)
 	if animation == "atacar" and is_playing():
 		mov.avanzar(Vector2.ZERO, delta, rival.position if rival else Vector2.INF)
@@ -260,6 +269,7 @@ func _physics_process(delta: float) -> void:
 			_repaso_camino = REPASO_CAMINO * _compas * (3.0 if terreno.hay_obras() else 1.0)
 			_paso_siguiente = terreno.guiar(self, destino)
 			_muro = null if datos.aliado else terreno.muro
+			apretada = not datos.aliado and not _muro and terreno.hay_obras() and terreno.obra_cerca(position)
 		destino = _paso_siguiente
 	var rumbo := position.direction_to(destino) * ritmo
 	if orden:

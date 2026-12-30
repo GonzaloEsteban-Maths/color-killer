@@ -22,7 +22,10 @@ func _probar() -> void:
 		ui.huesos = 120
 		ui.actualizar("")
 		juego._abrir_menu(0)
-		juego.menu._filas[5].pressed.emit()
+		for k in juego.menu._datos.size():
+			if juego.menu._datos[k].nombre == "Guardianes":
+				juego.menu._filas[k].pressed.emit()
+				break
 		await process_frame
 		comprobar(ui.edificio.indice == 5 and ui.huesos == 0, "Compra en el solar pulsado")
 		juego.menu._filas[0].pressed.emit()
@@ -80,11 +83,13 @@ func _probar() -> void:
 		await process_frame
 		await process_frame
 		ui.huesos = 1000
-		for i in 4:
+		# La selva tiene un solar mas que el valle.
+		var solares: int = juego.sitios.size()
+		for i in solares - 1:
 			juego._construir(i)
 		var saldo: int = ui.huesos
-		juego._construir(4)
-		comprobar(ui.construidos.size() == 5 and ui.huesos == saldo and juego._sitio_para(4) < 0, "Cinco solares")
+		juego._construir(6)
+		comprobar(ui.construidos.size() == solares and ui.huesos == saldo and juego._sitio_para(6) < 0, "Todos los solares")
 		juego.free()
 		await process_frame
 	print("FALLOS: ", fallos)
