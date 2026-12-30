@@ -63,6 +63,7 @@ func _probar() -> void:
 		var cartas = juego.cartas
 		comprobar(not juego.menu.visible and ui.mirado == juego.hoguera, "La hoguera solo informa")
 		cartas.ofrecer(6)
+		cartas.opciones[0] = "gorak"      # salen tres al azar: aqui hace falta este
 		cartas.elegir("gorak")
 		comprobar(ui.carne == 200 and cartas.heroes.has("gorak"), "El héroe llega gratis con su carta")
 		comprobar(juego._pega_desplegar(cartas.heroes.gorak, cartas.heroes.gorak.puesto).is_empty() and juego._ordenes.seleccion.is_empty(), "El héroe tiene sitio y no se elige solo")
@@ -142,6 +143,7 @@ func _probar() -> void:
 		ui.huesos += 60
 		ui.carne += 120
 		cartas.ofrecer(3)
+		cartas.opciones[0] = "jinete"
 		cartas.elegir("jinete")
 		juego._abrir_menu(juego._sitio_para(ui.TIPOS.find(Unidad.JINETE_RAPTOR)))
 		await process_frame

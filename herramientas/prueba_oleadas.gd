@@ -109,10 +109,19 @@ func _probar() -> void:
 			await process_frame
 			await process_frame
 			comprobar(juego.cartas.eleccion.visible and ui.ronda == limite + 1, "ofrecer bendicion")
-			comprobar(cartas.opciones == Array(cartas.GRUPOS[{3: 3, 6: 2, 9: 1}[limite]], TYPE_STRING, "", null), "Todas las cartas de su clase, y ninguna de tribu")
+			var clase: Array = cartas.GRUPOS[{3: 3, 6: 2, 9: 1}[limite]]
+			var vistas := {}
+			for id: String in cartas.opciones:
+				vistas[id] = true
+			comprobar(vistas.size() == 3 and cartas.opciones.size() == 3 and cartas.opciones.all(func(id: String) -> bool: return id in clase), "Tres cartas distintas de su clase, y ninguna de tribu")
+			comprobar(cartas.eleccion.get_child(0).get_children().filter(func(h: Node) -> bool: return h is Button).size() == 3, "Tres tablillas")
+			# Para lo que se prueba despues hacen falta unas cartas concretas, aunque no hayan tocado en el sorteo.
+			var quiero: String = {3: "hechicero", 6: "ruk", 9: "invierno"}[limite]
+			if quiero not in cartas.opciones:
+				cartas.opciones[0] = quiero
 			for hijo: Control in cartas.eleccion.get_child(0).get_children():
-				comprobar(hijo.position.x >= 0 and hijo.position.x + hijo.size.x <= 1200, "Las plaquetas caben en la mesa")
-			cartas.elegir("invierno" if limite == 9 else cartas.opciones[0])
+				comprobar(hijo.position.x >= 0 and hijo.position.x + hijo.size.x <= cartas.eleccion.get_child(0).size.x, "Las tablillas caben en la mesa")
+			cartas.elegir(quiero)
 			comprobar(not cartas.eleccion.visible, "Solo se elige una")
 		comprobar(not cartas.bloqueada(3) and cartas.bloqueada(4) and cartas.heroes.has("ruk") and cartas.tiene("invierno"), "Tropa, héroe y poder")
 		# El poder se usa una vez por oleada.

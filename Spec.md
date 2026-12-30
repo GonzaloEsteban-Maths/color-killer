@@ -34,7 +34,7 @@ La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió 
 - **Paleta de la interfaz:** ocre, rojo óxido, carbón y blanco hueso. **El azul es solo de la tribu.**
 - **Interfaz:** piedra, cuero cosido, piel y franjas de roca, dibujados en píxel. Sin cajas redondeadas, madera ni pergaminos. Las barras de vida, los precios y los números siguen siendo claros y rápidos de leer.
 - **Letras, solo dos:** *Finger Paint* para los títulos y los nombres, y *Averia Sans Libre* en negrita para todo lo demás.
-- **Bendiciones:** cuatro o cinco plaquetas de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
+- **Bendiciones:** tres tablillas grandes de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
 - **Final de la partida:** al ganar o perder se ve un mural con una escena por oleada: quién luchó, qué dinosaurios vinieron y las bajas, en rayas rojas. Debajo, tres fichas dicen por dónde entraron, quién peleó más y qué faltó o qué costó.
 - **Poblado vivo:** el claro tiene ceniza, huellas, pieles a secar y huesos. Cada campamento cambia el suelo de alrededor y abre una senda hasta la hoguera.
 - **Mapa vivo:** el agua brilla y las hogueras echan humo. Es solo decorado.
@@ -295,9 +295,9 @@ Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unida
 
 ### Bendiciones de las estrellas
 
-Desde el 30 de diciembre de 2026 hay tres elecciones por partida, obligatorias. En cada una se ven todas las cartas de su clase y se elige una:
+Desde el 30 de diciembre de 2026 hay tres elecciones por partida, obligatorias. En cada una salen **tres cartas**, sorteadas entre las de su clase, y se elige una:
 
-| Al superar la oleada | Se elige | Cartas |
+| Al superar la oleada | Se elige | Salen tres de estas |
 |---|---|---|
 | 3 | Una tropa | Hechiceros, mamuts, Guardianes de Hueso o jinetes de raptor |
 | 6 | Un héroe | Ruk, Gorak, Zara, Uma o Bruk |
@@ -305,7 +305,7 @@ Desde el 30 de diciembre de 2026 hay tres elecciones por partida, obligatorias. 
 
 No hay elección inicial. Lo elegido se pierde al reiniciar. Las tropas y los poderes conseguidos se guardan en una bolita de piedra con una estrella, encima del minimapa. Al pulsarla abre un desplegable con todos. Los poderes se usan desde ahí.
 
-- **Tropas.** Esas cuatro empiezan bloqueadas: salen apagadas al final del menú de los «+». La carta permite construir la choza de la elegida, que se sigue pagando con huesos. Las otras tres no se pueden conseguir en esa partida y dejan de salir en el menú.
+- **Tropas.** Esas cuatro empiezan bloqueadas: salen apagadas al final del menú de los «+». La carta permite construir la choza de la elegida, que se sigue pagando con huesos. Las demás no se pueden conseguir en esa partida y dejan de salir en el menú.
 - **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. **Ya no se compran en la hoguera:** el elegido sale gratis de ella y va al punto de reunión. Entre oleadas se mueve y se gira igual que los escuadrones. Conserva su puesto y experiencia y recupera su vida entre rondas. Si muere no puede volver ni ser resucitado.
 - **Poderes.** Se usan **una vez por oleada** y se recargan al acabarla. Si se adelanta una oleada, no se recargan hasta despejar el mapa. Cada meteorito causa 70 de daño, el rayo causa 300 y salta dos veces por 125, la estampida causa 225, la lluvia cura un 30 % y el invierno congela durante 2,5 segundos. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar el poder. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
 - **Mejoras de tribu: deshabilitadas.** Sangre de mamut, Furia primitiva, Sabiduría de los ancianos, Cazadores expertos y Espíritu indomable ya no se ofrecen.

@@ -78,7 +78,7 @@ Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsal
 
 **Teclas.** Están en `juego/controles.gd`, y las de construir, en `CONSTRUIR`. Las de construir se atienden en `_atajo` de `prueba.gd` y en `atajo` de `obras.gd`. Si una fila de `menu_mapa.gd` tiene tecla propia, ponle `"atajo"` para que se vea.
 
-**Bendiciones.** Qué se ofrece y cuándo está en `RONDAS`, en `bendiciones.gd`: tropa en la 3, héroe en la 6 y poder en la 9. Las de tribu están deshabilitadas. Las tropas bloqueadas las dice `bloqueada`; en las pruebas, `desbloquear(i)`. Los héroes solo llegan por su carta: no los pongas a la venta. Se eligen en plaquetas de piedra, sobre el mapa. No abras otra escena ni tapes el poblado: la persona lo pidió así. Las conseguidas están en la bolita de encima del minimapa, que abre un desplegable.
+**Bendiciones.** Qué se ofrece y cuándo está en `RONDAS`, en `bendiciones.gd`: tropa en la 3, héroe en la 6 y poder en la 9. Las de tribu están deshabilitadas. Las tropas bloqueadas las dice `bloqueada`; en las pruebas, `desbloquear(i)`. Los héroes solo llegan por su carta: no los pongas a la venta. Salen tres (`CUANTAS`), sorteadas entre las de su clase, en tablillas grandes de piedra (`_tablilla`), sobre el mapa. No abras otra escena ni tapes el poblado: la persona lo pidió así. Las conseguidas están en la bolita de encima del minimapa, que abre un desplegable.
 
 **Tirones.** Las hojas de los dinosaurios grandes tardan en cargar. `nivel_oblicuo.gd` las carga al abrir el mapa, y las de cada jefe, en segundo plano al acabar la oleada anterior (`Figura.adelantar`). Si añades un animal, haz lo mismo.
 

@@ -33,10 +33,10 @@ const CARTAS := {
 	"zara": ["Zara, hija del fuego","Ataca a distancia. Incendia a sus víctimas y crea círculos de fuego."],
 	"uma": ["Uma, madre de la tribu","Cura aliados cercanos y recupera combatientes caídos. No resucita héroes."],
 	"bruk": ["Bruk, jinete de dinosaurios","Su triceratops embiste y empuja a los enemigos. Recibe menos daño frontal."],
-	"hechicero": ["Hechiceros","Curan a las tropas heridas. Permite construir su choza, por 120 huesos."],
-	"mamut": ["Jinetes de mamut","Aguantan muchísimo y frenan a varios enemigos. Permite construir su choza, por 160 huesos."],
-	"guardian": ["Guardianes de Hueso","Quietos, su escudo para la mitad del daño de frente. Permite construir su choza, por 120 huesos."],
-	"jinete": ["Jinetes de raptor","Muy rápidos, con lanza. Permite construir su choza, por 60 huesos."]
+	"hechicero": ["Hechiceros","Curan a las tropas heridas. Abre su choza: 120 huesos."],
+	"mamut": ["Jinetes de mamut","Aguantan muchísimo y frenan a varios enemigos. Abre su choza: 160 huesos."],
+	"guardian": ["Guardianes de Hueso","Quietos, su escudo para la mitad del daño de frente. Abre su choza: 120 huesos."],
+	"jinete": ["Jinetes de raptor","Muy rápidos, con lanza. Abre su choza: 60 huesos."]
 }
 const AYUDA := {"meteoritos":"Elige una zona","rayo":"Elige un enemigo","estampida":"Elige un camino"}
 var juego
@@ -44,6 +44,17 @@ var ui
 const PINTURAS := preload("res://disenos/pinturas/bendiciones.png")
 ## Cada pintura, en su dibujo.
 const LADO := 104
+## Las tres tablillas de piedra donde se ofrecen. Cada una tiene su forma y, en la fila de abajo, la misma senalada con ocre.
+const TABLILLAS := preload("res://disenos/pinturas/plaquetas.png")
+const TABLILLA := Vector2(168, 216)
+const ENTRE_TABLILLAS := 28.0
+## Cuantas se ofrecen, sorteadas entre las de su clase.
+const CUANTAS := 3
+## Lo que ocupa el titulo encima de ellas.
+const ALTO_CARTEL := 118.0
+## Sobre la piedra clara se escribe con carbon y con los pigmentos mas oscuros, uno por grupo.
+const CARBON := Color("241815")
+const PIGMENTOS := ["6b4308", "7c1f14", "3f3a34", "1f4468"]
 var eleccion: ColorRect
 ## La bolita de piedra de encima del minimapa, y lo que se despliega al pulsarla.
 var bola: Button
@@ -106,7 +117,7 @@ func preparar(partida) -> void:
 	get_viewport().size_changed.connect(_recolocar)
 	_recolocar()
 
-## La eleccion ocupa toda la pantalla, con las plaquetas en el centro, y el clima, solo el mapa.
+## La eleccion ocupa toda la pantalla, con las tablillas en el centro, y el clima, solo el mapa.
 func _recolocar() -> void:
 	var franja: Rect2 = ui.franja()
 	ambiente.position = franja.position
@@ -159,30 +170,62 @@ func ofrecer(ronda: int) -> void:
 	opciones.assign(GRUPOS[grupo].filter(func(id: String) -> bool: return not tiene(id)))
 	if opciones.is_empty():
 		return
+	opciones.shuffle()
+	opciones.resize(mini(CUANTAS, opciones.size()))
 	var mesa := Control.new()
-	mesa.size = Vector2(1200, 628)
+	mesa.size = Vector2(TABLILLA.x * 6 + ENTRE_TABLILLAS * 2, ALTO_CARTEL + TABLILLA.y * 2)
 	mesa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	eleccion.add_child(mesa)
-	Piezas.panel(mesa, Rect2(270, 0, 660, 88), "piel")
-	_rotulo(mesa, Rect2(270, 10, 660, 26), "Oleada %d superada" % ronda, 18, ui.ORO, Piezas.TITULOS)
-	_rotulo(mesa, Rect2(270, 34, 660, 42), PREGUNTAS[grupo], 30, ui.CREMA, Piezas.TITULOS)
+	Piezas.panel(mesa, Rect2(mesa.size.x / 2 - 330, 0, 660, 112), "piel")
+	_rotulo(mesa, Rect2(0, 17, mesa.size.x, 26), "Oleada %d superada" % ronda, 19, ui.ORO, Piezas.TITULOS)
+	_rotulo(mesa, Rect2(0, 42, mesa.size.x, 46), PREGUNTAS[grupo], 34, ui.CREMA, Piezas.TITULOS)
 	for i in opciones.size():
-		_plaqueta(mesa, i, opciones[i])
+		_tablilla(mesa, i, opciones[i])
 	_recolocar()
 	eleccion.show()
 
 
-func _plaqueta(mesa: Control, i: int, id: String) -> void:
-	# Dos filas centradas: cuatro son dos y dos, y cinco, tres y dos.
-	var arriba := ceili(opciones.size() / 2.0) if opciones.size() > 3 else opciones.size()
-	var en_fila := arriba if i < arriba else opciones.size() - arriba
-	var sitio := Vector2(604 - 200 * en_fila + 400 * (i if i < arriba else i - arriba), 96 + 270 * int(i >= arriba))
-	var b := Piezas.boton(mesa, Rect2(sitio, Vector2(392, 262)), "")
+## Una losa con su pintura y su texto. El boton no se mueve: lo que se levanta al apuntar es la piedra.
+func _tablilla(mesa: Control, i: int, id: String) -> void:
+	var mide := TABLILLA * 2
+	var b := Button.new()
+	# En el modo desarrollador pueden quedar menos de tres: van centradas.
+	var sobra := (CUANTAS - opciones.size()) * (mide.x + ENTRE_TABLILLAS) / 2
+	b.position = Vector2(sobra + i * (mide.x + ENTRE_TABLILLAS), ALTO_CARTEL)
+	b.size = mide
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for estado in ["normal", "hover", "pressed"]:
+		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
+	mesa.add_child(b)
 	b.pressed.connect(elegir.bind(id))
-	_rotulo(b, Rect2(12, 12, 368, 38), CARTAS[id][0], 20, ui.CREMA, Piezas.TITULOS)
-	_dibujo(b, PINTURAS, pintura(id), Vector2(0, 48))
-	_rotulo(b, Rect2(202, 52, 174, 42), CLASES[grupo_de(id)], 16, ui.ORO)
-	_rotulo(b, Rect2(202, 94, 174, 150), CARTAS[id][1], 17, ui.CREMA)
+	var piedra := _dibujo(b, TABLILLAS, Rect2(Vector2(i * TABLILLA.x, 0), TABLILLA), Vector2(0, 46))
+	_dibujo(piedra, PINTURAS, pintura(id), Vector2((mide.x - LADO * 2) / 2, 18))
+	_grabado(piedra, Rect2(20, 224, mide.x - 40, 24), CLASES[grupo_de(id)], 17, Color(PIGMENTOS[grupo_de(id)]))
+	var nombre := _grabado(piedra, Rect2(34, 246, mide.x - 68, 62), CARTAS[id][0], 24, CARBON, Piezas.TITULOS)
+	nombre.add_theme_constant_override("line_spacing", -10)
+	_grabado(piedra, Rect2(32, 312, mide.x - 64, 84), CARTAS[id][1], 17, CARBON).vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	# Llegan una detras de otra.
+	piedra.modulate.a = 0
+	var llega := piedra.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	llega.tween_interval(0.01 + i * 0.09)
+	llega.tween_property(piedra, "position:y", 0.0, 0.28)
+	llega.parallel().tween_property(piedra, "modulate:a", 1.0, 0.12)
+	# La que se senala se levanta y sale con el borde repasado en ocre.
+	var senalar := func(si: bool) -> void:
+		llega.kill()
+		piedra.modulate.a = 1
+		piedra.position.y = -8 if si else 0
+		piedra.texture.region.position.y = TABLILLA.y if si else 0.0
+	b.mouse_entered.connect(senalar.bind(true))
+	b.mouse_exited.connect(senalar.bind(false))
+
+
+## Un texto sobre la piedra: oscuro y sin borde.
+func _grabado(padre: Control, rect: Rect2, texto: String, tam: int, color: Color, letra: Font = null) -> Label:
+	var t := _rotulo(padre, rect, texto, tam, color, letra)
+	t.add_theme_constant_override("outline_size", 0)
+	return t
 
 
 func _dibujo(padre: Control, hoja: Texture2D, trozo: Rect2, donde: Vector2) -> TextureRect:
