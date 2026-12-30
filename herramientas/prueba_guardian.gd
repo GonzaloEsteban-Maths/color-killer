@@ -21,21 +21,24 @@ func _probar() -> void:
 		var ui = juego.ui
 		ui.huesos = 120
 		ui.actualizar("")
-		ui.tarjetas[5].pressed.emit()
+		juego._abrir_menu(0)
+		juego.menu._filas[5].pressed.emit()
 		await process_frame
-		comprobar(ui.edificio.indice == 5 and ui.huesos == 0, "Compra en el primer solar libre")
-		ui.boton_nivel.pressed.emit()
+		comprobar(ui.edificio.indice == 5 and ui.huesos == 0, "Compra en el solar pulsado")
+		juego.menu._filas[0].pressed.emit()
 		var grupo: Escuadron = ui.edificio.escuadrones[0]
 		comprobar(ui.carne == 20 and ui.precio_reponer(5) == 90, "Reclutar y reponer")
 		var centro := Vector2(820,520) if mapa == "oblicuo" else Vector2(160,150)
 		grupo.puesto = centro
+		grupo.giro = 0.0
 		juego._colocar_aliados()
 		comprobar(juego._unidades.get_child_count() == 3, "Tres guardianes")
 		var defensor: Unidad = juego._unidades.get_child(1)
 		comprobar(defensor.vida == 240 and defensor.datos.dano == 10, "Valores base")
 		defensor.activa = true
-		comprobar(ui._escuadron_en(5) == grupo, "Sexta columna de unidades")
+		comprobar(ui.grupos() == [grupo], "Boton de los guardianes")
 		comprobar(ui.retratos_propios[5][2] == 8 and ui.retratos_propios[ui.FILA_CAMPAMENTO + 5][2] == 4, "Retratos propios")
+		comprobar(ui.retratos_propios[ui.FILA_CAMPAMENTO][2] == 4 and ui.retratos_propios[ui.FILA_PAQUICEFALOSAURIO][2] == 8, "Cada choza con su retrato")
 		for k in 30:
 			await physics_frame
 		comprobar(not defensor.en_guardia(), "No se protege antes de un segundo")
@@ -81,7 +84,7 @@ func _probar() -> void:
 			juego._construir(i)
 		var saldo: int = ui.huesos
 		juego._construir(4)
-		comprobar(ui.construidos.size() == 5 and ui.huesos == saldo and ui.tarjetas[4].disabled, "Cinco solares")
+		comprobar(ui.construidos.size() == 5 and ui.huesos == saldo and juego._sitio_para(4) < 0, "Cinco solares")
 		juego.free()
 		await process_frame
 	print("FALLOS: ", fallos)

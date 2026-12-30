@@ -144,6 +144,7 @@ func construir_todo() -> void:
 			juego._construir(i)
 			ui.carne += Edificio.CARNE_GRUPO[i]
 			juego._subir_nivel()
+	juego._cancelar()
 	ui.actualizar("Todos los solares ocupados")
 
 func _campamentos() -> Array:
@@ -167,26 +168,22 @@ func reponer_todo() -> void:
 	juego.hoguera.play("fuerte")
 	_recolocar("Tropas y hoguera como nuevas")
 
-## Coloca los escuadrones en reserva en los huecos libres mas cercanos a la salida del poblado.
+## Saca a los escuadrones que aun no estan en el mapa.
+func _sacar_escuadrones() -> void:
+	for e: Escuadron in juego._escuadrones():
+		if not e.caido and not e.desplegado():
+			juego._presentar(e)
+
+## Y tambien a los heroes.
 func desplegar_todo() -> void:
 	if ui.activa or ui.fin:
 		return
 	juego._cancelar()
-	var puntos: Array[Vector2] = []
-	for x in range(40, 940, 20):
-		for y in range(40, 520, 20):
-			puntos.append(Vector2(x, y))
-	var salida := Vector2(340, 300)
-	puntos.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(salida) < b.distance_squared_to(salida))
-	for e: Escuadron in juego._escuadrones():
-		if e.caido or e.desplegado():
-			continue
-		for p in puntos:
-			if juego._pega_desplegar(e, p).is_empty():
-				e.puesto = p
-				for j: int in ui.CANTIDADES[e.campamento.indice]:
-					juego._sacar_tropa(e, j)
-				break
+	_sacar_escuadrones()
+	for id: String in cartas.GRUPOS[2]:
+		if cartas.tiene(id):
+			cartas.comprar(id)
+	juego._cancelar()
 	ui.actualizar("Escuadrones desplegados")
 
 ## Basico, intermedio, avanzado y vuelta a empezar, para todas las tropas y los heroes.
@@ -200,7 +197,8 @@ func _cambiar_inmortal() -> void:
 	Unidad.inmortales = not Unidad.inmortales
 
 func _recolocar(texto: String) -> void:
-	juego._colocar_aliados()
+	juego._renovar_aliados()
+	_sacar_escuadrones()
 	ui.actualizar(texto)
 
 
@@ -287,5 +285,6 @@ func _quitar(id: String) -> void:
 
 func _tras_cartas() -> void:
 	if not ui.activa:
-		juego._colocar_aliados()
+		juego._renovar_aliados()
+		desplegar_todo()
 	ui.actualizar("Cartas cambiadas")

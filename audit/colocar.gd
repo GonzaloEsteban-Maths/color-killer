@@ -1,5 +1,5 @@
 extends SceneTree
-## Cuanto cuesta tener un escuadron cogido para colocarlo. Escribe el resultado en audit/datos/colocar.json.
+## Cuanto cuesta tener un escuadron elegido, con el raton en el mapa, para colocarlo. Escribe el resultado en audit/datos/colocar.json.
 var res := {}
 func _initialize() -> void:
 	Engine.max_fps = 0
@@ -27,11 +27,11 @@ func _todo() -> void:
 			panel.mejorar_todo()
 		for i in 3: await process_frame
 		robot.desplegar()
-		juego.ui.escuadron = null
+		juego._ordenes.soltar()
 		await medir(fase + "_sin_coger", juego)
 		juego._raton = Vector2(480, 440)
-		juego.ui.escuadron = juego._escuadrones()[0]
+		juego._ordenes.elegir([juego._escuadrones()[0]])
 		await medir(fase + "_cogido", juego)
-		juego.ui.escuadron = null
+		juego._ordenes.soltar()
 	FileAccess.open("res://audit/datos/colocar.json", FileAccess.WRITE).store_string(JSON.stringify(res, " "))
 	quit()

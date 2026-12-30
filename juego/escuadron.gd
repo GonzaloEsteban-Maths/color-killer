@@ -1,12 +1,12 @@
 class_name Escuadron
 extends RefCounted
-## Un grupo de tropas de un solo tipo. Lo da un campamento y se despliega desde el menu de unidades.
+## Un grupo de tropas de un solo tipo. Se recluta en una choza y sale solo al punto de reunion.
 ## Cada heroe es tambien un grupo, de uno solo y sin campamento.
 
 var campamento: Edificio
 ## Que heroe es ("zara"), o vacio si es un escuadron de tropas.
 var heroe := ""
-## Sitio del mapa que defiende. Vector2.INF: esta en reserva, sin desplegar.
+## Sitio del mapa que defiende. Vector2.INF: espera en su choza, porque no cabia fuera.
 var puesto := Vector2.INF
 ## Hacia donde mira el grupo, en radianes. 0 es a la derecha.
 var giro := 0.0

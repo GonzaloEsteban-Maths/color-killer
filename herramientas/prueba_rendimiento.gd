@@ -312,9 +312,7 @@ func _oleada_real() -> int:
 	for e: Escuadron in juego._escuadrones():
 		for p in puntos:
 			if juego._pega_desplegar(e, p).is_empty():
-				e.puesto = p
-				for j: int in juego.ui.CANTIDADES[e.campamento.indice]:
-					juego._sacar_tropa(e, j)
+				juego._llevar_grupo(e, p)
 				break
 	juego.ui.ronda = 14 if juego.ui.rondas > 11 else 10
 	await process_frame

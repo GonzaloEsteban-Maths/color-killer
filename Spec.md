@@ -48,7 +48,7 @@ La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió 
 - **Pantalla:** panorámica, de 1280 × 720 puntos como base. Si la ventana es más ancha o más alta, se ve más mapa: no hay franjas negras.
 - **Tamaños de píxel:** dos como mucho, el del mundo y el de la interfaz. Un dibujo nunca se estira para hacer otro más grande: se vuelve a sacar de Blender.
 - **Movimiento:** como en un juego de estrategia, llevando el ratón al borde de la pantalla. También con WASD, las flechas (se pueden cambiar en Ajustes) o arrastrando.
-- **Minimapa:** abajo a la izquierda, sobre el mapa. Muestra las tropas y los edificios en azul, los enemigos en rojo y un recuadro con lo que se ve. Al pulsar en él, la cámara va a ese sitio.
+- **Minimapa:** en la esquina de abajo a la izquierda, con la bolita de las bendiciones encima. Muestra las tropas y los edificios en azul, los enemigos en rojo y un recuadro con lo que se ve. Al pulsar en él, la cámara va a ese sitio.
 - **Profundidad:** lo que está más abajo en la pantalla queda delante y tapa lo que tiene detrás.
 - **Direcciones:** las tropas y los animales tienen dibujos propios para **8 direcciones**, sin espejos. Los edificios tienen una sola.
 
@@ -101,7 +101,7 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 - **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
 - **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. En la selva se pueden desplegar escuadrones enteros sobre las cuatro mesetas despejadas entre caminos. Las tropas a distancia disparan desde arriba sin bajar. Las paredes impiden el paso y el combate cuerpo a cuerpo entre alturas. En el valle se mantiene el acceso al poblado por las rampas.
 - **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos miden unas 11 casillas en la selva y unas 8 en el valle nevado. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
-- **Panel e iconos:** el panel de abajo es un zócalo de roca con piezas de piedra y cuero. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos de tropas y campamentos. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos. El menú de inicio rupestre usa el mismo tamaño de píxel que el resto de la interfaz.
+- **Panel e iconos:** no hay una banda que tape la parte de abajo del mapa. La interfaz son piezas sueltas de piedra y cuero: el minimapa, los botones de los escuadrones y el panel de información. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos de tropas y campamentos. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos. El menú de inicio rupestre usa el mismo tamaño de píxel que el resto de la interfaz.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
 
 #### Luz
@@ -146,9 +146,16 @@ Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/
 
 1. El jugador construye y se prepara sin prisa.
 2. Pulsa un botón y empieza el ataque.
-3. Las defensas, tropas y héroes luchan automáticamente. El jugador puede cambiar la velocidad entre 1×, 2× y 3× en cualquier momento. Durante una oleada no puede construir, comprar mejoras ni desplegar tropas nuevas.
+3. Las defensas, tropas y héroes luchan automáticamente. El jugador puede cambiar la velocidad entre 1×, 2× y 3× en cualquier momento. Durante una oleada no puede construir, comprar mejoras ni reclutar.
 
-En la selva y el valle nevado, durante la oleada se puede seleccionar una unidad aliada con clic izquierdo o varias arrastrando un cuadro. El clic derecho mueve al grupo sin atacar, incluso si se pulsa encima de un enemigo. Ctrl + clic derecho ordena avanzar atacando a los enemigos cercanos y continuar hasta el destino. Al mantener Ctrl con tropas seleccionadas aparece una lanza prehistórica sobre el mapa. Al llegar, las tropas defienden su posición. Esc quita la selección. Las tropas respetan paredes y rampas. Al terminar la oleada vuelven a los puestos de preparación.
+**Los controles son los mismos en la preparación y en el combate** (30 de diciembre de 2026). Siempre se manda a escuadrones enteros, nunca a una tropa suelta. Los lobos van con Ruk.
+
+- **Elegir:** clic izquierdo en una tropa o en el botón de su escuadrón, o arrastrar un recuadro para elegir varios. Con Mayúsculas se suman o se quitan. Nadie se elige solo al reclutarlo. Pulsar otra vez el botón del que ya está elegido lleva la cámara hasta él. Esc suelta la selección, que se conserva al empezar y al acabar la oleada.
+- **Mover:** clic derecho, y van andando. No hay plantilla que enseñe antes dónde quedarán: la persona lo pidió así. En la preparación van al triple de velocidad, al hueco libre más cercano al clic, y al llegar miran hacia fuera del poblado. En combate van sin atacar, incluso si se pulsa encima de un enemigo, y al llegar defienden su posición. A lo alto de las mesetas no sube ningún camino: en la preparación, los escuadrones aparecen allí directamente.
+- **Avanzar atacando:** Ctrl + clic derecho, en combate. Al mantener Ctrl con tropas elegidas aparece una lanza prehistórica sobre el mapa.
+- **Girar:** la tecla R, un octavo de vuelta (Mayúsculas + R, al revés). En combate solo giran las tropas que no están peleando.
+
+Las tropas respetan paredes y rampas. Al terminar la oleada vuelven a los puestos de preparación.
 
 En la selva y el valle nevado, una huella de dinosaurio rojiza flota sobre cada camino por el que entrará la próxima oleada. Apunta hacia el poblado, pulsa cada 1,2 segundos y desaparece al comenzar el combate.
 
@@ -175,21 +182,20 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 
 ### Poblado y escuadrones
 
-- El panel está abajo, al estilo de *StarCraft*: un retrato animado, la información de lo seleccionado y una cuadrícula de casillas iguales con iconos.
+- La interfaz de abajo es solo para mandar a la tribu, al estilo de *StarCraft*. En el centro hay un botón por escuadrón y por héroe, con su vida. Sale en blanco y negro, sin texto, si el escuadrón ha caído o no está en el mapa. A la derecha salen el retrato animado y la información de lo elegido o señalado; si no hay nada, no se ve.
 - Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. No son los dibujos del mapa, aunque los nuevos salen de los mismos modelos, vistos de cerca. Están en `disenos/interfaz/`.
-- Entre oleadas, los escuadrones se despliegan y se mueven arrastrándolos con el ratón, desde su casilla o por el mapa. También se puede hacer con dos clics. Mientras se colocan, la tecla R gira el grupo un octavo de vuelta (Mayúsculas + R, al revés) y las tropas quedan mirando hacia ese lado.
 - Durante la oleada se puede pulsar cualquier tropa, edificio o enemigo para ver su información.
 
-La interfaz tiene dos menús separados, **Poblado** y **Unidades**:
+**El poblado se maneja entero pulsando en el mapa,** con un menú que sale al lado de lo que se pulsa. No hay otro sitio donde comprar:
 
-- **Poblado:** al pulsar un «+» del mapa se ven las chozas disponibles, el coste en huesos y la carne que cuesta reclutar un grupo. Las que no se pueden pagar muestran un candado y lo que falta. También se puede construir desde el panel. El desbloqueo se paga una sola vez por partida y se conserva si destruyen la choza.
-- **Campamento seleccionado:** al pulsar un campamento, el panel de abajo enseña sus escuadrones, con el retrato del personaje, para colocarlos, moverlos o reponerlos, y la compra de otro escuadrón. Las mejoras solo salen al pulsar «Mejoras». Con «Poblado», Esc o un clic en el suelo se vuelve a los edificios.
-- **Unidades:** ver los escuadrones, desplegarlos en el mapa abierto, moverlos y reponer los que han caído.
+- **Un «+»:** enseña las chozas disponibles, el coste en huesos y la carne que cuesta reclutar un grupo. Las que no se pueden pagar salen apagadas y dicen cuánto falta. El desbloqueo se paga una sola vez por partida y se conserva si destruyen la choza.
+- **Una choza:** reclutar, reponer un escuadrón caído, las tres mejoras y, en la selva, la especialidad.
+- **La gran hoguera:** llamar a los héroes.
 
 Reglas:
 
 1. Las chozas se construyen vacías. «Reclutar» compra un escuadrón con carne hasta un máximo de tres grupos por choza. Todos los grupos de un tipo cuestan lo mismo.
-2. Cada escuadrón es de un solo tipo de tropa. Empieza en reserva: no lucha hasta que el jugador lo despliega. Se puede empezar una oleada con escuadrones en reserva.
+2. Cada escuadrón es de un solo tipo de tropa. Al reclutarlo sale de su choza y va andando a un punto de reunión delante del poblado. Desde ahí se elige y se mueve. Solo se queda en la choza, sin luchar, si no cabe fuera.
 3. Las bajas no vuelven durante la oleada.
 4. Si al acabar la oleada sobrevive al menos una tropa, el escuadrón se repone entero y gratis. Si cae entero, reponerlo cuesta la mitad de la carne de un grupo nuevo.
 
@@ -214,11 +220,13 @@ Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unida
 
 ### Bendiciones de las estrellas
 
-Al superar las oleadas 5 y 10 se ofrecen tres mejoras de tribu y tres poderes distintos en dos filas de piedra. Se elige una de las seis opciones. Ninguna carta obtenida vuelve a ofrecerse en la misma partida. No hay elección inicial. Las cartas se consultan en Bendiciones y se pierden al reiniciar.
+Al superar las oleadas 5 y 10 se ofrecen tres mejoras de tribu y tres poderes distintos en dos filas de piedra. Se elige una de las seis opciones. Ninguna carta obtenida vuelve a ofrecerse en la misma partida. No hay elección inicial. Se pierden al reiniciar.
+
+Las cartas obtenidas se guardan en una bolita de piedra con una estrella, encima del minimapa. Al pulsarla abre un desplegable con todas. Los poderes se usan desde ahí.
 
 - **Tribu.** Sangre de mamut (+15 % de vida), Furia primitiva (+12 % de daño), Sabiduría de los ancianos (+25 % de experiencia), Cazadores expertos (+15 % de carne al vencer, redondeado sobre el total) y Espíritu indomable (conserva el 25 % de la experiencia al perder el escuadrón). Se aplican al elegirlas y duran toda la partida.
 - **Poderes.** Se reservan hasta usarlos durante una oleada. Cada meteorito causa 70 de daño, el rayo causa 300 y salta dos veces por 125, la estampida causa 225, la lluvia cura un 30 % y el invierno congela durante 2,5 segundos. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar la carta. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
-- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se compran en la hoguera durante la preparación por 360 de carne cada uno. Si se cancela la colocación se pueden desplegar desde la hoguera o Unidades sin volver a pagar. No se ofrecen como bendiciones. Entre oleadas se mueven y se giran igual que los escuadrones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
+- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se compran en la hoguera durante la preparación por 360 de carne cada uno. Al llamarlos salen de la hoguera y van al punto de reunión. No se ofrecen como bendiciones. Entre oleadas se mueven y se giran igual que los escuadrones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
 
 La partida de prueba dura 15 rondas. La Matriarca raptor llega con la última oleada. Las cantidades de enemigos, el daño y la duración de los poderes son provisionales.
 
@@ -243,7 +251,7 @@ Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lance
 | Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
 | Guardianes de Hueso | 180 | 3 | 240 | 10 cada 1,5 s, cuerpo a cuerpo | Bloquean a dos enemigos terrestres por guardián tras un segundo quietos |
 
-**Muro de costillas.** En la selva y en el valle, el guardián mantiene el puesto y la orientación elegida al desplegarlo hasta que tenga que combatir. Tras un segundo quieto reduce a la mitad el daño recibido dentro de un arco frontal de 120°. Los flancos y la espalda reciben el daño completo. Al moverse suelta a los enemigos y baja el escudo. Avanza al 70 % de la velocidad de un guerrero. El panel del grupo muestra cuántos están en guardia. Hay seis tipos de campamento para cinco solares.
+**Muro de costillas.** En la selva y en el valle, el guardián mantiene el puesto y la orientación elegida hasta que tenga que combatir. Tras un segundo quieto reduce a la mitad el daño recibido dentro de un arco frontal de 120°. Los flancos y la espalda reciben el daño completo. Al moverse suelta a los enemigos y baja el escudo. Avanza al 70 % de la velocidad de un guerrero. El panel del grupo muestra cuántos están en guardia. Hay seis tipos de campamento para cinco solares.
 
 ### Mejoras
 

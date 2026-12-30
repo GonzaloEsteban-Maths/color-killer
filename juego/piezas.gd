@@ -21,6 +21,7 @@ const MATERIALES := {
 	"cuero": [preload("res://disenos/interfaz/piezas/cuero.png"), 96, 16],
 	"hueco": [preload("res://disenos/interfaz/piezas/hueco.png"), 96, 16],
 	"piel": [preload("res://disenos/interfaz/piezas/piel.png"), 192, 32],
+	"bola": [preload("res://disenos/interfaz/piezas/bola.png"), 56, 0],      # no se estira: mide siempre eso
 }
 
 static var _hechos := {}

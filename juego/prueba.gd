@@ -12,6 +12,9 @@ var _adelantadas := 0
 ## Se cuenta desde la hoguera.
 const SITIOS := [Vector2(-60, -53), Vector2(26, -59), Vector2(79, 3), Vector2(10, 61), Vector2(-70, 26)]
 
+## Cuantas veces mas deprisa que en combate van las tropas entre oleadas: prepararse no es esperar.
+const PRISA := 3.0
+
 ## A esta distancia de un camino, un grupo cuenta como que lo defiende.
 const DEFENDIDO := 150.0
 
@@ -30,15 +33,10 @@ var llamada := 0.0
 var hoguera: Edificio
 ## Combate suelto del modo desarrollador: ni avanza de oleada ni cuenta las bajas.
 var ensayo := false
-## Escuadron cogido con el raton. Solo se mueve si se arrastra de verdad; si no, es un clic.
-var _cogido: Escuadron
-var _arrastrando := false
-var _inicio_arrastre := Vector2.ZERO
-## Del raton al centro del escuadron, para que no salte al cogerlo por un lado.
-var _desfase := Vector2.ZERO
-## Giro del escuadron que se esta colocando. No es suyo hasta que se despliega.
-var _giro := 0.0
-## El menu de los «+»: que construir en ese sitio.
+## Como se manda a la tribu: elegir, mover, atacar y girar. Es igual entre oleadas y en combate.
+const Ordenes := preload("res://juego/ordenes.gd")
+var _ordenes: Ordenes
+## El menu del poblado: sale en el mapa, junto a un «+», una choza o la hoguera.
 var menu := preload("res://juego/menu_mapa.gd").new()
 ## El «+» en el que se ha abierto, o -1.
 var _sitio_menu := -1
@@ -65,15 +63,10 @@ func _ready() -> void:
 	_vidas.draw.connect(_dibujar_vidas)
 	suelo.draw.connect(_dibujar_zona)
 	ui.iniciar.connect(empezar)
-	ui.elegido.connect(_elegir)
-	ui.escuadron_elegido.connect(_elegir_escuadron)
-	ui.escuadron_cogido.connect(func(e: Escuadron) -> void: _coger(e, _raton, Vector2.ZERO))
-	menu.preparar(ui)
+	_ordenes = Ordenes.new(self)
+	ui.ordenes = _ordenes
+	menu.preparar(self)
 	ui.menu = menu
-	menu.escogido.connect(func(i: int) -> void: _construir(i, _sitio_menu))
-	ui.nivel_pedido.connect(_subir_nivel)
-	ui.mejora_pedida.connect(_mejorar)
-	ui.pestana_elegida.connect(_abrir_pestana)
 	ui.salida_pedida.connect(_elegir_nivel)
 	add_child(cartas)
 	ui.bendiciones = cartas
@@ -93,19 +86,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_vidas.queue_redraw()
-	var raton := _punto_raton()
-	var cercana: Unidad
-	if _raton_en_mapa():
-		for u: Unidad in _unidades.get_children():
-			if u.vida > 0 and raton.distance_to(u.position) <= u.datos.radio:
-				cercana = u
-	ui.bajo_raton = cercana
+	_ordenes.actualizar()
+	ui.bajo_raton = _tropa_en(_punto_raton()) if _raton_en_mapa() else null
 	if not ui.activa:
 		suelo.queue_redraw()
+		_mirar_al_frente(delta)
 		return
 	var quedan := get_tree().get_node_count_in_group("enemigos")
 	if cartas.apuntando == "":
-		ui.aviso.text = "Enemigos restantes   ·   %d" % quedan
+		ui.contar_combate("Enemigos restantes   ·   %d" % quedan)
 	if is_instance_valid(jefa) and jefa.vida > 0 and jefa.hielo <= 0:
 		llamada -= delta
 		if llamada <= 0:
@@ -174,136 +163,38 @@ func _defendido(camino: int) -> bool:
 			return true
 	return false
 
-func _cancelar() -> void:
-	if ui.pestana == 3:
-		ui.pestana = 0
+## Cierra el menu del poblado, pero no suelta a los escuadrones elegidos.
+func _cerrar_menu() -> void:
 	menu.hide()
-	cartas.apuntando = ""
-	ui.escuadron = null
 	ui.edificio = null
 	ui.mirado = null
 	_sitio_menu = -1
-	_soltar()
+
+func _cancelar() -> void:
+	_cerrar_menu()
+	_ordenes.soltar()
+	cartas.apuntando = ""
 	ui.actualizar("Prepara tus defensas")
 
-## Suelta lo que haya en la mano, pero deja el panel en ese campamento para seguir con sus tropas.
-func _cancelar_en(campamento: Edificio) -> void:
-	_cancelar()
-	ui.edificio = campamento
-	ui.actualizar(ui.aviso.text)
-
-func _abrir_pestana(cual: int) -> void:
-	_cancelar()
-	ui.pestana = cual
-	if cual == 2:
-		ui.actualizar("Bendiciones de la aldea")
-		return
-	ui.actualizar("Elige un escuadrón" if cual == 1 else "Construye o mejora un edificio")
-
-## Una casilla de campamento: si ya esta en pie, lo selecciona; si no, lo compra en su sitio.
-func _elegir(i: int) -> void:
-	for e: Edificio in edificios.get_children():
-		if e.indice == i and e.vida > 0:
-			_elegir_edificio(e)
-			return
-	if ui.activa or ui.fin:
-		return
-	_construir(i)
-
-## Al seleccionar un campamento, el panel de abajo ensena sus tropas.
+## Entre oleadas abre el menu de la choza o de la hoguera. En combate solo ensena como esta.
 func _elegir_edificio(e: Edificio) -> void:
-	if not ui.activa and not ui.fin:
-		_cancelar()
-		if e == hoguera:
-			ui.pestana = 3
-			ui.actualizar("Recluta un héroe con carne · Una sola vida")
-		else:
-			ui.pestana = 0
-			ui.edificio = e
-			ui.ver_mejoras = false
-			ui.actualizar("Recluta con carne o mejora tus tropas")
+	_cerrar_menu()
+	_ordenes.soltar()
 	ui.mirado = e
-
-func _elegir_escuadron(e: Escuadron) -> void:
 	if ui.activa or ui.fin:
-		ui.mirado = _mirable(e)
 		return
-	# Si se elige con su campamento seleccionado, el panel sigue ensenando el campamento.
-	var campamento: Edificio = ui.edificio if ui.edificio and ui.edificio == e.campamento else null
-	if e.caido:
-		var precio: int = ui.precio_reponer(e.campamento.indice)
-		_cancelar_en(campamento)
-		ui.mirado = e
-		if ui.carne >= precio:
-			ui.carne -= precio
-			e.caido = false
-			Sonidos.sonar(get_tree(), "desplegar")
-			_colocar_aliados()
-			ui.actualizar("Escuadrón recuperado")
-		return
-	var quitar: bool = e == ui.escuadron
-	_cancelar_en(campamento)
-	if not campamento:
-		ui.pestana = 1
-	ui.mirado = _mirable(e)
-	if quitar:
-		ui.actualizar("Prepara tus defensas")
+	var donde := func() -> Rect2: return get_canvas_transform() * _cuerpo(e)
+	if e == hoguera:
+		menu.hoguera(donde)
+		ui.actualizar("Llama a un héroe con carne")
 	else:
-		ui.escuadron = e
-		_giro = e.giro
-		ui.actualizar("Elige su sitio · %s gira · Esc cancela" % Controles.tecla("girar"))
+		ui.edificio = e
+		menu.choza(donde, e)
+		ui.actualizar("Recluta y mejora con carne")
 
-## El raton ha bajado sobre un escuadron: puede ser un clic o el principio de un arrastre.
-func _coger(e: Escuadron, donde: Vector2, desfase: Vector2) -> void:
-	if ui.activa or ui.fin or e.caido:
-		return
-	_cogido = e
-	_inicio_arrastre = donde
-	_desfase = desfase
-	$Camara.quieta = true
-
-func _soltar() -> void:
-	_cogido = null
-	_arrastrando = false
-	_desfase = Vector2.ZERO
-	$Camara.quieta = false
-
-## Va en _input para enterarse aunque el arrastre haya empezado en una casilla del panel.
-func _input(evento: InputEvent) -> void:
-	if evento is InputEventMouse:
-		_raton = evento.position
-	if not _cogido:
-		return
-	if evento is InputEventMouseMotion and not _arrastrando:
-		if ui.en_mapa(evento.position) and evento.position.distance_to(_inicio_arrastre) > 8:
-			_arrastrando = true
-			cartas.apuntando = ""
-			ui.escuadron = _cogido
-			_giro = _cogido.giro
-			ui.mirado = _mirable(_cogido)
-			ui.actualizar("Suelta para colocarlo · %s gira" % Controles.tecla("girar"))
-	elif evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_LEFT and not evento.pressed:
-		if _arrastrando:
-			_acabar_arrastre(evento)
-		else:
-			_soltar()
-
-func _punto_despliegue(pantalla: Vector2) -> Vector2:
-	return get_canvas_transform().affine_inverse() * pantalla + _desfase
-
-func _acabar_arrastre(evento: InputEventMouseButton) -> void:
-	var e := _cogido
-	var pega := "Prepara tus defensas"
-	if ui.en_mapa(evento.position):
-		var p := _punto_despliegue(evento.position)
-		pega = _pega_desplegar(e, p)
-		if pega.is_empty():
-			_desplegar(p)
-			return
-	# No cabe: se queda donde estaba.
-	_cancelar_en(ui.edificio)
-	ui.mirado = _mirable(e)
-	ui.actualizar(pega)
+## Si el menu abierto es el de ese edificio.
+func _menu_de(e: Edificio) -> bool:
+	return menu.visible and _sitio_menu < 0 and ui.edificio == (null if e == hoguera else e)
 
 func _subir_nivel() -> void:
 	var e: Edificio = ui.edificio
@@ -315,8 +206,24 @@ func _subir_nivel() -> void:
 	ui.carne -= precio
 	e.subir_nivel()
 	Sonidos.sonar(get_tree(), "construir")
+	var cabe := _presentar(e.escuadrones[-1])
 	_actualizar_poblado()
-	ui.actualizar("Nuevo escuadrón listo para colocar")
+	ui.actualizar("Escuadrón listo · Elígelo y muévelo con clic derecho" if cabe else "No cabe junto al poblado · Espera en su choza")
+
+## Un escuadron caido se vuelve a comprar por la mitad. Sale de su choza y vuelve a su puesto o, si se lo han quitado, al lado.
+func _reponer(e: Escuadron) -> void:
+	var precio: int = ui.precio_reponer(e.campamento.indice)
+	if ui.activa or ui.fin or not e.caido or ui.carne < precio:
+		return
+	ui.carne -= precio
+	e.caido = false
+	Sonidos.sonar(get_tree(), "desplegar")
+	var sitio := _sitio_cercano(e, e.puesto, 600.0) if e.puesto.is_finite() else Vector2.INF
+	if sitio.is_finite():
+		_salir(e, sitio)
+	else:
+		_presentar(e)
+	ui.actualizar("Escuadrón recuperado")
 
 func _mejorar(cual: int) -> void:
 	var e: Edificio = ui.edificio
@@ -328,46 +235,40 @@ func _mejorar(cual: int) -> void:
 	ui.carne -= precio
 	e.mejoras[cual] += 1
 	Sonidos.sonar(get_tree(), "mejorar")
-	_colocar_aliados()
+	_renovar_aliados()
 	ui.actualizar("Tropas mejoradas")
+
+## Va en _input para enterarse aunque el recuadro acabe encima de un panel.
+func _input(evento: InputEvent) -> void:
+	if evento is InputEventMouse:
+		_raton = evento.position
+	if _ordenes.arrastre(evento):
+		get_viewport().set_input_as_handled()
 
 func _unhandled_input(evento: InputEvent) -> void:
 	if cartas.eleccion.visible:
 		return
+	var derecho: bool = evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_RIGHT
 	if cartas.apuntando != "":
-		if evento.is_action_pressed("ui_cancel") or (evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_RIGHT):
-			_cancelar()
+		if evento.is_action_pressed("ui_cancel") or derecho:
+			cartas.dejar()
 			get_viewport().set_input_as_handled()
-		elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
+		elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT and _raton_en_mapa():
 			cartas.aplicar(_en_mapa(evento))
 		return
-	# Si no hay nada que cancelar, Esc abre los ajustes (ajustes.gd).
-	if evento.is_action_pressed("ui_cancel") and (ui.escuadron or _cogido or menu.visible or ui.edificio):
-		_cancelar()
+	if _ordenes.pulsar(evento):
 		get_viewport().set_input_as_handled()
 	elif evento.is_action_pressed("girar"):
-		if ui.escuadron and not ui.activa and not ui.fin:
-			_girar(-1 if Input.is_key_pressed(KEY_SHIFT) else 1)
-	elif evento is InputEventMouseButton and evento.pressed:
-		if evento.button_index == MOUSE_BUTTON_LEFT:
-			var p := _en_mapa(evento)
-			if ui.escuadron and (not _tropa_en(p) or _girado_encima(p)):
-				_desplegar(p)
-			else:
-				_pinchar(p, evento.position)
-		elif evento.button_index == MOUSE_BUTTON_RIGHT and not ui.activa and not ui.fin:
+		_ordenes.girar(-1 if Input.is_key_pressed(KEY_SHIFT) else 1)
+	elif derecho and menu.visible:
+		_cerrar_menu()
+	# Si no hay nada que soltar, Esc abre los ajustes (ajustes.gd).
+	elif evento.is_action_pressed("ui_cancel") and (menu.visible or ui.mirado != null or not _ordenes.seleccion.is_empty()):
+		if menu.visible:
+			_cerrar_menu()
+		else:
 			_cancelar()
-
-## Un octavo de vuelta, a un lado o al otro.
-func _girar(lado: int) -> void:
-	_giro = wrapf(_giro + lado * PI / 4, -PI, PI)
-
-## Un clic sobre el propio escuadron lo recoloca si antes se ha girado; si no, solo lo suelta.
-func _girado_encima(p: Vector2) -> bool:
-	return _grupo_de(_tropa_en(p)) == ui.escuadron and not is_equal_approx(_giro, ui.escuadron.giro)
-
-func _giro_de(e: Escuadron) -> float:
-	return _giro if e == ui.escuadron else e.giro
+		get_viewport().set_input_as_handled()
 
 func _punto_raton() -> Vector2:
 	return get_canvas_transform().affine_inverse() * _raton
@@ -390,8 +291,8 @@ func _tropa_en(p: Vector2) -> Unidad:
 func _en_mapa(evento: InputEventMouse) -> Vector2:
 	return get_canvas_transform().affine_inverse() * evento.position
 
-## Un clic selecciona lo que haya debajo. En una tropa o un heroe, ademas, lo coge para moverlo.
-func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
+## Un clic elige lo que haya debajo. En una tropa, su escuadron entero; con Mayusculas, se suma a los elegidos.
+func _pinchar(p: Vector2, sumar := false) -> void:
 	var sitio := _sitio_en(p)
 	if sitio >= 0:
 		_abrir_menu(sitio)
@@ -399,21 +300,23 @@ func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
 	var u := _tropa_en(p)
 	var e := _grupo_de(u) if u else null
 	if e:
-		_elegir_escuadron(e)
-		_coger(e, en_pantalla, e.puesto - p)
+		_cerrar_menu()
+		_ordenes.elegir([e], sumar)
 		return
-	if u:
-		menu.hide()
-		ui.mirado = u
+	if sumar:
 		return
-	for edificio: Edificio in edificios.get_children():
-		if edificio.vida > 0 and (p.distance_to(claro) < edificio.datos.radio if edificio == hoguera else _huella(edificio.position).has_point(p)):
-			_elegir_edificio(edificio)
-			return
-	if ui.activa or ui.fin:
-		ui.dejar_de_mirar()
-	else:
-		_cancelar()
+	var edificio := null if u else _edificio_en(p)
+	if edificio and not _menu_de(edificio):
+		_elegir_edificio(edificio)
+		return
+	_cancelar()
+	ui.mirado = u
+
+func _edificio_en(p: Vector2) -> Edificio:
+	for e: Edificio in edificios.get_children():
+		if e.vida > 0 and (p.distance_to(claro) < e.datos.radio if e == hoguera else _huella(e.position).has_point(p)):
+			return e
+	return null
 
 ## Lo que ocupa un campamento: 3 x 3 casillas.
 func _huella(p: Vector2) -> Rect2:
@@ -454,10 +357,10 @@ func _abrir_menu(sitio: int) -> void:
 	_cancelar()
 	if otra_vez:
 		return
-	ui.pestana = 0
 	ui.actualizar("Elige qué construir · Esc cancela")
 	_sitio_menu = sitio
-	menu.abrir(func() -> Vector2: return get_canvas_transform() * _visto(claro + sitios[sitio]))
+	var medio := Vector2.ONE * radio_sitio
+	menu.construir(func() -> Rect2: return get_canvas_transform() * Rect2(_visto(claro + sitios[sitio]) - medio, medio * 2), sitio)
 
 func _construir(i: int, sitio := -1) -> void:
 	var precio: int = ui.precio_choza(i)
@@ -477,40 +380,160 @@ func _construir(i: int, sitio := -1) -> void:
 	Sonidos.sonar(get_tree(), "construir")
 	ui.actualizar("Choza lista · Recluta con carne")
 
-## Devuelve por que no cabe ahi el escuadron, o "" si cabe.
-func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
+## Devuelve por que no cabe ahi el escuadron, o "" si cabe. sin: escuadrones que no cuentan, porque tambien se van a mover.
+func _pega_desplegar(e: Escuadron, p: Vector2, sin := []) -> String:
+	return _pega_en(e, p, _estorbos(e, p, 0.0, sin))
+
+func _pega_en(e: Escuadron, p: Vector2, estorbos: Array) -> String:
 	var radio := _radio_de(e)
-	for punto in _huecos(e, p, _giro_de(e)):
+	for punto in _huecos(e, p, e.giro):
 		if _en_claro(punto, radio) or not Rect2(0,0,960,540).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
-		for u: Unidad in _unidades.get_children():
-			if _grupo_de(u) != e and u.position.distance_to(punto) < radio + u.datos.radio:
-				return "Busca espacio libre para el grupo" if e.heroe.is_empty() else "Elige un espacio libre"
+		if _ocupado(punto, radio, estorbos):
+			return "Busca un sitio libre"
 	return ""
 
-func _desplegar(p: Vector2) -> void:
-	var pega := _pega_desplegar(ui.escuadron, p)
-	if pega:
-		ui.actualizar(pega)
-		return
-	var e: Escuadron = ui.escuadron
-	e.puesto = p
-	e.giro = _giro
-	Sonidos.sonar(get_tree(), "desplegar")
-	_colocar_aliados()
-	_cancelar_en(ui.edificio)
-	ui.mirado = _mirable(e)
-	ui.actualizar("Escuadrón desplegado" if e.heroe.is_empty() else "Héroe colocado")
+func _ocupado(punto: Vector2, radio: float, estorbos: Array) -> bool:
+	for u: Unidad in estorbos:
+		if u.puesto.distance_to(punto) < radio + u.datos.radio:
+			return true
+	return false
 
-## El grupo que se mueve al coger a esta unidad: su escuadron, o el heroe solo. Los animales invocados no tienen.
+## Las unidades que podrian estorbar a un escuadron colocado a menos de esa distancia de p. Cuenta el puesto al que van.
+func _estorbos(e: Escuadron, p: Vector2, lejos: float, sin: Array) -> Array:
+	return _unidades.get_children().filter(func(u: Unidad) -> bool:
+		var g := _grupo_de(u)
+		return g != e and g not in sin and u.puesto.distance_to(p) < lejos + 60 + _radio_de(e) + u.datos.radio)
+
+## Falso si uno de los dos puntos esta en lo alto de una meseta y el otro no.
+func _misma_altura(_a: Vector2, _b: Vector2) -> bool:
+	return true
+
+## El hueco donde cabe el escuadron mas cerca de p y a su misma altura, en circulos cada vez mayores. Vector2.INF si no hay.
+func _sitio_cercano(e: Escuadron, p: Vector2, lejos: float, sin := []) -> Vector2:
+	var estorbos := _estorbos(e, p, lejos, sin)
+	if _pega_en(e, p, estorbos).is_empty():
+		return p
+	var paso := 10.0 if lejos <= 150 else 16.0
+	var radio := paso
+	while radio <= lejos:
+		var vueltas := ceili(TAU * radio / paso)
+		for k in vueltas:
+			var otro := p + Vector2.from_angle(k * TAU / vueltas) * radio
+			if _misma_altura(p, otro) and _pega_en(e, otro, estorbos).is_empty():
+				return otro
+		radio += paso
+	return Vector2.INF
+
+## A la salida del poblado, entre los caminos por los que llegan.
+func _frente() -> Vector2:
+	var suma := Vector2.ZERO
+	for ruta: Array in rutas:
+		var mejor: Vector2 = ruta[0]
+		for p: Vector2 in ruta:
+			if absf(p.distance_to(claro) - DEFENDIDO) < absf(mejor.distance_to(claro) - DEFENDIDO):
+				mejor = p
+		suma += claro.direction_to(mejor)
+	return claro + suma.normalized() * DEFENDIDO
+
+## Un escuadron o un heroe recien llegado va al punto de reunion, delante del poblado. Falso si no hay sitio.
+func _presentar(e: Escuadron) -> bool:
+	var frente := _frente()
+	e.giro = snappedf(claro.angle_to_point(frente), PI / 4)
+	var sitio := _sitio_cercano(e, frente, 600.0)
+	if sitio.is_finite():
+		_salir(e, sitio)
+	return sitio.is_finite()
+
+func _tropas_de(e: Escuadron) -> Array[Unidad]:
+	var suyas: Array[Unidad] = []
+	for u: Unidad in _unidades.get_children():
+		if u.vida > 0 and _grupo_de(u) == e:
+			suyas.append(u)
+	return suyas
+
+## Si puede ir andando. A lo alto de las mesetas no sube ningun camino.
+func _llega(u: Unidad, p: Vector2) -> bool:
+	return not u.terreno or u.terreno.alcanzable(u.position, p)
+
+## Sale de su choza (los heroes, de la hoguera) y va andando a su puesto. Si esta en una meseta, aparece ya arriba.
+func _salir(e: Escuadron, p: Vector2) -> void:
+	_llevar_grupo(e, p)
+	var casa := e.campamento if e.campamento else hoguera
+	var radio := _radio_de(e)
+	var suyas := _tropas_de(e)
+	# Por la puerta, que mira hacia abajo. Si ahi hay un barranco, por el lado que se pueda.
+	for hacia: Vector2 in [Vector2.DOWN, casa.position.direction_to(p), Vector2.RIGHT, Vector2.LEFT, Vector2.UP]:
+		var puerta: Vector2 = casa.position + hacia * (casa.datos.radio + radio + 4)
+		var sitios_puerta := range(suyas.size()).map(func(i: int) -> Vector2:
+			return puerta + hacia.orthogonal() * (i - (suyas.size() - 1) * 0.5) * radio * 1.6)
+		if range(suyas.size()).all(func(i: int) -> bool: return _llega(suyas[i], sitios_puerta[i])):
+			for i in suyas.size():
+				suyas[i].position = sitios_puerta[i]
+				suyas[i].rotation = hacia.angle()
+			break
+	_andar(e)
+
+## Manda a un escuadron a otro puesto entre oleadas. Va andando; si no hay camino, porque sube a una meseta o baja de ella, aparece alli.
+func _mandar_grupo(e: Escuadron, p: Vector2) -> void:
+	var suyas := _tropas_de(e)
+	if suyas.is_empty():
+		_salir(e, p)
+		return
+	var huecos := _huecos(e, p, e.giro)
+	for i in suyas.size():
+		if not _llega(suyas[i], huecos[i]):
+			_llevar_grupo(e, p)
+			return
+	e.puesto = p
+	for i in suyas.size():
+		suyas[i].puesto = huecos[i]
+	_andar(e)
+
+## Se activan todas, tambien las que ya estan en su puesto: asi se apartan para dejar pasar.
+func _andar(e: Escuadron) -> void:
+	for u: Unidad in _unidades.get_children():
+		u.activa = true
+		u.prisa = PRISA
+	for u in _tropas_de(e):
+		u.ordenar(Unidad.Orden.AUTOMATICA)
+
+## Entre oleadas, quien ha llegado a su puesto se gira hacia donde defiende su escuadron.
+func _mirar_al_frente(delta: float) -> void:
+	if ui.fin:
+		return
+	for u: Unidad in _unidades.get_children():
+		if u.activa and u.vida > 0 and u._sitio.is_finite() and u.mov.hacia == Vector2.ZERO and _grupo_de(u):
+			u.rotation = rotate_toward(u.rotation, _grupo_de(u).giro, Movimiento.VELOCIDAD_GIRO * delta)
+
+## Pone un escuadron en un puesto entre oleadas: sus tropas aparecen ya alli.
+func _llevar_grupo(e: Escuadron, p: Vector2) -> void:
+	e.puesto = p
+	for u: Unidad in _unidades.get_children():
+		if _grupo_de(u) == e:
+			_unidades.remove_child(u)
+			u.queue_free()
+	if e.heroe:
+		cartas._crear_heroe(e.heroe)
+		return
+	for j: int in ui.CANTIDADES[e.campamento.indice]:
+		_sacar_tropa(e, j)
+
+## El grupo al que se manda al elegir a esta unidad: su escuadron, el heroe solo o, si es un lobo de Ruk, el de Ruk.
 func _grupo_de(u: Unidad) -> Escuadron:
 	if u.has_meta("escuadron"):
 		return u.get_meta("escuadron")
+	if u.has_meta("invocado"):
+		return cartas.heroes.get("ruk")
 	return u.get_meta("heroe") if u.has_meta("heroe") else null
 
-## Lo que ensena el panel de un grupo. De un heroe, su unidad, que es nueva cada vez que se recoloca.
-func _mirable(e: Escuadron) -> Variant:
-	return e if e.heroe.is_empty() else ui._unidad_heroe(e.heroe)
+## Si lleva el aro de lo elegido.
+func _elegida(u: Unidad) -> bool:
+	return _ordenes.seleccion.has(_grupo_de(u)) if u.datos.aliado and _grupo_de(u) else is_same(u, ui.mirado)
+
+## Lo que se ve de una unidad o de un edificio, para pulsarlo o rodearlo con el recuadro.
+func _cuerpo(u: Unidad) -> Rect2:
+	return Rect2(u.position - Vector2.ONE * u.datos.radio, Vector2.ONE * u.datos.radio * 2)
 
 func _radio_de(e: Escuadron) -> float:
 	return Unidad.TIPOS[ui.TIPOS[e.campamento.indice]].radio if e.heroe.is_empty() else 20.0
@@ -542,20 +565,13 @@ func _visto(p: Vector2) -> Vector2:
 func _dibujar_zona() -> void:
 	if ui.activa or ui.fin:
 		return
-	if ui.escuadron:
-		_dibujar_despliegue()
-		return
 	if ui.edificio:
 		suelo.draw_rect(_huella(_visto(ui.edificio.position)).grow(3), Color("ffdc82"), false, 2)
-	# El campamento que se senala en el menu o en el panel, y donde se levantaria.
-	var senalado: int = menu.senalado()
+	# El campamento que se senala en el menu, en su sitio.
+	var senalado: Variant = menu.senalado()
 	var destino := _sitio_menu
 	if not menu.visible:
 		destino = _sitio_en(_punto_raton()) if _raton_en_mapa() else -1
-		for i in ui.tarjetas.size():
-			if ui.pestana == 0 and ui.tarjetas[i].is_hovered() and i not in ui.construidos:
-				senalado = i
-				destino = _sitio_para(i)
 	for n in sitios.size():
 		if not _sitio_libre(n):
 			continue
@@ -566,7 +582,7 @@ func _dibujar_zona() -> void:
 			suelo.draw_circle(centro, radio_sitio + 7, Color("ffbf363d"))
 		suelo.draw_circle(centro, radio_sitio, Color("382419aa"))
 		suelo.draw_circle(centro, radio_sitio, color, false, 3 if elegido else 1)
-		if elegido and senalado >= 0:
+		if elegido and senalado is int:
 			_dibujar_previa(centro, senalado)
 		else:
 			suelo.draw_line(centro - Vector2(6,0), centro + Vector2(6,0), color, 3)
@@ -576,25 +592,6 @@ func _dibujar_zona() -> void:
 func _dibujar_previa(centro: Vector2, i: int) -> void:
 	ui.dibujar_tienda(suelo, centro, i)
 
-## El claro, donde no se puede desplegar, y el escuadron en verde o rojo segun quepa.
-func _dibujar_despliegue() -> void:
-	for zona in zonas:
-		var borde := PackedVector2Array(zona.map(_visto))
-		suelo.draw_colored_polygon(borde, Color(0.18,0.12,0.08,0.25))
-		borde.append(borde[0])
-		suelo.draw_polyline(borde, Color("ffdc82"), 1)
-	if not _raton_en_mapa():
-		return
-	var punto := _punto_despliegue(_raton)
-	var radio := _radio_de(ui.escuadron)
-	var tono := Color("ff6060") if _pega_desplegar(ui.escuadron, punto) else Color("87ff94")
-	for hueco in _huecos(ui.escuadron, punto, _giro):
-		var centro := _visto(hueco)
-		suelo.draw_circle(centro, radio, tono, false, 2)
-		# Una punta de flecha dice hacia donde mirara.
-		var punta := PackedVector2Array([Vector2(radio + 6, 0), Vector2(radio + 1, -4), Vector2(radio + 1, 4)])
-		suelo.draw_colored_polygon(Transform2D(_giro, centro) * punta, tono)
-
 func empezar() -> void:
 	if cartas.eleccion.visible or cartas.apuntando != "":
 		return
@@ -603,7 +600,7 @@ func empezar() -> void:
 		return
 	if ui.activa:
 		return
-	_cancelar()
+	_cerrar_menu()
 	_preparar_oleada()
 	_apuntar_oleada()
 	_lanzar()
@@ -672,12 +669,10 @@ func _lanzar() -> void:
 	hoguera._espera = 0.0
 	for u: Unidad in _unidades.get_children():
 		u.activa = true
+		u.prisa = 1.0
 		if u.datos.aliado and u.tipo != Unidad.GUARDIAN:
 			u.rotation = claro.angle_to_point(u.position)
 	ui.activa = true
-	if cartas.adquiridas.any(func(id): return id not in cartas.GRUPOS[2]):
-		ui.pestana = 2
-	ui.edificio = null
 	suelo.queue_redraw()
 	Engine.time_scale = ui.velocidad
 	ui.actualizar("¡Atacan los dinosaurios!")
@@ -754,6 +749,26 @@ func _colocar_aliados() -> void:
 	cartas.recrear_heroes()
 	_actualizar_poblado()
 
+## Rehace las tropas entre oleadas, con sus mejoras nuevas, sin que cambien de sitio aunque vayan de camino.
+func _renovar_aliados() -> void:
+	var antes := {}
+	var andando := false
+	for e: Escuadron in _escuadrones() + cartas.heroes.values():
+		antes[e] = _tropas_de(e).map(func(u: Unidad) -> Array: return [u.position, u.rotation])
+	for u: Unidad in _unidades.get_children():
+		andando = andando or u.activa
+	_colocar_aliados()
+	for e: Escuadron in antes:
+		var suyas := _tropas_de(e)
+		if suyas.size() == antes[e].size():
+			for i in suyas.size():
+				suyas[i].position = antes[e][i][0]
+				suyas[i].rotation = antes[e][i][1]
+	if andando:
+		for u: Unidad in _unidades.get_children():
+			u.activa = true
+			u.prisa = PRISA
+
 
 func _sacar_tropa(e: Escuadron, j: int) -> void:
 	var i := e.campamento.indice
@@ -800,10 +815,10 @@ func _enemigo(tipo: String, donde: Vector2, ruta: Array[Vector2], aspecto := "")
 
 
 func _dibujar_vidas() -> void:
-	# Un aro alrededor de lo seleccionado.
+	_ordenes.dibujar(_vidas)
+	# Un aro alrededor de lo elegido.
 	for u: Unidad in _unidades.get_children():
-		var grupo: Variant = u.get_meta("escuadron", u)
-		if u.vida > 0 and is_same(grupo, ui.mirado):
+		if u.vida > 0 and _elegida(u):
 			_vidas.draw_arc(u.position, u.datos.radio + 2, 0, TAU, 24, Color("9dff8a") if u.datos.aliado else Color("ff7a5c"), 1.5)
 	for u: Unidad in _unidades.get_children() + edificios.get_children():
 		# La vida de la hoguera se ve siempre: si se apaga, se pierde.

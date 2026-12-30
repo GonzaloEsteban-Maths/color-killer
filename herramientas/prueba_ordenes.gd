@@ -28,6 +28,42 @@ func clic(p: Vector2, indice := MOUSE_BUTTON_LEFT) -> void:
 	boton(p, false, indice)
 
 
+## Un escuadron de guerreros de verdad, con su choza, sin pagar.
+func escuadron(juego, choza: Edificio, p: Vector2) -> Escuadron:
+	choza.subir_nivel()
+	var e: Escuadron = choza.escuadrones[-1]
+	juego._llevar_grupo(e, p)
+	juego._actualizar_poblado()
+	return e
+
+
+func tropas(juego, e: Escuadron) -> Array:
+	return juego._unidades.get_children().filter(func(u: Unidad) -> bool: return u.vida > 0 and juego._grupo_de(u) == e)
+
+
+## Espera a que el escuadron llegue a su puesto. Devuelve los segundos que tarda, o -1 si no llega.
+func llegar(juego, e: Escuadron, tope := 20.0) -> float:
+	for i in int(tope * 60):
+		var huecos: Array[Vector2] = juego._huecos(e, e.puesto, e.giro)
+		var suyas := tropas(juego, e)
+		if range(suyas.size()).all(func(k: int) -> bool: return suyas[k].position.distance_to(huecos[k]) < 15 and absf(angle_difference(suyas[k].rotation, e.giro)) < 0.05):
+			return i / 60.0
+		await physics_frame
+	return -1.0
+
+
+func recuadro(desde: Vector2, hasta: Vector2) -> void:
+	boton(desde, true)
+	var mover := InputEventMouseMotion.new()
+	mover.position = hasta
+	mover.relative = hasta - desde
+	mover.button_mask = MOUSE_BUTTON_MASK_LEFT
+	root.push_input(mover, true)
+	await process_frame
+	boton(hasta, false)
+	await process_frame
+
+
 func control(pulsado: bool) -> void:
 	var tecla := InputEventKey.new()
 	tecla.keycode = KEY_CTRL
@@ -56,28 +92,117 @@ func _probar() -> void:
 		camara.force_update_scroll()
 		await process_frame
 		await process_frame
-		var a := Unidad.crear("guerrero_maza_1", p - Vector2(12, 0))
-		var b := Unidad.crear("guerrero_maza_1", p + Vector2(12, 0))
-		for u in [a, b]:
-			juego._unidades.add_child(u)
-			u.activa = true
-		juego._enemigo("velocirraptor", p + Vector2(500, 300), [] as Array[Vector2])
-		juego.ui.activa = true
+		var choza := Edificio.levantar("campamento", juego.claro + juego.sitios[0], 0)
+		juego.edificios.add_child(choza)
+		var uno := escuadron(juego, choza, p - Vector2(45, 0))
+		var dos := escuadron(juego, choza, p + Vector2(45, 0))
 		await process_frame
 		var t: Transform2D = juego.get_canvas_transform()
 		var centro: Vector2 = t * juego._visto(p)
-		var antes := camara.position
-		boton(centro - Vector2(36, 36), true)
-		var mover := InputEventMouseMotion.new()
-		mover.position = centro + Vector2(36, 12)
-		mover.relative = Vector2(72, 48)
-		mover.button_mask = MOUSE_BUTTON_MASK_LEFT
-		root.push_input(mover, true)
-		await process_frame
-		boton(mover.position, false)
-		await process_frame
 		var ordenes = juego._ordenes
-		comprobar(ordenes.seleccion.size() == 2 and camara.position == antes, "cuadro sin arrastrar camara")
+		var ui = juego.ui
+
+		# Entre oleadas: se elige y se coloca igual que en combate.
+		clic(t * juego._visto(tropas(juego, uno)[0].position))
+		await process_frame
+		comprobar(ordenes.seleccion == [uno] and ordenes.tropas().size() == 5, "un clic elige el escuadron entero")
+		comprobar(ui.panel.visible and ui.titulo.text == "Guerreros", "panel del escuadron")
+		var nuevo := p + Vector2(-45, 45)
+		var suyas := tropas(juego, uno)
+		var salida: Vector2 = suyas[0].position
+		clic(t * juego._visto(nuevo), MOUSE_BUTTON_RIGHT)
+		comprobar(uno.puesto.distance_to(nuevo) < 40 and suyas[0].position == salida, "entre oleadas no aparecen de golpe")
+		for i in 20:
+			await physics_frame
+		comprobar(suyas[0].position.distance_to(salida) > 5, "van andando")
+		var camino: Vector2 = suyas[0].position
+		juego._renovar_aliados()
+		comprobar(tropas(juego, uno)[0].position == camino and tropas(juego, uno)[0] != suyas[0], "una mejora no las cambia de sitio")
+		comprobar(await llegar(juego, uno) >= 0, "llegan a su puesto y miran hacia fuera")
+		clic(t * juego._visto(dos.puesto), MOUSE_BUTTON_RIGHT)
+		comprobar(uno.puesto != dos.puesto and juego._pega_desplegar(uno, uno.puesto).is_empty(), "no pisa a otro escuadron")
+		ordenes._colocar(p - Vector2(45, 0))
+		var giro := uno.giro
+		ordenes.girar(1)
+		comprobar(is_equal_approx(angle_difference(giro, uno.giro), PI / 4), "girar entre oleadas")
+		comprobar(await llegar(juego, uno) >= 0, "se giran al llegar")
+		ordenes.girar(-1)
+		comprobar(await llegar(juego, uno) >= 0 and await llegar(juego, dos) >= 0, "y vuelven a girar")
+		var antes := camara.position
+		await recuadro(centro - Vector2(100, 60), centro + Vector2(100, 40))
+		comprobar(ordenes.seleccion.size() == 2 and camara.position == antes, "recuadro sin arrastrar la camara")
+		comprobar(ui.titulo.text == "2 escuadrones" and ui.rango.text == "10 en pie", "panel de varios")
+		ordenes._colocar(p)
+		comprobar(await llegar(juego, uno) >= 0 and await llegar(juego, dos) >= 0, "llegan los dos")
+		comprobar(uno.puesto != dos.puesto and tropas(juego, uno).size() == 5 and tropas(juego, dos).size() == 5
+			and juego._pega_desplegar(uno, uno.puesto).is_empty() and juego._pega_desplegar(dos, dos.puesto).is_empty(), "colocar dos a la vez")
+		ui.botones_tropa[0].pressed.emit()
+		comprobar(ordenes.seleccion == [uno] and ui.botones_tropa[1].visible and not ui.botones_tropa[2].visible, "un boton por escuadron")
+		ordenes.tocar(dos, true)
+		comprobar(ordenes.seleccion.size() == 2, "Mayusculas suma")
+		ordenes.tocar(dos, true)
+		comprobar(ordenes.seleccion == [uno], "Mayusculas quita")
+
+		# Los reclutas salen de su choza y van solos al punto de reunion. Nadie los elige por su cuenta.
+		ordenes.soltar()
+		ui.carne = 1000
+		juego._elegir_edificio(choza)
+		juego._subir_nivel()
+		var tres: Escuadron = choza.escuadrones[2]
+		comprobar(ordenes.seleccion.is_empty() and tropas(juego, tres).size() == 5, "un recluta no se elige solo")
+		comprobar(tropas(juego, tres).all(func(u: Unidad) -> bool: return u.position.distance_to(choza.position) < 80), "sale de su choza")
+		var tarda := await llegar(juego, tres)
+		print("del campamento al punto de reunion: %.1f s" % tarda)
+		comprobar(tarda >= 0, "llega al punto de reunion")
+		await process_frame
+		comprobar(ui.botones_tropa[2].material == null, "en el mapa, el boton en color")
+		tres.caido = true
+		juego._colocar_aliados()
+		await process_frame
+		await process_frame
+		comprobar(ui.botones_tropa[2].material != null and ui.botones_tropa[0].material == null, "caido, en blanco y negro")
+		tres.caido = false
+		tres.puesto = Vector2.INF
+		await process_frame
+		comprobar(ui.botones_tropa[2].material != null, "sin salir, en blanco y negro")
+		if mapa == "oblicuo":
+			# A una meseta no se sube andando: aparecen arriba. Al bajar, tambien.
+			var cima := Vector2.INF
+			for x in range(300, 1200, 20):
+				for y in range(200, 850, 20):
+					if juego._en_cima(Vector2(x, y)) and juego._pega_desplegar(uno, Vector2(x, y)).is_empty():
+						cima = Vector2(x, y)
+			ordenes.elegir([uno])
+			ordenes._colocar(cima)
+			comprobar(uno.puesto.distance_to(cima) < 60 and tropas(juego, uno).size() == 5 and tropas(juego, uno).all(func(u: Unidad) -> bool: return u.en_meseta and juego._en_cima(u.position)), "a la meseta")
+			ordenes._colocar(p - Vector2(45, 0))
+			comprobar(tropas(juego, uno).size() == 5 and tropas(juego, uno).all(func(u: Unidad) -> bool: return not u.en_meseta), "y de vuelta")
+		choza.escuadrones.pop_back()
+		choza.nivel = 2
+		juego._colocar_aliados()
+
+		# En combate. Cada escuadron se queda con un guerrero, para seguirlo mejor.
+		ordenes.elegir([uno])
+		ordenes._colocar(p - Vector2(45, 0))
+		ordenes.elegir([dos])
+		ordenes._colocar(p + Vector2(45, 0))
+		for e: Escuadron in [uno, dos]:
+			for u: Unidad in tropas(juego, e).slice(1):
+				juego._unidades.remove_child(u)
+				u.queue_free()
+		var a: Unidad = tropas(juego, uno)[0]
+		var b: Unidad = tropas(juego, dos)[0]
+		for par: Array in [[a, p - Vector2(12, 0)], [b, p + Vector2(12, 0)]]:
+			par[0].position = par[1]
+			par[0].puesto = par[1]
+			par[0].activa = true
+			par[0].prisa = 1.0
+		juego._enemigo("velocirraptor", p + Vector2(500, 300), [] as Array[Vector2])
+		ui.activa = true
+		await process_frame
+		comprobar(ordenes.seleccion == [dos], "la seleccion sigue al empezar")
+		await recuadro(centro - Vector2(36, 36), centro + Vector2(36, 12))
+		comprobar(ordenes.seleccion.size() == 2 and camara.position == antes, "recuadro en combate")
 		var destino := p + Vector2(85, 0)
 		await control(true)
 		comprobar(ordenes.apuntando, "Lanza con Ctrl")
@@ -99,13 +224,13 @@ func _probar() -> void:
 		comprobar(a.orden_marcha == Unidad.Orden.MANTENER and a.position == fijo, "mantener")
 		comprobar(cercano.vida < vida, "defender la posicion")
 		clic(t * juego._visto(a.position))
-		comprobar(ordenes.seleccion.size() == 1 and ordenes.seleccion.has(a), "clic individual")
+		comprobar(ordenes.seleccion == [uno] and ordenes.tropas() == [a], "clic en combate")
 		if mapa == "oblicuo":
 			clic(t * juego._visto(Vector2(820, 680)), MOUSE_BUTTON_RIGHT)
 			comprobar(a.orden_marcha == Unidad.Orden.MANTENER, "no escalar paredes")
 		var blanco: Unidad = juego._enemigo("triceratops", fijo + Vector2.LEFT * 45, [] as Array[Vector2])
 		clic(t * juego._visto(blanco.position), MOUSE_BUTTON_RIGHT)
-		comprobar(a.orden_marcha == Unidad.Orden.MOVER and ordenes.seleccion.has(a), "Clic sobre enemigo solo mueve")
+		comprobar(a.orden_marcha == Unidad.Orden.MOVER and ordenes.seleccion == [uno], "Clic sobre enemigo solo mueve")
 		var vida_blanco := blanco.vida
 		var vida_cercano := cercano.vida
 		clic(t * juego._visto(p), MOUSE_BUTTON_RIGHT)
@@ -113,17 +238,19 @@ func _probar() -> void:
 			await physics_frame
 		comprobar(a.position.distance_to(fijo) > 10 and blanco.vida == vida_blanco and cercano.vida == vida_cercano, "Retirada sin combatir")
 		await control(true)
-		comprobar(ordenes.apuntando, "Lanza con una unidad")
+		comprobar(ordenes.apuntando, "Lanza con un escuadron")
 		a.recibir_dano(500)
 		await process_frame
 		await process_frame
 		comprobar(ordenes.seleccion.is_empty(), "retirar una baja de la seleccion")
 		comprobar(not ordenes.apuntando, "Sin lanza al perder la seleccion")
 		await control(false)
-		juego.ui.activa = false
+		ordenes.elegir([dos])
+		ui.activa = false
+		juego._colocar_aliados()
 		await process_frame
 		await process_frame
-		comprobar(ordenes.seleccion.is_empty() and not ordenes.aviso.visible, "fin de oleada")
+		comprobar(ordenes.seleccion == [dos] and tropas(juego, dos).size() == 5 and tropas(juego, dos)[0].orden_marcha == Unidad.Orden.AUTOMATICA, "tras la oleada sigue elegido y vuelve a su puesto")
 		juego.free()
 		await process_frame
 	print("FALLOS: ", fallos)

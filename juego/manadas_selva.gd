@@ -21,7 +21,6 @@ var planes := {}
 var juego
 var cartel: Label
 var fase := 0
-var ramas: Array[Button] = []
 var anunciada := 0
 var _ultima := 0
 
@@ -35,11 +34,6 @@ func _init(nivel) -> void:
 	cartel = juego.ui._texto(Rect2(0, 0, 340, 40), 15)
 	cartel.add_theme_stylebox_override("normal", Piezas.estilo("piedra"))
 	cartel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for texto in ["Fuerza · +20 % daño", "Fortaleza · +25 % vida"]:
-		var boton: Button = juego.ui._boton(Rect2(0, 0, 212, 42), texto)
-		boton.pressed.connect(elegir_rama.bind(ramas.size() + 1))
-		boton.tooltip_text = "Elige una especialidad permanente para los tres escuadrones"
-		ramas.append(boton)
 	actualizar()
 
 
@@ -96,12 +90,7 @@ func actualizar() -> void:
 	anunciada = ui.ronda if preparar else 0
 	if ui.activa and ui.puede_adelantar and ui.inicio.is_hovered() and not ui.fin and not juego.ensayo:
 		anunciada = ui.ronda + 1
-	cartel.visible = planes.has(anunciada) and not ui.escuadron and juego.cartas.apuntando == ""
-	var e: Edificio = ui.edificio
-	for i in ramas.size():
-		ramas[i].visible = preparar and cartel.visible and ui.pestana == 0 and is_instance_valid(e) and e.nivel == 3 and e.rama == 0
-		if ramas[i].visible:
-			ramas[i].position = Vector2(ui.franja().get_center().x - 216 + i * 220, ui.franja().end.y - 52)
+	cartel.visible = planes.has(anunciada) and not juego.menu.visible and juego.cartas.apuntando == ""
 	if not cartel.visible:
 		return
 	if _ultima != anunciada:
@@ -119,9 +108,8 @@ func elegir_rama(rama: int) -> void:
 	if rama not in [1, 2] or juego.ui.activa or juego.ui.fin or not is_instance_valid(e) or e.nivel != 3 or e.rama != 0:
 		return
 	e.rama = rama
-	juego._colocar_aliados()
+	juego._renovar_aliados()
 	juego.ui.actualizar("Especialidad elegida para toda la choza")
-	actualizar()
 
 
 func entradas(n: int) -> Array:
@@ -205,4 +193,4 @@ func revisar_jefa(jefa) -> void:
 		jefa.datos.pausa *= 0.7
 		jefa.datos.variante = "furia"
 	if juego.cartas.apuntando == "":
-		juego.ui.aviso.text = "%s · %d PV" % [["", "Sarka", "Sarka · Refuerzos", "Sarka · Furia"][fase], jefa.vida]
+		juego.ui.contar_combate("%s · %d PV" % [["", "Sarka", "Sarka · Refuerzos", "Sarka · Furia"][fase], jefa.vida])

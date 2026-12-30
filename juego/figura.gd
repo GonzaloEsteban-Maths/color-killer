@@ -136,7 +136,7 @@ func _copiar_postura(delta: float) -> void:
 		frame = dueno.frame
 		return
 	_quieto = 0.0 if dueno.is_playing() else _quieto + delta
-	speed_scale = dueno.speed_scale * ((1.5 if dueno.volador else 3.0) if dueno.corriendo and dueno.is_playing() else 1.0)
+	speed_scale = dueno.speed_scale * ((1.5 if dueno.volador else 3.0) if dueno.corriendo and dueno.is_playing() else 1.0) * dueno.prisa
 	# Un paron de un instante no cuenta: si no, el paso se cortaria a cada momento.
 	_poner("caminar" if _quieto < 0.12 and dueno.activa else "reposo")
 

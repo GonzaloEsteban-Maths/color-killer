@@ -9,7 +9,7 @@ const LISTA := {
 	"camara_derecha": ["Mover la cámara a la derecha", "t%d" % KEY_D, "t%d" % KEY_RIGHT],
 	"acercar": ["Acercar la vista", "r%d" % MOUSE_BUTTON_WHEEL_UP, ""],
 	"alejar": ["Alejar la vista", "r%d" % MOUSE_BUTTON_WHEEL_DOWN, ""],
-	"girar": ["Girar el escuadrón al colocarlo", "t%d" % KEY_R, ""],
+	"girar": ["Girar los escuadrones elegidos", "t%d" % KEY_R, ""],
 	"desarrollador": ["Panel de desarrollador", "t%d" % KEY_F1, ""],
 }
 const RATON := {MOUSE_BUTTON_MIDDLE: "Botón central", MOUSE_BUTTON_WHEEL_UP: "Rueda arriba", MOUSE_BUTTON_WHEEL_DOWN: "Rueda abajo",

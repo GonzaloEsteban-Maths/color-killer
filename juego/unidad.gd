@@ -104,6 +104,8 @@ var en_cima: Callable
 ## Solo para las manadas RTS. La carrera afecta al paso, nunca a los ataques.
 var puede_correr := false
 var corriendo := false
+## Entre oleadas van a la carrera a su puesto. En combate es siempre 1.
+var prisa := 1.0
 ## Como se mueve entre las demas.
 var mov := Movimiento.new(self)
 

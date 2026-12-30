@@ -8,9 +8,6 @@ const ZOOM_MAX := 4.0
 ## Lo que mide el mapa, en unidades del juego.
 var terreno := MAPA
 
-## Mientras se arrastra un escuadron el mapa no se mueve.
-var quieta := false
-
 
 func _ready() -> void:
 	get_viewport().size_changed.connect(_encuadrar)
@@ -22,7 +19,7 @@ func _franja() -> Rect2:
 	return get_parent().get_node("Interfaz").franja()
 
 
-## La franja del mapa no esta en el centro de la pantalla: el panel de abajo es mas alto que el de arriba.
+## La franja del mapa no esta en el centro de la pantalla: arriba estan los recursos.
 func _subida() -> float:
 	return get_viewport_rect().size.y / 2 - _franja().get_center().y
 
@@ -43,7 +40,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
-	if evento is InputEventMouseMotion and evento.button_mask != 0 and not quieta:
+	if evento is InputEventMouseMotion and evento.button_mask != 0:
 		mover(-evento.relative / zoom.x)
 	elif evento.is_action_pressed("acercar"):
 		acercar(1.15)
@@ -63,3 +60,5 @@ func mover(cuanto: Vector2) -> void:
 	var medio := _franja().size / zoom.x / 2
 	position = (position + cuanto).clamp(medio, (terreno - medio).max(medio))
 
+func ir_a(punto: Vector2) -> void:
+	mover(punto - position)

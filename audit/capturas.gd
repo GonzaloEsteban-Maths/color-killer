@@ -79,7 +79,6 @@ func partida(escena: String, pre: String) -> void:
 	for e: Edificio in juego.edificios.get_children():
 		if e.indice == 0:
 			juego._elegir_edificio(e)
-	juego.ui.ver_mejoras = true
 	juego.ui.carne = 300
 	juego.ui.actualizar("Coloca o mejora sus tropas")
 	await esperar(5)

@@ -174,7 +174,7 @@ func _montar_controles(p: Control) -> void:
 	_boton_borde = _boton(p, Rect2(24, y + 4, 612, 34), "", func() -> void:
 		borde = not borde
 		_rotular())
-	var fijos := _texto(p, Rect2(24, y + 42, 612, 52), "Clic en una tecla para cambiarla · Supr la deja vacía\nFijos: clic izquierdo elige · clic derecho cancela · Esc cancela o abre este menú · Mayús gira al revés", 12, Color("cdb99a"))
+	var fijos := _texto(p, Rect2(24, y + 42, 612, 52), "Clic en una tecla para cambiarla · Supr la deja vacía\nFijos: clic izquierdo elige (con Mayús, suma) · clic derecho mueve (con Ctrl, ataca) · Esc suelta o abre este menú", 12, Color("cdb99a"))
 	fijos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 

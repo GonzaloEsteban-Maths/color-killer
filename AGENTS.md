@@ -57,9 +57,13 @@ La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`,
 
 Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsalo para las nuevas.
 
-**Huesos y carne.** Todo precio lleva al lado su dibujo: `ui._recurso(donde, esquina, true)` pinta el hueso y `false`, la carne. Lo que explica un botón sale en el panel de abajo al señalarlo (`_que_ensenar` en `interfaz.gd`), no en un globo de Godot.
+**Huesos y carne.** Todo precio lleva al lado su dibujo: `ui._recurso(donde, esquina, true)` pinta el hueso y `false`, la carne. Lo que explica un botón sale en el panel de información, abajo a la derecha, al señalarlo (`_que_ensenar` en `interfaz.gd`), no en un globo de Godot.
 
-**Bendiciones.** Se eligen en tres plaquetas de piedra, sobre el mapa. No abras otra escena ni tapes el poblado: la persona lo pidió así.
+**Interfaz de abajo.** Es solo para mandar a la tribu. No pongas ahí compras, pestañas ni una banda que tape el mapa: la persona lo pidió así. Todo lo del poblado sale en el menú del mapa (`juego/menu_mapa.gd`), al pulsar un «+», una choza o la hoguera. Lo que flote sobre el mapa se apunta en `ui.islas`, para que los clics no lo atraviesen.
+
+**Órdenes.** `juego/ordenes.gd` vale igual para la preparación y para el combate. Se elige y se manda a escuadrones enteros. No hagas controles distintos para cada fase ni plantillas para colocar: las tropas van andando a donde se pulsa.
+
+**Bendiciones.** Se eligen en tres plaquetas de piedra, sobre el mapa. No abras otra escena ni tapes el poblado: la persona lo pidió así. Las conseguidas están en la bolita de encima del minimapa, que abre un desplegable.
 
 **Tirones.** Las hojas de los dinosaurios grandes tardan en cargar. `nivel_oblicuo.gd` las carga al abrir el mapa, y las de cada jefe, en segundo plano al acabar la oleada anterior (`Figura.adelantar`). Si añades un animal, haz lo mismo.
 

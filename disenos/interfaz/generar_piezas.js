@@ -1,8 +1,8 @@
 // Las piezas de la interfaz: piedra, cuero, hueso y piel. Uso: node disenos/interfaz/generar_piezas.js
 // Cada pixel ocupa 2 puntos de la pantalla de 1280x720 y ya se guarda agrandado, para que Godot no lo suavice.
 // piezas/<material>.png: cinco cuadros seguidos (normal, senalado, pulsado, apagado y elegido). Las esquinas no se estiran y el
-// centro se repite: los margenes estan en juego/piezas.gd. friso.png y zocalo.png son las franjas de arriba y de abajo,
-// y recursos.png, el hueso y la carne de los precios.
+// centro se repite: los margenes estan en juego/piezas.gd. friso.png y zocalo.png son las franjas de arriba y de abajo;
+// recursos.png, el hueso y la carne de los precios, y bola.png, el boton redondo de las bendiciones.
 import { fileURLToPath } from 'node:url';
 import { png, hx, cl, az, ns, by, roca, grano, ROCA } from '../pinturas/lapiz.js';
 const D = fileURLToPath(new URL('./piezas/', import.meta.url));
@@ -34,6 +34,21 @@ function pieza(nombre, lado, margen, rasga, detalle) {
 const vetas = (x, y, h, f) => Math.abs(f - .5) < .018 ? -1.5 : 0;
 pieza('piedra', 48, 8, 1.7, vetas); pieza('ocre', 48, 8, 1.7, vetas); pieza('cuero', 48, 8, 1.7); pieza('hueco', 48, 8, 1.5);
 pieza('piel', 96, 16, 3.4, (x, y, h) => h < 4 ? -1 : 0);
+
+// ---- La bolita de las bendiciones: un canto rodado con una estrella pintada. No se estira ----
+const PUNTAS = Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 3.4 : 8; return [13.5 + Math.cos(a) * r, 13.3 + Math.sin(a) * r]; });
+const enEstrella = (x, y) => PUNTAS.reduce((si, [ax, ay], k) => { const [bx, by_] = PUNTAS[(k + 9) % 10]; return (ay > y) !== (by_ > y) && x < (bx - ax) * (y - ay) / (by_ - ay) + ax ? !si : si; }, false);
+png(D + 'bola.png', 28 * 5, 28, (X, y) => { const s = X / 28 | 0, x = X % 28, t = TONOS.piedra.map(hx);
+  const hondo = v => { const dx = x - 13.5, dy = v - 13, a = Math.atan2(dy, dx); return 12.6 + Math.sin(a * 3 + 1) * .35 + Math.sin(a * 5) * .25 - Math.hypot(dx, dy); };
+  const v = y - (s === 2 ? 1 : 0), h = hondo(v);
+  if (h < 0) return hondo(v - 2) >= 0 ? [10, 6, 6, 150] : [0, 0, 0, 0];
+  if (h < 1) return [...(s === 1 || s === 4 ? mezcla(CONTORNO, ORO, .5) : CONTORNO), 255];
+  if (s === 4 && h < 2.6) return [...ORO, 255];
+  const luz = (26 - x - v) / 20; let c = t[cl(Math.floor(2.1 + luz * 1.5 + (grano(x, v) - .5) * .9 + by(x, v) * .6 - .2), 0, 5)];
+  if (enEstrella(x + .01, v + .01)) c = grano(x + 5, v + 9) > .12 ? (s === 1 || s === 4 ? hx('ffd98a') : ORO) : hx('d2873a');
+  else if (enEstrella(x - 1, v - 1) || enEstrella(x + 1, v) || enEstrella(x, v + 1)) c = t[0];
+  if (s === 1 && h < 2.2) c = mezcla(c, ORO, .55); if (s === 3) c = mezcla(c, hx('2f2926'), .55);
+  return [...c, 255]; }, 2);
 
 // ---- Franjas de arriba y de abajo: la pared de la cueva, con el canto roto ----
 const ANCHO = 1280, canto = (x, k, alto) => ns(x / 38, k) * alto * .5 + ns(x / 11, k + 4) * alto * .32 + ns(x / 4, k + 8) * alto * .18;

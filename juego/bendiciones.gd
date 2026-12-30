@@ -33,10 +33,13 @@ const PINTURAS := preload("res://disenos/pinturas/bendiciones.png")
 ## Cada pintura, en su dibujo.
 const LADO := 104
 const PRECIO_HEROE := 360
-var tienda: Control
-var reclutas: Array[Button] = []
 var eleccion: ColorRect
-var pagina: Control
+## La bolita de piedra de encima del minimapa, y lo que se despliega al pulsarla.
+var bola: Button
+var desplegable: Panel
+const LADO_BOLA := 56.0
+const FILA := Vector2(248, 48)
+const FILAS := 6      # en modo desarrollador puede haber hasta diez cartas: siguen en otra columna
 var adquiridas: Array[String] = []
 var agotadas: Array[String] = []
 var opciones: Array[String] = []
@@ -52,16 +55,12 @@ func preparar(partida) -> void:
 	z_index = 5
 	ui.add_child(ambiente)
 	ui.move_child(ambiente, 0)
-	pagina = ui._pagina()
-	tienda = ui._pagina()
-	for i in GRUPOS[2].size():
-		var id: String = GRUPOS[2][i]
-		var b := Piezas.boton(tienda, Rect2(ui.REJILLA + Vector2(126 * i, 0), Vector2(122, 140)), "")
-		b.set_meta("carta", id)
-		b.draw.connect(_pintar_recluta.bind(b, id))
-		b.pressed.connect(comprar.bind(id))
-		reclutas.append(b)
-	tienda.hide()
+	desplegable = Piezas.panel(ui, Rect2())
+	desplegable.mouse_filter = Control.MOUSE_FILTER_STOP
+	desplegable.hide()
+	bola = Piezas.boton(ui, Rect2(0, 0, LADO_BOLA, LADO_BOLA), "", "bola")
+	bola.pressed.connect(func() -> void: desplegar(not desplegable.visible))
+	ui.islas.append_array([bola, desplegable] as Array[Control])
 	eleccion = ColorRect.new()
 	# El poblado se sigue viendo detras, solo un poco mas oscuro.
 	eleccion.color = Color(Piezas.TINTA, 0.42)
@@ -78,6 +77,8 @@ func _recolocar() -> void:
 	eleccion.size = ui.pantalla()
 	for hijo: Control in eleccion.get_children():
 		hijo.position = Pantalla.centrar(eleccion, hijo.size)
+	bola.position = ui.sitio_minimapa() - Vector2(ui.MARCO, ui.MARCO + LADO_BOLA + 4)
+	desplegable.position = bola.position - Vector2(0, desplegable.size.y + 2)
 
 func tiene(id: String) -> bool:
 	return id in adquiridas
@@ -148,26 +149,26 @@ func _dibujo(padre: Control, hoja: Texture2D, trozo: Rect2, donde: Vector2) -> T
 	return d
 
 
-func _pintar_recluta(b: Button, id: String) -> void:
-	ui._pintar_icono(b, ui.numero_icono(id), Rect2(29, 6, 64, 64), Color.WHITE)
-	ui._letra(b, id.capitalize(), 0, 86, 122, 16, ui.CREMA, HORIZONTAL_ALIGNMENT_CENTER, Piezas.TITULOS)
-	if tiene(id):
-		var estado := "Desplegar" if id not in agotadas else "En batalla" if heroes.has(id) else "Caído"
-		ui._letra(b, estado, 0, 116, 122, 15, ui.ORO, HORIZONTAL_ALIGNMENT_CENTER)
-	else:
-		ui._recurso(b, Vector2(22, 98), false)
-		ui._letra(b, str(PRECIO_HEROE), 50, 116, 50, 18, ui.ORO if ui.carne >= PRECIO_HEROE else ui.ROJO)
-
-
+## Se llama en la hoguera. Aparece junto al poblado, como cualquier tropa.
 func comprar(id: String) -> void:
-	if ui.activa or ui.fin or eleccion.visible or ui.pestana != 3 or id not in GRUPOS[2] or id in agotadas:
+	if ui.activa or ui.fin or eleccion.visible or id not in GRUPOS[2] or id in agotadas:
 		return
+	var precio := 0 if tiene(id) else PRECIO_HEROE
+	if ui.carne < precio:
+		return
+	var grupo := Escuadron.new(null)
+	grupo.heroe = id
+	heroes[id] = grupo
+	if not juego._presentar(grupo):
+		heroes.erase(id)
+		ui.actualizar("No queda sitio junto al poblado")
+		return
+	ui.carne -= precio
 	if not tiene(id):
-		if ui.carne < PRECIO_HEROE:
-			return
-		ui.carne -= PRECIO_HEROE
 		adquiridas.append(id)
-	usar(id)
+	agotadas.append(id)
+	Sonidos.sonar(get_tree(), "heroe_llega")
+	ui.actualizar("%s se une a la tribu" % id.capitalize())
 
 
 func elegir(id: String) -> void:
@@ -176,102 +177,82 @@ func elegir(id: String) -> void:
 	adquiridas.append(id)
 	Sonidos.sonar(get_tree(), "bendicion")
 	eleccion.hide()
-	juego._colocar_aliados()
-	ui.pestana = 2
+	juego._renovar_aliados()
+	desplegar(true)      # para que se vea donde queda guardada
 	ui.actualizar(CARTAS[id][0])
 
+# ---- La bolita y su desplegable ----
+
+## Las que hacen efecto o quedan por usar. Los heroes no: esos estan en el mapa.
+func guardadas() -> Array:
+	return adquiridas.filter(func(id: String) -> bool: return id not in GRUPOS[2] and id not in agotadas)
+
+func desplegar(si: bool) -> void:
+	desplegable.visible = si
+	Piezas.marcar(bola, si)
+	refrescar()
+
+## Lo que explica el panel de informacion si se senala la bolita o una fila, o "".
+func senalada() -> String:
+	if bola.is_hovered():
+		return "bendiciones"
+	if desplegable.visible:
+		for b in desplegable.get_children():
+			if b is Button and b.is_hovered():
+				return "carta " + b.get_meta("carta")
+	return ""
+
 func refrescar() -> void:
-	tienda.visible = ui.pestana == 3 and not ui.activa and not ui.fin
-	if tienda.visible:
-		for b in reclutas:
-			var id: String = b.get_meta("carta")
-			b.disabled = id in agotadas or (not tiene(id) and ui.carne < PRECIO_HEROE)
-			b.queue_redraw()
-	pagina.visible = ui.pestana == 2
-	if not pagina.visible:
+	if not desplegable.visible:
 		return
-	_vaciar(pagina)
-	var visibles := adquiridas.filter(func(id): return id not in GRUPOS[2] and id not in agotadas)
+	_vaciar(desplegable)
+	var visibles := guardadas()
+	var columnas := maxi(1, ceili(visibles.size() / float(FILAS)))
+	desplegable.size = Vector2(FILA.x * columnas + 32, 32 + (FILA.y + 2) * clampi(visibles.size(), 1, FILAS))
 	if visibles.is_empty():
-		_rotulo(pagina,Rect2(ui.REJILLA,Vector2(ui.ANCHO,ui.ALTO)),"No quedan bendiciones disponibles" if adquiridas.any(func(id): return id in GRUPOS[1]) else "Bendiciones ancestrales\nElige una plaqueta al superar las oleadas 5 y 10.",17,ui.CREMA)
-		pagina.get_child(0).add_theme_stylebox_override("normal", Piezas.estilo("hueco"))
+		_rotulo(desplegable, Rect2(Vector2(16, 14), FILA + Vector2(0, 4)), "Ya las has usado todas" if adquiridas.any(func(id: String) -> bool: return id in GRUPOS[1]) else "Elige una al superar\nlas oleadas 5 y 10", 16, ui.CREMA)
 	for i in visibles.size():
 		var id: String = visibles[i]
-		var poder := id in GRUPOS[1]
-		var usado := id in agotadas
-		var estado := "Activa toda la partida"
-		var disponible := false
-		if poder:
-			estado = "Usar en combate" if not ui.activa else "Usar una vez"
-			disponible = ui.activa
-		if apuntando == id:
-			estado = "Cancelar"
-		# En modo desarrollador puede haber hasta diez cartas.
-		var compacta := visibles.size() > 2
-		var x := 316*i if visibles.size()==2 else 158
-		var sitio := Rect2(ui.REJILLA + Vector2(x,0),Vector2(312,ui.ALTO))
-		if compacta:
-			sitio = ui._casilla(i % ui.COLUMNAS, i / ui.COLUMNAS)
-		var b: Button = ui._boton(sitio,"")
-		var tono := Color(COLORES[1 if poder else 0])
-		if compacta:
-			b.draw.connect(func() -> void: ui._pintar_mini(b,ui.numero_icono(id),Vector2(40,2),Color(1,1,1,0.5 if usado else 1.0)))
-			b.tooltip_text = CARTAS[id][0] + "\n" + estado
-			ui._marcar(b,apuntando == id)
-		else:
-			_rotulo(b,Rect2(122,18,182,62),CARTAS[id][0],17,ui.CREMA,Piezas.TITULOS)
-			_rotulo(b,Rect2(122,80,182,44),estado,15,tono)
-			b.draw.connect(_pintar_bendicion.bind(b,id,usado))
-		b.set_meta("carta",id)
-		b.disabled = ui.fin or usado or not disponible
+		var b := Piezas.boton(desplegable, Rect2(Vector2(16 + i / FILAS * FILA.x, 16 + i % FILAS * (FILA.y + 2)), FILA), "")
+		b.set_meta("carta", id)
+		b.disabled = ui.fin or id not in GRUPOS[1] or not ui.activa
+		b.draw.connect(_pintar_fila.bind(b, id))
 		b.pressed.connect(usar.bind(id))
-		b.reparent(pagina,false)
+	_recolocar()
 
-func _pintar_bendicion(b: Button, id: String, usado: bool) -> void:
-	ui.pintar_carta(b,id,Rect2(12,20,104,104))
-	if usado:
-		b.draw_rect(Rect2(12,20,104,104),Color("17131ab0"))
+func _pintar_fila(b: Button, id: String) -> void:
+	var poder := id in GRUPOS[1]
+	var estado := "Toda la partida" if not poder else "Cancelar" if apuntando == id else "Pulsa para usarla" if ui.activa else "Se usa en combate"
+	ui._pintar_mini(b, ui.numero_icono(id), Vector2(4, 4))
+	ui._letra(b, CARTAS[id][0], 50, 21, 194, 14, ui.CREMA, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	ui._letra(b, estado, 50, 39, 194, 13, Color(COLORES[1 if poder else 0]), HORIZONTAL_ALIGNMENT_LEFT)
 
+## Un poder, en combate. Si hay que elegir donde, espera al clic.
 func usar(id: String) -> void:
-	if ui.fin or eleccion.visible or not tiene(id) or id in agotadas:
+	if ui.fin or not ui.activa or eleccion.visible or not tiene(id) or id not in GRUPOS[1] or id in agotadas:
 		return
 	if apuntando == id:
-		juego._cancelar()
+		dejar()
 		return
-	if id in GRUPOS[2] and not ui.activa:
-		ui.escuadron = null
-		apuntando = id
-		ui.actualizar("Coloca al héroe · Esc cancela")
-	elif id in GRUPOS[1] and ui.activa:
-		apuntando = id
-		if AYUDA.has(id):
-			ui.actualizar(AYUDA[id] + " · Esc cancela")
-		else:
-			aplicar(Vector2.ZERO)
+	apuntando = id
+	if AYUDA.has(id):
+		ui.actualizar(AYUDA[id] + " · Esc cancela")
+	else:
+		aplicar(Vector2.ZERO)
+
+## Ya no se elige donde usar el poder.
+func dejar() -> void:
+	apuntando = ""
+	ui.actualizar("Bendición guardada")
 
 func aplicar(p: Vector2) -> void:
 	var id := apuntando
 	if id.is_empty() or not juego.dentro_del_mapa(p):
 		return
 	var enemigos := get_tree().get_nodes_in_group("enemigos")
-	if id in GRUPOS[2]:
-		var radio := 20.0
-		if juego._en_claro(p,radio) or not juego.dentro_del_mapa(p, radio):
-			ui.aviso.text = "Busca espacio fuera del claro"
-			return
-		for u in juego._unidades.get_children():
-			if u.position.distance_to(p) < radio + u.datos.radio:
-				ui.aviso.text = "Elige un espacio libre"
-				return
-		var grupo := Escuadron.new(null)
-		grupo.puesto = p
-		grupo.heroe = id
-		heroes[id] = grupo
-		_crear_heroe(id)
-		Sonidos.sonar(get_tree(), "heroe_llega")
-	elif not ui.activa:
+	if not ui.activa:
 		return
-	elif id == "lluvia":
+	if id == "lluvia":
 		for u in get_tree().get_nodes_in_group("aliados"):
 			if not u is Edificio:
 				u.vida = minf(u.datos.vida,u.vida + u.datos.vida * 0.3)
@@ -310,11 +291,10 @@ func aplicar(p: Vector2) -> void:
 		for punto in puntos:
 			recorrido.add_point(punto)
 		marchas.append({"curva":recorrido,"avance":0.0,"golpeados":{},"ruta":indice})
-	if id in GRUPOS[1]:
-		ambiente.activar(id)
+	ambiente.activar(id)
 	agotadas.append(id)
 	apuntando = ""
-	ui.actualizar("Héroe desplegado" if id in GRUPOS[2] else "Bendición utilizada")
+	ui.actualizar("Bendición utilizada")
 
 func _danar(u: Unidad, cuanto: int) -> void:
 	Relato.pego("poderes",mini(cuanto,maxi(0,int(u.vida))))
@@ -368,7 +348,6 @@ func _crear_heroe(id: String) -> void:
 func _caer(_tipo: String,id: String) -> void:
 	heroes.erase(id)
 	Sonidos.sonar(get_tree(), "heroe_muere")
-	refrescar()
 
 func finalizar() -> void:
 	apuntando = ""

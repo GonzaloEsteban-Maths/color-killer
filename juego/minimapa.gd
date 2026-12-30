@@ -18,14 +18,14 @@ func preparar(juego: Node2D, camara: Camera2D, terreno: Vector2, suelo: Image) -
 	_camara = camara
 	_terreno = terreno
 	_dibujo = ImageTexture.create_from_image(suelo)
+	_juego.ui.islas.append(self)
+	set_meta("marco", _juego.ui.MARCO)
 	get_viewport().size_changed.connect(_recolocar)
 	_recolocar()
 
 
-## Abajo a la izquierda del mapa.
 func _recolocar() -> void:
-	var libre: Rect2 = _juego.ui.franja()
-	position = ((Vector2(20, libre.end.y - size.y - 14)) / 2).floor() * 2
+	position = _juego.ui.sitio_minimapa()
 
 
 func _process(_delta: float) -> void:
@@ -43,7 +43,7 @@ func _gui_input(evento: InputEvent) -> void:
 func _draw() -> void:
 	if not _dibujo:
 		return
-	draw_style_box(Piezas.estilo("piedra"), Rect2(Vector2.ZERO, size).grow(10))
+	draw_style_box(Piezas.estilo("piedra"), Rect2(Vector2.ZERO, size).grow(_juego.ui.MARCO))
 	draw_rect(Rect2(Vector2.ZERO, size).grow(2), FONDO)
 	draw_texture_rect(_dibujo, Rect2(Vector2.ZERO, size), false)
 	if _juego.manadas and _juego.manadas.anunciada:

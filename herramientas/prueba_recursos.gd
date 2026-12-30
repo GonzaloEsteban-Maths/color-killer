@@ -14,6 +14,14 @@ func comprobar(ok: bool, texto: String) -> void:
 		printerr("FALLO: ", texto)
 
 
+## La fila del menu del poblado que lleva ese nombre, o null.
+func fila(juego, nombre: String) -> Button:
+	for i in juego.menu._datos.size():
+		if juego.menu.visible and juego.menu._datos[i].nombre == nombre:
+			return juego.menu._filas[i]
+	return null
+
+
 func _probar() -> void:
 	for mapa in ["oblicuo", "nevado"]:
 		print(mapa)
@@ -24,18 +32,17 @@ func _probar() -> void:
 		comprobar(ui.huesos == 0 and ui.carne == 200 and ui.desbloqueadas == [0], "inicio")
 		juego._elegir_edificio(juego.hoguera)
 		var cartas = juego.cartas
-		comprobar(cartas.tienda.visible and cartas.reclutas.size() == 5, "Tienda de la hoguera")
+		comprobar(juego.menu._datos.size() == 5 and fila(juego, "Gorak").disabled, "Heroes en la hoguera")
 		cartas.comprar("gorak")
 		comprobar(ui.carne == 200 and not cartas.tiene("gorak"), "No compra sin carne")
 		ui.carne += cartas.PRECIO_HEROE
-		cartas.reclutas[1].pressed.emit()
-		comprobar(ui.carne == 200 and cartas.apuntando == "gorak", "Compra del héroe")
+		ui.actualizar("")
+		fila(juego, "Gorak").pressed.emit()
+		comprobar(ui.carne == 200 and cartas.heroes.has("gorak"), "Compra del héroe")
+		comprobar(juego._pega_desplegar(cartas.heroes.gorak, cartas.heroes.gorak.puesto).is_empty() and juego._ordenes.seleccion.is_empty(), "El héroe tiene sitio y no se elige solo")
+		comprobar(fila(juego, "Gorak").disabled, "Un héroe solo se compra una vez")
 		juego._cancelar()
-		juego._elegir_edificio(juego.hoguera)
-		cartas.comprar("gorak")
-		comprobar(ui.carne == 200 and cartas.apuntando == "gorak", "Retomar sin pagar dos veces")
-		cartas.aplicar(juego.rutas[1][10])
-		comprobar(cartas.heroes.has("gorak"), "Desplegar al héroe")
+		comprobar(not juego.menu.visible and juego._ordenes.seleccion.is_empty(), "Cancelar cierra y suelta")
 		juego._abrir_menu(0)
 		await process_frame
 		comprobar(not juego.menu._filas[0].disabled and juego.menu._filas[1].disabled, "menu del mapa")
@@ -45,14 +52,18 @@ func _probar() -> void:
 		await process_frame
 		var choza: Edificio = ui.edificio
 		comprobar(choza.indice == 0 and choza.escuadrones.is_empty() and ui.carne == 200, "choza inicial sin tropas")
-		ui.boton_nivel.pressed.emit()
+		fila(juego, "Reclutar").pressed.emit()
 		await process_frame
-		comprobar(ui.carne == 100 and choza.nivel == 1 and not choza.escuadrones[0].desplegado(), "primer grupo")
-		ui.boton_nivel.pressed.emit()
+		comprobar(ui.carne == 100 and choza.nivel == 1 and choza.escuadrones[0].desplegado() and juego.menu.visible, "primer grupo, con su puesto")
+		comprobar(ui.botones_tropa[0].visible and juego._ordenes.seleccion.is_empty(), "su boton, sin elegir")
+		fila(juego, "Reclutar").pressed.emit()
 		juego._subir_nivel()
-		comprobar(choza.nivel == 2 and ui.carne == 0 and ui.boton_nivel.disabled, "sin carne")
+		comprobar(choza.nivel == 2 and ui.carne == 0 and fila(juego, "Reclutar").disabled, "sin carne")
 		for ronda in [1, 2]:
 			juego.empezar()
+			comprobar(not juego.menu.visible, "el menu se cierra al empezar")
+			juego._elegir_edificio(choza)
+			comprobar(not juego.menu.visible and ui.mirado == choza, "en combate la choza solo informa")
 			juego._construir(1)
 			comprobar(1 not in ui.construidos, "no construir en combate")
 			for u in get_nodes_in_group("enemigos"):
@@ -61,15 +72,20 @@ func _probar() -> void:
 			await process_frame
 			comprobar(ui.huesos == 40 * ronda and ui.carne == 120 * ronda, "premio por victoria")
 			if ronda == 1:
-				comprobar(not ui.tarjetas[1].disabled and ui.tarjetas[2].disabled, "lanceros o ahorrar")
-		ui.tarjetas[2].pressed.emit()
+				juego._abrir_menu(1)
+				comprobar(not fila(juego, "Lanceros").disabled and fila(juego, "Arqueros").disabled and not fila(juego, "Guerreros"), "lanceros o ahorrar")
+		juego._cancelar()
+		juego._abrir_menu(1)
+		fila(juego, "Arqueros").pressed.emit()
 		await process_frame
 		comprobar(ui.huesos == 0 and ui.carne == 240 and ui.edificio.nivel == 0, "desbloquear arqueros")
 		juego._subir_nivel()
 		comprobar(ui.carne == 90 and ui.edificio.nivel == 1, "reclutar arqueros")
 		var grupo: Escuadron = ui.edificio.escuadrones[0]
 		grupo.caido = true
-		juego._elegir_escuadron(grupo)
+		juego._ordenes.tocar(grupo, false)
+		comprobar(ui.edificio == grupo.campamento and juego.menu.visible, "un caido abre el menu de su choza")
+		fila(juego, "Reponer").pressed.emit()
 		comprobar(not grupo.caido and ui.carne == 15, "reponer por la mitad")
 		juego._mejorar(0)
 		comprobar(ui.carne == 15, "sin carne para mejorar")

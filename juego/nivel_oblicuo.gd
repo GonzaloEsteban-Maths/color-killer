@@ -83,8 +83,6 @@ var manadas: Manadas
 ## En la selva las cimas no tienen rampas y forman una zona de paso independiente.
 var _terreno: Terreno
 var _cimas: Terreno
-const Ordenes = preload("res://juego/ordenes.gd")
-var _ordenes: Ordenes
 
 @onready var _aros: Node2D = $Aros
 @onready var _mundo: Node2D = $Mundo
@@ -124,11 +122,10 @@ func _ready() -> void:
 	Efectos.montar(self, _visto, $Mapa, _vidas)
 	_minimapa.preparar(self, $Camara, _tamano, _mapa_pequeno())
 	ui.rondas = FASE_JEFA
-	_ordenes = Ordenes.new(self)
 	if numero == 0:
 		manadas = Manadas.new(self)
 	ui.fase_extra = true
-	ui.actualizar("Coloca la choza de guerreros gratis")
+	ui.actualizar("Pulsa un «+» y levanta una choza")
 	# Los dibujos de los dinosaurios son grandes. Se cargan al abrir el mapa, para que la primera oleada no de un tiron.
 	for fiera: String in ["velocirraptor", "triceratops", "guardian_hueso_1"]:
 		Figura._preparar(FIGURAS[fiera])
@@ -136,18 +133,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	_ordenes.actualizar()
 	if manadas:
 		manadas.actualizar()
 	if ui.activa and cartas.apuntando == "" and is_instance_valid(_jefe) and _jefe.vida > 0:
-		ui.aviso.text = "%s  ·  %d / %d PV" % [_jefe.get_meta("nombre"), _jefe.vida, _jefe.datos.vida]
+		ui.contar_combate("%s  ·  %d / %d PV" % [_jefe.get_meta("nombre"), _jefe.vida, _jefe.datos.vida])
 	if manadas and ui.activa and ui.ronda == FASE_JEFA and not ensayo:
 		manadas.revisar_jefa(_jefe)
 	_aros.queue_redraw()
 	if _terreno:
 		_alzar_disparos(delta)
-	if _raton_en_mapa():
-		ui.bajo_raton = _tropa_en(_punto_raton())
 
 
 ## Los heroes sin modelo nuevo aun usan los antiguos.
@@ -339,6 +333,10 @@ func _en_cima(p: Vector2) -> bool:
 	return _cimas != null and limites().has_point(p) and _cimas.se_pisa(p)
 
 
+func _misma_altura(a: Vector2, b: Vector2) -> bool:
+	return _en_cima(a) == _en_cima(b)
+
+
 func _se_pisa(p: Vector2) -> bool:
 	return _en_cima(p) or (_terreno.se_pisa(p) if _terreno else _subida(p) <= SUBIDA_LLANO)
 
@@ -392,22 +390,21 @@ func _alzar_disparos(delta: float) -> void:
 
 
 ## El grupo entero debe caber sobre la misma superficie.
-func _pega_desplegar(e: Escuadron, p: Vector2) -> String:
+func _pega_en(e: Escuadron, p: Vector2, estorbos: Array) -> String:
 	var radio := _radio_de(e)
 	var arriba := _en_cima(p)
-	for punto in _huecos(e, p, _giro_de(e)):
+	for punto in _huecos(e, p, e.giro):
 		if _en_claro(punto, radio) or not Rect2(Vector2.ZERO, _tamano).grow(-radio).has_point(punto):
 			return "Busca espacio fuera del claro"
 		if not _se_pisa(punto) or _en_cima(punto) != arriba:
 			return "Busca un terreno llano"
+		if _ocupado(punto, radio, estorbos):
+			return "Busca un sitio libre"
 		if _cimas:
 			for i in 8:
 				var borde := punto + Vector2.RIGHT.rotated(i * TAU / 8) * radio
 				if not (_cimas if arriba else _terreno).se_pisa(borde):
 					return "Deja espacio junto al borde"
-		for u: Unidad in _unidades.get_children():
-			if _grupo_de(u) != e and u.position.distance_to(punto) < radio + u.datos.radio:
-				return "Busca espacio libre para el grupo" if e.heroe.is_empty() else "Elige un espacio libre"
 	return ""
 
 
@@ -564,44 +561,6 @@ func dentro_del_mapa(p: Vector2, margen := 0.0) -> bool:
 	return Rect2(Vector2.ZERO, _tamano).grow(-margen).has_point(p) and (margen == 0 or _se_pisa(p))
 
 
-func _input(evento: InputEvent) -> void:
-	super(evento)
-	if _ordenes and _ordenes.arrastre(evento):
-		get_viewport().set_input_as_handled()
-
-
-func _unhandled_input(evento: InputEvent) -> void:
-	if _ordenes and _ordenes.pulsar(evento):
-		get_viewport().set_input_as_handled()
-	else:
-		super(evento)
-
-
-func _raton_en_mapa() -> bool:
-	return super() and not _minimapa.get_global_rect().has_point(_raton)
-
-
-## Conserva el agarre en pantalla. El raton puede estar a otra altura que los pies.
-func _coger(e: Escuadron, donde: Vector2, desfase: Vector2) -> void:
-	if desfase != Vector2.ZERO:
-		desfase = _visto(e.puesto) - get_canvas_transform().affine_inverse() * donde
-	super(e, donde, desfase)
-
-
-func _punto_despliegue(pantalla: Vector2) -> Vector2:
-	return _pisado(super(pantalla))
-
-
-## Soltar un escuadron encima del minimapa no lo coloca en lo que hay detras.
-func _acabar_arrastre(evento: InputEventMouseButton) -> void:
-	if _raton_en_mapa():
-		super(evento)
-		return
-	var e := _cogido
-	_cancelar()
-	ui.mirado = _mirable(e)
-
-
 ## Se puede pulsar en los pies, como siempre, o en el cuerpo. Si hay varios, gana el que esta delante.
 func _tropa_en(p: Vector2) -> Unidad:
 	var visto := _visto(p) if _terreno else p
@@ -613,13 +572,11 @@ func _tropa_en(p: Vector2) -> Unidad:
 	return mejor
 
 
-func _pinchar(p: Vector2, en_pantalla: Vector2) -> void:
-	if not _tropa_en(p):
-		for e: Edificio in edificios.get_children():
-			if e.vida > 0 and _cuerpo(e).has_point(_visto(p) if _terreno else p):
-				_elegir_edificio(e)
-				return
-	super(p, en_pantalla)
+func _edificio_en(p: Vector2) -> Edificio:
+	for e: Edificio in edificios.get_children():
+		if e.vida > 0 and _cuerpo(e).has_point(_visto(p) if _terreno else p):
+			return e
+	return super(p)
 
 
 func _cuerpo(u: Unidad) -> Rect2:
@@ -651,8 +608,7 @@ func _dibujar_aros() -> void:
 	for u: Unidad in _unidades.get_children():
 		if u.vida > 0 and u.has_meta("id_heroe"):
 			_aros.draw_arc(_pies(u), u.datos.radio + 5, 0, TAU, 32, _color_heroe(u), 2)
-		var elegida := _ordenes.seleccion.has(u) if ui.activa and u.datos.aliado else is_same(u.get_meta("escuadron", u), ui.mirado)
-		if u.vida > 0 and elegida:
+		if u.vida > 0 and _elegida(u):
 			_aros.draw_arc(_pies(u), u.datos.radio + 2, 0, TAU, 32, Color("9dff8a") if u.datos.aliado else Color("ff7a5c"), 1.5)
 
 

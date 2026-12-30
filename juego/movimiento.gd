@@ -91,7 +91,7 @@ func _init(de: Unidad) -> void:
 ## Un paso. rumbo: hacia donde quiere ir; de largo 1 es a toda velocidad y cero es quedarse.
 ## rival: donde esta aquel con quien pelea, para que las companeras no la aparten de el.
 func avanzar(rumbo: Vector2, delta: float, rival := Vector2.INF) -> void:
-	var maxima: float = _u.datos.velocidad * Unidad.CASILLA
+	var maxima: float = _u.datos.velocidad * Unidad.CASILLA * _u.prisa
 	if _u.corriendo:
 		maxima = _u.datos.get("carrera", 134.0) if _u.selva else maxima * 3.0
 	velocidad = velocidad.limit_length(maxima)

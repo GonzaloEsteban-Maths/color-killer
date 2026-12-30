@@ -44,15 +44,15 @@ func _probar() -> void:
 	_defensa(juego)
 	var salida: Vector2 = juego._terreno.ajustar_salida(Vector2(820, 615))
 	_comprobar(juego._terreno.se_pisa(salida) and not juego._en_cima(salida), "Salida de manada junto a la pared")
-	# Coger por encima de los pies y soltar a ambos lados de la pared.
-	grupo.puesto = Vector2(820, 680)
-	var t: Transform2D = juego.get_canvas_transform()
-	var agarre := Vector2.UP * 18
-	juego._coger(grupo, t * (juego._visto(grupo.puesto) + agarre), -agarre)
+	# Colocar con el clic derecho a ambos lados de la pared.
+	juego._ordenes.elegir([grupo])
 	for pies in [Vector2(820, 520), Vector2(820, 680)]:
-		var destino: Vector2 = juego._punto_despliegue(t * (juego._visto(pies) + agarre))
-		_comprobar(destino.distance_to(pies) < 1, "Arrastre entre alturas " + str(pies))
-	juego._soltar()
+		juego._ordenes._colocar(pies)
+		_comprobar(grupo.puesto.distance_to(pies) < 1, "Colocar entre alturas " + str(pies))
+	juego._ordenes.soltar()
+	for u: Unidad in juego._unidades.get_children():
+		juego._unidades.remove_child(u)
+		u.queue_free()
 	juego.ui._informar_escuadron(grupo)
 	_comprobar(juego.ui.titulo.text == "Arqueros" and juego.ui._fila_retrato == 2, "Panel de arqueros")
 	for p: Vector2 in [Vector2(750, 385), Vector2(1290, 330), Vector2(820, 680), Vector2(1500, 580)]:
