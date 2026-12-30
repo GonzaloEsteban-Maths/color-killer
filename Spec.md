@@ -141,6 +141,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
   8. Cuerno Rojo y Sarka tienen golpe, pisada, llegada y caída propios.
   9. Se anuncian el inicio de la oleada, la oleada superada, los jefes y la victoria; al perder, la hoguera se apaga.
   10. Ambiente: caen hojas o copos, el fuego da luz y los animales grandes levantan polvo al andar.
+- También están hechos, aprobados el mismo día, la **cura del hechicero** (cruz, motas verdes y círculo a los pies) y el **polvo del jinete de raptor al galope**.
 - **Estilo de los efectos:** píxel art del mismo tamaño que las tropas, pocos colores y pocos fotogramas. Nada de morado, neón ni círculos difuminados. Lo normal es discreto; lo especial, llamativo; los jefes y las explosiones, espectaculares. Unidades, barras de vida y proyectiles se distinguen siempre.
 - La fluidez y que se entienda la pelea van antes que lo espectacular. El objetivo son 60 imágenes por segundo.
 - Los efectos solo son dibujo: si se quitan o se reducen, el daño, los disparos y las muertes son los mismos.

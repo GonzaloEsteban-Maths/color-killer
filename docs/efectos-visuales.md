@@ -136,6 +136,17 @@ Salen menos partículas que antes (con 100 unidades, 757 a la vez en vez de 897)
 
 **Falta por medir:** la persona pidió parar la medida. No están la oleada 10 real, el valle nevado ni las tres repeticiones de 500 unidades, y con una sola no se sabe cuánto de ese 7 % es lo que varía el portátil. `con_cargador` sale siempre `true` en el resultado, aunque no esté enchufado: no te fíes de ese dato.
 
+### Cura del hechicero y galope del jinete de raptor (30 de diciembre de 2026, calidad espectacular)
+
+Los hechiceros han pasado a curar y su estallido parecía un golpe: esta cura lo sustituye (`impacto_orbe` ya no existe). Sin dibujos nuevos.
+
+| | Qué se ve | Partículas | Duración |
+|---|---|---:|---:|
+| Cura (`cura_hechicero` y `cura_hechicero_suelo`) | Al llegar el orbe, la luz se recoge en el herido, sube una cruz con motas verdes y queda un círculo pintado a sus pies | 15 y 5 en el suelo | hasta 1,3 s |
+| Galope (`paso_galope`) | Una nube grande y dos pequeñas que se quedan atrás, y dos terrones que saltan hacia atrás. Dos veces en cada vuelta del paso | 5 | hasta 0,55 s |
+
+Las curas muy juntas se unen en una. El galope es de lo primero que se quita. La cruz de la lluvia que cura se ha bajado al pecho, porque salía detrás de la barra de vida. **Sin medir:** la persona pidió no medir más el rendimiento ese día.
+
 ### Impactos (28 de diciembre de 2026, calidad espectacular)
 
 Salen cuando el golpe alcanza. Los de quien lanza algo salen cuando llega el proyectil, aunque el daño se haga al soltarlo, como ya pasaba. Duran como mucho 0,6 segundos y no llevan sangre.

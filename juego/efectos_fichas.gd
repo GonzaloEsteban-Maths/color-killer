@@ -81,11 +81,15 @@ const FICHAS := {
 		{"cantidad": 1, "dibujos": [55], "apunta": true, "dura": [0.5, 0.6], "tamano": [24, 24], "velocidad": [-40, -25], "abanico": 1.2, "gravedad": 40.0, "alto": 13.0},
 		{"cantidad": 2, "dibujos": [7], "dura": [0.25, 0.4], "tamano": [4, 4], "velocidad": [-90, -40], "abanico": 1.8, "gravedad": 280.0, "alto": 10.0, "colores": [Color("a89783")]},
 	]},
-	# Orbe: el nucleo se apaga y las chispas verdes salen en corona.
-	"impacto_orbe": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [8], "dura": [0.2, 0.24], "tamano": [24, 24], "velocidad": [0, 0], "alto": 9.0},
-		{"cantidad": 5, "dibujos": [12], "apunta": true, "dura": [0.3, 0.36], "tamano": [4, 4], "velocidad": [65, 70], "anillo": true, "desde": 5.0, "alto": 9.0},
+	# Cura del hechicero: la luz se recoge en el herido, sube la cruz con sus motas y queda un circulo pintado a sus pies.
+	"cura_hechicero": {"prioridad": ALTA, "grupo": "impacto", "agrupa": 14.0, "partes": [
+		{"cantidad": 1, "dibujos": [77], "retardo": [0.12, 0.12], "dura": [0.85, 0.95], "tamano": [24, 24], "velocidad": [0, 0], "gravedad": -22.0, "alto": 9.0},
+		{"cantidad": 8, "dibujos": [12], "apunta": true, "anillo": true, "desde": 22.0, "dura": [0.26, 0.3], "tamano": [4, 4], "velocidad": [-130, -120], "alto": 9.0},
+		{"cantidad": 6, "dibujos": [13], "reparte": 9.0, "retardo": [0.15, 0.5], "dura": [0.5, 0.8], "tamano": [4, 4], "velocidad": [0, 6], "gravedad": -70.0, "alto": 4.0},
 	]},
+	"cura_hechicero_suelo": {"prioridad": MEDIA, "suelo": true, "agrupa": 14.0, "cantidad": 5, "dibujos": [73], "apunta": true, "anillo": true, "desde": 15.0, "aplasta": 0.7,
+		"dura": [0.8, 0.9], "tamano": [24, 24], "velocidad": [0.01, 0.01], "colores": [Color("7fe0c0"), Color("49c9ae")]},
+
 	# Mamut: el suelo cede. Una onda, polvo todo alrededor y piedras que saltan.
 	"impacto_mamut": {"prioridad": ALTA, "grupo": "impacto", "partes": [
 		{"cantidad": 1, "dibujos": [16], "fotogramas": 4, "dura": [0.32, 0.36], "tamano": [24, 24], "velocidad": [0, 0], "alto": 1.0},
@@ -308,7 +312,7 @@ const AVISOS := {
 		"hoguera": ["estela_ascuas", "boca_hoguera"],
 	},
 	"llegada": {
-		"lancero_1": ["impacto_jabalina"], "arquero_1": ["impacto_flecha"], "hechicero_1": ["impacto_orbe"],
+		"lancero_1": ["impacto_jabalina"], "arquero_1": ["impacto_flecha"], "hechicero_1": ["cura_hechicero", "cura_hechicero_suelo"],
 		"torreta": ["impacto_torreta"], "torreta_2": ["impacto_torreta_2"], "torreta_3": ["impacto_torreta_3"], "hoguera": ["impacto_ascuas"],
 	},
 	"herida": {
@@ -378,7 +382,7 @@ const FICHAS_PODERES := {
 	]},
 	# --- Lluvia de vida e invierno: uno por tropa ---
 	"poder_cura": {"prioridad": ALTA, "agrupa": 14.0, "partes": [
-		{"cantidad": 1, "dibujos": [77], "retardo": [0.0, 0.25], "dura": [0.8, 0.95], "tamano": [24, 24], "velocidad": [0, 0], "gravedad": -40.0, "alto": 27.0},
+		{"cantidad": 1, "dibujos": [77], "retardo": [0.0, 0.25], "dura": [0.8, 0.95], "tamano": [24, 24], "velocidad": [0, 0], "gravedad": -22.0, "alto": 9.0},
 		{"cantidad": 3, "dibujos": [13], "reparte": 9.0, "retardo": [0.0, 0.4], "dura": [0.5, 0.8], "tamano": [4, 4], "velocidad": [0, 6], "gravedad": -70.0, "alto": 6.0},
 	]},
 	"poder_copos": {"prioridad": MEDIA, "agrupa": 20.0, "partes": [
@@ -562,6 +566,12 @@ const AVISOS_OBRAS := {
 ## pies al pisar el mapa; entrada, por donde llega la oleada). Los momentos los manda anuncio.gd.
 const FICHAS_MOMENTOS := {
 	"paso": {"prioridad": MUY_BAJA, "agrupa": 10.0, "cantidad": 2, "dibujos": [102], "fotogramas": 4, "dura": [0.3, 0.45], "tamano": [24, 24], "velocidad": [4, 14], "aplasta": 0.5, "reparte": 4.0, "gravedad": -8.0, "alto": 1.0},
+	# El raptor de la tribu, al galope: la nube se queda atras y las patas echan tierra hacia atras.
+	"paso_galope": {"prioridad": MUY_BAJA, "agrupa": 10.0, "partes": [
+		{"cantidad": 1, "dibujos": [106], "fotogramas": 5, "dura": [0.45, 0.55], "tamano": [24, 24], "velocidad": [10, 20], "abanico": 0.8, "aplasta": 0.5, "reparte": 2.0, "gravedad": -8.0, "alto": 2.0},
+		{"cantidad": 2, "dibujos": [102], "fotogramas": 4, "dura": [0.35, 0.5], "tamano": [24, 24], "velocidad": [18, 40], "abanico": 1.2, "aplasta": 0.5, "reparte": 4.0, "gravedad": -8.0, "alto": 1.0},
+		{"cantidad": 2, "dibujos": [22, 23], "dura": [0.3, 0.42], "tamano": [4, 4], "velocidad": [50, 100], "abanico": 0.9, "gravedad": 240.0, "alto": 5.0},
+	]},
 	"paso_jefe": {"prioridad": BAJA, "partes": [
 		{"cantidad": 2, "dibujos": [106], "fotogramas": 5, "dura": [0.45, 0.6], "tamano": [24, 24], "velocidad": [6, 16], "aplasta": 0.5, "reparte": 5.0, "gravedad": -8.0, "alto": 2.0},
 		{"cantidad": 2, "dibujos": [102], "fotogramas": 4, "dura": [0.35, 0.5], "tamano": [24, 24], "velocidad": [16, 30], "aplasta": 0.5, "alto": 1.0},
@@ -589,7 +599,7 @@ const FICHAS_MOMENTOS := {
 	]},
 }
 const AVISOS_MOMENTOS := {
-	"paso": {"triceratops": ["paso"], "anquilosaurio": ["paso"], "paquicefalosaurio": ["paso"], "jinete_mamut_1": ["paso"], "bruk": ["paso"], "gorak": ["paso"],
+	"paso": {"triceratops": ["paso"], "anquilosaurio": ["paso"], "paquicefalosaurio": ["paso"], "jinete_mamut_1": ["paso"], "bruk": ["paso"], "gorak": ["paso"], "jinete_raptor_1": ["paso_galope"],
 		"cuerno_rojo": ["paso_jefe"], "sarka": ["paso_jefe"]},
 	"momento": {"inicio": ["ascuas_inicio"], "superada": ["ascuas_superada"], "victoria": ["ascuas_victoria"], "jefe": ["polvo_jefe"], "entrada": ["polvo_entrada"]},
 }

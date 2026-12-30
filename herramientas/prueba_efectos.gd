@@ -14,18 +14,20 @@ const FALSOS := {
 const AVISOS := ["golpe", "disparo", "llegada", "herida", "muerte", "desplome", "restos", "poder", "habilidad", "mella", "levantar", "mejorar", "vender", "derrumbe", "paso", "momento"]
 ## Lo mas que puede durar en el aire lo de cada aviso. Lo que no esta aqui, 0,6 segundos. Los jefes, el doble.
 const TOPES := {"mella": 0.9, "levantar": 0.7, "mejorar": 1.5, "vender": 0.7, "poder": 3.0, "habilidad": 2.0, "derrumbe": 5.5, "momento": 4.0}
+## Y los que duran mas que los de su aviso: la cura sube despacio.
+const TOPES_PROPIOS := {"cura_hechicero": 1.4}
 ## Los que ha aprobado la persona. Uno nuevo se apunta aqui cuando lo apruebe.
 const APROBADOS := [
 	# Golpes
-	"impacto_maza", "impacto_hueso", "impacto_jabalina", "impacto_flecha", "impacto_orbe", "impacto_mamut",
-	"impacto_mordisco", "impacto_ruk", "impacto_gorak", "impacto_fuego", "impacto_espiritu", "impacto_bruk",
-	"impacto_garra", "impacto_patada", "impacto_picotazo", "impacto_cuernos", "impacto_coletazo", "impacto_cabezazo",
-	"impacto_cuerno_rojo", "impacto_sarka", "impacto_torreta", "impacto_torreta_2", "impacto_torreta_3", "impacto_ascuas",
-	"boca_torreta", "boca_hoguera", "sangre_herida", "sangre_herida_grande", "sangre_herida_jefe", "placas_herida",
-	"sangre_herida_poca", "sangre_muerte", "sangre_muerte_grande", "sangre_muerte_jefe", "mancha_muerte", "mancha_muerte_grande",
-	"mancha_muerte_jefe", "caida_pequena", "caida_media", "caida_grande", "caida_jefe", "restos_pequenos",
-	"restos_grandes", "restos_jefe", "estela_jabalina", "estela_flecha", "estela_piedra", "estela_orbe",
-	"estela_torreta", "estela_ascuas",
+	"impacto_maza", "impacto_hueso", "impacto_jabalina", "impacto_flecha", "cura_hechicero", "cura_hechicero_suelo",
+	"impacto_mamut", "impacto_mordisco", "impacto_ruk", "impacto_gorak", "impacto_fuego", "impacto_espiritu",
+	"impacto_bruk", "impacto_garra", "impacto_patada", "impacto_picotazo", "impacto_cuernos", "impacto_coletazo",
+	"impacto_cabezazo", "impacto_cuerno_rojo", "impacto_sarka", "impacto_torreta", "impacto_torreta_2", "impacto_torreta_3",
+	"impacto_ascuas", "boca_torreta", "boca_hoguera", "sangre_herida", "sangre_herida_grande", "sangre_herida_jefe",
+	"placas_herida", "sangre_herida_poca", "sangre_muerte", "sangre_muerte_grande", "sangre_muerte_jefe", "mancha_muerte",
+	"mancha_muerte_grande", "mancha_muerte_jefe", "caida_pequena", "caida_media", "caida_grande", "caida_jefe",
+	"restos_pequenos", "restos_grandes", "restos_jefe", "estela_jabalina", "estela_flecha", "estela_piedra",
+	"estela_orbe", "estela_torreta", "estela_ascuas",
 	# Poderes y heroes
 	"poder_peligro", "poder_meteorito", "poder_crater", "poder_rayo", "poder_rayo_suelo", "poder_polvareda",
 	"poder_arrolla", "poder_cura", "poder_copos", "poder_escarcha", "habilidad_gorak", "habilidad_gorak_suelo",
@@ -37,8 +39,8 @@ const APROBADOS := [
 	"humo_muralla", "escombros_choza", "escombros_torre", "escombros_muralla", "derrumbe_hoguera", "humo_hoguera",
 	"ceniza_hoguera", "escombros_hoguera",
 	# Momentos y ambiente
-	"paso", "paso_jefe", "ascuas_inicio", "ascuas_superada", "ascuas_victoria", "polvo_jefe",
-	"polvo_entrada",
+	"paso", "paso_galope", "paso_jefe", "ascuas_inicio", "ascuas_superada", "ascuas_victoria",
+	"polvo_jefe", "polvo_entrada",
 ]
 var e: Efectos
 var fallos := 0
@@ -114,7 +116,7 @@ func _todo() -> void:
 			for tipo: String in Efectos.eventos[que][quien]:
 				var ficha: Dictionary = Efectos.tipos[tipo]
 				suma += int(Efectos._cantidad(ficha))
-				var tope: float = TOPES.get(que, 0.6) * (2.0 if quien in ["cuerno_rojo", "sarka"] else 1.0)
+				var tope: float = TOPES_PROPIOS.get(tipo, TOPES.get(que, 0.6)) * (2.0 if quien in ["cuerno_rojo", "sarka"] else 1.0)
 				corto = corto and Efectos._duracion(ficha) <= (Efectos.Cuenta.VIDA_MAXIMA if ficha.get("suelo", false) else tope)
 			if e.emitidas != suma or not corto:
 				_ver("sale entero y es corto: " + quien, false, e.emitidas)

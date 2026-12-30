@@ -469,7 +469,7 @@ func _copiar_postura(delta: float) -> void:
 	_poner("caminar" if _quieto < 0.12 and dueno.activa else "reposo")
 	# Los animales grandes levantan polvo dos veces en cada vuelta del paso.
 	if _pisa and _quieto == 0.0 and frame % 4 == 0 and frame != _ultima_pisada and dueno.activa:
-		Efectos.avisar("paso", _pisa, dueno.position)
+		Efectos.avisar("paso", _pisa, dueno.position, -Vector2.from_angle(dueno.rotation))
 	_ultima_pisada = frame
 
 
