@@ -11,6 +11,8 @@ extends SceneTree
 ##                        (humo: tambien el pterosaurio, que lo dibuja el mismo nodo)
 ##   efectos=no           sin el gestor de efectos
 ##   quita=disparo        sin los efectos de ese aviso: golpe, herida, muerte, disparo o llegada
+##   quita=golpe/jinete_raptor_1   ese aviso, solo de esa unidad
+##   tropas=jinete_raptor_1   que tropas pelean, en vez de las del caso (varias, separadas por comas)
 ##   sangre=no            sin la sangre de las muertes
 ##   efectos=relleno      cuadrados blancos inventados en cada golpe, disparo y muerte, para medir el gestor a tope
 ##   calidad=auto         deja que la calidad baje sola (por defecto, fija al maximo, para comparar lo mismo)
@@ -108,7 +110,13 @@ func _abrir(caso: String) -> void:
 	root.add_child(juego)
 	Efectos.automatica = opciones.calidad == "auto"
 	Efectos.eventos = Efectos.AVISOS.duplicate()
-	Efectos.eventos.erase(opciones.get("quita", ""))
+	var quita: String = opciones.get("quita", "")
+	if "/" in quita:
+		var aviso := quita.get_slice("/", 0)
+		Efectos.eventos[aviso] = Efectos.eventos[aviso].duplicate()
+		Efectos.eventos[aviso].erase(quita.get_slice("/", 1))
+	else:
+		Efectos.eventos.erase(quita)
 	Efectos.sangre = opciones.get("sangre", "") != "no"
 	if opciones.efectos == "no" and Efectos.actual:
 		Efectos.actual.free()
@@ -185,7 +193,7 @@ func _caso(caso: String, vez: int) -> void:
 		juego._lanzar()
 	else:
 		for i in total:
-			_poner(i, total, CASOS[caso][1], especial != "resistencia")
+			_poner(i, total, opciones.tropas.split(",") if opciones.has("tropas") else CASOS[caso][1], especial != "resistencia")
 		# Uno aparte que nunca muere, para que la oleada no se acabe.
 		var testigo: Unidad = juego._enemigo("velocirraptor", juego.limites().end + Vector2(900, 900), [] as Array[Vector2])
 		testigo.datos = testigo.datos.duplicate()
@@ -302,6 +310,12 @@ func _piezas() -> Dictionary:
 ## Todo construido, mejorado y desplegado contra la oleada con mas dinosaurios de ese nivel.
 func _oleada_real() -> int:
 	var panel: Node = juego.get_children().filter(func(h: Node) -> bool: return h.has_method("desplegar_todo"))[0]
+	# No hay sitio para todas las chozas: las de las tropas pedidas van primero.
+	for tropa: String in opciones.get("tropas", "").split(",", false):
+		var i: int = juego.ui.TIPOS.find(tropa)
+		juego.ui.huesos += juego.ui.precio_choza(i)
+		juego._construir(i, juego._sitio_para(i))
+		juego.ui.carne += Edificio.CARNE_GRUPO[i]
 	panel.construir_todo()
 	panel.mejorar_todo()
 	for i in 3:

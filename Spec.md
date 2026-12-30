@@ -130,7 +130,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 
 ### Efectos visuales y fluidez
 
-- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Están aprobados y hechos los **impactos** de las unidades anteriores a los Arqueros, la **sangre al recibir golpes**, la **salpicadura al morir** y las **estelas** de jabalinas y orbes. Los Arqueros disparan flechas sin estela ni efecto de impacto propio.
+- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Están aprobados y hechos los **impactos** de las unidades anteriores a los Arqueros, la **sangre al recibir golpes**, la **salpicadura al morir** y las **estelas** de jabalinas y orbes. El golpe del jinete de raptor usa el impacto de jabalina (aprobado el 30 de diciembre de 2026). Los Arqueros disparan flechas sin estela ni efecto de impacto propio.
 - La fluidez y que se entienda la pelea van antes que lo espectacular. El objetivo son 60 imágenes por segundo.
 - Los efectos solo son dibujo: si se quitan o se reducen, el daño, los disparos y las muertes son los mismos.
 - La cantidad de efectos tiene un tope, haya las unidades que haya. Si el juego va lento, se reducen solos, primero los menos importantes.

@@ -105,7 +105,7 @@ const FICHAS := {
 ## Los heroes van por su nombre ("gorak") y los lobos son "lobo", aunque por dentro sean guerreros.
 const AVISOS := {
 	"golpe": {
-		"guerrero_maza_1": ["impacto_maza"], "guardian_hueso_1": ["impacto_maza"], "jinete_mamut_1": ["impacto_mamut"],
+		"guerrero_maza_1": ["impacto_maza"], "guardian_hueso_1": ["impacto_maza"], "jinete_mamut_1": ["impacto_mamut"], "jinete_raptor_1": ["impacto_jabalina"],
 		"velocirraptor": ["impacto_garra"], "triceratops": ["impacto_cuernos"], "lobo": ["impacto_garra"],
 		"ruk": ["impacto_maza"], "gorak": ["impacto_mamut"], "bruk": ["impacto_cuernos"],
 		"zara": ["impacto_fuego"], "uma": ["impacto_espiritu"],

@@ -183,6 +183,21 @@ Medidas alternadas, en la velocidad lenta y con la calidad al máximo. 3 repetic
 
 Con 100 unidades, el 1 % más lento pasa de 56,7 a 54,5 FPS con esta sangre; sin ningún efecto es 58,0. Todos los efectos juntos salen aquí un 2,2 % más caros que ninguno; en la tanda anterior, un 4,6 %. Esa diferencia es lo que varía el portátil: el coste real está en ese margen.
 
+### Golpe del jinete de raptor (30 de diciembre de 2026)
+
+Al clavar la lanza sale el mismo impacto que con la jabalina del lancero (`impacto_jabalina`): pinchazo, chispas y astillas, 10 partículas. No hay dibujos nuevos ni estela.
+
+Medidas alternadas con y sin este efecto (`quita=golpe/jinete_raptor_1`), con todas las tropas cambiadas por jinetes (`tropas=jinete_raptor_1`), la calidad al máximo y el cargador puesto. Media de 3 repeticiones, con el `ritmo` entre 16 y 26:
+
+| | Fotograma medio sin él | Con él | 1 % más lento |
+|---|---:|---:|---:|
+| 100 unidades | 14,4 ms | 14,4 ms | 46,1 → 43,5 FPS |
+| 500 unidades | 84,6 ms | 71,8 ms | 8,0 → 8,9 FPS |
+| 500 muertes a la vez | 35,8 ms | 33,0 ms | 9,7 → 8,8 FPS |
+| Oleada 10 real, con 6 jinetes | 15,0 ms | 13,7 ms | 27,1 → 29,7 FPS |
+
+El efecto no acelera el juego: esas diferencias son lo que varía el portátil. Su coste no llega a notarse. En la oleada real suma un 2 % de partículas (5.095 → 5.214). Con 100 unidades o más que golpean a la vez ya se llega al tope de 200 partículas nuevas por fotograma, así que ocupa el sitio de otras. Estos números no se pueden comparar con los de las tablas anteriores: son otras tropas.
+
 ## El decorado que se mueve (29 de diciembre de 2026)
 
 No son efectos de combate: no pasan por el gestor, no los pone ninguna unidad y no cambian la pelea. La persona pidió arreglar la identidad visual y delegó las decisiones; aquí están sus fichas.

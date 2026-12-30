@@ -123,7 +123,7 @@ Es solo un ejemplo: no está aprobado ni puesto en el juego. Ten en cuenta:
 1. Añade el efecto a la comprobación de los aprobados de `herramientas/prueba_efectos.gd` y pásala. Tiene que acabar en `FALLOS: 0`:
    `godot --headless --fixed-fps 60 --path . -s res://herramientas/prueba_efectos.gd`
 2. Míralo en el juego, en la selva y en el valle nevado, con el zoom normal. Tiene que entenderse la pelea.
-3. Mide con `herramientas/prueba_rendimiento.gd`, con y sin efectos (`efectos=no` quita todos; `quita=golpe`, `herida`, `disparo`, `llegada` o `muerte`, solo los de ese aviso). Prueba 100 unidades (`casos=basica`), 500 (`grande`), 500 muertes a la vez (`muertes`) y la oleada real (`real`). Repite 3 veces, alternando, y compara solo medidas con un `ritmo` parecido.
+3. Mide con `herramientas/prueba_rendimiento.gd`, con y sin efectos (`efectos=no` quita todos; `quita=golpe`, `herida`, `disparo`, `llegada` o `muerte`, solo los de ese aviso; `quita=golpe/lancero_1`, solo los de esa unidad). Si la unidad no sale en esos casos, ponla con `tropas=`. Prueba 100 unidades (`casos=basica`), 500 (`grande`), 500 muertes a la vez (`muertes`) y la oleada real (`real`). Repite 3 veces, alternando, y compara solo medidas con un `ritmo` parecido.
 4. **No hay un máximo de coste:** la persona lo quitó. Pero mide siempre y cuéntale lo que cuesta. Si el juego se nota peor, dilo y ofrece una versión más barata.
 
 ### 5. Cuéntalo
