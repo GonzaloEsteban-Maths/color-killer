@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Primal Defense"
+config/icon="res://disenos/menu/icono.png"
 run/main_scene="res://juego/menu.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
