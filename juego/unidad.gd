@@ -48,6 +48,10 @@ const MARGEN_SITIO := 14.0
 const PACIENCIA := 0.7
 ## Cada cuantos segundos vuelve a preguntar por donde se rodea una pared.
 const REPASO_CAMINO := 0.1
+## Desde donde ve el anquilosaurio una torreta: 40 casillas.
+const VISTA_TORRETA := 480.0
+## Desde donde un dinosaurio deja su camino para ir a por una tropa: 20 casillas. No sigue hacia la hoguera mientras quede alguna.
+const AGRESION := 240.0
 
 ## Lo que corren los proyectiles por segundo.
 const VUELO := 350.0
@@ -142,6 +146,10 @@ var _paso_siguiente := Vector2.INF
 ## La muralla o la torreta que hay que romper para seguir, si no queda otro camino.
 var _muro: Unidad
 var _cambios_vistos := 0
+## Un dinosaurio que ha dejado su camino para ir a por una tropa.
+var _persigue := false
+## De una muralla: del centro del trozo al centro de su ultimo sitio. Los demas no son alargados.
+var medio_largo := Vector2.ZERO
 ## Pasa junto a una muralla con el camino abierto: se aprieta con las demas, para que quepan por el hueco sin hacer tapon.
 var apretada := false
 var _repaso_camino := randf_range(0.0, REPASO_CAMINO)
@@ -240,11 +248,12 @@ func _physics_process(delta: float) -> void:
 	var alcance := 0.0
 	if rival:
 		alcance = maxf(datos.radio + rival.datos.radio + 2.0, datos.get("alcance",0) * CASILLA)
-	_peleando = rival != null and position.distance_to(rival.position) <= alcance + (MARGEN_PELEA if _peleando else 0.0)
+	var frente := punto_de(rival) if rival else Vector2.INF
+	_peleando = rival != null and position.distance_to(frente) <= alcance + (MARGEN_PELEA if _peleando else 0.0)
 	if _peleando:
 		_ultimo_destino = Vector2.INF
-		mov.avanzar(Vector2.ZERO, delta, rival.position)
-		_girar_hacia(rival.position, delta)
+		mov.avanzar(Vector2.ZERO, delta, frente)
+		_girar_hacia(frente, delta)
 		if _espera <= 0:
 			_atacar(rival)
 		elif animation == "caminar":
@@ -429,13 +438,16 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 				cantidad = roundi(cantidad * 0.5)
 	if datos.has("ariete") and rival.tipo in ["campamento", "lena"]:
 		cantidad *= datos.ariete
+	if datos.has("derribo") and rival is Edificio and rival.tipo != "hoguera":
+		cantidad *= datos.derribo
 	if rival.tipo == GUARDIAN and rival.en_guardia() and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) >= 0.5:
 		cantidad = ceili(cantidad * 0.5)
 	var efectivo := mini(cantidad, maxi(0, int(rival.vida)))
 	if rival.get_meta("id_heroe","") == "bruk" and Vector2.RIGHT.rotated(rival.rotation).dot(rival.position.direction_to(position)) > 0:
 		cantidad = ceili(cantidad * 0.5)
-	var hacia := position.direction_to(rival.position)
-	Efectos.avisar("golpe", _quien(), rival.position - hacia * rival.datos.radio * 0.6, hacia, get_meta("tamano_efectos", 1.0))
+	var frente := punto_de(rival)
+	var hacia := position.direction_to(frente)
+	Efectos.avisar("golpe", _quien(), frente - hacia * rival.datos.radio * 0.6, hacia, get_meta("tamano_efectos", 1.0))
 	if not rival is Edificio:
 		# El dano se hace al soltar el proyectil, pero la sangre espera a que llegue.
 		var tarda := position.distance_to(_objetivo.position) / VUELO if datos.has("proyectil") else 0.0
@@ -523,6 +535,13 @@ func _llego_a(otra: Unidad) -> bool:
 	return not otra.volador or otra._peleando or datos.has("alcance")
 
 
+## Lo que queda mas cerca de alguien: a una muralla se la golpea por donde se llega, no por el centro.
+func punto_de(rival: Unidad) -> Vector2:
+	if rival.medio_largo == Vector2.ZERO:
+		return rival.position
+	return Geometry2D.get_closest_point_to_segment(position, rival.position - rival.medio_largo, rival.position + rival.medio_largo)
+
+
 func puede_atacar_a(blanco: Unidad) -> bool:
 	if not is_instance_valid(blanco) or blanco.vida <= 0 or blanco.datos.aliado or blanco.demora > 0 or not _llego_a(blanco):
 		return false
@@ -570,10 +589,16 @@ func _destino(rival: Unidad) -> Vector2:
 		if datos.variante in ["furia", "veloz"] or datos.variante == "demoledor" and rival is Edificio:
 			if position.distance_to(rival.position) < 220 or ruta.is_empty():
 				return _esquivar(rival.position) if datos.variante == "veloz" else rival.position
+		if datos.variante == "acorazado" and rival is Edificio and rival.tipo != "hoguera":
+			_olvidar_pasados()
+			return rival.position
 		if datos.variante == "cazador":
 			# Vuela en linea recta: no vuelve a necesitar el camino.
 			ruta.clear()
 			return rival.position
+	if _persigue and rival and not rival is Edificio:
+		_olvidar_pasados()
+		return rival.position
 	if not ruta.is_empty():
 		var falta := position.distance_to(ruta[0])
 		if falta < CERCA_DEL_PUNTO or falta < PUNTO_PASADO and ruta.size() > 1 and (position - ruta[0]).dot(ruta[1] - ruta[0]) > 0:
@@ -581,6 +606,12 @@ func _destino(rival: Unidad) -> Vector2:
 		if not ruta.is_empty():
 			return _esquivar(ruta[0]) if selva and datos.get("variante", "") == "veloz" else ruta[0]
 	return rival.position if rival else Vector2.INF
+
+
+## Quien deja su camino lo retoma despues desde donde este, sin volver atras.
+func _olvidar_pasados() -> void:
+	while ruta.size() > 1 and position.distance_to(ruta[1]) < position.distance_to(ruta[0]):
+		ruta.pop_front()
 
 
 ## El gallimimus rodea chozas y tropas sin pararse. A quien puede sujetarlo no lo esquiva: ahi esta su punto debil.
@@ -629,7 +660,7 @@ func _elegir_rival(delta: float) -> Unidad:
 	# Tras quedarse sin rival, cada una espera un rato distinto: si no, buscarian todas en el mismo instante y daria un tiron.
 	_repaso = REPASO_RIVAL if vale else randf_range(0.0, REPASO_RIVAL)
 	var nuevo := _rival_mas_cercano()
-	if not vale or nuevo == null or is_same(nuevo, bloqueado_por) or (selva and datos.has("variante")) or position.distance_to(nuevo.position) + VENTAJA_RIVAL < position.distance_to(_rival.position):
+	if not vale or nuevo == null or is_same(nuevo, bloqueado_por) or (selva and datos.has("variante")) or not datos.aliado and (nuevo is Edificio) != (_rival is Edificio) or position.distance_to(nuevo.position) + VENTAJA_RIVAL < position.distance_to(_rival.position):
 		_rival = nuevo
 	return _rival
 
@@ -673,7 +704,16 @@ func _buscar_tirador() -> Unidad:
 	return mejor
 
 
+## Lo que le interesa una construccion al anquilosaurio: primero la torreta mas cercana y, si no, la choza que tenga al lado.
+## INF es que no va a por ella. d: la distancia al cuadrado.
+func _para_derribar(e: Unidad, d: float) -> float:
+	if e.tipo == "torreta":
+		return d if d < VISTA_TORRETA ** 2 and (not terreno or terreno.rodeo(self, e.position) < VISTA_TORRETA * 2) else INF
+	return d + VISTA_TORRETA ** 2 if e.tipo in ["campamento", "lena"] and d < 220 * 220 else INF
+
+
 func _rival_mas_cercano() -> Unidad:
+	_persigue = false
 	if selva and datos.get("variante", "") == "cazador":
 		return _buscar_tirador()
 	corriendo = false
@@ -690,6 +730,8 @@ func _rival_mas_cercano() -> Unidad:
 	var distancia := INF
 	var preferido: Unidad
 	var cerca := INF
+	var tropa: Unidad
+	var lejos := AGRESION ** 2
 	var variante: String = datos.get("variante", "")
 	for u: Unidad in get_tree().get_nodes_in_group("enemigos" if datos.aliado else "aliados"):
 		# La muralla y sus puertas solo se atacan si cierra el paso.
@@ -715,15 +757,32 @@ func _rival_mas_cercano() -> Unidad:
 				if busca:
 					preferido = u
 					cerca = d
+			if variante == "acorazado" and u is Edificio:
+				var interes := _para_derribar(u, d)
+				if interes < cerca:
+					preferido = u
+					cerca = interes
+		if not datos.aliado and terreno and not u is Edificio and u.vida > 0:
+			# A la que ya persigue le da algo mas de margen, para no dudar en el limite.
+			var suya := d * (0.64 if u == _rival else 1.0)
+			if suya < lejos:
+				tropa = u
+				lejos = suya
 		if d < distancia:
 			distancia = d
 			mejor = u
-	if is_instance_valid(_muro) and _muro.vida > 0 and position.distance_to(_muro.position) <= datos.radio + _muro.datos.radio + 2.0 + MARGEN_PELEA:
+	if is_instance_valid(_muro) and _muro.vida > 0 and position.distance_to(punto_de(_muro)) <= datos.radio + _muro.datos.radio + 2.0 + MARGEN_PELEA:
 		# Si ademas tiene encima a una tropa, primero la tropa.
 		if not mejor or position.distance_to(mejor.position) > datos.radio + mejor.datos.radio + 2.0:
 			corriendo = false
 			return _muro
-	return preferido if preferido else mejor
+	if preferido:
+		return preferido
+	# Si ya tiene algo encima, pelea con eso. Si no, va a por la tropa, siempre que se pueda llegar sin dar mucha vuelta.
+	if tropa and (tropa == mejor or position.distance_to(mejor.position) > datos.radio + mejor.datos.radio + 2.0 + MARGEN_PELEA) and terreno.rodeo(self, tropa.position) < AGRESION * 2:
+		_persigue = true
+		return tropa
+	return mejor
 
 
 func _girar_hacia(punto: Vector2, delta: float) -> void:

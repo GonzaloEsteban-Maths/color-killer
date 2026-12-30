@@ -306,6 +306,15 @@ func _vestir(u: Unidad) -> void:
 		_vestir_heroe(u, f)
 	_mundo.add_child(f)
 	_sombras.add_child(f.sombra)
+	if u.tipo == "muralla":
+		var trozos: Array[Vector2] = obras.trozos_de(u)
+		f.desvio = trozos[0] - u.position
+		for i in range(1, trozos.size()):
+			var otra := Figura.vestir(u, dibujos, _subida)
+			otra.pieza = i
+			otra.desvio = trozos[i] - u.position
+			_mundo.add_child(otra)
+			_sombras.add_child(otra.sombra)
 	if u.tipo == "hoguera":
 		u.child_entered_tree.connect(f.disparar.unbind(1))
 
@@ -640,7 +649,7 @@ func _edificio_en(p: Vector2) -> Edificio:
 func _cuerpo(u: Unidad) -> Rect2:
 	var medio: float = PLANTA.x * 0.4 if u.tipo in ["campamento", "lena"] else u.datos.radio * 0.8
 	var alto := _alto(u)
-	return Rect2(_pies(u) - Vector2(medio, alto), Vector2(medio * 2, alto))
+	return Rect2(_pies(u) - Vector2(medio, alto) - u.medio_largo, Vector2(medio * 2, alto) + u.medio_largo * 2)
 
 
 ## Quien vuela se ve por encima del suelo que tiene debajo.
@@ -681,8 +690,8 @@ func _dibujar_vidas() -> void:
 			continue
 		if u != hoguera and (u.vida <= 0 or u.vida >= u.datos.vida):
 			continue
-		var ancho: float = u.datos.radio * 1.4
-		var esquina := (_pies(u) - Vector2(ancho / 2, _alto(u) + 7)).round()
+		var ancho: float = u.datos.radio * 1.4 + u.medio_largo.x
+		var esquina := (_pies(u) - Vector2(ancho / 2, _alto(u) + 7 + u.medio_largo.y)).round()
 		_vidas.draw_rect(Rect2(esquina - Vector2.ONE, Vector2(ancho + 2, 4)), Color("1d1520"))
 		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * maxf(0, u.vida) / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
 	if ui.activa or ui.fin:

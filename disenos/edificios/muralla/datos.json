@@ -9,7 +9,7 @@
  ],
  "animaciones": {
   "reposo": {
-   "fotogramas": 16,
+   "fotogramas": 32,
    "velocidad": 4
   }
  }

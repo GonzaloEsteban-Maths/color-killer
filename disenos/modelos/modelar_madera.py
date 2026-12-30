@@ -3,7 +3,8 @@
     blender --background --factory-startup --python modelar_madera.py
 
 Crea choza_madera.blend, muralla.blend, torreta.blend, torreta_2.blend, torreta_3.blend y puerta.blend. Solo se ven desde un lado. La muralla es un trozo de 2 x 2 m con un poste en
-el centro y cuatro brazos. Sus 16 fotogramas son las 16 formas de juntarse con las de al lado: este 1, oeste 2, sur 4 y norte 8.
+el centro y cuatro brazos. Sus 16 primeros fotogramas son las 16 formas de juntarse con las de al lado: este 1, oeste 2, sur 4 y norte 8.
+Los otros 16, lo mismo sin poste: los sitios de en medio de un trozo, que ocupa cuatro.
 """
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -58,7 +59,8 @@ T.guardar('choza_madera', 'reposo')
 # ---- Un trozo de muralla ----
 limpio(7)
 BRAZOS = {'e': V((1, 0, 0)), 'o': V((-1, 0, 0)), 's': V((0, -1, 0)), 'n': V((0, 1, 0))}      # en el orden de sus bits
-T.esqueleto({'fijo': ((0, 0, 0), FRENTE, ARRIBA), **{b: ((0, 0, 0), FRENTE, ARRIBA) for b in BRAZOS}})
+T.esqueleto({h: ((0, 0, 0), FRENTE, ARRIBA) for h in ('fijo', 'medio', *BRAZOS)})
+estaca((0, 0, 0), 2.10, .17, 'medio')
 estaca((0, 0, 0), 2.45, .22); atadura((0, 0, 1.32), (0, 0, 1.58), .26); manguera([((0, 0, 1.74), .245), ((0, 0, 1.92), .24)], 'azul', 'fijo', 8)
 for k in range(5): a = k * math.tau / 5 + .5; bola((math.cos(a) * .30, math.sin(a) * .30, .08), (.17, .15, .13), 'piedra', 'fijo', (0, 0, a), 1, .05, False)
 for b, d in BRAZOS.items():
@@ -70,9 +72,9 @@ for b, d in BRAZOS.items():
         for lado in (V((0, -.17, 0)),) if d.x else (V((-.34, 0, 0)), V((.34, 0, 0))): tubo(lado + ARRIBA * z, lado + d * 1.02 + ARRIBA * (z + .03), .07, .07, 'madera', b, 6)
     q = d * .68 + ARRIBA * 1.44; atadura(q - ARRIBA * .10, q + ARRIBA * .10, .20, b)
 T.unir('muralla'); accion('reposo')
-for k in range(16):
-    hay = k or 3                                             # suelta, de este a oeste
-    poner(k, {}, escalas={b: (1, 1, 1) if hay >> i & 1 else (.001,) * 3 for i, b in enumerate(BRAZOS)})
+for k in range(32):
+    hay = k % 16 or 3                                             # suelta, de este a oeste
+    poner(k, {}, escalas={'medio' if k < 16 else 'fijo': (.001,) * 3} | {b: (1, 1, 1) if hay >> i & 1 else (.001,) * 3 for i, b in enumerate(BRAZOS)})
 T.guardar('muralla', 'reposo')
 
 # ---- La torreta y sus dos mejoras ----

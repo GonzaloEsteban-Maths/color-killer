@@ -169,6 +169,8 @@ func _variar(u: Unidad, variante: String) -> void:
 			u.datos.pausa = 1.4
 			u.datos.velocidad = 1.0
 			u.datos.coletazo = 26.0
+			# Va a por las torretas y pega el triple a todo lo construido, menos a la hoguera.
+			u.datos.derribo = 3
 		"demoledor":
 			# Sus cabezazos valen doble contra las chozas. La hoguera no: esa la cuidan las tropas.
 			u.datos.ariete = 2

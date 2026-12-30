@@ -21,19 +21,22 @@ func _esperar(n: int) -> void:
 		await physics_frame
 
 
-## Un cierre de arriba abajo, trozo a trozo. Devuelve cuantos trozos ha puesto.
+## Un cierre de arriba abajo, con trozos de cuatro sitios. Devuelve cuantos sitios ha tapado.
 func _muro(x: float, desde: float, hasta: float) -> int:
-	var puestos := 0
-	juego.obras.colocando = "muralla"
+	var obras = juego.obras
+	var sitios: Array[Vector2] = []
 	var y := desde
 	while y <= hasta:
-		if juego.obras.poner(Vector2(x, y)).is_empty():
-			puestos += 1
-			y += juego.obras.LADO
+		var sitio: Vector2 = (Vector2(x, y) / obras.REJA).round() * obras.REJA
+		if obras.pega(sitio).is_empty():
+			sitios.append(sitio)
+			y += obras.LADO
 		else:
-			y += juego.obras.REJA
-	juego.obras.dejar()
-	return puestos
+			y += obras.REJA
+	for t: Dictionary in obras.partir(sitios):
+		obras._levantar(t.tipo, t.sitio, t.vertical, t.largo)
+	obras.juntar()
+	return sitios.size()
 
 
 func _obras(tipo: String) -> Array:
@@ -64,6 +67,7 @@ func _probar() -> void:
 	var obras = juego.obras
 	_choza(ui, obras)
 	_sitios(ui, obras)
+	_trozos_anchos(ui, obras)
 	await _con_el_raton(ui, obras)
 	await _con_el_teclado(ui, obras)
 	await _dinosaurios(ui, obras)
@@ -71,6 +75,7 @@ func _probar() -> void:
 	await _torreta(ui, obras)
 	await _refuerzo(ui, obras)
 	await _quitar(ui, obras)
+	await _anquilosaurio(ui, obras)
 	await _caidas(ui, obras)
 	juego.free()
 	await process_frame
@@ -111,6 +116,10 @@ func _choza(ui, obras) -> void:
 	juego._elegir_edificio(obras.choza())
 	_ver("cuesta 40 huesos y da 40 de madera", ui.huesos == 60 and ui.madera == 40 and obras.choza() != null)
 	_ver("se abre su menu: muralla, torreta y mejora", juego.menu._datos.size() == 3 and ui.edificio == obras.choza())
+	ui.huesos = 59
+	juego.menu.refrescar()
+	_ver("la mejora se paga con huesos", juego.menu._filas[2].disabled and juego.menu._datos[2].hueso)
+	ui.huesos = 1000
 	for n in 4:
 		var antes: int = ui.madera
 		juego._premiar_oleadas()
@@ -119,10 +128,11 @@ func _choza(ui, obras) -> void:
 		juego._premiar_oleadas()
 		juego._adelantadas = 0
 		_ver("dos rondas a la vez en el nivel %d" % n, ui.madera - antes == obras.POR_RONDA[n] * 3)
+		var huesos: int = ui.huesos
 		var carne: int = ui.carne
 		var precio: int = ui.precio_mejora(n)
 		obras.mejorar()
-		_ver("precio de la mejora %d" % n, carne - ui.carne == (precio if n < 3 else 0))
+		_ver("precio de la mejora %d" % n, huesos - ui.huesos == (precio if n < 3 else 0) and ui.carne == carne)
 	_ver("la muralla es mas barata que la torreta", obras.PRECIOS.muralla < obras.PRECIOS.torreta)
 	for que in ["lena", "muralla", "puerta", "torreta", "tala"]:
 		ui._informar_madera(que)
@@ -140,7 +150,7 @@ func _sitios(ui, obras) -> void:
 	_ver("dos en el mismo sitio, no", not obras.poner(Vector2(1020, 648), false).is_empty() and ui.madera == 995)
 	_ver("tapa el paso", not juego._terreno.se_pisa(Vector2(1025, 650)) and not juego._tribu.se_pisa(Vector2(1025, 650)))
 	obras.poner(Vector2(1050, 650))
-	var formas := _obras("muralla").map(func(e: Edificio) -> int: return e.get_meta("forma"))
+	var formas := _obras("muralla").map(func(e: Edificio) -> int: return e.get_meta("formas")[0])
 	_ver("se juntan", formas == [1, 2])
 	obras.poner(Vector2(1025, 850))
 	_ver("en una meseta tambien", _obras("muralla").size() == 3 and _obras("muralla")[2].en_meseta)
@@ -154,6 +164,43 @@ func _sitios(ui, obras) -> void:
 	_ver("y no queda rastro", not juego._terreno.hay_obras())
 
 
+## Cada trozo ocupa cuatro sitios, cuesta 20 y cae entero. Contra la roca se recorta y se paga lo que queda.
+func _trozos_anchos(ui, obras) -> void:
+	obras.empezar("muralla")
+	obras.marcar(Vector2(960, 650))
+	_ver("un clic es un trozo de cuatro", obras.plano.size() == 1 and obras.plano[0].largo == 4 and obras.precio_plano() == 20)
+	ui.madera = 100
+	obras.construir()
+	var e: Edificio = _obras("muralla")[0]
+	_ver("cuesta 20 y aguanta por cuatro", ui.madera == 80 and e.vida == 800 and obras.hueco_de(e).size == Vector2(96, 24))
+	_ver("poste solo en las puntas", e.get_meta("formas") == [1, 19, 19, 2])
+	for sitio: Vector2 in obras.trozos_de(e):
+		_ver("tapa " + str(sitio), not juego._terreno.se_pisa(sitio))
+	var u := _dino("triceratops")
+	u.position = e.position + Vector2(40, -20)
+	_ver("se la golpea por donde se llega", u.punto_de(e).distance_to(u.position) < 25)
+	_parar()
+	e.recibir_dano(799)
+	_ver("sigue tapando con un punto de vida", not juego._terreno.se_pisa(e.position + Vector2(40, 0)))
+	e.recibir_dano(1)
+	for sitio: Vector2 in obras.trozos_de(e):
+		_ver("al caer deja libre " + str(sitio), juego._terreno.se_pisa(sitio))
+	juego._colocar_aliados()
+	# Hacia la pared del sur: se recorta.
+	obras.empezar("muralla")
+	obras.marcar(Vector2(1000, 640))
+	obras.marcar(Vector2(1000, 800))
+	var libres := 0
+	for t: Dictionary in obras.plano:
+		if t.pega.is_empty():
+			libres += t.largo
+	_ver("acaba en la roca, sin sobras", obras.plano.filter(func(t: Dictionary) -> bool: return t.pega.is_empty()).all(func(t: Dictionary) -> bool: return not juego._en_cima(t.sitio)))
+	_ver("solo se paga lo que cabe: %d" % libres, libres > 0 and libres < 8 and obras.precio_plano() == libres * 5)
+	obras.dejar()
+	_quitar_todo()
+	ui.madera = 1000
+
+
 ## Como lo hace una persona: elige en el menu, marca esquinas, pone una puerta en el plano y lo construye todo.
 func _con_el_raton(ui, obras) -> void:
 	juego._elegir_edificio(obras.choza())
@@ -164,38 +211,38 @@ func _con_el_raton(ui, obras) -> void:
 	var t: Transform2D = juego.get_canvas_transform()
 	var madera: int = ui.madera
 	var pantalla := func(p: Vector2) -> Vector2: return t * juego._visto(p)
-	for p: Vector2 in [Vector2(960, 600), Vector2(960, 696), Vector2(1104, 700)]:
+	for p: Vector2 in [Vector2(960, 600), Vector2(960, 676), Vector2(1150, 676)]:
 		_boton(MOUSE_BUTTON_LEFT, pantalla.call(p))
 		_boton(MOUSE_BUTTON_LEFT, pantalla.call(p), false)
-	_ver("dos tramos: %d trozos" % obras.cuenta("muralla"), obras.cuenta("muralla") == 11)
+	_ver("dos tramos: %d trozos" % obras.cuenta("muralla"), obras.cuenta("muralla") == 3 and obras.precio_plano() == 60)
 	_ver("nada construido ni cobrado aun", _obras("muralla").is_empty() and ui.madera == madera)
 	_boton(MOUSE_BUTTON_RIGHT, pantalla.call(Vector2(1000, 650)))
-	_ver("el clic derecho quita un tramo: %d" % obras.cuenta("muralla"), obras.cuenta("muralla") == 5 and obras.colocando == "muralla")
-	_boton(MOUSE_BUTTON_LEFT, pantalla.call(Vector2(1104, 700)))
+	_ver("el clic derecho quita un tramo: %d" % obras.cuenta("muralla"), obras.cuenta("muralla") == 1 and obras.colocando == "muralla")
+	_boton(MOUSE_BUTTON_LEFT, pantalla.call(Vector2(1150, 676)))
 	juego.menu._filas[1].pressed.emit()
-	_ver("en una esquina no cabe una puerta", not obras.poner_puerta(Vector2(960, 700)).is_empty())
-	_boton(MOUSE_BUTTON_LEFT, pantalla.call(Vector2(1044, 696)))
-	_ver("puerta en el plano", obras.cuenta("puerta") == 1 and obras.cuenta("muralla") == 9)
-	_ver("precio entero: %d" % obras.precio_plano(), obras.precio_plano() == 9 * 5 + 15)
-	ui.madera = 59
+	_ver("en una esquina no cabe una puerta", not obras.poner_puerta(Vector2(960, 676)).is_empty())
+	_boton(MOUSE_BUTTON_LEFT, pantalla.call(Vector2(1044, 672)))
+	_ver("puerta en el plano", obras.cuenta("puerta") == 1 and obras.cuenta("muralla") == 3)
+	_ver("precio entero: %d" % obras.precio_plano(), obras.precio_plano() == 10 * 5 + 15)
+	ui.madera = 64
 	obras.construir()
-	_ver("si no llega la madera no construye nada", _obras("muralla").is_empty() and ui.madera == 59)
+	_ver("si no llega la madera no construye nada", _obras("muralla").is_empty() and ui.madera == 64)
 	ui.madera = madera
 	juego.menu.refrescar()
 	juego.menu._filas[0].pressed.emit()
-	_ver("se construye entera", _obras("muralla").size() == 9 and _obras("puerta").size() == 1 and ui.madera == madera - 60)
+	_ver("se construye entera", _obras("muralla").size() == 3 and _obras("puerta").size() == 1 and ui.madera == madera - 65)
 	_ver("se cierra el plano", obras.colocando.is_empty() and not juego.menu.visible and obras.plano.is_empty())
-	_ver("y todo unido", _obras("muralla").all(func(e: Edificio) -> bool: return e.get_meta("forma") > 0))
+	_ver("y todo unido", _obras("muralla").all(func(e: Edificio) -> bool: return e.get_meta("formas").all(func(f: int) -> bool: return f % 16 > 0)))
 	# En lo ya construido.
 	var alta: Edificio = _obras("muralla").filter(func(e: Edificio) -> bool: return e.position.y < 640)[0]
 	madera = ui.madera
 	obras.abrir_puerta(alta)
-	_ver("una puerta en la muralla hecha paga la diferencia", _obras("puerta").size() == 2 and _obras("muralla").size() == 7 and ui.madera == madera - 5)
+	_ver("una puerta en la muralla hecha paga la diferencia", _obras("puerta").size() == 2 and _obras("muralla").size() == 4 and ui.madera == madera - 5)
 	_ver("de canto", _obras("puerta")[1].get_meta("vertical"))
-	_ver("la muralla entera son nueve piezas", obras.entera(alta if alta.vida > 0 else _obras("muralla")[0]).size() == 9)
+	_ver("la muralla entera son seis piezas", obras.entera(alta if alta.vida > 0 else _obras("muralla")[0]).size() == 6)
 	madera = ui.madera
 	obras.quitar_entera(_obras("puerta")[0])
-	_ver("quitar entera devuelve la mitad", _obras("muralla").is_empty() and _obras("puerta").is_empty() and ui.madera == madera + 7 * 2 + 2 * 7)
+	_ver("quitar entera devuelve la mitad", _obras("muralla").is_empty() and _obras("puerta").is_empty() and ui.madera == madera + 2 + 2 + 5 + 10 + 2 * 7)
 	_ver("y deja el paso libre", not juego._terreno.hay_obras() and not juego._tribu.hay_obras())
 	# Cancelar y empezar la oleada a medias.
 	obras.empezar("muralla")
@@ -239,21 +286,21 @@ func _con_el_teclado(ui, obras) -> void:
 	ui.madera = 1000
 	_tecla(KEY_Q)
 	_ver("Q abre el plano", obras.colocando == "muralla" and juego.menu.visible)
-	for p: Vector2 in [Vector2(960, 600), Vector2(960, 744), Vector2(1104, 744)]:
+	for p: Vector2 in [Vector2(960, 600), Vector2(960, 676), Vector2(1150, 676)]:
 		_boton(MOUSE_BUTTON_LEFT, t * juego._visto(p))
 		_boton(MOUSE_BUTTON_LEFT, t * juego._visto(p), false)
 	var antes: int = obras.cuenta("muralla")
 	_tecla(KEY_Z)
-	_ver("Z deshace", obras.cuenta("muralla") == 7 and antes > 7)
+	_ver("Z deshace", obras.cuenta("muralla") == 1 and antes == 3)
 	_tecla(KEY_T)
 	_ver("T no borra un plano a medias", obras.colocando == "muralla" and not obras.plano.is_empty())
 	_tecla(KEY_B)
 	_ver("B tampoco", obras.colocando == "muralla" and not obras.plano.is_empty())
 	_tecla(KEY_E)
 	_ver("E pasa a las puertas", obras.colocando == "puerta")
-	_boton(MOUSE_BUTTON_LEFT, t * juego._visto(Vector2(960, 670)))
+	_boton(MOUSE_BUTTON_LEFT, t * juego._visto(Vector2(960, 636)))
 	_tecla(KEY_SPACE)
-	_ver("Espacio construye", _obras("muralla").size() == 5 and _obras("puerta").size() == 1 and ui.madera == 1000 - 40)
+	_ver("Espacio construye", _obras("muralla").size() == 2 and _obras("puerta").size() == 1 and ui.madera == 1000 - 25)
 	_tecla(KEY_T)
 	_ver("T coloca torretas", obras.colocando == "torreta")
 	_boton(MOUSE_BUTTON_LEFT, t * juego._visto(Vector2(1050, 650)))
@@ -263,7 +310,7 @@ func _con_el_teclado(ui, obras) -> void:
 	mueve.position = t * juego._visto(Vector2(1050, 650))
 	root.push_input(mueve, true)
 	_tecla(KEY_X)
-	_ver("X quita lo que senala el raton", _obras("torreta").is_empty() and _obras("muralla").size() == 5)
+	_ver("X quita lo que senala el raton", _obras("torreta").is_empty() and _obras("muralla").size() == 2)
 	juego.empezar()
 	_tecla(KEY_Q)
 	_tecla(KEY_B)
@@ -294,7 +341,7 @@ func _con_puerta(ui, obras) -> void:
 	var este := Vector2(1100, 645)
 	var oeste := Vector2(900, 645)
 	_ver("sin puerta la tribu no pasa", not juego._tribu.alcanzable(oeste, este))
-	obras.abrir_puerta(_obras("muralla").filter(func(e: Edificio) -> bool: return absf(e.position.y - 645) < 13)[0])
+	obras.abrir_puerta(_obras("muralla").filter(func(e: Edificio) -> bool: return obras.hueco_de(e).has_point(Vector2(1000, 645)))[0])
 	var puerta: Edificio = _obras("puerta")[0]
 	_ver("con puerta si", juego._tribu.alcanzable(oeste, este))
 	_ver("los dinosaurios siguen sin paso", not juego._terreno.alcanzable(este, oeste))
@@ -362,7 +409,7 @@ func _dinosaurios(ui, obras) -> void:
 	_parar()
 	# El sendero del centro cerrado de pared a pared: se va por otro.
 	puestos = _muro(1000, 520, 780)
-	print("Cerrar el sendero del centro: %d trozos mas, %d de madera" % [puestos, puestos * obras.PRECIOS.muralla])
+	print("Cerrar el sendero del centro: %d sitios mas, %d de madera" % [puestos, puestos * obras.POR_SITIO])
 	u = _dino()
 	_ver("hay otro sendero", juego._terreno.alcanzable(u.position, juego.claro + Vector2(80, 0)))
 	await _esperar(900)
@@ -463,6 +510,44 @@ func _refuerzo(ui, obras) -> void:
 	obras.reforzar(t)
 	juego._armar_torretas(false)
 	_parar()
+
+
+## Va a por la torreta aunque tenga una tropa mas cerca, y pega el triple a lo construido.
+func _anquilosaurio(ui, obras) -> void:
+	juego._colocar_aliados()
+	_quitar_todo()
+	ui.madera = 1000
+	obras.colocando = "torreta"
+	_ver("torreta lejos del camino", obras.poner(Vector2(900, 700)).is_empty())
+	obras.dejar()
+	_muro(1140, 640, 650)
+	var torreta: Edificio = _obras("torreta")[0]
+	var muralla: Edificio = _obras("muralla")[0]
+	var ruta: Array[Vector2] = []
+	ruta.assign(juego.rutas[1].filter(func(p: Vector2) -> bool: return p.x < 1130))
+	var u: Unidad = juego._enemigo("triceratops", Vector2(1100, 645), ruta, "anquilosaurio")
+	juego.manadas._variar(u, "acorazado")
+	var tropa := Unidad.crear("guerrero_maza_1", Vector2(1040, 700))
+	juego._unidades.add_child(tropa)
+	_ver("prefiere la torreta a la tropa", u._rival_mas_cercano() == torreta)
+	for caso: Array in [[torreta, 60], [muralla, 60], [obras.choza(), 60], [juego.hoguera, 20], [tropa, 20]]:
+		var vida: float = caso[0].vida
+		u._golpear(caso[0], 20)
+		_ver("a %s le quita %d" % [caso[0].tipo, vida - caso[0].vida], vida - caso[0].vida == caso[1])
+		caso[0].vida = vida
+	juego._unidades.remove_child(tropa)
+	tropa.queue_free()
+	u.activa = true
+	for i in 2400:
+		await physics_frame
+		if torreta.vida <= 0:
+			break
+	_ver("llega y la derriba", torreta.vida <= 0)
+	await _esperar(20)
+	_ver("y sigue hacia el poblado: %s" % [u.ruta.slice(0, 1)], u.ruta.is_empty() or u.ruta[0].x < u.position.x + 40)
+	_parar()
+	juego._colocar_aliados()
+	_quitar_todo()
 
 
 func _quitar(ui, obras) -> void:

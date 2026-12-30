@@ -14,6 +14,9 @@ var subida := 0.0
 var vuelo := 0.0
 const VUELO := 60.0
 var sombra := AnimatedSprite2D.new()
+## Un trozo de muralla lleva un dibujo por cada sitio que ocupa: cual es este, y a cuanto queda del centro.
+var pieza := 0
+var desvio := Vector2.ZERO
 
 var _terreno: Callable
 var _apoyo: Vector2
@@ -52,7 +55,7 @@ static func vestir(u: Unidad, carpeta: String, terreno: Callable) -> Figura:
 
 func _ready() -> void:
 	animation_finished.connect(func() -> void: _disparando = false)
-	subida = _terreno.call(dueno.position)
+	subida = _terreno.call(dueno.position + desvio)
 	# La unidad entra en la escena un instante despues que su dibujo.
 	if not dueno.is_node_ready():
 		await dueno.ready
@@ -108,16 +111,16 @@ func disparar() -> void:
 
 
 func _copiar(delta: float) -> void:
-	position = (dueno.position / ESCALA).round() * ESCALA
-	subida = move_toward(subida, _terreno.call(dueno.position), delta * 90.0)
+	position = ((dueno.position + desvio) / ESCALA).round() * ESCALA
+	subida = move_toward(subida, _terreno.call(dueno.position + desvio), delta * 90.0)
 	offset = -_apoyo - Vector2(0, roundf(subida) * ESCALA / scale.y)
 	modulate = dueno.modulate
 	visible = dueno.visible
-	if dueno.has_meta("forma"):
+	if dueno.has_meta("forma") or dueno.has_meta("formas"):
 		# La muralla no se mueve: cada fotograma es una manera de unirse a las de al lado.
 		animation = &"reposo_0"
 		pause()
-		frame = dueno.get_meta("forma")
+		frame = dueno.get_meta("formas")[pieza] if dueno.has_meta("formas") else dueno.get_meta("forma")
 	elif dueno is Edificio:
 		if dueno.vida <= 0 or not _disparando:
 			_poner(dueno.animation if sprite_frames.has_animation(dueno.animation + "_0") else &"reposo")

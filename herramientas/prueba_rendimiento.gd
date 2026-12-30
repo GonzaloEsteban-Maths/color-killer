@@ -341,10 +341,16 @@ func _oleada_real() -> int:
 func _manada(total: int, cerrado: bool) -> void:
 	if cerrado:
 		juego.ui.madera = 100000
-		juego.obras.colocando = "muralla"
-		for y in range(0, int(juego._tamano.y), 12):
-			juego.obras.poner(Vector2(1000, y), false)
-		juego.obras.dejar()
+		var sitios: Array[Vector2] = []
+		var y := 0.0
+		while y < juego._tamano.y:
+			var cabe: bool = juego.obras.pega(Vector2(996, y)).is_empty()
+			if cabe:
+				sitios.append(Vector2(996, y))
+			y += juego.obras.LADO if cabe else juego.obras.REJA
+		for t: Dictionary in juego.obras.partir(sitios):
+			juego.obras._levantar(t.tipo, t.sitio, t.vertical, t.largo)
+		juego.obras.juntar()
 		for e: Edificio in juego.edificios.get_children():
 			e.vida = 1e9
 	for i in total:

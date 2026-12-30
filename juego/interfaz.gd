@@ -6,8 +6,8 @@ extends CanvasLayer
 const TIPOS := ["guerrero_maza_1", "lancero_1", "arquero_1", "hechicero_1", "jinete_mamut_1", "guardian_hueso_1", "jinete_raptor_1"]
 const NOMBRES := ["Guerreros", "Lanceros", "Arqueros", "Hechiceros", "Mamuts", "Guardianes", "Jinetes de raptor"]
 const HUESOS_CHOZA := [0, 40, 80, 120, 160, 120, 60]
-const HUESOS_OLEADA := 40
-const CARNE_OLEADA := 120
+const HUESOS_OLEADA := 100
+const CARNE_OLEADA := 160
 ## Lo que cuesta la choza de madera, en huesos. Lo que da y lo que se construye con ella esta en obras.gd.
 const HUESOS_MADERA := 40
 const EXTRA_HUESOS := roundi(HUESOS_OLEADA * 0.15)
@@ -527,7 +527,7 @@ func _informar_suelto(u: Unidad) -> void:
 	_vida = Vector2(u.vida, u.datos.vida)
 	detalle.text = _numeros(u.datos)
 	if u.datos.has("variante"):
-		detalle.text += "\n" + str({"cazador": "Vuela sobre todo y va a por los arqueros.\nEn el aire solo le dan los que disparan", "acorazado": "Su cola golpea a todos los de cerca.\nResiste las flechas, pero no las lanzas",
+		detalle.text += "\n" + str({"cazador": "Vuela sobre todo y va a por los arqueros.\nEn el aire solo le dan los que disparan", "acorazado": "Va a por las torretas. Pega el triple a lo construido.\nResiste las flechas, pero no las lanzas",
 			"veloz": "Pasa de tus tropas y corre a la hoguera.\nGuerreros, mamuts y guardianes lo frenan", "demoledor": "Va a por las chozas y les pega el doble", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))
 	if u.datos.get("embiste", false):
 		var fuerza := "triple" if u.datos.get("multiplicador_embestida", 2) == 3 else "doble"
@@ -613,6 +613,9 @@ func _informar_edificio(e: Edificio) -> void:
 		_informar_madera(e.tipo)
 		if e.tipo == "lena":
 			rango.text = "%d de madera por ronda" % ordenes.juego.obras.por_ronda()
+		elif e.tipo == "muralla":
+			rango.text = "Ha costado %d de madera" % (ordenes.juego.obras.POR_SITIO * e.get_meta("largo"))
+			detalle.text = "Cae entera de una vez.\nLos dinosaurios la rodean. Si no queda hueco, la rompen."
 		elif e.tipo == "torreta":
 			_fila_retrato = FILA_MADERA + ordenes.juego.obras.dibujo_de(e)
 			rango.text = "Nivel %d de 3" % (e.mejoras[0] + 1)
@@ -656,15 +659,15 @@ func _informar_madera(que: String) -> void:
 		var e: Edificio = obras.choza()
 		var n: int = e.mejoras[0] if e else 0
 		titulo.text = "Más madera"
-		rango.text = "Al máximo" if n >= Edificio.MEJORA_MAX else "%d de carne" % precio_mejora(n)
+		rango.text = "Al máximo" if n >= Edificio.MEJORA_MAX else "%d huesos" % precio_mejora(n)
 		detalle.text = "Nivel %d de %d\nMadera por ronda: %s" % [n, Edificio.MEJORA_MAX, " · ".join(obras.POR_RONDA.map(func(m: int) -> String: return str(m)))]
-		if n < Edificio.MEJORA_MAX and carne < precio_mejora(n):
-			detalle.text += "\nTe faltan %d de carne" % (precio_mejora(n) - carne)
+		if n < Edificio.MEJORA_MAX and huesos < precio_mejora(n):
+			detalle.text += "\nTe faltan %d huesos" % (precio_mejora(n) - huesos)
 	else:
 		var d: Dictionary = Edificio.EDIFICIOS[que]
 		titulo.text = obras.NOMBRES[que]
 		rango.text = "%d de madera%s" % [obras.PRECIOS[que], " cada trozo" if que == "muralla" else ""]
-		detalle.text = "%d de vida\n%s" % [d.vida, "Los dinosaurios la rodean. Si no queda hueco, la rompen." if que == "muralla" else "Se abre sola para la tribu. Los dinosaurios no pasan si no la rompen." if que == "puerta" else _numeros(d) + "\nTambién corta el paso."]
+		detalle.text = "%d de vida\n%s" % [d.vida * (obras.TROZO if que == "muralla" else 1), "Los dinosaurios la rodean. Si no queda hueco, la rompen." if que == "muralla" else "Se abre sola para la tribu. Los dinosaurios no pasan si no la rompen." if que == "puerta" else _numeros(d) + "\nTambién corta el paso."]
 
 func _informar_adelanto() -> void:
 	_fila_retrato = FILA_ENEMIGO.velocirraptor

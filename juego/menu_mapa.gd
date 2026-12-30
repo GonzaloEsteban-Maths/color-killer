@@ -156,7 +156,7 @@ func _para_lena(e: Edificio) -> Dictionary:
 			"detalle": "Dibújala entera" if tipo == "muralla" else "Dispara flechas", "precio": juego.obras.PRECIOS[tipo],
 			"madera": true, "que": tipo, "atajo": "obra_" + tipo, "hacer": juego.obras.empezar.bind(tipo)})
 	var n: int = e.mejoras[0]
-	var fila := {"icono": ui.ICONO_MADERA, "nombre": "Más madera", "nivel": n, "que": "tala", "hacer": juego.obras.mejorar}
+	var fila := {"icono": ui.ICONO_MADERA, "nombre": "Más madera", "nivel": n, "hueso": true, "que": "tala", "hacer": juego.obras.mejorar}
 	if n < Edificio.MEJORA_MAX:
 		fila.merge({"detalle": "%d → %d por ronda" % [juego.obras.POR_RONDA[n], juego.obras.POR_RONDA[n + 1]], "precio": ui.precio_mejora(n)})
 	else:
@@ -171,7 +171,7 @@ func _para_obra(e: Edificio) -> Dictionary:
 	var filas := []
 	if e.tipo == "muralla":
 		filas.append({"icono": ui.ICONO_MADERA + obras.DIBUJOS.puerta, "nombre": "Poner puerta", "detalle": "Solo pasa la tribu",
-			"precio": obras.PRECIOS.puerta - obras.PRECIOS.muralla * 2, "madera": true, "que": "puerta", "hacer": obras.abrir_puerta.bind(e)})
+			"precio": obras.PRECIOS.puerta - obras.POR_SITIO * 2, "madera": true, "que": "puerta", "hacer": obras.abrir_puerta.bind(e)})
 	if e.tipo == "torreta":
 		var nivel: Dictionary = obras.siguiente(e)
 		var fila := {"icono": icono, "nombre": "Mejorar", "que": "refuerzo", "atajo": "obra_mejorar", "madera": true, "hacer": obras.reforzar.bind(e)}

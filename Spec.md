@@ -163,7 +163,7 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 
 «Adelantar +15 %» llama a la siguiente manada durante el combate. Las tropas mantienen su vida y sus órdenes hasta que se despeja el mapa. Cada oleada adelantada suma 6 huesos y 18 de carne al premio conjunto. No se pueden saltar las pausas de bendiciones tras la quinta y la décima oleada. La jefa final llega sola.
 
-4. Se empieza con 0 huesos y 200 de carne. Cada oleada superada da 40 huesos y 120 de carne. Se cobra al vencer, sin pagos por bajas ni por derrotas. En la selva, la choza de madera da además madera (ver «Madera, murallas y torretas»). Las cantidades son provisionales.
+4. Se empieza con 0 huesos y 200 de carne. Cada oleada superada da 100 huesos y 160 de carne (desde el 30 de diciembre de 2026; antes, 40 y 120). Se cobra al vencer, sin pagos por bajas ni por derrotas. En la selva, la choza de madera da además madera (ver «Madera, murallas y torretas»). Las cantidades son provisionales.
 5. Tras las oleadas 5 y 10 se elige una bendición. Durante el combate se puede ajustar la velocidad, dar órdenes y usar poderes sobrenaturales.
 
 - **Derrota:** se pierde si cae el edificio central, la gran hoguera. Los demás edificios se pueden perder y reconstruir.
@@ -226,13 +226,13 @@ Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son pro
 
 | Mejora | Cuesta | Madera por ronda | Da para |
 |---|---|---|---|
-| Sin mejorar | — | 40 | 8 trozos de muralla |
-| Primera | 60 de carne | 60 | 1 torreta y 2 trozos |
-| Segunda | 120 de carne | 80 | 1 torreta y 6 trozos |
-| Tercera | 180 de carne | 100 | 2 torretas |
+| Sin mejorar | — | 40 | 2 trozos de muralla |
+| Primera | 60 huesos | 60 | 3 trozos, o 1 torreta |
+| Segunda | 120 huesos | 80 | 1 torreta y 1 trozo |
+| Tercera | 180 huesos | 100 | 2 torretas |
 
-- **Muralla:** 5 de madera cada trozo de 2 × 2 casillas, con 200 de vida. Primero se dibuja **el plano entero**: cada clic marca una esquina y se ve transparente, con su precio total. Lo que sale en rojo no cabe y no se cobra. Con el clic derecho se deshace el último tramo, y «Construir» lo levanta todo de golpe. Los trozos se unen solos. Cerrar un sendero junto al poblado son entre 8 y 12 trozos.
-- **Puerta:** 15 de madera, y ocupa dos trozos seguidos de un tramo recto. Se pone en el plano o en una muralla ya construida, pagando solo los 5 de diferencia. Tiene 200 de vida. Se abre sola cuando se acerca la tribu. Los dinosaurios no pasan nunca por ella: para ellos es muralla.
+- **Muralla:** 20 de madera cada trozo, que mide 8 × 2 casillas (cuatro sitios), aguanta 800 de vida y cae entero (30 de diciembre de 2026; antes, un sitio, 5 de madera y 200 de vida). Si topa con la roca, con otra obra o con una puerta, se recorta: cada sitio cuesta 5 y da 200 de vida. Primero se dibuja **el plano entero**: cada clic marca una esquina y se ve transparente, con su precio total. Lo que sale en rojo no cabe y no se cobra. Con el clic derecho se deshace el último tramo, y «Construir» lo levanta todo de golpe. Los trozos se unen solos. Cerrar un sendero junto al poblado son entre 2 y 3 trozos, de 40 a 60 de madera.
+- **Puerta:** 15 de madera, y ocupa dos sitios seguidos de un tramo recto: medio trozo. Lo que sobra a los lados se queda. Se pone en el plano o en una muralla ya construida, pagando solo los 5 de diferencia. Tiene 200 de vida. Se abre sola cuando se acerca la tribu. Los dinosaurios no pasan nunca por ella: para ellos es muralla.
 - **Torreta:** 50 de madera. 300 de vida, 20 de daño cada 1,2 segundos y alcance de 14 casillas. También corta el paso. Se mejora una a una, con madera, y cada nivel tiene su dibujo:
 
 | Nivel | Cuesta | Daño | Vida | Alcance |
@@ -242,6 +242,7 @@ Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son pro
 | 3 | 45 | 50 | 650 | 16 casillas |
 
 - **Se construye donde se quiera** entre oleadas, también sobre las mesetas. No se puede en el agua, en el poblado, en las rampas, junto a las entradas ni encima de una tropa o de otra construcción.
+- **Los anquilosaurios van a por las torretas** y pegan el triple a lo construido.
 - **Los dinosaurios rodean las murallas** si queda algún hueco, aunque sea por otro sendero. Si está todo cerrado, rompen la que les corta el paso. **En cuanto cae un trozo, todos pasan por ese hueco** y dejan de romper los demás; para caber, se aprietan al cruzarlo. Un hueco de un trozo que deje el jugador también vale. Las torretas sí las atacan cuando pasan cerca. Los que vuelan pasan por encima.
 - **Las murallas también paran a la tribu,** así que hay que ponerles una puerta o dejarse una salida.
 - Lo que sobrevive a la oleada se arregla gratis. Lo que cae, se pierde.
@@ -333,7 +334,7 @@ Se compran con carne por campamento y valen para todos sus escuadrones. Cada mej
 
 #### Selva RTS
 
-Los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. Los raptores se reparten en cinco columnas y los triceratops en dos, y se juntan al acercarse a la hoguera. Los pterodáctilos no siguen el sendero.
+Los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. Los raptores se reparten en cinco columnas y los triceratops en dos, y se juntan al acercarse a la hoguera. Los pterodáctilos no siguen el sendero. **Ningún dinosaurio abandona una pelea:** si tiene una tropa a menos de 20 casillas y puede llegar a ella, deja el camino y va a por ella; cuando no queda ninguna cerca, sigue hacia la hoguera (30 de diciembre de 2026). Hacen otra cosa los gallimimus, que corren a la hoguera; los pterodáctilos, que buscan tiradores; los anquilosaurios y paquicefalosaurios, que prefieren lo construido, y Sarka cuando se enfurece.
 
 Los cinco héroes conservan el 60 % de la vida y el daño de su ficha en la selva y el 80 % en el valle. Las recargas avanzan al 64 % y al 80 % del ritmo base, respectivamente. Uma cura dos puntos por pulso y los lobos de Ruk tienen 90 de vida y 11 de daño.
 
@@ -352,7 +353,7 @@ La previsión indica los caminos, las cantidades y el retraso de salida en segun
 | 9. El asedio | 60 | 13 | 3 |
 | 10. La gran horda | 96 | 18 | 3 |
 
-Desde la sexta aparecen **pterodáctilos**, que sustituyen a los raptores cazadores rojos (29 de diciembre de 2026). Vuelan en línea recta hacia el arquero más cercano, esté donde esté: pasan por encima de paredes y tropas, llegan a las mesetas y nadie los bloquea. Sin arqueros, van a por otro tirador, y sin tiradores, a por un edificio. En el aire solo les dan los que disparan y la hoguera; al bajar a atacar, también las tropas cuerpo a cuerpo. Tienen 60 de vida, 10 de daño y velocidad 2,8. Cuentan dentro de los raptores de la tabla: son uno de cada cuatro en los caminos donde salen. Desde la séptima pueden aparecer **gallimimus**, que sustituyen a los raptores veloces amarillos (29 de diciembre de 2026). Corren a 180 en los tramos sin defensas (los demás, a 134) y a 4,5 cerca de ellas. Siguen el sendero hasta la hoguera sin pararse a pelear y rodean chozas y tropas. Solo los sujetan los guerreros y los mamuts. Nadie los persigue lejos de su puesto. Tienen 45 de vida y 10 de daño, y también son uno de cada cuatro raptores en los caminos donde salen. También puede aparecer un **anquilosaurio** por camino, que sustituye al triceratops acorazado azul (29 de diciembre de 2026). Tiene 400 de vida y las flechas de los arqueros le hacen la mitad de daño; las lanzas, un 75 % más, como a los triceratops. Su **coletazo** hace 20 de daño cada 1,4 segundos a su rival y a todas las tropas que tenga alrededor, menos a las que están en una meseta. No embiste y es algo más lento que un triceratops (1,0). Desde la novena sale un **paquicefalosaurio** por el segundo camino, que sustituye al demoledor violeta (29 de diciembre de 2026). Va a por los edificios cercanos y sus cabezazos hacen el doble de daño a las chozas (50), pero no a la hoguera ni a las tropas (25). Tiene 400 de vida, embiste como un triceratops y las lanzas también le hacen un 75 % más. Los pterodáctilos, los gallimimus, los anquilosaurios y los paquicefalosaurios tienen modelo propio (`modelar_pterodactilo.py`, `modelar_gallimimus.py`, `modelar_anquilosaurio.py` y `modelar_paquicefalosaurio.py`, en `disenos/modelos/`). Ya no queda ninguna variante hecha solo con un tinte.
+Desde la sexta aparecen **pterodáctilos**, que sustituyen a los raptores cazadores rojos (29 de diciembre de 2026). Vuelan en línea recta hacia el arquero más cercano, esté donde esté: pasan por encima de paredes y tropas, llegan a las mesetas y nadie los bloquea. Sin arqueros, van a por otro tirador, y sin tiradores, a por un edificio. En el aire solo les dan los que disparan y la hoguera; al bajar a atacar, también las tropas cuerpo a cuerpo. Tienen 60 de vida, 10 de daño y velocidad 2,8. Cuentan dentro de los raptores de la tabla: son uno de cada cuatro en los caminos donde salen. Desde la séptima pueden aparecer **gallimimus**, que sustituyen a los raptores veloces amarillos (29 de diciembre de 2026). Corren a 180 en los tramos sin defensas (los demás, a 134) y a 4,5 cerca de ellas. Siguen el sendero hasta la hoguera sin pararse a pelear y rodean chozas y tropas. Solo los sujetan los guerreros y los mamuts. Nadie los persigue lejos de su puesto. Tienen 45 de vida y 10 de daño, y también son uno de cada cuatro raptores en los caminos donde salen. También puede aparecer un **anquilosaurio** por camino, que sustituye al triceratops acorazado azul (29 de diciembre de 2026). Tiene 400 de vida y las flechas de los arqueros le hacen la mitad de daño; las lanzas, un 75 % más, como a los triceratops. Su **coletazo** hace 20 de daño cada 1,4 segundos a su rival y a todas las tropas que tenga alrededor, menos a las que están en una meseta. No embiste y es algo más lento que un triceratops (1,0). **Va a por las torretas** desde 40 casillas, aunque tenga tropas más cerca; si no hay ninguna a su alcance, a por las chozas que tenga al lado. Hace el triple de daño (60) a torretas, murallas, puertas y chozas, pero no a la hoguera (30 de diciembre de 2026). Desde la novena sale un **paquicefalosaurio** por el segundo camino, que sustituye al demoledor violeta (29 de diciembre de 2026). Va a por los edificios cercanos y sus cabezazos hacen el doble de daño a las chozas (50), pero no a la hoguera ni a las tropas (25). Tiene 400 de vida, embiste como un triceratops y las lanzas también le hacen un 75 % más. Los pterodáctilos, los gallimimus, los anquilosaurios y los paquicefalosaurios tienen modelo propio (`modelar_pterodactilo.py`, `modelar_gallimimus.py`, `modelar_anquilosaurio.py` y `modelar_paquicefalosaurio.py`, en `disenos/modelos/`). Ya no queda ninguna variante hecha solo con un tinte.
 
 #### Propuesta original de oleadas
 

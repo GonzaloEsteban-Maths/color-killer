@@ -8,6 +8,7 @@ const EDIFICIOS := {
 	"campamento": {"aliado": true, "vida": 300, "radio": 18.0},
 	# Lo de la madera: solo en la selva. Ver obras.gd.
 	"lena": {"aliado": true, "vida": 300, "radio": 18.0},
+	# La vida de la muralla es por cada sitio que ocupa el trozo.
 	"muralla": {"aliado": true, "vida": 200, "radio": 14.0},
 	"puerta": {"aliado": true, "vida": 200, "radio": 20.0},
 	"torreta": {"aliado": true, "vida": 300, "radio": 14.0, "alcance": 14, "dano": 20, "pausa": 1.2},

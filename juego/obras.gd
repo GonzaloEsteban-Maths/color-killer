@@ -3,8 +3,12 @@ extends RefCounted
 ## De la muralla se dibuja antes el plano entero, marcando esquinas, y «Construir» lo levanta de golpe. Tapan el paso: los
 ## dinosaurios las rodean y, si no queda ningun hueco, las rompen. Las puertas dejan pasar a la tribu, y solo a ella.
 
-## Lo que cuesta cada una. La torreta vale lo que diez trozos de muralla.
-const PRECIOS := {"muralla": 5, "torreta": 50, "puerta": 15}
+## Un trozo de muralla ocupa cuatro sitios seguidos y cae entero. Si topa con la roca, con una puerta o con otra obra se
+## recorta, y solo cuesta (y aguanta) los sitios que ocupa.
+const TROZO := 4
+const POR_SITIO := 5
+## Lo que cuesta cada una; la muralla, el trozo entero.
+const PRECIOS := {"muralla": 20, "torreta": 50, "puerta": 15}
 const NOMBRES := {"muralla": "Muralla", "torreta": "Torreta", "puerta": "Puerta"}
 ## Lo que hay de mas en cada retrato e icono de la madera: ver iconos_madera.py.
 const DIBUJOS := {"muralla": 1, "torreta": 2, "puerta": 3}
@@ -28,8 +32,10 @@ var juego
 var colocando := ""
 ## El plano: las esquinas marcadas y las puertas, cada una con los dos trozos que ocupa.
 var esquinas: Array[Vector2] = []
+## Los trozos que llegan a cada esquina, cada uno con sus sitios. A la primera no llega ninguno.
+var _tramos := []
 var puertas: Array = []
-## Lo que sale de ahi: {tipo, sitio, vertical, pega}. Con pega no se construye. Y lo mismo del tramo que sigue al raton.
+## Lo que sale de ahi: {tipo, sitio, vertical, largo, pega}. sitio es el centro y largo, los sitios que ocupa. Con pega no se construye. Y lo mismo del tramo que sigue al raton.
 var plano: Array[Dictionary] = []
 var _siguiente: Array[Dictionary] = []
 var _senalado := Vector2.INF
@@ -80,16 +86,16 @@ func levantar_choza(sitio := -1) -> void:
 	ui.actualizar("Choza lista · Elige qué construir con la madera")
 
 
-## Cada nivel da mas madera por ronda. Se paga con carne, como las demas mejoras.
+## Cada nivel da mas madera por ronda. Se paga con huesos, no con carne como las de las tropas.
 func mejorar() -> void:
 	var ui = juego.ui
 	var e := choza()
 	if ui.activa or ui.fin or not e or e.mejoras[0] >= Edificio.MEJORA_MAX:
 		return
 	var precio: int = ui.precio_mejora(e.mejoras[0])
-	if ui.carne < precio:
+	if ui.huesos < precio:
 		return
-	ui.carne -= precio
+	ui.huesos -= precio
 	e.mejoras[0] += 1
 	Sonidos.sonar(juego.get_tree(), "mejorar")
 	ui.actualizar("Ahora ganas %d de madera por ronda" % por_ronda())
@@ -124,6 +130,7 @@ func con_plano() -> bool:
 
 func _borrar_plano() -> void:
 	esquinas.clear()
+	_tramos.clear()
 	puertas.clear()
 	plano.clear()
 	_siguiente.clear()
@@ -224,11 +231,13 @@ func atajo(evento: InputEvent) -> bool:
 func marcar(p: Vector2) -> void:
 	if esquinas.is_empty():
 		esquinas.append(centrar(p))
+		_tramos.append([])
 	else:
-		var tramo := _tramo(esquinas[-1], p)
+		var tramo := _tramo(p)
 		if tramo.is_empty():
 			return
-		esquinas.append(tramo[-1])
+		esquinas.append(tramo[-1][-1])
+		_tramos.append(tramo)
 	_rehacer()
 
 
@@ -248,64 +257,117 @@ func deshacer() -> void:
 		return
 	else:
 		esquinas.pop_back()
+		_tramos.pop_back()
 	_rehacer()
 
 
-## Los trozos que van de una esquina a otra, sin contar el primero. Casi recto es recto; en diagonal va a escalones, sin huecos.
-func _tramo(desde: Vector2, hasta: Vector2) -> Array[Vector2]:
-	var falta := hasta - desde
+## Los trozos que van de la ultima esquina a un punto. Casi recto es recto; en diagonal va a escalones, sin huecos.
+func _tramo(hasta: Vector2) -> Array:
+	var donde := esquinas[-1]
+	var falta := hasta - donde
 	if absf(falta.y) < absf(falta.x) * 0.27:
-		hasta.y = desde.y
+		hasta.y = donde.y
 	elif absf(falta.x) < absf(falta.y) * 0.27:
-		hasta.x = desde.x
-	var sitios: Array[Vector2] = []
-	var donde := desde
-	for i in 250:
+		hasta.x = donde.x
+	var trozos := []
+	for i in 80:
 		falta = hasta - donde
-		if maxf(absf(falta.x), absf(falta.y)) < LADO / 2:
+		if maxf(absf(falta.x), absf(falta.y)) < LADO * TROZO / 2:
 			break
-		donde += Vector2(signf(falta.x), 0) * LADO if absf(falta.x) > absf(falta.y) else Vector2(0, signf(falta.y)) * LADO
-		sitios.append(donde)
-	return sitios
+		var paso := Vector2(signf(falta.x), 0) * LADO if absf(falta.x) > absf(falta.y) else Vector2(0, signf(falta.y)) * LADO
+		# El primero de todos cuenta con la esquina de la que sale.
+		var trozo: Array[Vector2] = []
+		if i == 0 and esquinas.size() == 1:
+			trozo.append(donde)
+		while trozo.size() < TROZO:
+			donde += paso
+			trozo.append(donde)
+		trozos.append(trozo)
+	return trozos
 
 
-func _trozo(sitio: Vector2) -> Dictionary:
-	return {"tipo": "muralla", "sitio": sitio, "vertical": false, "pega": pega(sitio)}
+## Un trozo suelto, de oeste a este.
+func _suelto(desde: Vector2) -> Array[Vector2]:
+	var trozo: Array[Vector2] = []
+	for i in TROZO:
+		trozo.append(desde + Vector2(i * LADO, 0))
+	return trozo
+
+
+## Lo que se puede levantar de un trozo: se corta donde algo no cabe. vistos: sitio -> su pega, para no mirarlo dos veces ni
+## repetirlo. fuera: los sitios que se quedan las puertas. ultimo: el del final de un tramo; si topa con la roca acaba ahi,
+## para no dejar (ni cobrar) una sobra al otro lado.
+func _piezas(trozo: Array, vistos: Dictionary, fuera := [], ultimo := false) -> Array[Dictionary]:
+	var piezas: Array[Dictionary] = []
+	var buenos: Array[Vector2] = []
+	for sitio: Vector2 in trozo:
+		if vistos.has(sitio):
+			continue
+		vistos[sitio] = pega(sitio)
+		if not vistos[sitio].is_empty():
+			piezas.append({"tipo": "muralla", "sitio": sitio, "vertical": false, "largo": 1, "pega": vistos[sitio]})
+			if ultimo and not buenos.is_empty() and not _ocupado(sitio):
+				break
+		elif sitio not in fuera:
+			buenos.append(sitio)
+	return piezas + partir(buenos)
+
+
+## Junta los sitios seguidos en trozos de cuatro como mucho.
+func partir(sitios: Array[Vector2]) -> Array[Dictionary]:
+	var piezas: Array[Dictionary] = []
+	var i := 0
+	while i < sitios.size():
+		var fin := i
+		while fin + 1 < sitios.size() and fin + 1 - i < TROZO:
+			var paso := sitios[fin + 1] - sitios[fin]
+			if not is_equal_approx(paso.length(), LADO) or fin > i and paso != sitios[i + 1] - sitios[i] or juego._en_cima(sitios[fin + 1]) != juego._en_cima(sitios[i]):
+				break
+			fin += 1
+		piezas.append({"tipo": "muralla", "sitio": (sitios[i] + sitios[fin]) / 2, "vertical": sitios[i].y != sitios[fin].y, "largo": fin - i + 1, "pega": ""})
+		i = fin + 1
+	return piezas
 
 
 ## Vuelve a sacar el plano de las esquinas y las puertas. Solo al cambiar algo: mirar si cabe cada trozo cuesta.
 func _rehacer() -> void:
-	plano.clear()
-	if not esquinas.is_empty():
-		var sitios: Array[Vector2] = [esquinas[0]]
-		for i in range(1, esquinas.size()):
-			for sitio in _tramo(esquinas[i - 1], esquinas[i]):
-				if sitio not in sitios:
-					sitios.append(sitio)
-		for sitio in sitios:
-			plano.append(_trozo(sitio))
-	var valen := []
+	_trazar([])
 	var trozos := _trozos()
-	for par: Array in puertas:
-		if par[0] in trozos and par[1] in trozos:
-			valen.append(par)
-	puertas = valen
-	for par: Array in puertas:
-		plano = plano.filter(func(t: Dictionary) -> bool: return t.sitio not in par)
-		plano.append({"tipo": "puerta", "sitio": (par[0] + par[1]) / 2, "vertical": par[0].x == par[1].x, "pega": ""})
+	puertas = puertas.filter(func(par: Array) -> bool: return par[0] in trozos and par[1] in trozos)
+	if not puertas.is_empty():
+		var fuera := []
+		for par: Array in puertas:
+			fuera += par
+		_trazar(fuera)
+		for par: Array in puertas:
+			plano.append(_puerta(par))
 	_senalado = Vector2.INF
 	juego.menu.refrescar()
 
 
-## Donde hay muralla, en el plano o ya construida.
+func _trazar(fuera: Array) -> void:
+	plano.clear()
+	var vistos := {}
+	if esquinas.size() == 1:
+		plano = _piezas(_suelto(esquinas[0]), vistos, fuera)
+	for tramo: Array in _tramos:
+		for trozo: Array in tramo:
+			plano += _piezas(trozo, vistos, fuera, is_same(trozo, tramo[-1]))
+
+
+func _puerta(par: Array) -> Dictionary:
+	return {"tipo": "puerta", "sitio": (par[0] + par[1]) / 2, "vertical": par[0].x == par[1].x, "largo": 2, "pega": ""}
+
+
+## Los sitios con muralla, en el plano o ya construida.
 func _trozos() -> Array[Vector2]:
 	var sitios: Array[Vector2] = []
 	for t in plano:
 		if t.tipo == "muralla" and t.pega.is_empty():
-			sitios.append(t.sitio)
+			sitios.append_array(sitios_de(t.sitio, t.vertical, t.largo))
 	for e: Edificio in juego.edificios.get_children():
 		if e.tipo == "muralla" and e.vida > 0:
-			sitios.append(e.position)
+			sitios.append_array(trozos_de(e))
 	return sitios
 
 
@@ -358,16 +420,25 @@ func poner_puerta(p: Vector2) -> String:
 func _precio(t: Dictionary) -> int:
 	if not t.pega.is_empty():
 		return 0
+	if t.tipo == "muralla":
+		return POR_SITIO * t.largo
 	var precio: int = PRECIOS[t.tipo]
 	if t.tipo == "puerta":
 		for e: Edificio in juego.edificios.get_children():
-			if e.tipo == "muralla" and e.vida > 0 and hueco(t.sitio, t.vertical, "puerta").has_point(e.position):
-				precio -= PRECIOS.muralla
+			if e.tipo == "muralla" and e.vida > 0:
+				for sitio in trozos_de(e):
+					if hueco(t.sitio, t.vertical, "puerta").has_point(sitio):
+						precio -= POR_SITIO
 	return precio
 
 
 func precio_plano(con_raton := false) -> int:
-	return (plano + (_siguiente if con_raton else [] as Array[Dictionary])).reduce(func(suma: int, t: Dictionary) -> int: return suma + _precio(t), 0)
+	return (_a_la_vista() if con_raton else plano).reduce(func(suma: int, t: Dictionary) -> int: return suma + _precio(t), 0)
+
+
+## El plano con el tramo que sigue al raton. Con una sola esquina, su trozo suelto deja sitio al tramo que se esta marcando.
+func _a_la_vista() -> Array[Dictionary]:
+	return _siguiente if esquinas.size() == 1 and colocando == "muralla" and not _siguiente.is_empty() else plano + _siguiente
 
 
 ## Cuantos trozos o puertas hay en el plano que se puedan construir.
@@ -384,7 +455,7 @@ func construir() -> void:
 	ui.madera -= precio
 	for t in plano:
 		if t.pega.is_empty():
-			_levantar(t.tipo, t.sitio, t.vertical)
+			_levantar(t.tipo, t.sitio, t.vertical, t.largo)
 	juntar()
 	dejar()
 	Sonidos.sonar(juego.get_tree(), "construir")
@@ -406,15 +477,27 @@ func abrir_puerta(e: Edificio) -> void:
 	_borrar_plano()
 
 
-func _levantar(tipo: String, sitio: Vector2, vertical := false) -> void:
+## largo: los sitios que ocupa un trozo de muralla.
+func _levantar(tipo: String, sitio: Vector2, vertical := false, largo := 1) -> void:
 	if tipo == "puerta":
 		for otra: Edificio in juego.edificios.get_children():
-			if otra.tipo == "muralla" and otra.vida > 0 and hueco(sitio, vertical, tipo).has_point(otra.position):
-				_retirar(otra)
+			if otra.tipo != "muralla" or otra.vida <= 0 or not hueco_de(otra).intersects(hueco(sitio, vertical, tipo)):
+				continue
+			# Lo que sobra del trozo a cada lado de la puerta se queda.
+			var resto := trozos_de(otra).filter(func(s: Vector2) -> bool: return not hueco(sitio, vertical, tipo).has_point(s))
+			_retirar(otra)
+			for t in partir(resto):
+				_levantar("muralla", t.sitio, t.vertical, t.largo)
 	var e := Edificio.levantar(tipo, sitio)
+	e.set_meta("vertical", vertical)
 	if tipo == "puerta":
-		e.set_meta("vertical", vertical)
 		e.set_meta("forma", 3 if vertical else 0)
+	elif tipo == "muralla":
+		e.set_meta("largo", largo)
+		e.medio_largo = (Vector2.DOWN if vertical else Vector2.RIGHT) * LADO * (largo - 1) / 2.0
+		e.datos = e.datos.duplicate()
+		e.datos.vida *= largo
+		e.vida = e.datos.vida
 	juego.edificios.add_child(e)
 	tapar(e)
 
@@ -451,13 +534,18 @@ func _seguir_raton() -> void:
 		if colocando == "puerta":
 			var par := _par(p)
 			if par:
-				_siguiente.append({"tipo": "puerta", "sitio": (par[0] + par[1]) / 2, "vertical": par[0].x == par[1].x, "pega": ""})
+				_siguiente.append(_puerta(par))
 		elif esquinas.is_empty():
-			_siguiente.append(_trozo(centrar(p)))
+			_siguiente = _piezas(_suelto(centrar(p)), {})
 		else:
-			for donde in _tramo(esquinas[-1], p):
-				if not plano.any(func(t: Dictionary) -> bool: return t.sitio == donde):
-					_siguiente.append(_trozo(donde))
+			var vistos := {}
+			if esquinas.size() > 1:
+				for t in plano:
+					for donde in sitios_de(t.sitio, t.vertical, t.largo):
+						vistos[donde] = ""
+			var tramo := _tramo(p)
+			for trozo: Array in tramo:
+				_siguiente += _piezas(trozo, vistos, [], is_same(trozo, tramo[-1]))
 	juego.menu.refrescar()
 
 
@@ -466,14 +554,15 @@ func centrar(p: Vector2) -> Vector2:
 	var mejor := (p / REJA).round() * REJA
 	var lejos := LADO * 0.75
 	for e: Edificio in juego.edificios.get_children():
-		if e.vida <= 0 or not es_obra(e) or e.position.distance_to(p) > LADO * 2:
+		if e.vida <= 0 or not es_obra(e) or not hueco_de(e).grow(LADO * 1.5).has_point(p):
 			continue
-		for lado: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
-			var largo := LADO * 1.5 if e.tipo == "puerta" and (lado.y != 0) == e.get_meta("vertical") else LADO
-			var junto := e.position + lado * largo
-			if junto.distance_to(p) < lejos and not _ocupado(junto):
-				mejor = junto
-				lejos = junto.distance_to(p)
+		for sitio in trozos_de(e):
+			for lado: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+				var largo := LADO * 1.5 if e.tipo == "puerta" and (lado.y != 0) == e.get_meta("vertical") else LADO
+				var junto := sitio + lado * largo
+				if junto.distance_to(p) < lejos and not _ocupado(junto):
+					mejor = junto
+					lejos = junto.distance_to(p)
 	return mejor
 
 
@@ -484,16 +573,28 @@ func _ocupado(centro: Vector2) -> bool:
 	return false
 
 
-static func hueco(centro: Vector2, vertical := false, tipo := "") -> Rect2:
-	var mide := Vector2.ONE * LADO
+static func hueco(centro: Vector2, vertical := false, tipo := "", largo := 1) -> Rect2:
 	if tipo == "puerta":
-		mide *= Vector2(1, 2) if vertical else Vector2(2, 1)
+		largo = 2
+	var mide := Vector2(1, largo) * LADO if vertical else Vector2(largo, 1) * LADO
 	return Rect2(centro - mide / 2, mide)
 
 
 ## Lo que ocupa una obra, en su sitio o donde se diga.
 static func hueco_de(e: Unidad, centro := Vector2.INF) -> Rect2:
-	return hueco(e.position if centro == Vector2.INF else centro, e.get_meta("vertical", false), e.tipo)
+	return hueco(e.position if centro == Vector2.INF else centro, e.get_meta("vertical", false), e.tipo, e.get_meta("largo", 1))
+
+
+## Los centros de los sitios que ocupa un trozo.
+static func sitios_de(centro: Vector2, vertical: bool, largo: int) -> Array[Vector2]:
+	var sitios: Array[Vector2] = []
+	for i in largo:
+		sitios.append(centro + (Vector2.DOWN if vertical else Vector2.RIGHT) * LADO * (i - (largo - 1) / 2.0))
+	return sitios
+
+
+static func trozos_de(e: Unidad) -> Array[Vector2]:
+	return sitios_de(e.position, e.get_meta("vertical", false), e.get_meta("largo", 1))
 
 
 ## Por que no se puede poner ahi, o "" si se puede. No mira el precio.
@@ -521,10 +622,10 @@ func pega(centro: Vector2) -> String:
 	return ""
 
 
-## Construye una sola cosa, sin plano, si se puede. Devuelve por que no.
+## Construye una sola cosa, sin plano, si se puede: una torreta o, en las pruebas, un sitio de muralla. Devuelve por que no.
 func poner(p: Vector2, arrimar := true) -> String:
 	var ui = juego.ui
-	var precio: int = PRECIOS[colocando]
+	var precio: int = POR_SITIO if colocando == "muralla" else PRECIOS[colocando]
 	if ui.activa or ui.fin:
 		return "Entre oleadas"
 	if ui.madera < precio:
@@ -565,7 +666,7 @@ func _caer(e: Edificio) -> void:
 
 ## Lo que se recupera al quitarla: la mitad de todo lo gastado, tambien en mejoras.
 static func devuelve(e: Edificio) -> int:
-	var gastado: int = PRECIOS[e.tipo]
+	var gastado: int = POR_SITIO * e.get_meta("largo", 1) if e.tipo == "muralla" else PRECIOS[e.tipo]
 	if e.tipo == "torreta":
 		for n in e.mejoras[0]:
 			gastado += NIVELES[n + 1].cuesta
@@ -648,15 +749,26 @@ func _quitar(cuales: Array) -> void:
 	juego.ui.actualizar("Recuperas la mitad de la madera")
 
 
-## Cada trozo de muralla se dibuja unido a los que tiene al lado: este 1, oeste 2, sur 4 y norte 8.
+## Cada sitio de muralla se dibuja unido a los que tiene al lado: este 1, oeste 2, sur 4 y norte 8. Los de en medio de un
+## trozo van sin poste: 16 mas.
 func juntar() -> void:
+	var hay := _para_unir()
+	for e: Edificio in juego.edificios.get_children():
+		if e.vida > 0 and e.tipo == "muralla":
+			e.set_meta("formas", _formas(trozos_de(e), hay))
+
+
+func _para_unir() -> Array:
 	var hay := []
 	for e: Edificio in juego.edificios.get_children():
 		if e.vida > 0 and es_obra(e):
-			hay.append([e.position, e.tipo, e.get_meta("vertical", false)])
-	for e: Edificio in juego.edificios.get_children():
-		if e.vida > 0 and e.tipo == "muralla":
-			e.set_meta("forma", _forma(e.position, hay))
+			for sitio in trozos_de(e):
+				hay.append([sitio, e.tipo, e.get_meta("vertical", false)])
+	return hay
+
+
+func _formas(sitios: Array[Vector2], hay: Array) -> Array:
+	return range(sitios.size()).map(func(i: int) -> int: return _forma(sitios[i], hay) + (16 if i > 0 and i < sitios.size() - 1 else 0))
 
 
 ## hay: [sitio, tipo, vertical] de todo lo que puede tener al lado.
@@ -697,40 +809,38 @@ func dibujar(lienzo: Node2D) -> void:
 	var centro := centrar(juego._punto_raton())
 	var bien: bool = juego.ui.madera >= PRECIOS[colocando] and pega(centro).is_empty()
 	var color := Color("98ee84") if bien else Color("f0523c")
-	_dibujar_cosa(lienzo, {"tipo": colocando, "sitio": centro, "vertical": false}, 0, color)
+	_dibujar_cosa(lienzo, {"tipo": colocando, "sitio": centro, "vertical": false, "largo": 1}, [0], color)
 	if colocando == "torreta":
 		lienzo.draw_arc(juego._visto(centro), Edificio.EDIFICIOS.torreta.alcance * Unidad.CASILLA, 0, TAU, 64, Color(color, 0.5), 1.5)
 
 
 func _dibujar_plano(lienzo: Node2D) -> void:
-	var hay := []
-	for e: Edificio in juego.edificios.get_children():
-		if e.vida > 0 and es_obra(e):
-			hay.append([e.position, e.tipo, e.get_meta("vertical", false)])
+	var hay := _para_unir()
 	var cosas := []
-	for t in plano:
-		cosas.append([t, Color("98ee84")])
-	for t in _siguiente:
-		cosas.append([t, Piezas.ORO])
+	for t in _a_la_vista():
+		cosas.append([t, Piezas.ORO if t in _siguiente else Color("98ee84")])
 	for c: Array in cosas:
 		if c[0].pega.is_empty():
-			hay.append([c[0].sitio, c[0].tipo, c[0].vertical])
+			for sitio in [c[0].sitio] if c[0].tipo == "puerta" else sitios_de(c[0].sitio, c[0].vertical, c[0].largo):
+				hay.append([sitio, c[0].tipo, c[0].vertical])
 	cosas.sort_custom(func(a: Array, b: Array) -> bool: return a[0].sitio.y < b[0].sitio.y)
 	for c: Array in cosas:
 		var t: Dictionary = c[0]
 		if t.pega.is_empty():
-			_dibujar_cosa(lienzo, t, (3 if t.vertical else 0) if t.tipo == "puerta" else _forma(t.sitio, hay), c[1])
+			_dibujar_cosa(lienzo, t, [3 if t.vertical else 0] if t.tipo == "puerta" else _formas(sitios_de(t.sitio, t.vertical, t.largo), hay), c[1])
 		elif not _ocupado(t.sitio):      # donde ya hay muralla no hace falta nada
 			lienzo.draw_rect(hueco(juego._visto(t.sitio)).grow(-3), Color(Color("f0523c"), 0.35))
 	if colocando == "muralla" and not esquinas.is_empty():
 		lienzo.draw_rect(hueco(juego._visto(esquinas[-1])).grow(2), Piezas.CREMA, false, 1.5)
 
 
-func _dibujar_cosa(lienzo: Node2D, t: Dictionary, fotograma: int, color: Color) -> void:
-	var visto: Vector2 = juego._visto(t.sitio)
-	var zona := hueco(visto, t.vertical, t.tipo)
+## fotogramas: uno por cada sitio de la muralla; los demas, uno solo.
+func _dibujar_cosa(lienzo: Node2D, t: Dictionary, fotogramas: Array, color: Color) -> void:
+	var zona := hueco(juego._visto(t.sitio), t.vertical, t.tipo, t.largo)
 	lienzo.draw_rect(zona, Color(color, 0.25))
 	var listo := Figura._preparar(juego.OBRAS[t.tipo])
-	var dibujo: Texture2D = listo.dibujos.get_frame_texture("reposo_0", fotograma)
-	lienzo.draw_texture_rect(dibujo, Rect2(visto - listo.apoyo * Figura.ESCALA, dibujo.get_size() * Figura.ESCALA), false, Color(1, 1, 1, 0.7))
+	var sitios: Array[Vector2] = sitios_de(t.sitio, t.vertical, fotogramas.size())
+	for i in sitios.size():
+		var dibujo: Texture2D = listo.dibujos.get_frame_texture("reposo_0", fotogramas[i])
+		lienzo.draw_texture_rect(dibujo, Rect2(juego._visto(sitios[i]) - listo.apoyo * Figura.ESCALA, dibujo.get_size() * Figura.ESCALA), false, Color(1, 1, 1, 0.7))
 	lienzo.draw_rect(zona, Color(color, 0.8), false, 1.0)

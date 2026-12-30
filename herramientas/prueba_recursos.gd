@@ -73,35 +73,36 @@ func _probar() -> void:
 				u.recibir_dano(10000)
 			await process_frame
 			await process_frame
-			comprobar(ui.huesos == 40 * ronda and ui.carne == 120 * ronda, "premio por victoria")
+			comprobar(ui.huesos == 100 * ronda and ui.carne == 160 * ronda, "premio por victoria")
 			if ronda == 1:
 				juego._abrir_menu(1)
-				comprobar(not fila(juego, "Lanceros").disabled and fila(juego, "Arqueros").disabled and not fila(juego, "Guerreros"), "lanceros o ahorrar")
+				comprobar(not fila(juego, "Lanceros").disabled and fila(juego, "Mamuts").disabled and not fila(juego, "Guerreros"), "lanceros o ahorrar")
 		juego._cancelar()
 		juego._abrir_menu(1)
 		fila(juego, "Arqueros").pressed.emit()
 		await process_frame
-		comprobar(ui.huesos == 0 and ui.carne == 240 and ui.edificio.nivel == 0, "desbloquear arqueros")
+		comprobar(ui.huesos == 120 and ui.carne == 320 and ui.edificio.nivel == 0, "desbloquear arqueros")
 		juego._subir_nivel()
-		comprobar(ui.carne == 90 and ui.edificio.nivel == 1, "reclutar arqueros")
+		comprobar(ui.carne == 170 and ui.edificio.nivel == 1, "reclutar arqueros")
 		var grupo: Escuadron = ui.edificio.escuadrones[0]
 		grupo.caido = true
 		juego._ordenes.tocar(grupo, false)
 		comprobar(ui.edificio == grupo.campamento and juego.menu.visible, "un caido abre el menu de su choza")
 		fila(juego, "Reponer").pressed.emit()
-		comprobar(not grupo.caido and ui.carne == 15, "reponer por la mitad")
+		comprobar(not grupo.caido and ui.carne == 95, "reponer por la mitad")
+		ui.carne = 15
 		juego._mejorar(0)
 		comprobar(ui.carne == 15, "sin carne para mejorar")
 		ui.edificio.recibir_dano(10000)
 		juego._colocar_aliados()
 		await process_frame
 		juego._construir(2)
-		comprobar(ui.huesos == 0 and ui.edificio.indice == 2 and ui.edificio.nivel == 0, "reconstruir sin desbloquear de nuevo")
+		comprobar(ui.huesos == 120 and ui.edificio.indice == 2 and ui.edificio.nivel == 0, "reconstruir sin desbloquear de nuevo")
 		juego.cartas.adquiridas.append("caza")
 		juego._premiar_oleadas()
-		comprobar(ui.carne == 153 and ui.huesos == 40, "cazadores expertos")
+		comprobar(ui.carne == 199 and ui.huesos == 220, "cazadores expertos")
 		juego._mejorar(0)
-		comprobar(ui.carne == 93 and ui.edificio.mejoras[0] == 1, "mejora con carne")
+		comprobar(ui.carne == 139 and ui.edificio.mejoras[0] == 1, "mejora con carne")
 		# La pareja montada conserva su velocidad y su lanza en los dos mapas.
 		ui.huesos += 60
 		ui.carne += 120
@@ -109,12 +110,12 @@ func _probar() -> void:
 		await process_frame
 		fila(juego, "Jinetes de raptor").pressed.emit()
 		await process_frame
-		comprobar(ui.huesos == 40 and ui.edificio.has_meta("figura"), "campamento de raptores")
+		comprobar(ui.huesos == 220 and ui.edificio.has_meta("figura"), "campamento de raptores")
 		fila(juego, "Reclutar").pressed.emit()
 		await process_frame
 		var pareja: Escuadron = ui.edificio.escuadrones[0]
 		var jinetes: Array = juego._tropas_de(pareja)
-		comprobar(ui.carne == 93 and jinetes.size() == 2, "dos jinetes por 120 de carne")
+		comprobar(ui.carne == 139 and jinetes.size() == 2, "dos jinetes por 120 de carne")
 		for jinete: Unidad in jinetes:
 			comprobar(jinete.tipo == Unidad.JINETE_RAPTOR and jinete.has_meta("figura") and jinete.datos.dano == 20 and jinete.vida == 150, "jinete equipado")
 		if not jinetes.is_empty():
@@ -133,7 +134,7 @@ func _probar() -> void:
 		juego.empezar()
 		juego._perder()
 		await process_frame
-		comprobar(ui.huesos == 40 and ui.carne == 93, "sin premio al perder")
+		comprobar(ui.huesos == 220 and ui.carne == 139, "sin premio al perder")
 		juego.free()
 		await process_frame
 	print("FALLOS: ", fallos)

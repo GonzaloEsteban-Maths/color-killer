@@ -65,7 +65,38 @@ func _probar() -> void:
 		comprobar(Vector2i(ui.huesos, ui.carne) == saldo, "sin cobrar por bajas")
 		await process_frame
 		await process_frame
-		comprobar(ui.ronda == 3 and not ui.activa and Vector2i(ui.huesos, ui.carne) == saldo + Vector2i(86, 258), "pago de dos premios y un extra")
+		comprobar(ui.ronda == 3 and not ui.activa and Vector2i(ui.huesos, ui.carne) == saldo + Vector2i(215, 344), "pago de dos premios y un extra")
+		# Con una tropa a la vista deja su camino y va a por ella; si esta lejos, sigue.
+		for u: Unidad in juego._unidades.get_children():
+			juego._unidades.remove_child(u)
+			u.queue_free()
+		var senda: Array[Vector2] = []
+		senda.assign(juego.rutas[1])
+		var donde := senda.size() / 2
+		var atras := donde
+		while senda[atras].distance_to(senda[donde]) < 170:
+			atras -= 1
+		var dino: Unidad = juego._enemigo("velocirraptor", senda[donde], senda.slice(donde + 1), "")
+		var tropa := Unidad.crear("guerrero_maza_1", senda[atras])
+		juego._unidades.add_child(tropa)
+		comprobar(dino._rival_mas_cercano() == tropa and dino._destino(tropa) == tropa.position, "va a por la tropa que ve")
+		tropa.position = senda[0]
+		comprobar(dino._destino(dino._rival_mas_cercano()) != tropa.position, "de lejos no la persigue")
+		tropa.position = senda[atras]
+		dino.activa = true
+		tropa.datos = tropa.datos.duplicate()
+		tropa.datos.vida = 100000
+		tropa.vida = 100000
+		for i in 400:
+			await physics_frame
+			if tropa.vida < 100000:
+				break
+		comprobar(tropa.vida < 100000, "la alcanza y pelea")
+		tropa.recibir_dano(100000)
+		var falta: float = dino.position.distance_to(juego.claro)
+		for i in 200:
+			await physics_frame
+		comprobar(dino.position.distance_to(juego.claro) < falta - 20, "al caer la tropa sigue hacia la hoguera")
 		for limite in [5, 10]:
 			ui.ronda = limite - 1
 			juego.empezar()
