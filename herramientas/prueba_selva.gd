@@ -110,6 +110,7 @@ func _probar() -> void:
 	var ptero: Unidad = juego._enemigo("velocirraptor", p + Vector2.DOWN * 65, [] as Array[Vector2], "pterodactilo")
 	juego.manadas._variar(ptero, "cazador")
 	comprobar(ptero._rival_mas_cercano() == arquero, "El pterodáctilo prefiere al arquero aunque el lancero esté más cerca")
+	comprobar(ptero.vida == 100 and ptero.datos.dano == 15, "Vida y ataque del pterodáctilo")
 	ptero.position = p + Vector2.LEFT * 240
 	guerrero.position = ptero.position
 	ptero.bloqueado_por = guerrero
@@ -137,8 +138,13 @@ func _probar() -> void:
 	comprobar(ptero._rival_mas_cercano() is Edificio, "Sin tiradores, va a por un edificio")
 	arquero.add_to_group("aliados")
 	lancero.add_to_group("aliados")
-	ptero.free()
-	# El gallimimus va a la hoguera, rodea a quien no puede pararlo y los guerreros lo sujetan.
+	# Despejar la zona de los dinosaurios de las pruebas anteriores.
+	for anterior: Unidad in get_nodes_in_group("enemigos"):
+		anterior.queue_free()
+	await process_frame
+	# El gallimimus flanquea al lancero y los guerreros lo sujetan.
+	mamut.position = p + Vector2.UP * 300
+	lancero.position = p + Vector2.DOWN * 250
 	guerrero.en_meseta = false
 	guerrero.sujetos.clear()
 	guerrero.position = p + Vector2(0, 300)
@@ -148,6 +154,19 @@ func _probar() -> void:
 	comprobar(galli._rival_mas_cercano() == juego.hoguera, "El gallimimus va a por la hoguera")
 	lancero.position = p + Vector2(50, 4)
 	comprobar(absf(p.direction_to(galli._esquivar(p + Vector2(200, 0))).angle()) > 0.5, "Rodea al lancero")
+	lancero.rotation = PI
+	comprobar(galli._rival_mas_cercano() == lancero, "Se aparta del camino para atacar al lancero")
+	var vida_lancero := lancero.vida
+	galli.activa = true
+	var lateral := 0.0
+	for i in 330:
+		await physics_frame
+		lateral = maxf(lateral, absf(galli.position.y - lancero.position.y))
+		if lancero.vida < vida_lancero:
+			break
+	comprobar(lateral > 20 and galli.position.x > lancero.position.x and lancero.vida < vida_lancero, "Rodea y muerde por la espalda")
+	galli.activa = false
+	galli.position = p
 	guerrero.position = p + Vector2(20, 0)
 	comprobar(galli._rival_mas_cercano() == guerrero and galli.bloqueado_por == guerrero, "El guerrero lo sujeta")
 	comprobar(galli._destino(guerrero) == guerrero.position, "Sujeto, pelea con el guerrero")
@@ -155,7 +174,7 @@ func _probar() -> void:
 	galli.position = p + Vector2(400, 0)
 	guerrero._destino(null)
 	comprobar(guerrero._presa == null, "Nadie lo persigue por todo el mapa")
-	galli.free()
+	galli.queue_free()
 	guerrero.position = p + Vector2.LEFT * 100
 	juego.manadas.revisar_jefa(galli)
 	var demoledor: Unidad = juego._enemigo("triceratops", juego.claro + Vector2.LEFT * 100, [] as Array[Vector2], "paquicefalosaurio")
@@ -191,6 +210,7 @@ func _probar() -> void:
 			comprobar(get_node_count_in_group("enemigos") == 15 and juego._jefe.datos.variante == "furia", "Refuerzos una sola vez y furia")
 			break
 		for fila in juego.manadas.planes[n]:
+			var voladores := 0
 			var cuantos := 0
 			var retraso := -1.0
 			for u: Unidad in enemigos:
@@ -202,6 +222,9 @@ func _probar() -> void:
 					comprobar(u.demora > retraso and (cuantos != 0 or u.demora == fila.demora), "Salida de uno en uno")
 					retraso = u.demora
 					cuantos += 1
+					voladores += int(u.datos.get("variante", "") == "cazador")
+			if fila.especial == "cazador":
+				comprobar(voladores == ceili(fila.r / 3.0) and fila.texto.contains("%d pterodáctilos" % voladores), "Pterodáctilos anunciados y reales")
 			comprobar(cuantos == fila.r + fila.g, "Previsión de oleada %d" % n)
 		for u: Unidad in enemigos:
 			u.recibir_dano(10000)

@@ -23,7 +23,7 @@ const TIPOS := {
 	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 8, "proyectil": "jabalina"},
 	"arquero_1": {"aliado": true, "vida": 70, "dano": 25, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 16, "proyectil": "flecha"},
 	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "sanador": true},
-	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},
+	"guerrero_maza_1": {"aliado": true, "vida": 110, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},
 	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
 	"velocirraptor": {"aliado": false, "vida": 70, "dano": 10, "pausa": 1.0, "velocidad": 2.5, "radio": 12.0, "escala": 0.75},
 	"triceratops": {"aliado": false, "vida": 400, "dano": 25, "pausa": 1.0, "velocidad": 1.2, "radio": 22.0, "embiste": true},
@@ -144,6 +144,10 @@ var _presa: Unidad
 var _rival: Unidad
 var _repaso := randf_range(0.0, REPASO_RIVAL)
 var _peleando := false
+var _presa_galli: Unidad
+var _espalda := Vector2.ZERO
+var _lado_galli := 0.0
+var _tiempo_rodeo := 0.0
 ## Donde se ha quedado al llegar, y el puesto al que iba.
 var _sitio := Vector2.INF
 var _puesto_del_sitio := Vector2.INF
@@ -257,6 +261,11 @@ func _physics_process(delta: float) -> void:
 		alcance = maxf(datos.radio + rival.datos.radio + 2.0, datos.get("alcance",0) * CASILLA)
 	var frente := punto_de(rival) if rival else Vector2.INF
 	_peleando = rival != null and position.distance_to(frente) <= alcance + (MARGEN_PELEA if _peleando else 0.0)
+	var desvio := Vector2.INF
+	if selva and datos.get("variante", "") == "veloz":
+		desvio = _flanquear(rival, delta)
+		if desvio != Vector2.INF:
+			_peleando = false
 	if _peleando:
 		_ultimo_destino = Vector2.INF
 		mov.avanzar(Vector2.ZERO, delta, frente)
@@ -268,7 +277,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not datos.aliado and terreno and terreno.hay_obras() and _repaso_camino <= delta:
 		_dejar_atras_tapados()
-	var destino := _destino(rival)
+	var destino := desvio if desvio != Vector2.INF else _destino(rival)
 	if destino == Vector2.INF:
 		_ultimo_destino = Vector2.INF
 		mov.avanzar(Vector2.ZERO, delta)
@@ -632,6 +641,9 @@ func _destino(rival: Unidad) -> Vector2:
 	if rival and rival == bloqueado_por:
 		return rival.position
 	if selva and rival and datos.has("variante"):
+		if datos.variante == "veloz" and not rival is Edificio:
+			_olvidar_pasados()
+			return rival.position
 		if datos.variante in ["furia", "veloz"] or datos.variante == "demoledor" and rival is Edificio:
 			if position.distance_to(rival.position) < 220 or ruta.is_empty():
 				return _esquivar(rival.position) if datos.variante == "veloz" else rival.position
@@ -660,7 +672,34 @@ func _olvidar_pasados() -> void:
 		ruta.pop_front()
 
 
-## El gallimimus rodea chozas y tropas sin pararse. A quien puede sujetarlo no lo esquiva: ahi esta su punto debil.
+## Recuerda la orientacion al iniciar el rodeo para no dar vueltas si la tropa lo sigue con la mirada.
+func _flanquear(rival: Unidad, delta: float) -> Vector2:
+	if not rival or rival is Edificio or rival == bloqueado_por:
+		_presa_galli = null
+		return Vector2.INF
+	var desde := rival.position.direction_to(position)
+	var radio: float = datos.radio + rival.datos.radio + 22.0
+	if not is_same(rival, _presa_galli):
+		_presa_galli = rival
+		_espalda = Vector2.LEFT.rotated(rival.rotation)
+		_lado_galli = signf(desde.angle_to(_espalda))
+		_tiempo_rodeo = 4.0
+		# Si el lado corto esta cerrado, prueba por el otro.
+		var lado := _espalda.rotated(-_lado_galli * PI / 2)
+		if terreno and not terreno.se_pisa(rival.position + lado * radio):
+			_lado_galli *= -1.0
+	_tiempo_rodeo -= delta
+	if _tiempo_rodeo <= 0 or desde.dot(_espalda) >= 0.75 or _lado_galli == 0:
+		_tiempo_rodeo = 0.0
+		return Vector2.INF
+	var paso := rival.position + desde.rotated(_lado_galli * PI / 4) * radio
+	if terreno and (not terreno.se_pisa(paso) or terreno.corta(position, paso)):
+		_tiempo_rodeo = 0.0
+		return Vector2.INF
+	return paso
+
+
+## Mientras sigue el sendero esquiva los obstaculos.
 func _esquivar(destino: Vector2) -> Vector2:
 	var rumbo := position.direction_to(destino)
 	var estorbo: Unidad = null
@@ -851,6 +890,8 @@ func _rival_mas_cercano() -> Unidad:
 		if not mejor or position.distance_to(mejor.position) > datos.radio + mejor.datos.radio + 2.0:
 			corriendo = false
 			return _muro
+	if variante == "veloz" and tropa and lejos < 120.0 ** 2 and terreno.rodeo(self, tropa.position) < 160.0 and not terreno.corta(position, tropa.position):
+		return tropa
 	if preferido:
 		return preferido
 	# Si ya tiene algo encima, pelea con eso. Si no, va a por la tropa, siempre que se pueda llegar sin dar mucha vuelta.

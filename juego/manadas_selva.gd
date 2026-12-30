@@ -66,7 +66,8 @@ static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 		var pesado := ""
 		if n >= 7 and g > 0:
 			pesado = "demoledor" if n >= 9 and i == 1 else "acorazado"
-		var raros := ceili(r / 4.0) if especial else 0
+		var intervalo := 3 if especial == "cazador" else 4
+		var raros := ceili(float(r) / intervalo) if especial else 0
 		var texto: String = "%s · %d raptores" % [nombres[camino], r - raros]
 		var triceratops := g - int(jefe) - int(pesado != "")
 		if triceratops > 0:
@@ -83,7 +84,7 @@ static func plan(n: int, version: int, nombres := CAMINOS) -> Array:
 		if variantes.size():
 			texto += "\n   " + " · ".join(variantes)
 		filas.append({"camino": camino, "r": r, "g": g, "jefe": jefe, "demora": demora,
-			"especial": especial, "pesado": pesado, "texto": texto})
+			"especial": especial, "intervalo": intervalo, "pesado": pesado, "texto": texto})
 	return filas
 
 
@@ -136,7 +137,7 @@ func lanzar(n: int) -> void:
 		for i in fila.r + fila.g:
 			var grande: bool = i >= fila.r
 			var variante := ""
-			if not grande and i % 4 == 0:
+			if not grande and i % fila.intervalo == 0:
 				variante = fila.especial
 			elif i == fila.r:
 				variante = fila.pesado
@@ -162,8 +163,9 @@ func _variar(u: Unidad, variante: String) -> void:
 			# Lo que corre por segundo en los tramos sin defensas; los demas, 134.
 			u.datos.carrera = 180.0 * juego.nivel.get("ritmo", 1.0)
 		"cazador":
-			u.datos.vida = 60
-			u.vida = 60
+			u.datos.vida = 100
+			u.vida = u.datos.vida
+			u.datos.dano = 15
 			u.datos.velocidad = 2.8
 		"acorazado":
 			# Pega algo menos y mas despacio que un triceratops, pero a todos los que lo rodean. No embiste.
