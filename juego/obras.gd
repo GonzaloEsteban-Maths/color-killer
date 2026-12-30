@@ -113,6 +113,8 @@ func mejorar() -> void:
 	ui.huesos -= precio
 	e.mejoras[0] += 1
 	Sonidos.sonar(juego.get_tree(), "mejorar")
+	e.efecto("mejorar")
+	e.get_meta("figura").brillar()
 	ui.actualizar("Ahora ganas %d de madera por ronda" % por_ronda())
 
 
@@ -524,7 +526,8 @@ func abrir_puerta(e: Edificio) -> void:
 
 
 ## largo: los sitios que ocupa un trozo de muralla.
-func _levantar(tipo: String, sitio: Vector2, vertical := false, largo := 1) -> void:
+## ya_estaba: es lo que queda de un trozo que ya habia, asi que no se dibuja cayendo como uno nuevo.
+func _levantar(tipo: String, sitio: Vector2, vertical := false, largo := 1, ya_estaba := false) -> void:
 	if tipo == "puerta":
 		for otra: Edificio in juego.edificios.get_children():
 			if otra.tipo != "muralla" or otra.vida <= 0 or not hueco_de(otra).intersects(hueco(sitio, vertical, tipo)):
@@ -533,8 +536,10 @@ func _levantar(tipo: String, sitio: Vector2, vertical := false, largo := 1) -> v
 			var resto := trozos_de(otra).filter(func(s: Vector2) -> bool: return not hueco(sitio, vertical, tipo).has_point(s))
 			_retirar(otra)
 			for t in partir(resto):
-				_levantar("muralla", t.sitio, t.vertical, t.largo)
+				_levantar("muralla", t.sitio, t.vertical, t.largo, true)
 	var e := Edificio.levantar(tipo, sitio)
+	if ya_estaba:
+		e.set_meta("ya_estaba", true)
 	e.set_meta("vertical", vertical)
 	if tipo == "puerta":
 		e.set_meta("forma", 3 if vertical else 0)
@@ -791,6 +796,8 @@ func reforzar(e: Edificio) -> void:
 		e.datos[cual] = nivel[cual]
 	e.vida = e.datos.vida
 	e.get_meta("figura").cambiar(nivel.dibujos)
+	e.get_meta("figura").brillar()
+	e.efecto("mejorar")
 	Sonidos.sonar(juego.get_tree(), "mejorar")
 	ui.actualizar("Torreta de nivel %d" % (e.mejoras[0] + 1))
 
@@ -833,6 +840,8 @@ func _quitar(cuales: Array) -> void:
 	juego._cerrar_menu()
 	for e: Edificio in cuales:
 		juego.ui.madera += devuelve(e)
+		e.efecto("vender")
+		e.get_meta("figura").despedir("deshacer")
 		_retirar(e)
 	juntar()
 	Sonidos.sonar(juego.get_tree(), "destruido")

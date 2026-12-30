@@ -1,5 +1,5 @@
 extends Node2D
-## Humo de las hogueras del mapa RTS.
+## Humo de las hogueras del mapa RTS, y lo que cae del cielo: hojas en la selva y copos en el valle nevado.
 ## Es un solo nodo que lo dibuja todo, a pocos dibujos por segundo. No sabe nada de la pelea ni la cambia.
 ## Los dibujos los hace disenos/mapas/generar_vida.js.
 
@@ -14,6 +14,13 @@ const LLAMA := Vector2(0, -26)
 const VIVE := 3.6
 const SUBE := 78.0
 const VIENTO := 22.0
+## Lo que cae: cuantas hojas o copos hay en la pantalla, los segundos que tardan en llegar al suelo y desde que altura vienen.
+const CAEN := preload("res://disenos/mapas/caen.png")
+const PIEZA := 8.0
+const CUANTAS := [12, 20]
+const TARDA := [7.0, 6.0]
+const DESDE := [64.0, 84.0]
+const POSTURAS := [1, 0, 3, 2, 1, 2, 3, 0]
 
 var _juego
 var _tiempo := 0.0
@@ -33,6 +40,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	_caer()
 	for e: Edificio in _juego.edificios.get_children():
 		var p: Vector2 = _juego._visto(e.position)
 		if e == _juego.hoguera:
@@ -48,6 +56,31 @@ func _humear(p: Vector2, cuantas: int, fuerza: float, color: int) -> void:
 		var sitio := p + Vector2(VIENTO * edad * edad + sin(k * 2.4 + edad * 4.0) * 3.0, -SUBE * edad) * fuerza
 		var dibujo := int(edad * 6.0) if fuerza == 1.0 else mini(5, int(edad * 4.0) + int(edad * 2.0))
 		_poner(HUMO, Rect2(dibujo * BOCANADA, color * BOCANADA, BOCANADA, BOCANADA), sitio)
+
+
+## Cada pieza tiene su sitio en el mapa: al mover la camara no la siguen, y las que salen por un lado vuelven por el otro. Todo sale
+## del tiempo y de su numero, sin azar ni nada que guardar.
+func _caer() -> void:
+	var nieve: int = _juego.numero
+	var vista: Rect2 = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(PIEZA)
+	for k: int in CUANTAS[nieve]:
+		var edad: float = _tiempo / TARDA[nieve] + k * 0.618
+		var vuelta := floorf(edad)
+		edad -= vuelta
+		var n := k * 7.31 + vuelta * 3.17
+		var sitio := Vector2(fposmod(sin(n * 12.9898) * 43758.5, 1.0), fposmod(sin(n * 78.233) * 12543.7, 1.0)) * 4000.0
+		# La hoja se posa un momento antes de irse. El copo se deshace al tocar el suelo.
+		var baja: float = edad if nieve else minf(1.0, edad / 0.85)
+		var mece := sin(baja * 15.0 + k) * (3.0 if nieve else 7.0)
+		sitio += Vector2(mece + baja * 26.0, (baja - 1.0) * DESDE[nieve])
+		sitio = vista.position + (sitio - vista.position).posmodv(vista.size)
+		var dibujo := k % 4
+		if nieve and edad > 0.9:
+			dibujo = 3
+		elif not nieve:
+			dibujo = POSTURAS[int(baja * 15.0 + k) % 8] if baja < 1.0 else 1
+			dibujo += 4 if k % 3 == 0 else 0
+		_poner(CAEN, Rect2(dibujo * PIEZA, nieve * PIEZA, PIEZA, PIEZA), sitio)
 
 
 ## Siempre en los pixeles del mapa.

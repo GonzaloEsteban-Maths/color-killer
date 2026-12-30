@@ -250,6 +250,9 @@ func _mejorar(cual: int) -> void:
 	ui.carne -= precio
 	e.mejoras[cual] += 1
 	Sonidos.sonar(get_tree(), "mejorar")
+	Efectos.avisar("mejorar", e.tipo, e.position)
+	if e.has_meta("figura"):
+		e.get_meta("figura").brillar()
 	_renovar_aliados()
 	ui.actualizar("Tropas mejoradas")
 

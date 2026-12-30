@@ -7,124 +7,13 @@ extends Node2D
 ## Todo va en dos capas, suelo y aire, con sitio fijo que se reutiliza. Las particulas no son nodos: las mueve efectos.gdshader.
 ## Cada tipo de efecto nuevo hay que aprobarlo y medirlo antes: ver docs/efectos-visuales.md.
 
-enum {MUY_BAJA, BAJA, MEDIA, ALTA, MUY_ALTA, CRITICA}
+const Fichas := preload("res://juego/efectos_fichas.gd")
+enum {MUY_BAJA, BAJA, MEDIA, ALTA, MUY_ALTA, CRITICA}      # las mismas que en efectos_fichas.gd
 enum {EMERGENCIA, BAJO, MEDIO, ALTO, ULTRA}
 
-## La ficha de cada efecto aprobado. Lo que vale si no se pone:
-##   "prioridad": BAJA      "grupo": ""        impacto, herida, muerte o estela: comparte ese tope
-##   "suelo": false         "sangre": false    se quita al desactivar la sangre
-##   "agrupa": 0.0          los que salen a la vez en casillas de este lado se juntan en uno mayor
-##   "recorre": false       se reparte por el camino segun pasa el proyectil, en vez de salir de golpe
-##   "partes": [...]        de que se compone. Si falta sitio, la primera es la ultima en quitarse. Con una sola, va en la ficha:
-##     "cantidad": 4          "dibujos": [0]     casillas de disenos/efectos/efectos.png: a cada una le toca una
-##     "fotogramas": 1        si es una animacion, las casillas seguidas que ocupa: hasta 7
-##     "apunta": false        gira el dibujo hacia donde vuela
-##     "dura": [0.2, 0.4]     "tamano": [2, 1]   al nacer y al morir. Una casilla entera mide 24
-##     "velocidad": [20, 60]  al salir: frenan hasta pararse
-##     "abanico": TAU         cuanto se abren alrededor de la direccion del golpe
-##     "gravedad": 0.0        "alto": 0.0        "colores": [Color.WHITE]
-const FICHAS := {
-	"impacto_maza": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		# El destello
-		{"cantidad": 1, "dibujos": [1], "fotogramas": 4, "dura": [0.2, 0.24], "tamano": [24, 24], "velocidad": [0, 0], "alto": 9.0},
-		# Chispas que salen disparadas
-		{"cantidad": 7, "dibujos": [5], "apunta": true, "dura": [0.18, 0.34], "tamano": [6, 4], "velocidad": [130, 260], "abanico": 1.7, "alto": 9.0},
-		# Esquirlas de hueso que saltan y caen
-		{"cantidad": 5, "dibujos": [6, 7], "dura": [0.35, 0.55], "tamano": [4, 4], "velocidad": [60, 140], "abanico": 2.4, "gravedad": 260.0, "alto": 11.0},
-	]},
-	"impacto_jabalina": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [28], "fotogramas": 4, "apunta": true, "dura": [0.18, 0.22], "tamano": [26, 26], "velocidad": [20, 20], "abanico": 0.0, "alto": 9.0},
-		{"cantidad": 5, "dibujos": [5], "apunta": true, "dura": [0.14, 0.26], "tamano": [6, 4], "velocidad": [170, 300], "abanico": 0.7, "alto": 9.0},
-		# Astillas del palo, que rebotan hacia atras
-		{"cantidad": 4, "dibujos": [37], "dura": [0.35, 0.5], "tamano": [6, 6], "velocidad": [-110, -40], "abanico": 1.8, "gravedad": 280.0, "alto": 11.0},
-	]},
-	"impacto_piedra": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [16], "fotogramas": 4, "dura": [0.26, 0.3], "tamano": [38, 38], "velocidad": [0, 0], "alto": 2.0},
-		{"cantidad": 7, "dibujos": [22, 23], "dura": [0.4, 0.6], "tamano": [6, 5], "velocidad": [70, 160], "gravedad": 300.0, "alto": 10.0},
-		{"cantidad": 5, "dibujos": [20, 21], "dura": [0.35, 0.6], "tamano": [6, 12], "velocidad": [30, 70], "gravedad": -20.0, "alto": 5.0},
-	]},
-	"impacto_orbe": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [8], "fotogramas": 4, "dura": [0.28, 0.34], "tamano": [42, 42], "velocidad": [0, 0], "alto": 9.0},
-		{"cantidad": 7, "dibujos": [12], "apunta": true, "dura": [0.2, 0.36], "tamano": [7, 4], "velocidad": [110, 210], "alto": 9.0},
-		# Motas que suben flotando
-		{"cantidad": 5, "dibujos": [13], "dura": [0.4, 0.6], "tamano": [5, 3], "velocidad": [20, 70], "gravedad": -120.0, "alto": 9.0},
-	]},
-	"impacto_mamut": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [16], "fotogramas": 4, "dura": [0.3, 0.36], "tamano": [60, 60], "velocidad": [0, 0], "alto": 1.0},
-		{"cantidad": 1, "dibujos": [1], "fotogramas": 4, "dura": [0.2, 0.24], "tamano": [32, 32], "velocidad": [0, 0], "alto": 10.0},
-		{"cantidad": 8, "dibujos": [20, 21], "dura": [0.4, 0.6], "tamano": [8, 16], "velocidad": [50, 110], "gravedad": -20.0, "alto": 4.0},
-		{"cantidad": 6, "dibujos": [22, 23], "dura": [0.4, 0.6], "tamano": [6, 5], "velocidad": [80, 170], "abanico": 2.6, "gravedad": 300.0, "alto": 9.0},
-	]},
-	"impacto_garra": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [24], "fotogramas": 4, "apunta": true, "dura": [0.2, 0.24], "tamano": [22, 22], "velocidad": [30, 30], "abanico": 0.5, "alto": 9.0},
-		{"cantidad": 6, "dibujos": [5], "apunta": true, "dura": [0.14, 0.28], "tamano": [5, 3], "velocidad": [110, 220], "abanico": 1.5, "alto": 9.0},
-	]},
-	"impacto_cuernos": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [28], "fotogramas": 4, "apunta": true, "dura": [0.22, 0.26], "tamano": [44, 44], "velocidad": [30, 30], "abanico": 0.0, "alto": 10.0},
-		{"cantidad": 1, "dibujos": [16], "fotogramas": 4, "dura": [0.26, 0.32], "tamano": [46, 46], "velocidad": [0, 0], "alto": 1.0},
-		{"cantidad": 6, "dibujos": [5], "apunta": true, "dura": [0.18, 0.32], "tamano": [7, 4], "velocidad": [150, 290], "abanico": 1.3, "alto": 10.0},
-		{"cantidad": 7, "dibujos": [20, 21], "dura": [0.4, 0.6], "tamano": [7, 14], "velocidad": [50, 120], "abanico": 2.6, "gravedad": -20.0, "alto": 4.0},
-	]},
-	"impacto_fuego": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [32], "fotogramas": 4, "dura": [0.28, 0.34], "tamano": [36, 36], "velocidad": [0, 0], "alto": 11.0},
-		{"cantidad": 9, "dibujos": [36], "dura": [0.35, 0.6], "tamano": [6, 3], "velocidad": [40, 130], "gravedad": -160.0, "alto": 9.0},
-	]},
-	"impacto_espiritu": {"prioridad": ALTA, "grupo": "impacto", "partes": [
-		{"cantidad": 1, "dibujos": [8], "fotogramas": 4, "dura": [0.24, 0.3], "tamano": [30, 30], "velocidad": [0, 0], "alto": 9.0, "colores": [Color("c8ff8a")]},
-		{"cantidad": 8, "dibujos": [13], "dura": [0.4, 0.6], "tamano": [5, 3], "velocidad": [30, 90], "gravedad": -120.0, "alto": 9.0, "colores": [Color("c8ff8a")]},
-	]},
-	# Al recibir un golpe: un chorro y gotas hacia donde empuja.
-	"sangre_herida": {"prioridad": BAJA, "grupo": "herida", "sangre": true, "agrupa": 10.0, "partes": [
-		{"cantidad": 1, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.24, 0.3], "tamano": [15, 18], "velocidad": [40, 40], "abanico": 0.6, "alto": 9.0},
-		{"cantidad": 5, "dibujos": [38], "apunta": true, "dura": [0.25, 0.4], "tamano": [6, 4], "velocidad": [40, 105], "abanico": 1.6, "gravedad": 300.0, "alto": 9.0},
-	]},
-	"sangre_herida_grande": {"prioridad": BAJA, "grupo": "herida", "sangre": true, "agrupa": 10.0, "partes": [
-		{"cantidad": 1, "dibujos": [44], "fotogramas": 4, "apunta": true, "dura": [0.26, 0.32], "tamano": [24, 28], "velocidad": [50, 50], "abanico": 0.6, "alto": 13.0},
-		{"cantidad": 6, "dibujos": [38], "apunta": true, "dura": [0.3, 0.45], "tamano": [8, 5], "velocidad": [55, 135], "abanico": 1.6, "gravedad": 300.0, "alto": 13.0},
-	]},
-	# Al morir: gotas que saltan y una mancha que se borra. Las de los animales grandes son mayores.
-	"sangre_muerte": {"prioridad": MEDIA, "grupo": "muerte", "sangre": true, "agrupa": 16.0, "cantidad": 8, "dibujos": [38], "apunta": true,
-		"dura": [0.3, 0.5], "tamano": [6, 4], "velocidad": [30, 80], "gravedad": 300.0, "alto": 9.0},
-	"sangre_muerte_grande": {"prioridad": MEDIA, "grupo": "muerte", "sangre": true, "agrupa": 16.0, "cantidad": 8, "dibujos": [38], "apunta": true,
-		"dura": [0.35, 0.55], "tamano": [8, 5], "velocidad": [45, 110], "gravedad": 300.0, "alto": 13.0},
-	"mancha_muerte": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "cantidad": 1, "dibujos": [40, 41, 42],
-		"dura": [3.0, 10.0], "tamano": [18, 20], "velocidad": [0, 0]},
-	"mancha_muerte_grande": {"prioridad": BAJA, "suelo": true, "sangre": true, "agrupa": 16.0, "cantidad": 1, "dibujos": [40, 41, 42],
-		"dura": [3.0, 10.0], "tamano": [34, 38], "velocidad": [0, 0]},
-	# Mientras vuela un proyectil. Es lo primero que se quita si falta sitio o va lento.
-	"estela_jabalina": {"prioridad": MUY_BAJA, "grupo": "estela", "recorre": true, "cantidad": 5, "dibujos": [43], "apunta": true,
-		"dura": [0.15, 0.25], "tamano": [22, 14], "velocidad": [8, 12], "abanico": 0.0, "colores": [Color(1, 1, 1, 0.65)]},
-	"estela_piedra": {"prioridad": MUY_BAJA, "grupo": "estela", "recorre": true, "cantidad": 5, "dibujos": [20, 21],
-		"dura": [0.2, 0.3], "tamano": [5, 9], "velocidad": [4, 14], "gravedad": -20.0, "colores": [Color(1, 1, 1, 0.8)]},
-	"estela_orbe": {"prioridad": MUY_BAJA, "grupo": "estela", "recorre": true, "cantidad": 5, "dibujos": [13],
-		"dura": [0.2, 0.3], "tamano": [10, 4], "velocidad": [5, 20]},
-}
-## Que efectos salen con cada aviso y para quien: {"golpe": {"todos": [...], "triceratops": [...]}}.
-## Avisos: golpe (quien lo da), herida (quien lo recibe, si no es un edificio), muerte (quien cae), disparo (quien lo suelta) y llegada (quien lo solto).
-## Quien dispara un proyectil hace el dano al soltarlo, asi que su impacto se dibuja en la llegada y no en el golpe.
-## Los heroes van por su nombre ("gorak") y los lobos son "lobo", aunque por dentro sean guerreros.
-const AVISOS := {
-	"golpe": {
-		"guerrero_maza_1": ["impacto_maza"], "guardian_hueso_1": ["impacto_maza"], "jinete_mamut_1": ["impacto_mamut"], "jinete_raptor_1": ["impacto_jabalina"],
-		"velocirraptor": ["impacto_garra"], "triceratops": ["impacto_cuernos"], "lobo": ["impacto_garra"],
-		"ruk": ["impacto_maza"], "gorak": ["impacto_mamut"], "bruk": ["impacto_cuernos"],
-		"zara": ["impacto_fuego"], "uma": ["impacto_espiritu"],
-	},
-	"disparo": {"lancero_1": ["estela_jabalina"], "hechicero_1": ["estela_orbe"]},
-	"llegada": {"lancero_1": ["impacto_jabalina"], "hechicero_1": ["impacto_orbe"]},
-	"herida": {
-		"todos": ["sangre_herida"],
-		"jinete_mamut_1": ["sangre_herida_grande"], "triceratops": ["sangre_herida_grande"], "bruk": ["sangre_herida_grande"],
-	},
-	"muerte": {
-		"todos": ["sangre_muerte", "mancha_muerte"],
-		"jinete_mamut_1": ["sangre_muerte_grande", "mancha_muerte_grande"], "triceratops": ["sangre_muerte_grande", "mancha_muerte_grande"],
-		"bruk": ["sangre_muerte_grande", "mancha_muerte_grande"],
-	},
-}
-## Lo que se usa de verdad. Las pruebas ponen aqui efectos inventados.
-static var tipos := FICHAS
-static var eventos := AVISOS
+## Lo que se usa de verdad: esta en efectos_fichas.gd. Las pruebas ponen aqui efectos inventados.
+static var tipos := Fichas.fichas()
+static var eventos := Fichas.avisos()
 
 const HOJA := preload("res://disenos/efectos/efectos.png")
 ## Pixeles de cada casilla de la hoja.
@@ -162,9 +51,12 @@ static var calidad_maxima := ULTRA
 static var sangre := true:
 	set(valor):
 		sangre = valor
-		# Las manchas que ya hay se van al momento. En el suelo solo hay sangre.
+		# Las manchas que ya hay se van al momento. Lo demas del suelo se queda.
 		if not sangre and is_instance_valid(actual):
-			actual.suelo.vaciar()
+			actual.suelo.quitar_sangre()
+enum {QUIETO, REDUCIDO, NORMAL}
+## La vibracion de la camara y los destellos: tambien se elige en Ajustes.
+static var sacudidas := NORMAL
 static var automatica := true
 ## El de la partida que se esta jugando.
 static var actual: Efectos
@@ -244,6 +136,7 @@ class Capa extends MultiMeshInstance2D:
 	var cuenta := Cuenta.new()
 	var _caduca := PackedFloat32Array()
 	var _prioridad := PackedByteArray()
+	var _sangre := PackedByteArray()
 	var _siguiente := 0
 
 	func preparar(cuantas: int, pisa_viejas: bool, material_comun: Material) -> Capa:
@@ -253,6 +146,7 @@ class Capa extends MultiMeshInstance2D:
 		texture = HOJA
 		_caduca.resize(tope)
 		_prioridad.resize(tope)
+		_sangre.resize(tope)
 		var cuadro := QuadMesh.new()
 		cuadro.size = Vector2.ONE
 		multimesh = MultiMesh.new()
@@ -272,6 +166,14 @@ class Capa extends MultiMeshInstance2D:
 		_caduca.fill(0)
 		hide()
 
+	func quitar_sangre() -> void:
+		for i in tope:
+			if _sangre[i] and not cuenta.pasada(_caduca[i]):
+				cuenta.borrar(_caduca[i])
+				_caduca[i] = 0
+				multimesh.set_instance_transform_2d(i, Transform2D(Vector2(-1, 0.001), Vector2.ZERO, Vector2.ZERO))
+		visible = cuenta.vivas > 0
+
 	## El hueco para una particula nueva, o -1. Las importantes le quitan el sitio a las que lo son menos.
 	func hueco(prioridad: int) -> int:
 		var peor := -1
@@ -288,8 +190,9 @@ class Capa extends MultiMeshInstance2D:
 		return peor
 
 	## Escribe todos los datos: de la particula que hubo antes en ese hueco no queda nada.
-	func poner(i: int, ahora: float, dura: float, prioridad: int, donde: Vector2, velocidad: Vector2, color: Color, datos: Color) -> void:
+	func poner(i: int, ahora: float, dura: float, prioridad: int, donde: Vector2, velocidad: Vector2, color: Color, datos: Color, es_sangre := false) -> void:
 		dura = minf(dura, Cuenta.VIDA_MAXIMA)
+		_sangre[i] = int(es_sangre)
 		_caduca[i] = ahora + dura
 		_prioridad[i] = prioridad
 		cuenta.apuntar(_caduca[i])
@@ -300,12 +203,23 @@ class Capa extends MultiMeshInstance2D:
 
 ## Lo llaman las unidades. Sin gestor o sin efectos para eso, no hace nada.
 ## hacia es la direccion del golpe; en un disparo, el camino entero. tarda son los segundos hasta que llega. escala agranda los de un jefe.
-static func avisar(que: String, quien: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, tarda := 0.0) -> void:
+## altos: lo que va por encima del mapa lo que se dispara, al salir y al llegar.
+static func avisar(que: String, quien: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, tarda := 0.0, altos := Vector2.ZERO) -> void:
 	if actual == null or not eventos.has(que):
 		return
 	var suyos: Dictionary = eventos[que]
 	for tipo: String in suyos.get(quien, suyos.get("todos", [])):
-		actual.pedir(tipo, donde, hacia, escala, tarda)
+		actual.pedir(tipo, donde, hacia, escala, tarda, altos)
+
+
+## Vibra la camara: solo para explosiones y jefes. cual: una linea de TEMBLOR, en efectos_fichas.gd. Si no se ve, no vibra.
+static func temblar(cual: String, donde: Vector2) -> void:
+	if actual == null or sacudidas == QUIETO or not actual._vista.has_point(donde):
+		return
+	var camara: Node = actual.get_parent().get_node_or_null("Camara")
+	if camara and camara.has_method("temblar"):
+		var t: Array = Fichas.TEMBLOR[cual]
+		camara.temblar(t[0] * (0.5 if sacudidas == REDUCIDO else 1.0), t[1])
 
 
 ## Lo pone un nivel: el suelo debajo de las sombras y el aire por encima de las tropas.
@@ -364,7 +278,7 @@ func resumen() -> String:
 
 
 ## Apunta un efecto. Se dibujan todos juntos al final, los importantes primero.
-func pedir(tipo: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, tarda := 0.0) -> void:
+func pedir(tipo: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, tarda := 0.0, altos := Vector2.ZERO) -> void:
 	var ficha: Dictionary = tipos[tipo]
 	var prioridad: int = ficha.get("prioridad", BAJA)
 	pedidos += 1
@@ -384,7 +298,7 @@ func pedir(tipo: String, donde: Vector2, hacia := Vector2.ZERO, escala := 1.0, t
 		if _agrupados.has(clave):
 			_cola[_agrupados[clave]][4] += 1
 			return
-	var pedido := [prioridad, tipo, donde, hacia, 1, clave, escala, tarda]
+	var pedido := [prioridad, tipo, donde, hacia, 1, clave, escala, tarda, altos]
 	var sitio := _cola.size()
 	_vistos += 1
 	if sitio < TOPE_COLA:
@@ -434,7 +348,7 @@ func _soltar() -> void:
 		suma[int(ficha.get("suelo", false))][p[0]] += quiere
 		p.append(quiere)
 		p.append(p[0] + _azar.randf())
-	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[9] > b[9])
+	lista.sort_custom(func(a: Array, b: Array) -> bool: return a[10] > b[10])
 	var quedan := [POR_FOTOGRAMA, POR_FOTOGRAMA_SUELO]
 	var tanda := [-1, -1]
 	var partes := [1.0, 1.0]
@@ -449,7 +363,7 @@ func _soltar() -> void:
 			descartados += 1
 			continue
 		# Media particula es una de cada dos veces. Lo importante siempre deja al menos una.
-		var cuantas: float = p[8] * partes[capa]
+		var cuantas: float = p[9] * partes[capa]
 		var n := floori(cuantas) + int(_azar.randf() < fposmod(cuantas, 1.0))
 		var minimo: bool = p[0] >= ALTA or ficha.get("sangre", false)
 		n = mini(maxi(n, int(minimo)), quedan[capa])
@@ -477,7 +391,7 @@ static func _cantidad(ficha: Dictionary) -> float:
 static func _duracion(ficha: Dictionary) -> float:
 	var mayor := 0.0
 	for parte: Dictionary in _partes(ficha):
-		mayor = maxf(mayor, parte.get("dura", [0.2, 0.4])[1])
+		mayor = maxf(mayor, parte.get("dura", [0.2, 0.4])[1] + parte.get("retardo", [0.0, 0.0])[1])
 	return minf(mayor, Cuenta.VIDA_MAXIMA)
 
 
@@ -494,7 +408,7 @@ func _emitir(ficha: Dictionary, p: Array, n: int) -> int:
 			var justa := suya if puestas == 0 else quedan * suya / resto
 			cuantas = mini(floori(justa) + int(_azar.randf() < fposmod(justa, 1.0)), quedan)
 		resto -= suya
-		var salen := _emitir_parte(capa, parte, p, cuantas, ficha.get("recorre", false))
+		var salen := _emitir_parte(capa, parte, p, cuantas, ficha.get("recorre", false), ficha.get("sangre", false))
 		puestas += salen
 		if salen < cuantas:
 			break
@@ -502,7 +416,7 @@ func _emitir(ficha: Dictionary, p: Array, n: int) -> int:
 	return puestas
 
 
-func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: bool) -> int:
+func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: bool, es_sangre: bool) -> int:
 	var prioridad: int = p[0]
 	var dura: Array = parte.get("dura", [0.2, 0.4])
 	var tamano: Array = parte.get("tamano", [2, 1])
@@ -511,29 +425,43 @@ func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: boo
 	var colores: Array = parte.get("colores", [Color.WHITE])
 	var dibujos: Array = parte.get("dibujos", [0])
 	# En un solo numero: la casilla, los fotogramas y si apunta. Lo separa el shader.
-	var como: int = parte.get("fotogramas", 1) * 64 + (512 if parte.get("apunta", false) else 0)
+	var como: int = parte.get("fotogramas", 1) * 128 + (1024 if parte.get("apunta", false) else 0)
 	# Uno el doble de grande no salta el doble de lejos ni sale el doble de alto.
 	var escala: float = p[6]
 	var lejos := sqrt(escala)
 	var alto := Vector2(0, parte.get("alto", 0.0) * lejos)
 	var donde: Vector2 = _visto.call(p[2]) - alto
 	var nace: float = _tiempo + p[7]
+	if p[8] != Vector2.ZERO and not recorre:
+		# Lo que salta en la boca de quien dispara: a su altura y nada mas soltarlo.
+		donde = p[2] - Vector2(0, p[8].x)
+		nace = _tiempo
 	var angulo: float = p[3].angle()
+	var aplasta := Vector2(1.0, parte.get("aplasta", 1.0))
+	var desde: float = parte.get("desde", 0.0) * lejos
+	var reparte: float = parte.get("reparte", 0.0) * escala
+	var retardo: Array = parte.get("retardo", [0.0, 0.0])
+	var anillo: bool = parte.get("anillo", false)
+	var giro := _azar.randf() * TAU if anillo else 0.0
 	for k in n:
 		if not capa.recicla and prioridad < MUY_ALTA and capa.cuenta.vivas >= capa.tope * CUPO[prioridad]:
 			return k
 		var i := capa.hueco(prioridad)
 		if i < 0:
 			return k
-		var rumbo := Vector2.from_angle(angulo + _azar.randf_range(-0.5, 0.5) * abanico)
+		var rumbo := Vector2.from_angle(giro + TAU * k / n if anillo else angulo + _azar.randf_range(-0.5, 0.5) * abanico) * aplasta
 		if recorre:
 			# Cada una nace cuando el proyectil pasa por su sitio: hasta entonces no se dibuja.
 			var t := (k + _azar.randf()) / n
-			donde = _visto.call(p[2] + p[3] * t) - alto
+			# El camino ya sabe a que altura va. Si no, a ras de suelo.
+			donde = p[2] + p[3] * t - Vector2(0, lerpf(p[8].x, p[8].y, t)) if p[8] != Vector2.ZERO else _visto.call(p[2] + p[3] * t) - alto
 			nace = _tiempo + p[7] * t
-		capa.poner(i, nace, _azar.randf_range(dura[0], dura[1]), prioridad, donde,
+		var sale := donde + rumbo * desde
+		if reparte > 0:
+			sale += Vector2(_azar.randf_range(-reparte, reparte), _azar.randf_range(-reparte, reparte)) * aplasta
+		capa.poner(i, nace + _azar.randf_range(retardo[0], retardo[1]), _azar.randf_range(dura[0], dura[1]), prioridad, sale,
 			rumbo * _azar.randf_range(deprisa[0], deprisa[1]) * lejos, colores[_azar.randi() % colores.size()],
-			Color(como + dibujos[_azar.randi() % dibujos.size()], tamano[0] * escala, tamano[1] * escala, parte.get("gravedad", 0.0)))
+			Color(como + dibujos[_azar.randi() % dibujos.size()], tamano[0] * escala, tamano[1] * escala, parte.get("gravedad", 0.0)), es_sangre)
 	return n
 
 

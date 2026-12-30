@@ -1,43 +1,37 @@
 extends Node2D
-## La flecha viaja desde la hoguera o una torreta y hace dano al alcanzar al enemigo.
+## La flecha viaja desde la hoguera o una torreta y hace dano al alcanzar al enemigo. La pinta proyectiles.gd.
+## Cuando acaba se guarda en su edificio, que la vuelve a usar en el siguiente disparo.
 const VELOCIDAD := 300.0
 var objetivo: Unidad
-## Lo que sube el dibujo cuando vuela sobre un sitio alto.
-var alzada := 0.0:
-	set(valor):
-		alzada = valor
-		queue_redraw()
+## Lo que sube el dibujo por encima del suelo.
+var alzada := 0.0
+## Cual es de la hoja de proyectiles, y hacia donde apunta su dibujo.
+var fila := 0
+var rumbo := 0.0
+var visto_antes := Vector2.INF
+## Quien la ha lanzado, para los efectos.
+var quien := ""
 
 func _ready() -> void:
 	z_index = 4
+	rotation = 0.0
+	position = Vector2.ZERO
 	rotation = global_position.angle_to_point(objetivo.global_position)
 	position = Vector2.RIGHT.rotated(rotation) * 16
+	visto_antes = Vector2.INF
+	# De la hoguera o la torreta a su grupo, y de ahi al nivel.
+	Proyectiles.en(get_parent().get_parent().get_parent()).seguir(self)
 
 func _physics_process(delta: float) -> void:
 	var hoguera: Edificio = get_parent()
 	if not hoguera.activa or hoguera.vida <= 0 or not is_instance_valid(objetivo) or objetivo.vida <= 0 or not objetivo.is_inside_tree():
-		queue_free()
+		hoguera.recoger(self)
 		return
 	rotation = global_position.angle_to_point(objetivo.global_position)
 	global_position = global_position.move_toward(objetivo.global_position, VELOCIDAD * delta)
 	if global_position.distance_to(objetivo.global_position) <= objetivo.datos.radio * 0.5:
+		var hacia := Vector2.from_angle(rotation)
 		Relato.pego(hoguera.tipo, mini(hoguera.datos.dano, int(objetivo.vida)))
-		objetivo.recibir_dano(hoguera.datos.dano)
-		queue_free()
-
-func _draw() -> void:
-	draw_set_transform(Vector2(0, -alzada).rotated(-global_rotation))
-	# Asta de madera con el borde superior iluminado.
-	draw_rect(Rect2(-21, -1, 21, 2), Color("49271c"))
-	draw_rect(Rect2(-21, -1, 20, 1), Color("efbc73"))
-	# Plumas cortadas al sesgo y ataduras de cuero.
-	for lado in [-1, 1]:
-		draw_colored_polygon([Vector2(-20, 0), Vector2(-22, 3 * lado),
-			Vector2(-17, 3 * lado), Vector2(-14, 0)], Color("ef893b" if lado < 0 else "9d3e21"))
-		draw_line(Vector2(-19, 3 * lado), Vector2(-16, 0), Color("ffda8b"), 0.5)
-	for x in [-15, -5, -3]:
-		draw_rect(Rect2(x, -1, 1, 2), Color("793e25"))
-	# Dos caras de silex con el filo claro.
-	draw_colored_polygon([Vector2(4, 0), Vector2(-2, -2.5), Vector2(-1, 0), Vector2(-2, 2.5)], Color("433535"))
-	draw_colored_polygon([Vector2(4, 0), Vector2(-2, -2.5), Vector2(-1, 0)], Color("fff2cc"))
-	draw_colored_polygon([Vector2(3, 0), Vector2(-1, 0), Vector2(-1.5, 1.5)], Color("ad9880"))
+		Efectos.avisar("llegada", quien, objetivo.position - objetivo.alto_vuelo(), hacia)
+		objetivo.recibir_golpe(hoguera.datos.dano, hacia)
+		hoguera.recoger(self)

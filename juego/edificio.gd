@@ -31,6 +31,8 @@ var nivel: int:
 var mejoras := [0, 0, 0]
 var rama := 0
 var escuadrones: Array[Escuadron] = []
+## Las flechas que ya han llegado, listas para volver a salir.
+var _flechas := []
 
 
 static func levantar(nuevo_tipo: String, donde: Vector2, cual := -1) -> Edificio:
@@ -112,17 +114,45 @@ func _physics_process(delta: float) -> void:
 	var rival := _rival_mas_cercano()
 	if rival and position.distance_to(rival.position) <= datos.alcance * CASILLA:
 		_espera = datos.pausa
-		var flecha := preload("res://juego/flecha.gd").new()
-		flecha.objetivo = rival
-		if tipo == "torreta":
-			flecha.set_meta("alto", get_meta("base", 0.0) + [24.0, 26.0, 32.0][mejoras[0]])      # sale de lo alto y va bajando
-			flecha.alzada = flecha.get_meta("alto")
-		add_child(flecha)
+		_disparar(rival)
+
+
+func _disparar(rival: Unidad) -> void:
+	var flecha = _flechas.pop_back() if _flechas else preload("res://juego/flecha.gd").new()
+	flecha.objetivo = rival
+	flecha.quien = tipo if mejoras[0] == 0 else "%s_%d" % [tipo, mejoras[0] + 1]
+	var ficha: Dictionary = FichasEfectos.VUELO[flecha.quien]
+	flecha.fila = ficha.fila
+	# Sale de lo alto y va bajando hasta su blanco. En el mapa antiguo todo va a ras de suelo.
+	var altos := Vector2.ZERO if figuras.is_empty() else Vector2(get_meta("base", 0.0) + ficha.mano, rival.alto_golpe())
+	flecha.alzada = altos.x
+	add_child(flecha)
+	var salto := rival.position - position
+	Efectos.avisar("disparo", flecha.quien, position + salto.limit_length(16.0), salto - salto.limit_length(16.0), 1.0, salto.length() / flecha.VELOCIDAD, altos)
+
+
+## Un efecto en todo el edificio: en un trozo de muralla se reparte del primer sitio al ultimo.
+func efecto(que: String) -> void:
+	Efectos.avisar(que, tipo, position - medio_largo, medio_largo * 2.0)
+
+
+## La flecha que ha acabado se guarda para el siguiente disparo.
+func recoger(flecha: Node2D) -> void:
+	remove_child(flecha)
+	flecha.request_ready()
+	_flechas.append(flecha)
+
+
+func _notification(que: int) -> void:
+	if que == NOTIFICATION_PREDELETE:
+		for flecha in _flechas:
+			flecha.free()
 
 
 func recibir_dano(cantidad: float) -> void:
 	if vida <= 0 or inmortales:
 		return
+	_sentir(minf(cantidad, vida))
 	vida -= cantidad
 	if tipo == "hoguera":
 		play("apagada" if vida <= 0 else "debil" if vida < datos.vida / 2.0 else "fuerte")
@@ -130,6 +160,11 @@ func recibir_dano(cantidad: float) -> void:
 		remove_from_group("aliados")
 		caida.emit(tipo)
 		# Las ruinas se quitan al acabar la oleada: hasta entonces sus escuadrones siguen luchando.
+		efecto("derrumbe")
 		if tipo != "hoguera":
 			Sonidos.sonar(get_tree(), "destruido")
+			if figuras:
+				figuras[0].despedir("derrumbe")
 			hide()
+		else:
+			Efectos.temblar("hoguera_cae", position)

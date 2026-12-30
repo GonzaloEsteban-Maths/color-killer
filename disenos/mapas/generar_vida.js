@@ -77,3 +77,31 @@ const poblado = new Hoja(CW * 6, CH * 2);
   casilla(5, h => { for (let k = 0; k < 4; k++) { h.x = 32 + k * 64; h.y = 22; pisado(h, 0, 0, 30, 19, 11 + k * 3, fila ? [S[0], S[1], S[0]] : [S[0], S[1], T[2]]); for (let q = 0; q < 3; q++) { const x = -14 + q * 13 + az(k, q) * 4, y = (q % 2 ? 4 : -4) + az(k, q + 5) * 3; h.zona(x - 2, y - 1, x + 2, y + 1, () => (fila ? C : T)[0]); h.punto(x + 3, y, (fila ? C : T)[1]); } } });
 });
 guardar('poblado.png', poblado);
+
+// ---- La luz de los fuegos en el suelo ----
+// Un solo color y siempre igual de transparente: lo que se apaga hacia fuera es la trama, a escalones. Tres tamanos en cada fila.
+{ const FILAS = [[400, 264, 178, 112], [144, 100, 62, 40]], h = new Hoja(1200, 364), LUZ = [...hx('ffa640'), 78], CENTRO = [...hx('ffc268'), 100];
+  FILAS.forEach(([w, a, rx, ry], fila) => { for (let k = 0; k < 3; k++) { const crece = [.88, .95, 1.02][k];
+    for (let y = 0; y < a; y++) for (let x = 0; x < w; x++) { const u = (x + .5 - w / 2) / rx / crece, v = (y + .5 - a / 2) / ry / crece, g = Math.atan2(v, u), d = Math.hypot(u, v) * (1.06 - ns(Math.cos(g) * 2.2 + 7 + k * .35, Math.sin(g) * 2.2 + 7) * .24);
+      const queda = d < .4 ? 1 : d < .6 ? .75 : d < .8 ? .5 : d < 1 ? .25 : 0;
+      if (by(x, y) < queda) h.c[(fila * 264 + y) * h.w + k * w + x] = d < .22 ? CENTRO : LUZ; } } });
+  guardar('luz.png', h); }
+
+// ---- Lo que cae del cielo: arriba, hojas de la selva (cuatro posturas de dos colores) y abajo, copos ----
+{ const h = new Hoja(64, 16), VERDE = ['3e4a24', '66742f', '8d9440'].map(hx), SECA = ['6b3f1f', '9c6428', 'c8913f'].map(hx), NIEVE = ['8ba2b3', 'f6fbfb'].map(hx);
+  const HOJAS = [['........', '....ab..', '..abbc..', '.abccb..', '.bcba...', '.aa.....'], ['........', '........', '.aabbb..', 'abcccba.', '.abbaa..'], ['........', '.aa.....', '.bcba...', '.abccb..', '..abbc..', '....ab..'], ['........', '...b....', '..bc....', '..bc....', '..ab....', '...a....']];
+  HOJAS.forEach((f, k) => f.forEach((r, y) => [...r].forEach((l, x) => { const n = 'abc'.indexOf(l); if (n >= 0) { h.c[y * 64 + k * 8 + x] = VERDE[n]; h.c[y * 64 + (k + 4) * 8 + x] = SECA[n]; } })));
+  [['.bb.', 'bbbb', 'bbba', '.aa.'], ['..b..', '.bbb.', 'bbbbb', '.aba.', '..a..'], ['.b.', 'bbb', '.a.'], ['bb', 'ba']].forEach((f, k) => f.forEach((r, y) => [...r].forEach((l, x) => { const n = 'ab'.indexOf(l); if (n >= 0) h.c[(8 + 2 + y) * 64 + k * 8 + 2 + x] = NIEVE[n]; })));
+  guardar('caen.png', h); }
+
+// ---- El trazo de los anuncios: ocre arriba y rojo oxido abajo. Un brochazo seco, de izquierda a derecha ----
+{ const W = 280, A = 44, h = new Hoja(W, A * 2);
+  [[OCRE, hx('d08a3a'), hx('7a3f1c'), 13], [ROJO, hx('a8452c'), hx('57191a'), 19]].forEach(([medio, claro, oscuro, medida], fila) => {
+    for (let y = 0; y < A; y++) { const v = (y + .5 - A / 2) / medida; if (Math.abs(v) > 1) continue;
+      // Cada cerda empieza y acaba por su cuenta, y las de los bordes se quedan sin pintura.
+      const cerda = az(y >> 1, fila + 3), entra = 3 + az(y, fila) * 9 + v * v * 14 + (cerda > .8 ? 10 : 0), sale = W - 4 - az(y, fila + 9) * 16 - v * v * 20 - (cerda < .35 ? 22 : 0);
+      for (let x = 0; x < W; x++) { if (x < entra || x > sale) continue;
+        const seco = Math.max(0, (x - W * .72) / (W * .28)) * .55 + v * v * .3, hebra = ns(x / 34 + 3, y * 1.7 + fila * 40), borde = Math.min(x - entra, sale - x);
+        if (hebra < seco * .8 - .04 || (borde < 5 && by(x, y) > .5 + borde * .1)) continue;
+        h.c[(fila * A + y) * W + x] = hebra > .7 ? claro : hebra < .3 || Math.abs(v) > .86 ? oscuro : medio; } } });
+  guardar('anuncio.png', h); }

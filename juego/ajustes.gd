@@ -7,6 +7,8 @@ signal cerrado
 const ORO := Piezas.ORO
 const CREMA := Piezas.CREMA
 const CAJA := Vector2(660, 640)
+## En el orden de Efectos.sacudidas.
+const SACUDIDAS := ["no", "reducidos", "normales"]
 ## Canal -> [nombre, volumen inicial, sonido de muestra]. El volumen de la musica lo lleva musica.gd.
 const CANALES := {
 	"Master": ["Volumen general", 100.0, "construir"],
@@ -39,6 +41,7 @@ var _boton_silencio: Button
 var _boton_fuera: Button
 var _boton_calidad: Button
 var _boton_sangre: Button
+var _boton_sacudidas: Button
 ## [accion, 0 o 1] mientras se espera la tecla nueva.
 var _esperando := []
 
@@ -286,7 +289,10 @@ func _montar_efectos(p: Control) -> void:
 	_boton_sangre = _boton(p, Rect2(24, 164, 612, 40), "", func() -> void:
 		Efectos.sangre = not Efectos.sangre
 		_rotular())
-	var nota := _texto(p, Rect2(24, 214, 612, 60), "Si el juego va lento, los efectos bajan solos hasta que vuelve a ir bien.\nNada de esto cambia el daño ni el resultado de los combates.", 14, Color("cdb99a"))
+	_boton_sacudidas = _boton(p, Rect2(24, 210, 612, 40), "", func() -> void:
+		Efectos.sacudidas = posmod(Efectos.sacudidas - 1, SACUDIDAS.size())
+		_rotular())
+	var nota := _texto(p, Rect2(24, 260, 612, 60), "Si el juego va lento, los efectos bajan solos hasta que vuelve a ir bien.\nNada de esto cambia el daño ni el resultado de los combates.", 14, Color("cdb99a"))
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
@@ -311,6 +317,7 @@ func _restablecer() -> void:
 	elif _paginas[2].visible:
 		Efectos.calidad_maxima = Efectos.ULTRA
 		Efectos.sangre = true
+		Efectos.sacudidas = Efectos.NORMAL
 		_aviso.text = "Los efectos vuelven a estar como al principio."
 	else:
 		silencio = false
@@ -334,6 +341,7 @@ func _rotular() -> void:
 	if _boton_calidad:
 		_boton_calidad.text = "Calidad máxima de los efectos: " + Efectos.NOMBRES[Efectos.calidad_maxima].to_lower()
 		_boton_sangre.text = "Sangre: " + ("sí" if Efectos.sangre else "no")
+		_boton_sacudidas.text = "Vibración de la cámara y destellos: " + SACUDIDAS[Efectos.sacudidas]
 	if _boton_silencio:
 		_boton_silencio.text = "Silenciar todo: " + ("sí" if silencio else "no")
 		_boton_fuera.text = "Callar en segundo plano: " + ("sí" if callar_fuera else "no")
@@ -346,6 +354,7 @@ static func _leer() -> void:
 	borde = bool(guardado.get_value("controles", "raton_borde", true))
 	Efectos.calidad_maxima = clampi(int(guardado.get_value("efectos", "calidad", Efectos.ULTRA)), 0, Efectos.ULTRA)
 	Efectos.sangre = bool(guardado.get_value("efectos", "sangre", true))
+	Efectos.sacudidas = clampi(int(guardado.get_value("efectos", "sacudidas", Efectos.NORMAL)), 0, Efectos.NORMAL)
 	silencio = bool(guardado.get_value("sonido", "silencio", false))
 	callar_fuera = bool(guardado.get_value("sonido", "callar_fuera", false))
 	for canal: String in CANALES:
@@ -360,6 +369,7 @@ func guardar() -> void:
 	guardado.set_value("controles", "raton_borde", borde)
 	guardado.set_value("efectos", "calidad", Efectos.calidad_maxima)
 	guardado.set_value("efectos", "sangre", Efectos.sangre)
+	guardado.set_value("efectos", "sacudidas", Efectos.sacudidas)
 	guardado.set_value("sonido", "silencio", silencio)
 	guardado.set_value("sonido", "callar_fuera", callar_fuera)
 	for canal: String in volumenes:

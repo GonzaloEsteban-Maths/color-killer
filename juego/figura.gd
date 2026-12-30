@@ -27,6 +27,45 @@ var _disparando := false
 var _carpeta := ""
 var _rango := 0
 
+# --- La respuesta a los golpes. Todo es dibujo, y sus numeros estan en efectos_fichas.gd. ---
+const Fichas := preload("res://juego/efectos_fichas.gd")
+## VIVA copia a su dueno. En las demas va por su cuenta, aunque el dueno ya no exista: espera el proyectil que la mata, cae,
+## se queda en el suelo y se deshace.
+enum {VIVA, ESPERA, CAE, YACE, SE_VA}
+var estado := VIVA
+## Vida que ya ha perdido pero que aun no se ha visto bajar, porque lo que le han lanzado va por el aire.
+var pendiente := 0.0
+## Golpes que vienen por el aire: [lo que falta, hacia donde empuja, fuerza, cuanto quita].
+var _vienen: Array[Array] = []
+## Si hay algo que mover ademas de copiar al dueno.
+var _responde := false
+var _luz := 0.0
+var _ultima_luz := -1000
+var _congela := 0.0
+var _queja := 0.0
+var _empujon := Vector2.ZERO
+var _empuja := 0.0
+## Lo que lleva cayendo a su sitio un edificio nuevo. En negativo, lo que le falta para empezar.
+var _asienta := INF
+var _brilla := 0.0
+## Al morir: quien era, de que tamano, si era un jefe y los segundos que lleva o que le quedan en este estado.
+var _quien := ""
+var _escala_efectos := 1.0
+var _es_jefe := false
+var _reloj := 0.0
+var _golpe_final := []
+var _ha_tocado := false
+var _derrumba := false
+## Desde cuantos pixeles por encima de los pies un dibujo es de los grandes, que apenas retroceden.
+const GRANDE := 105.0
+## Fotogramas por segundo de la caida.
+const CAIDA := 5.0
+var _pisa := ""
+var _ultima_pisada := -1
+## Los que estan en el suelo, del mas viejo al mas nuevo.
+static var _cuerpos: Array[Figura] = []
+static var _telas := {}
+
 ## Los dibujos y sus datos se preparan una sola vez por carpeta.
 static var _listos := {}
 ## Las hojas que se estan cargando en segundo plano.
@@ -47,6 +86,7 @@ static func vestir(u: Unidad, carpeta: String, terreno: Callable) -> Figura:
 		s.centered = false
 		s.scale = Vector2.ONE * ESCALA
 	u.self_modulate.a = 0.0
+	u.figuras.append(f)
 	if not u is Edificio:
 		u.ready.connect(func() -> void: u._sombra.hide())
 	u.tree_exiting.connect(f.retirar)
@@ -61,14 +101,22 @@ func _ready() -> void:
 		await dueno.ready
 	direccion = _hacia(dueno.rotation)
 	vuelo = VUELO if dueno.volador else 0.0
+	if Efectos.eventos.get("paso", {}).has(dueno._quien()):
+		_pisa = dueno._quien()
 	_copiar(0.0)
 
 
 func _process(delta: float) -> void:
-	if dueno.is_node_ready():
+	if estado != VIVA:
+		_acabar(delta)
+	elif dueno.is_node_ready():
 		if dueno.rango != _rango:
 			_cambiar_rango()
+		if _responde and _responder(delta):
+			return
 		_copiar(delta)
+		if _responde:
+			_desplazar()
 
 
 ## El aspecto de cada rango esta en su carpeta: lancero_1, lancero_2 y lancero_3. La sombra es siempre la del primero.
@@ -98,13 +146,264 @@ func cambiar(carpeta: String) -> void:
 	play(&"reposo_0")
 
 
+## Un edificio recien construido cae a su sitio y se asienta con un rebote.
+func asentar(tarda := 0.0) -> void:
+	_asienta = -tarda
+	_responde = true
+
+
+## Un repaso de luz de abajo arriba: al mejorar un edificio.
+func brillar() -> void:
+	_brilla = Fichas.OBRA.brillo
+	_responde = true
+	material = _tela(3, _apoyo.y)
+
+
+## Deja de depender de su dueno y se va por su cuenta: "deshacer" (al venderlo) o "derrumbe" (al destruirlo).
+func despedir(como: String) -> void:
+	for f in dueno.figuras:
+		if f.estado == VIVA:
+			f._irse(Fichas.OBRA.derrumbe if como == "derrumbe" else Fichas.OBRA.desmonte, como == "derrumbe")
+
+
+## El dueno se va del mapa. Si ya habia muerto, el dibujo acaba lo que estaba haciendo.
 func retirar() -> void:
-	sombra.queue_free()
-	queue_free()
+	if estado == VIVA:
+		set_process(false)
+		sombra.queue_free()
+		queue_free()
+	else:
+		dueno = null
 
 
-## La llamarada de la hoguera cuando suelta una flecha.
+func _exit_tree() -> void:
+	_cuerpos.erase(self)
+
+
+## Lo que se ve por encima del suelo del mapa el sitio donde le dan.
+func alto_golpe() -> float:
+	return (subida + vuelo) * ESCALA + Fichas.ALTO_GOLPE
+
+
+## Un golpe. Si es de algo que va por el aire, no se nota hasta que llega. quita: la vida que baja.
+func golpear(hacia: Vector2, fuerza: int, tarda: float, quita: float) -> void:
+	_responde = true
+	if tarda > 0.0:
+		_vienen.append([tarda, hacia, fuerza, quita])
+		pendiente += quita
+	else:
+		_encajar(hacia, fuerza)
+
+
+func _encajar(hacia: Vector2, fuerza: int) -> void:
+	var g := Fichas.GOLPE
+	var ahora := Time.get_ticks_msec()
+	# Los grandes ocupan mucha pantalla: destellan menos rato y menos veces.
+	var grande := _apoyo.y > GRANDE
+	if Efectos.sacudidas > (Efectos.QUIETO if fuerza else Efectos.REDUCIDO) and ahora - _ultima_luz >= g.cada[int(grande)] * 1000 and _asienta == INF:
+		_ultima_luz = ahora
+		_luz = g.destello[fuerza] * (0.6 if grande else 1.0)
+		material = _tela(0)
+	if hacia != Vector2.ZERO:
+		var lejos: float = g.retroceso[fuerza]
+		if grande:
+			lejos *= 0.5
+		_empujon = (hacia * lejos).round()
+		_empuja = g.vuelve
+	_congela = maxf(_congela, g.pausa[fuerza])
+	if _queja <= 0.0:
+		_queja = g.queja
+
+
+## Se queda clavada un instante, al dar o recibir un golpe fuerte. Solo el dibujo: la unidad sigue a lo suyo.
+func congelar(cuanto: float) -> void:
+	if cuanto > 0.0:
+		_congela = maxf(_congela, cuanto)
+		_responde = true
+
+
+## Lo que ha pasado desde el ultimo fotograma. Devuelve si esta clavada.
+func _responder(delta: float) -> bool:
+	if not _vienen.is_empty():
+		var i := 0
+		while i < _vienen.size():
+			var golpe := _vienen[i]
+			golpe[0] -= delta
+			if golpe[0] > 0.0:
+				i += 1
+				continue
+			pendiente -= golpe[3]
+			_vienen.remove_at(i)
+			_encajar(golpe[1], golpe[2])
+		if _vienen.is_empty():
+			pendiente = 0.0
+	if _luz > 0.0:
+		_luz -= delta
+		if _luz <= 0.0:
+			material = null
+	if _congela > 0.0:
+		_congela -= delta
+		return true
+	_queja = maxf(0.0, _queja - delta)
+	_empuja = maxf(0.0, _empuja - delta)
+	if _brilla > 0.0:
+		_brilla -= delta
+		self_modulate.a = clampf(_brilla / Fichas.OBRA.brillo, 0.02, 1.0)
+		if _brilla <= 0.0:
+			material = null
+			self_modulate.a = 1.0
+	if _asienta < INF:
+		var antes := _asienta
+		_asienta += delta
+		var cae: float = Fichas.OBRA.asienta * 0.5
+		if antes < cae and _asienta >= cae and pieza == 0:
+			dueno.efecto("levantar")
+		if _asienta >= Fichas.OBRA.asienta:
+			_asienta = INF
+	_responde = _luz > 0.0 or _queja > 0.0 or _empuja > 0.0 or _brilla > 0.0 or _asienta < INF or not _vienen.is_empty()
+	return false
+
+
+## Despues de copiar al dueno, lo que se aparta de el. La sombra no se mueve: esta en el suelo.
+func _desplazar() -> void:
+	if _empuja > 0.0:
+		# Atras de golpe, y vuelve en dos pasos.
+		offset += _empujon if _empuja > Fichas.GOLPE.vuelve * 0.5 else (_empujon * 0.5).round()
+	if _asienta < INF:
+		visible = visible and _asienta >= 0.0
+		sombra.visible = visible
+		var t := clampf(_asienta / Fichas.OBRA.asienta, 0.0, 1.0)
+		var alto: float = Fichas.OBRA.cae_desde * (1.0 - 4.0 * t * t if t < 0.5 else 0.25 * sin((t - 0.5) * TAU))
+		offset.y -= roundf(maxf(alto, 0.0))
+
+
+## Su dueno ha muerto. Cae cuando le llega el golpe.
+func morir(tarda: float) -> void:
+	_quien = dueno._quien()
+	_escala_efectos = dueno.get_meta("tamano_efectos", 1.0)
+	_es_jefe = Fichas.FUERZA.get(_quien, 0) > 1
+	_golpe_final = [dueno._golpe_hacia, dueno._golpe_fuerza]
+	# Los que caen juntos no caen a la vez: cada uno, un poco antes o despues.
+	estado = ESPERA
+	_reloj = tarda
+	if tarda <= 0.0:
+		_caer()
+
+
+func _caer() -> void:
+	estado = CAE
+	_vienen.clear()
+	pendiente = 0.0
+	_reloj = 0.0
+	_empujon = (_golpe_final[0] * Fichas.GOLPE.retroceso[_golpe_final[1]] * (1.0 if _apoyo.y > GRANDE else 2.0)).round()
+	pause()
+
+
+func _acabar(delta: float) -> void:
+	if _responde and _responder(delta):
+		return
+	match estado:
+		ESPERA:
+			_reloj -= delta
+			if not is_playing():
+				_poner("reposo")
+			if _reloj <= 0.0:
+				_caer()
+		CAE:
+			_reloj += delta
+			var ultimo := sprite_frames.get_frame_count("morir_%d" % direccion) - 1
+			animation = "morir_%d" % direccion
+			frame = mini(int(_reloj * CAIDA), ultimo)
+			offset = -_apoyo - Vector2(0, roundf(subida)) + (_empujon * minf(_reloj * 4.0, 1.0)).round()
+			sombra.offset = offset
+			if vuelo > 0.0:
+				# Quien muere volando cae a plomo.
+				var suelo := position.y - roundf(vuelo) * ESCALA
+				vuelo = maxf(0.0, vuelo - delta * 190.0)
+				position.y = suelo + roundf(vuelo) * ESCALA
+				offset.y -= roundf(vuelo) * 2.0
+				sombra.position.y = suelo
+			if not _ha_tocado and frame >= ultimo - 1 and vuelo <= 0.0:
+				_ha_tocado = true
+				Efectos.avisar("desplome", _quien, _suelo(), Vector2.ZERO, _escala_efectos)
+				if _es_jefe:
+					Efectos.temblar("jefe_cae", _suelo())
+			if _ha_tocado and _reloj * CAIDA > ultimo + 1:
+				_yacer()
+			sombra.animation = animation
+			sombra.frame = frame
+		YACE:
+			_reloj -= delta
+			if _reloj <= 0.0:
+				Efectos.avisar("restos", _quien, _suelo())
+				_irse(Fichas.CUERPOS.se_deshace * (2.0 if _es_jefe else 1.0))
+		SE_VA:
+			_reloj -= delta
+			if _reloj <= 0.0:
+				set_process(false)
+				if dueno:
+					dueno.figuras.erase(self)
+				sombra.queue_free()
+				queue_free()
+				return
+			var queda := _reloj / _brilla
+			self_modulate.a = queda
+			sombra.self_modulate.a = queda
+			if _derrumba:
+				# Tiembla de lado a lado mientras se viene abajo.
+				offset.x = -_apoyo.x + (float(int(_reloj * 24.0) % 2) if queda > 0.5 else 0.0)
+
+
+## Donde esta en el mapa, sin lo que sube el suelo.
+func _suelo() -> Vector2:
+	return position - Vector2(0, vuelo * ESCALA)
+
+
+func _yacer() -> void:
+	estado = YACE
+	_reloj = Fichas.CUERPOS.queda_jefe if _es_jefe else Fichas.CUERPOS.queda
+	# Algo mas apagado, y por detras de quien pase por encima.
+	modulate = Color(0.8, 0.76, 0.78)
+	position.y -= 6.0
+	offset.y += 12.0
+	_cuerpos.append(self)
+	var caben: int = Fichas.CUERPOS.tope[Efectos.actual.calidad if Efectos.actual else Efectos.BAJO]
+	if _cuerpos.size() > caben:
+		_cuerpos[0]._reloj = 0.0
+		_cuerpos.pop_front()
+
+
+func _irse(dura: float, derrumba := false) -> void:
+	estado = SE_VA
+	_derrumba = derrumba
+	_responde = false
+	_reloj = dura
+	_brilla = dura
+	pause()
+	material = _tela(2, _apoyo.y) if derrumba else _tela(1)
+	sombra.material = _tela(1)
+	_cuerpos.erase(self)
+
+
+## El material de cada cosa, uno para todos los que hacen lo mismo. modo: ver figura.gdshader.
+static func _tela(modo: int, alto := 0.0) -> ShaderMaterial:
+	var clave := Vector2(modo, alto)
+	if not _telas.has(clave):
+		var tela := ShaderMaterial.new()
+		tela.shader = preload("res://juego/figura.gdshader")
+		tela.set_shader_parameter("modo", modo)
+		tela.set_shader_parameter("alto", alto)
+		_telas[clave] = tela
+	return _telas[clave]
+
+
+## La llamarada de la hoguera cuando suelta una flecha, o el tiron de la torreta.
 func disparar() -> void:
+	if not sprite_frames.has_animation(&"atacar_0"):
+		_empujon = Vector2(0, Fichas.TIRON[0])
+		_empuja = Fichas.TIRON[1]
+		_responde = true
+		return
 	_disparando = true
 	stop()
 	_poner("atacar" if dueno.animation == "fuerte" else "atacar_debil")
@@ -147,6 +446,17 @@ func _copiar_postura(delta: float) -> void:
 		if pasado > Movimiento.SECTOR / 2 + Movimiento.HISTERESIS and _sin_girar >= Movimiento.PAUSA_GIRO:
 			direccion = _hacia(dueno.rotation)
 			_sin_girar = 0.0
+	if _queja > 0.0 and dueno.animation != "atacar":
+		_quieto = 0.0
+		pause()
+		animation = "dano_%d" % direccion
+		frame = mini(int((1.0 - _queja / Fichas.GOLPE.queja) * 3.0), 2)
+		return
+	if dueno.animation == "dano":
+		# Ya le han dado, pero lo que le han lanzado aun no ha llegado: sigue como estaba.
+		if not is_playing():
+			_poner("reposo")
+		return
 	if dueno.animation != "caminar":
 		_quieto = 0.0
 		pause()
@@ -157,6 +467,10 @@ func _copiar_postura(delta: float) -> void:
 	speed_scale = dueno.speed_scale * ((1.5 if dueno.volador else 3.0) if dueno.corriendo and dueno.is_playing() else 1.0) * dueno.prisa
 	# Un paron de un instante no cuenta: si no, el paso se cortaria a cada momento.
 	_poner("caminar" if _quieto < 0.12 and dueno.activa else "reposo")
+	# Los animales grandes levantan polvo dos veces en cada vuelta del paso.
+	if _pisa and _quieto == 0.0 and frame % 4 == 0 and frame != _ultima_pisada and dueno.activa:
+		Efectos.avisar("paso", _pisa, dueno.position)
+	_ultima_pisada = frame
 
 
 func _poner(accion: String) -> void:

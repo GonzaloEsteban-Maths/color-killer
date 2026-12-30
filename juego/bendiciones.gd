@@ -61,10 +61,35 @@ var efectos := []
 var marchas := []
 var ambiente := preload("res://juego/efectos_poder.gd").new()
 
+# --- El dibujo de los poderes. Los golpes, el polvo y las quemaduras van aparte, en efectos_fichas.gd ---
+const HOJA := preload("res://disenos/efectos/efectos.png")
+const MAMUT := preload("res://disenos/unidades/jinete_mamut_1/caminar.png")
+const PIXEL := 0.5
+const OCRE := Color("ffb84f")
+const PALIDO := Color("cdbd98")
+## Lo que tarda en caer un meteorito y desde que altura.
+const CAIDA := 0.42
+const ALTURA := 420.0
+## Las llamas de su estela.
+const LLAMAS := 60
+## Los mamuts de la estampida, con el material que los convierte en pinturas.
+var pinturas := Node2D.new()
+var _mamut := {}
+var _aros := {}
+var _huellas := []
+## Su propio azar: el de todos lo usa la pelea.
+var _azar := RandomNumberGenerator.new()
+
 func preparar(partida) -> void:
 	juego = partida
 	ui = juego.ui
 	z_index = 5
+	pinturas.material = ShaderMaterial.new()
+	pinturas.material.shader = preload("res://juego/pintura.gdshader")
+	pinturas.draw.connect(_pintar_mamuts)
+	add_child(pinturas)
+	_mamut = JSON.parse_string(FileAccess.get_file_as_string("res://disenos/unidades/jinete_mamut_1/datos.json"))
+	pinturas.material.set_shader_parameter("celda",Vector2(_mamut.celda[0],_mamut.celda[1]))
 	ui.add_child(ambiente)
 	ui.move_child(ambiente, 0)
 	desplegable = Piezas.panel(ui, Rect2())
@@ -284,10 +309,11 @@ func aplicar(p: Vector2) -> void:
 		for u in get_tree().get_nodes_in_group("aliados"):
 			if not u is Edificio:
 				u.vida = minf(u.datos.vida,u.vida + u.datos.vida * 0.3)
-				efectos.append([u.position,Color("66ffba"),28,0.9,"cura"])
+				Efectos.avisar("poder","lluvia",u.position)
 	elif id == "invierno":
 		for u in enemigos:
 			u.congelar(2.5)
+			Efectos.avisar("poder","invierno",u.position)
 	elif id == "rayo":
 		var blanco := _objetivo(p,enemigos)
 		if not blanco:
@@ -299,7 +325,8 @@ func aplicar(p: Vector2) -> void:
 			for k in range(1,12):
 				arco.append(origen.lerp(fin,k/12.0)+Vector2(randf_range(-11,11),randf_range(-7,7)))
 			arco.append(fin)
-			efectos.append([blanco.position,Color("e1ccff"),32,0.55,"rayo",arco])
+			efectos.append([blanco.position,Color("ffe27a"),32,0.55,"rayo",arco])
+			Efectos.avisar("poder","rayo",blanco.position)
 			origen = fin
 			enemigos.erase(blanco)
 			_danar(blanco,300 if i==0 else 125)
@@ -307,6 +334,7 @@ func aplicar(p: Vector2) -> void:
 			if not blanco:
 				break
 	elif id == "meteoritos":
+		Efectos.avisar("poder","peligro",p)
 		for i in 3:
 			efectos.append([p,Color("ff942e"),90,0.7+i*0.32,"meteorito",Vector2(150-i*135,-350)])
 	elif id == "estampida":
@@ -386,16 +414,16 @@ func finalizar() -> void:
 		agotadas.erase(id)
 	queue_redraw()
 
-func destello(p: Vector2,color: Color,radio: float) -> void:
-	efectos.append([p,color,radio,0.5,"onda"])
-
 func _process(delta: float) -> void:
 	queue_redraw()
+	pinturas.queue_redraw()
 	for efecto in efectos.duplicate():
 		efecto[3] -= delta
 		if efecto[4] == "meteorito" and efecto[3] <= 0.3:
 			efecto[4] = "impacto"
 			ambiente.impacto()
+			Efectos.avisar("poder","meteoritos",efecto[0])
+			Efectos.temblar("meteorito",efecto[0])
 			for u in get_tree().get_nodes_in_group("enemigos"):
 				if u.position.distance_to(efecto[0]) <= 90:
 					_danar(u,70)
@@ -403,66 +431,186 @@ func _process(delta: float) -> void:
 			efectos.erase(efecto)
 	for m in marchas.duplicate():
 		var paso := floori(m.avance/65.0)
+		var tramo := floori(m.avance/20.0)
 		m.avance += delta * 215
 		if floori(m.avance/65.0) != paso:
 			ambiente.pisada()
 		var p: Vector2 = m.curva.sample_baked(m.avance)
+		var hacia := p.direction_to(m.curva.sample_baked(m.avance+5))
+		if floori(m.avance/20.0) != tramo:
+			for i in [-1,0,1]:
+				Efectos.avisar("poder","estampida",p+_puesto(i,hacia.angle()),hacia)
 		for u in get_tree().get_nodes_in_group("enemigos"):
 			var clave: int = u.get_instance_id()
 			if u.get_meta("ruta",-1) == m.ruta and not m.golpeados.has(clave) and u.position.distance_to(p) < 70:
 				m.golpeados[clave] = true
+				Efectos.avisar("poder","arrolla",u.position,hacia)
 				_danar(u,225)
 		if m.avance >= m.curva.get_baked_length():
 			marchas.erase(m)
+
+# ---- Dibujo. Todo cae en los pixeles del juego, de media unidad ----
+
+func _al_pixel(p: Vector2) -> Vector2:
+	return p.snapped(Vector2(PIXEL,PIXEL))
+
+## Una casilla de efectos.png, pixel a pixel y sin girar. espejo le da la vuelta.
+func _casilla(cual: int, centro: Vector2, color := Color.WHITE, espejo := false) -> void:
+	var lado := Efectos.CASILLA*PIXEL
+	draw_texture_rect_region(HOJA,Rect2(_al_pixel(centro-Vector2(lado,lado)/2),Vector2(-lado if espejo else lado,lado)),
+		Rect2(Vector2(cual%8,cual/8)*Efectos.CASILLA,Vector2(Efectos.CASILLA,Efectos.CASILLA)),color)
+
+## Un circulo a pinceladas. Se dibuja una vez para cada radio y se guarda.
+func _aro(radio: int) -> Texture2D:
+	if not _aros.has(radio):
+		var centro := radio*2+2
+		var dibujo := Image.create_empty(centro*2,centro*2,false,Image.FORMAT_RGBA8)
+		var trazos := maxi(8,roundi(radio*0.27))
+		var pasos := ceili(TAU*radio*2.6)
+		for k in pasos:
+			var parte := fposmod(k*trazos/float(pasos),1.0)
+			if parte < 0.72:
+				var grosor := (4 if parte < 0.5 else 2) - int(_azar.randf() < 0.3)
+				for g in grosor:
+					var punto := Vector2.from_angle(k*TAU/pasos)*(radio*2-g)
+					dibujo.set_pixelv(Vector2i(punto.round())+Vector2i(centro,centro),Color.WHITE)
+		_aros[radio] = ImageTexture.create_from_image(dibujo)
+	return _aros[radio]
+
+func _pintar_aro(centro: Vector2, radio: int, color: Color) -> void:
+	var aro := _aro(radio)
+	draw_texture_rect(aro,Rect2(_al_pixel(centro-aro.get_size()*PIXEL/2),aro.get_size()*PIXEL),false,color)
+
+## Donde va cada mamut de los tres respecto al del medio.
+func _puesto(i: int, giro: float) -> Vector2:
+	return Vector2(-absi(i)*26,i*36).rotated(giro)
+
+## Las huellas de mamut de cada camino, para elegir por donde pasa la estampida. Se calculan una vez.
+func _pisadas(ruta: int) -> PackedVector2Array:
+	if _huellas.is_empty():
+		for puntos: Array in juego.rutas:
+			var curva := Curve2D.new()
+			for punto: Vector2 in puntos:
+				curva.add_point(punto)
+			var sitios := PackedVector2Array()
+			for k in floori(curva.get_baked_length()/18):
+				var p := curva.sample_baked(k*18)
+				var lado := p.direction_to(curva.sample_baked(k*18+5)).orthogonal()
+				sitios.append(juego._visto(p+lado*(7 if k%2 else -7)))
+			_huellas.append(sitios)
+	return _huellas[ruta]
 
 func _draw() -> void:
 	var p := get_global_mouse_position()
 	if apuntando == "estampida":
 		var ruta := _ruta(juego._punto_raton())
+		var vista := (get_canvas_transform().affine_inverse()*get_viewport_rect()).grow(20)
+		var paso := Time.get_ticks_msec()/90
 		for i in juego.rutas.size():
-			draw_polyline(PackedVector2Array(juego.rutas[i].map(juego._visto)),Color("ffdf80cc") if i == ruta else Color("c29eff70"),7)
+			var sitios := _pisadas(i)
+			for k in sitios.size():
+				if vista.has_point(sitios[k]):
+					# En el camino elegido, la marcha corre hacia donde iran los mamuts.
+					_casilla(79,sitios[k],PALIDO*Color(1,1,1,0.55) if i != ruta else Color.WHITE if (k+paso)%8 < 2 else OCRE)
 	elif apuntando != "":
-		var radio := 90 if apuntando == "meteoritos" else 20
-		draw_circle(p,radio,Color("d9a5ff38"))
-		draw_circle(p,radio,Color("fff3a4"),false,2)
+		_pintar_aro(p,90 if apuntando == "meteoritos" else 20,OCRE)
 	for e in efectos:
-		var centro: Vector2 = juego._visto(e[0])
-		var color: Color = e[1]
 		if e[4] == "rayo":
-			var brillo := clampf(e[3]*3,0,1)
-			draw_polyline(e[5],Color("9d75ff",0.45*brillo),10)
-			draw_polyline(e[5],Color("fbf6ff",brillo),3)
-			draw_circle(centro,20*brillo,Color("e4ddff",0.55*brillo))
-		elif e[4] == "meteorito":
-			var bola: Vector2 = centro + e[5] * (e[3]-0.3)
-			for k in range(8,-1,-1):
-				draw_circle(bola+e[5]*k*0.022,13-k,Color(color,0.9-k*0.1))
-			draw_circle(bola,9,Color("fff099"))
-		elif e[4] == "impacto":
-			var avance := clampf(1.0-e[3]/0.3,0,1)
-			draw_circle(centro,90*avance,Color("ffce66",1.0-avance),5)
-			for k in 20:
-				var chispa := Vector2.from_angle(k*TAU/20)*(48+k%4*14)
-				draw_line(centro+chispa*avance,centro+chispa*avance*0.73,Color("ffda75",1.0-avance),3)
-		elif e[4] == "cura":
-			var cruz := centro - Vector2(0,12+(0.9-e[3])*32)
-			var verde := Color("a4ffbc",minf(1,e[3]*3))
-			draw_rect(Rect2(cruz-Vector2(7,2),Vector2(14,4)),verde)
-			draw_rect(Rect2(cruz-Vector2(2,7),Vector2(4,14)),verde)
-			draw_circle(centro,28,Color(color,e[3]*0.22))
-			continue
-		draw_circle(centro,e[2],Color(color,0.16))
-		draw_circle(centro,e[2],color,false,2)
+			_pintar_rayo(e)
+		else:
+			_pintar_meteorito(e,juego._visto(e[0]))
+
+## Cae ardiendo y deja llamas que se apagan en humo. Al llegar solo queda la estela: la explosion es de Efectos.
+func _pintar_meteorito(e: Array, centro: Vector2) -> void:
+	var falta: float = e[3]-0.3
+	var viene := Vector2(e[5].x,-ALTURA)/CAIDA
+	for k in range(LLAMAS,-1,-1):
+		var nace := k*CAIDA/LLAMAS
+		var edad := nace-falta
+		# Tras el choque, abajo del todo manda la explosion.
+		if edad > 0 and edad < 0.27 and (falta > 0 or nace > 0.08):
+			# Siempre el mismo desorden para la misma llama.
+			var baila := Vector2(sin(k*12.9),cos(k*7.3))*(4+edad*30)
+			_casilla(65+mini(2,int(edad/0.09+absf(sin(k*5.1))*0.8)),centro+viene*nace+baila,Color.WHITE,k%2 == 0)
+	if falta > 0 and falta < CAIDA:
+		_casilla(68,centro+viene*falta,Color.WHITE,int(falta/0.05)%2 == 0)
+
+## El rayo sale dos veces, entero y roto, como un parpadeo, y se deshace en trozos.
+func _pintar_rayo(e: Array) -> void:
+	if e.size() < 7:
+		e.append(_tallar_rayo(e[5]))
+	var pasado: float = 0.55-e[3]
+	var como := 0 if pasado < 0.07 or pasado > 0.12 and pasado < 0.2 else 1 if pasado < 0.3 else -1
+	if como >= 0:
+		var dibujo: Texture2D = e[6][como]
+		draw_texture_rect(dibujo,Rect2(e[6][2],dibujo.get_size()*PIXEL),false)
+
+## Dibuja el rayo en dos imagenes, entero y roto, una sola vez. Devuelve tambien donde va su esquina.
+func _tallar_rayo(arco: PackedVector2Array) -> Array:
+	var cae := arco[0].distance_to(arco[-1]) > 200
+	var puntos := PackedVector2Array([arco[0]/PIXEL])
+	if cae:
+		for k in range(1,arco.size()):
+			for parte: float in [0.35,0.7]:
+				puntos.append(arco[k-1].lerp(arco[k],parte)/PIXEL+Vector2(_azar.randf_range(-9,9),_azar.randf_range(-4,4)))
+			puntos.append(arco[k]/PIXEL)
+	else:
+		# El que salta de uno a otro es corto: con tantos puntos seria un ovillo. Va en zigzag.
+		var lado := arco[0].direction_to(arco[-1]).orthogonal()
+		for k in range(1,6):
+			puntos.append(arco[0].lerp(arco[-1],k/6.0+_azar.randf_range(-0.05,0.05))/PIXEL+lado*_azar.randf_range(5,13)*(1 if k%2 else -1))
+		puntos.append(arco[-1]/PIXEL)
+	var trozos := []
+	for k in range(1,puntos.size()):
+		trozos.append([puntos[k-1],puntos[k],3 if cae else 1])
+		# De vez en cuando sale una rama, mas fina y cada vez mas corta.
+		if cae and k < puntos.size()-3 and _azar.randf() < 0.3:
+			var rama := puntos[k]
+			var gira := (puntos[k]-puntos[k-1]).normalized().rotated(_azar.randf_range(0.5,1.0)*(1 if _azar.randf() < 0.5 else -1))
+			for largo: float in [22,15,9]:
+				var sigue := rama+gira.rotated(_azar.randf_range(-0.6,0.6))*largo
+				trozos.append([rama,sigue,0])
+				rama = sigue
+	var caja := Rect2(puntos[0],Vector2.ZERO)
+	for trozo: Array in trozos:
+		caja = caja.expand(trozo[0]).expand(trozo[1])
+	caja = Rect2(caja.position.floor(),caja.size.ceil()).grow(6)
+	var salida := []
+	for roto: bool in [false,true]:
+		var dibujo := Image.create_empty(int(caja.size.x),int(caja.size.y),false,Image.FORMAT_RGBA8)
+		var quedan := trozos.filter(func(t: Array) -> bool: return not roto or t[2] > 0 and _azar.randf() < 0.6)
+		# De fuera adentro: borde de fuego, amarillo y el centro de hueso.
+		for capa: Array in [[4,Color("d9481f")],[2,Color("ffe27a")],[0,Color("fffbe8")]]:
+			for trozo: Array in quedan:
+				var ancho: int = (1 if roto else trozo[2])+capa[0]
+				# Las ramas son una raya amarilla, sin borde ni centro.
+				if trozo[2] == 0 and capa[0] != 2:
+					continue
+				var desde: Vector2 = trozo[0]-caja.position
+				var hasta: Vector2 = trozo[1]-caja.position
+				var pasos := maxi(1,ceili(maxf(absf(hasta.x-desde.x),absf(hasta.y-desde.y))))
+				for k in pasos+1:
+					dibujo.fill_rect(Rect2i(Vector2i(desde.lerp(hasta,k/float(pasos)).round())-Vector2i(ancho/2,ancho/2),Vector2i(ancho,ancho)),capa[1])
+		salida.append(ImageTexture.create_from_image(dibujo))
+	salida.append(caja.position*PIXEL)
+	return salida
+
+## Los mamuts de la estampida: los de verdad, en sus ocho direcciones. pintura.gdshader los vuelve de ocre y hueso.
+func _pintar_mamuts() -> void:
+	var celda := Vector2(_mamut.celda[0],_mamut.celda[1])
+	var apoyo := Vector2(_mamut.apoyo[0],_mamut.apoyo[1])
+	var pasos := int(_mamut.animaciones.caminar.fotogramas)
 	for m in marchas:
 		var pos: Vector2 = juego._visto(m.curva.sample_baked(m.avance))
-		for k in range(1,12):
-			var huella: Vector2 = juego._visto(m.curva.sample_baked(maxf(0,m.avance-k*8)))
-			for lado in [-1,1]:
-				draw_circle(huella+Vector2(sin(k*3.7)*7,lado*(12+k)),4+k,Color("cba3ff",0.28-k*0.022))
 		var giro := pos.angle_to_point(juego._visto(m.curva.sample_baked(m.avance+5)))
-		var textura: Texture2D = preload("res://disenos/unidades/jinete_mamut_1.png")
-		var lado := textura.get_height()/4.0
-		for i in [-1,0,1]:
-			draw_set_transform(pos+Vector2(-abs(i)*26,i*36).rotated(giro),giro)
-			draw_texture_rect_region(textura,Rect2(-36,-36,72,72),Rect2((int(m.avance/12)%6)*lado,0,lado,lado),Color("c4aeffbd"))
-		draw_set_transform(Vector2.ZERO)
+		var fila := posmod(roundi(giro/(PI/4))-2,8)
+		# Aparecen al salir y se borran al final del camino, como el humo.
+		var se_ve := clampf(minf(m.avance,m.curva.get_baked_length()-m.avance)/90.0,0.0,1.0)
+		var sitios := [-1,0,1].map(func(i: int) -> Vector3:
+			var s := pos+_puesto(i,giro)
+			return Vector3(s.x,s.y,i))
+		sitios.sort_custom(func(a: Vector3,b: Vector3) -> bool: return a.y < b.y)
+		for s: Vector3 in sitios:
+			var cual := posmod(int(m.avance/12)+int(s.z)*3,pasos)
+			pinturas.draw_texture_rect_region(MAMUT,Rect2(_al_pixel(Vector2(s.x,s.y)-apoyo*PIXEL),celda*PIXEL),
+				Rect2(Vector2(cual,fila)*celda,celda),Color(1,1,1,se_ve))

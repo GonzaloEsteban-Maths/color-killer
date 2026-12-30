@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 				u.activa = true
 				u.prisa = prisa
 				u.caida.connect(_registrar.bind(u))
-				cartas.destello(position,Color("75ffad"),60)
+				Efectos.avisar("habilidad",identidad,position)
 				Sonidos.sonar(get_tree(), "uma")
 				espera_habilidad = 12.0
 		return
@@ -167,7 +167,8 @@ func _physics_process(delta: float) -> void:
 		"gorak":
 			if position.distance_to(rival.position)>65:
 				return
-			cartas.destello(position,Color("ffd481"),80)
+			Efectos.avisar("habilidad",identidad,position)
+			Efectos.temblar(identidad,position)
 			Sonidos.sonar(get_tree(), "gorak")
 			for u in enemigos:
 				if position.distance_to(u.position)<80:
@@ -175,7 +176,7 @@ func _physics_process(delta: float) -> void:
 					_acreditar(_golpear(u,40))
 			espera_habilidad = 7
 		"zara":
-			cartas.destello(rival.position,Color("ff693d"),60)
+			Efectos.avisar("habilidad",identidad,rival.position)
 			Sonidos.sonar(get_tree(), "zara")
 			for u in enemigos:
 				if rival.position.distance_to(u.position)<60:
@@ -186,7 +187,7 @@ func _physics_process(delta: float) -> void:
 			_empujar(direccion*minf(60,position.distance_to(rival.position)))
 			var borde: Rect2 = cartas.juego.limites().grow(-20)
 			position = position.clamp(borde.position,borde.end)
-			cartas.destello(position,Color("ffe38e"),55)
+			Efectos.avisar("habilidad",identidad,position,direccion)
 			Sonidos.sonar(get_tree(), "bruk")
 			Sonidos.sonar(get_tree(), "triceratops_ataque")
 			for u in enemigos:

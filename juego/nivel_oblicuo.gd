@@ -92,12 +92,17 @@ var _es_selva := false
 ## El recuadro con las mesetas a las que se sube, si el mapa lo dice.
 var _cimas := Rect2()
 var _jefe: Unidad
+## El titulo de cada oleada y lo que se ve al empezarla, al superarla y al llegar un jefe.
+var anuncio
 const Manadas := preload("res://juego/manadas_selva.gd")
 var manadas: Manadas
 ## Por donde andan los dinosaurios. En el valle, tambien la tribu.
 var _terreno: Terreno
 ## En la selva, por donde anda la tribu: el suelo, las rampas y las mesetas despejadas. Los dinosaurios no suben.
 var _tribu: Terreno
+
+## Lo que se ha construido en este fotograma.
+var _tanda := 0
 
 @onready var _aros: Node2D = $Aros
 @onready var _mundo: Node2D = $Mundo
@@ -229,7 +234,8 @@ func _animar_agua() -> void:
 	$Mapa.material = agua
 
 
-## El suelo del poblado va justo encima del mapa, y el humo y lo que vuela, por encima de todo menos de las barras de vida.
+## El suelo del poblado va justo encima del mapa, con la luz de los fuegos, y el humo y lo que vuela, por encima de todo menos de
+## las barras de vida.
 func _dar_vida() -> void:
 	var poblado := preload("res://juego/poblado.gd").new()
 	poblado.name = "Poblado"
@@ -239,6 +245,14 @@ func _dar_vida() -> void:
 	vida.name = "VidaMapa"
 	vida.preparar(self)
 	_mundo.add_sibling(vida)
+	var luz := preload("res://juego/luz_fuego.gd").new()
+	luz.name = "LuzFuego"
+	luz.preparar(self)
+	poblado.add_sibling(luz)
+	anuncio = preload("res://juego/anuncio.gd").new()
+	anuncio.preparar(self)
+	ui.add_child(anuncio)
+	ui.move_child(anuncio, 0)      # debajo de todo lo demas de la interfaz
 
 
 ## Las sombras del mapa van con las de las tropas: donde se juntan no se oscurece dos veces.
@@ -332,8 +346,19 @@ func _vestir(u: Unidad) -> void:
 			otra.desvio = trozos[i] - u.position
 			_mundo.add_child(otra)
 			_sombras.add_child(otra.sombra)
-	if u.tipo == "hoguera":
+	if u.tipo in ["hoguera", "torreta"]:
 		u.child_entered_tree.connect(f.disparar.unbind(1))
+	if u is Edificio and u.tipo != "hoguera" and is_node_ready() and not u.has_meta("ya_estaba"):
+		# Lo que se construye a la vez cae pieza a pieza.
+		if _tanda == 0:
+			_olvidar_tanda.call_deferred()
+		for otra: Figura in u.figuras:
+			otra.asentar(minf(_tanda * 0.03, 0.5))
+		_tanda += 1
+
+
+func _olvidar_tanda() -> void:
+	_tanda = 0
 
 
 ## El nombre con el que se busca su tamano: el del heroe, el del jefe o el de su clase.
@@ -454,23 +479,18 @@ func _en_mapa(evento: InputEventMouse) -> Vector2:
 	return _pisado(super(evento))
 
 
-## Flechas, orbes y jabalinas vuelan a la altura del suelo que tienen debajo, sin saltos en el borde de una pared.
+## Las flechas de la hoguera y de las torretas salen de lo alto y bajan hasta el cuerpo de su blanco. Las de las tropas las lleva
+## proyectiles.gd.
 func _alzar_disparos(delta: float) -> void:
-	var vuelan := hoguera.get_children() + get_children()
-	for e in edificios.get_children():
-		if e.tipo == "torreta":
-			vuelan += e.get_children()
-	for d: Node in vuelan:
-		if not "alzada" in d and (not d is Sprite2D or d == $Mapa):
+	for e: Edificio in edificios.get_children():
+		if e.tipo not in ["hoguera", "torreta"]:
 			continue
-		var alto: float = _subida(d.global_position) * Figura.ESCALA
-		alto = lerpf(d.get_meta("alto", alto), alto, minf(1.0, delta * 6.0))
-		d.set_meta("alto", alto)
-		if d is Sprite2D:
-			d.scale = Vector2.ONE * Figura.ESCALA
-			d.offset = Vector2(0, -alto).rotated(-d.rotation) / d.scale
-		else:
-			d.alzada = alto
+		for flecha: Node in e.get_children():
+			if "alzada" in flecha and is_instance_valid(flecha.objetivo):
+				# Tanto como le queda de camino: asi llega justo a la altura del golpe.
+				var falta: float = flecha.global_position.distance_to(flecha.objetivo.global_position)
+				var paso: float = flecha.VELOCIDAD * delta
+				flecha.alzada = lerpf(flecha.alzada, flecha.objetivo.alto_golpe(), clampf(paso / maxf(falta, paso + 0.01), 0.0, 1.0))
 
 
 ## El grupo entero debe caber sobre la misma superficie.
@@ -514,6 +534,12 @@ func empezar() -> void:
 		var enemigo: Unidad = _unidades.get_child(i)
 		enemigo.activa = true
 	ui.actualizar("¡Llega otra manada!")
+	anuncio.momento("inicio")
+
+
+func _anunciar(momento: String) -> void:
+	super(momento)
+	anuncio.momento(momento)
 
 
 func _preparar_oleada() -> void:
@@ -552,8 +578,6 @@ func _llegar_jefa() -> void:
 	matriarca.set_meta("retrato", ui.FILA_MATRIARCA)
 	matriarca.set_meta("rango", "Jefa final")
 	_destacar(matriarca, "Sarka, la Matriarca", 8000)
-	# Su zarpazo y su sangre, tan grandes como ella.
-	matriarca.set_meta("tamano_efectos", 2.5)
 	matriarca.datos.velocidad = 1.2
 	matriarca.datos.dano = 60
 
@@ -714,12 +738,14 @@ func _dibujar_vidas() -> void:
 		if u == _jefe and u.vida > 0:
 			_dibujar_jefe(u)
 			continue
-		if u != hoguera and (u.vida <= 0 or u.vida >= u.datos.vida):
+		# Lo que le han quitado con algo que aun va por el aire no baja hasta que llega.
+		var vida: float = maxf(0.0, u.vida) + (u.figuras[0].pendiente if u.figuras else 0.0)
+		if u != hoguera and (vida <= 0 or vida >= u.datos.vida):
 			continue
 		var ancho: float = u.datos.radio * 1.4 + u.medio_largo.x
 		var esquina := (_pies(u) - Vector2(ancho / 2, _alto(u) + 7 + u.medio_largo.y)).round()
 		_vidas.draw_rect(Rect2(esquina - Vector2.ONE, Vector2(ancho + 2, 4)), Color("1d1520"))
-		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * maxf(0, u.vida) / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
+		_vidas.draw_rect(Rect2(esquina, Vector2(ancho * vida / u.datos.vida, 2)), Color("7fd15a") if u.datos.aliado else Color("e0533d"))
 	if ui.activa or ui.fin:
 		return
 	var entradas: Array = [ENTRADA_JEFA] if ui.ronda == FASE_JEFA else OLEADAS[ui.ronda - 1][2]

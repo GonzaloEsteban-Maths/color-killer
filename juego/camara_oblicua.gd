@@ -9,10 +9,17 @@ const BORDE := 10.0
 var nivel := NIVEL_INICIAL
 ## Donde estaria la camara sin ajustarla a pixeles enteros.
 var _libre := Vector2.ZERO
+## La vibracion: cuanto, lo que le queda y lo que duraba, y hacia donde esta apartada ahora.
+var _vibra := 0.0
+var _vibra_queda := 0.0
+var _vibra_dura := 1.0
+var _aparta := Vector2.ZERO
 
 
 func _process(delta: float) -> void:
 	super(delta)
+	if _vibra_queda > 0:
+		_vibrar(delta / Engine.time_scale)
 	mover(_empuje() * VELOCIDAD * delta / (zoom.x * Engine.time_scale))
 
 
@@ -44,8 +51,9 @@ func mover(cuanto: Vector2) -> void:
 	_libre = (_libre + cuanto).clamp(medio, (terreno - medio).max(medio))
 	# La esquina de la vista cae en un pixel entero: si no, la imagen temblaria.
 	var fino := zoom.x * _estirado()
-	var esquina := _libre + offset - get_viewport_rect().size / zoom.x / 2
-	position = _libre + (esquina * fino).round() / fino - esquina
+	var centro := _libre if _aparta == Vector2.ZERO else (_libre + _aparta / zoom.x).clamp(medio, (terreno - medio).max(medio))
+	var esquina := centro + offset - get_viewport_rect().size / zoom.x / 2
+	position = centro + (esquina * fino).round() / fino - esquina
 
 
 func ir_a(punto: Vector2) -> void:
@@ -67,3 +75,21 @@ func _encuadrar() -> void:
 
 func _estirado() -> float:
 	return get_viewport().get_final_transform().get_scale().x
+
+
+## Una vibracion corta, en puntos de la interfaz. La piden las explosiones y los jefes con Efectos.temblar.
+## Una floja no corta a otra mas fuerte que siga en marcha.
+func temblar(cuanto: float, dura: float) -> void:
+	if cuanto >= _vibra * _vibra_queda / _vibra_dura:
+		_vibra = cuanto
+		_vibra_queda = dura
+		_vibra_dura = dura
+
+
+## A saltos de un lado a otro, treinta por segundo y cada vez menos.
+func _vibrar(delta: float) -> void:
+	_vibra_queda = maxf(0.0, _vibra_queda - delta)
+	var salto := int(_vibra_queda * 30.0)
+	_aparta = Vector2([1, -1, 1, -1][salto % 4], [1, 1, -1, -1][salto % 4]) * _vibra * _vibra_queda / _vibra_dura
+	if _vibra_queda == 0.0:
+		_aparta = Vector2.ZERO

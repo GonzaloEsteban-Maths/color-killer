@@ -2,6 +2,13 @@ extends Control
 ## Capa del clima recortada al mapa. Un segundo real incluso a velocidad triple.
 var climas: Array[Dictionary] = []
 
+## Un pixel de la interfaz mide 2 puntos.
+const PUNTO := 2.0
+const HUESO := Color("f0e6c8")
+const BLANCO := Color("fffbe8")
+const FRIO := Color("c4d8d2")
+const AGUA := [Color("e8fff4"), Color("a6ffdc"), Color("49c9ae")]
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
@@ -19,6 +26,7 @@ func activar(id: String) -> void:
 			for i in 4:
 				_sonar("orbe_2.wav",0.8*pow(1.19,i),0.21,i*0.14)
 		"rayo":
+			fogonazo()
 			_sonar("maza_3.wav",1.65,0.55)
 			_sonar("pisoton_1.ogg",0.56,0.52,0.08)
 			_sonar("piedra_1.ogg",0.62,0.22,0.19)
@@ -63,27 +71,50 @@ func _process(delta: float) -> void:
 	if climas.is_empty():
 		set_process(false)
 
+## Un fogonazo muy corto en toda la pantalla. Con las sacudidas reducidas no sale.
+func fogonazo() -> void:
+	if Efectos.sacudidas == Efectos.NORMAL:
+		climas.append({"id":"fogonazo","tiempo":0.0,"semillas":PackedVector3Array()})
+		set_process(true)
+
+## Un cuadro de tantos pixeles de la interfaz, siempre en su cuadricula.
+func _pixel(p: Vector2, ancho: int, alto: int, color: Color) -> void:
+	draw_rect(Rect2((p/PUNTO).floor()*PUNTO,Vector2(ancho,alto)*PUNTO),color)
+
 func _draw() -> void:
 	for clima in climas:
-		var nieve: bool = clima.id == "invierno"
 		var t: float = clima.tiempo
-		var alfa := minf(1.0,minf(t*9,(1.0-t)*4))
-		var tinte := Color("78c9ff") if nieve else Color("49eabb")
-		draw_rect(Rect2(Vector2.ZERO,size),Color(tinte,alfa*0.16))
+		if clima.id == "fogonazo":
+			if t < 0.1:
+				draw_rect(Rect2(Vector2.ZERO,size),Color(HUESO,0.2 if t < 0.05 else 0.08))
+			continue
+		var nieve: bool = clima.id == "invierno"
+		# El color de la pantalla entra y sale en cuatro escalones.
+		var fuerza := ceilf(minf(1.0,minf(t*9,(1.0-t)*4))*4)/4
+		draw_rect(Rect2(Vector2.ZERO,size),Color(Color("c4d8d2") if nieve else Color("2c8c7c"),fuerza*0.13))
 		for s: Vector3 in clima.semillas:
-			var p := Vector2(s.x,fposmod(s.y + t*(100+180*s.z)*(1 if nieve else 2),size.y))
-			var color := Color(Color("edfaff") if nieve else Color("a6ffdc"),alfa*(0.5+0.5*s.z))
+			# Entran y se van de una en una, sin volverse transparentes.
+			if s.z > fuerza:
+				continue
+			var p := Vector2(s.x,fposmod(s.y + t*(100+180*s.z)*(1 if nieve else 3),size.y))
 			if nieve:
 				p.x += sin(t*5+s.y)*12 + 15*t
-				if s.z < 0.6:
-					draw_circle(p,1+s.z,color)
+				if s.z < 0.45:
+					_pixel(p,1,1,HUESO)
+				elif s.z < 0.75:
+					_pixel(p,2,2,BLANCO)
 				else:
-					for k in 3:
-						var eje := Vector2.from_angle(k*PI/3+t+s.x)*s.z*6
-						draw_line(p-eje,p+eje,color,1.5)
-						for lado in [-1,1]:
-							draw_line(p+eje*0.55,p+eje*0.55+eje.rotated(lado*0.88)*0.43,color)
+					# Un copo: una cruz y cuatro puntas sueltas.
+					_pixel(p,1,5,BLANCO)
+					_pixel(p+Vector2(-2,2)*PUNTO,5,1,BLANCO)
+					for lado in [-2,2]:
+						_pixel(p+Vector2(lado,0)*PUNTO,1,1,FRIO)
+						_pixel(p+Vector2(lado,4)*PUNTO,1,1,FRIO)
 			else:
+				# Una gota: tres tramos que se tuercen, con la punta clara.
 				p.x -= t*40
-				draw_line(p,p+Vector2(2,-7-10*s.z),color,1.5)
-				draw_circle(p,1.7,color)
+				var largo := 2+int(s.z*3)
+				_pixel(p,1,largo,AGUA[0])
+				_pixel(p+Vector2(1,-largo)*PUNTO,1,largo,AGUA[1])
+				if s.z > 0.5:
+					_pixel(p+Vector2(2,-largo*2)*PUNTO,1,largo,AGUA[2])

@@ -126,6 +126,13 @@ enum Orden { AUTOMATICA, AVANZAR, MANTENER, MOVER, DEFENDER }
 var orden_marcha := Orden.AUTOMATICA
 var meta_marcha := Vector2.INF
 
+## Los dibujos que la siguen: uno, o uno por cada sitio en una muralla. Les cuenta los golpes para que se vean.
+var figuras: Array[Figura] = []
+## Del golpe que esta recibiendo, solo para el dibujo: hacia donde empuja, con que fuerza y lo que tarda en llegar lo lanzado.
+var _golpe_hacia := Vector2.ZERO
+var _golpe_fuerza := 0
+var _golpe_tarda := 0.0
+
 ## Los dibujos se preparan una sola vez por tipo y se comparten.
 static var _dibujos_listos := {}
 
@@ -325,9 +332,35 @@ func _empujar(salto: Vector2) -> void:
 		_andar(salto / 12)
 
 
+## Un golpe del que se sabe de donde viene. El dano es el mismo y a la vez que en recibir_dano: lo demas es para el dibujo.
+func recibir_golpe(cantidad: float, hacia: Vector2, fuerza := 0, tarda := 0.0) -> void:
+	_golpe_hacia = hacia
+	_golpe_fuerza = fuerza
+	_golpe_tarda = tarda
+	recibir_dano(cantidad)
+	_golpe_hacia = Vector2.ZERO
+	_golpe_fuerza = 0
+	_golpe_tarda = 0.0
+
+
+func _sentir(quita: float) -> void:
+	for f in figuras:
+		f.golpear(_golpe_hacia, _golpe_fuerza, _golpe_tarda, quita)
+
+
+## Lo que se ve por encima del suelo del mapa el sitio donde le dan, y lo que sube solo por ir volando.
+func alto_golpe() -> float:
+	return figuras[0].alto_golpe() if figuras else 0.0
+
+
+func alto_vuelo() -> Vector2:
+	return Vector2(0, figuras[0].vuelo * Figura.ESCALA) if volador and figuras else Vector2.ZERO
+
+
 func recibir_dano(cantidad: float) -> void:
 	if vida <= 0 or inmortales and datos.aliado:
 		return
+	_sentir(minf(cantidad, vida))
 	vida -= cantidad
 	if vida > 0 or not MUERTES.has(_suena_a()) or not Sonidos.sonar(get_tree(), MUERTES[_suena_a()]):
 		_quejarse()
@@ -338,7 +371,9 @@ func recibir_dano(cantidad: float) -> void:
 		remove_from_group("enemigos")
 		z_index = -1
 		play("morir")
-		Efectos.avisar("muerte", _quien(), position, Vector2.ZERO, get_meta("tamano_efectos", 1.0))
+		Efectos.avisar("muerte", _quien(), position - alto_vuelo(), _golpe_hacia, get_meta("tamano_efectos", 1.0), _golpe_tarda)
+		if figuras:
+			figuras[0].morir(_golpe_tarda)
 	elif animation != "atacar" or not is_playing():
 		play("dano")
 
@@ -348,8 +383,11 @@ func _suena_a() -> String:
 	return get_meta("sonido", "guerrero_maza_1" if tipo == GUARDIAN else tipo)
 
 
-## Quien es para los efectos: tres heroes tambien son guerreros por dentro, pero no pegan como ellos.
+## Quien es para los efectos: tres heroes tambien son guerreros por dentro, pero no pegan como ellos. Y un anquilosaurio es por
+## dentro un triceratops.
 func _quien() -> String:
+	if not datos.aliado:
+		return get_meta("aspecto", tipo)
 	return GUARDIAN if tipo == GUARDIAN else get_meta("id_heroe", _suena_a())
 
 
@@ -453,12 +491,21 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 		cantidad = ceili(cantidad * 0.5)
 	var frente := punto_de(rival)
 	var hacia := position.direction_to(frente)
-	Efectos.avisar("golpe", _quien(), frente - hacia * rival.datos.radio * 0.6, hacia, get_meta("tamano_efectos", 1.0))
-	if not rival is Edificio:
-		# El dano se hace al soltar el proyectil, pero la sangre espera a que llegue.
-		var tarda := position.distance_to(_objetivo.position) / VUELO if datos.has("proyectil") else 0.0
-		Efectos.avisar("herida", rival._quien(), rival.position, hacia, rival.get_meta("tamano_efectos", 1.0), tarda)
-	rival.recibir_dano(cantidad)
+	var quien := _quien()
+	var fuerza: int = FichasEfectos.FUERZA.get(quien, 0)
+	Efectos.avisar("golpe", quien, frente - hacia * rival.datos.radio * 0.6 - rival.alto_vuelo(), hacia, get_meta("tamano_efectos", 1.0))
+	# El dano se hace al soltar el proyectil, pero la sangre y la queja esperan a que llegue.
+	var tarda := position.distance_to(_objetivo.position) / VUELO if datos.has("proyectil") else 0.0
+	if rival is Edificio:
+		Efectos.avisar("mella", rival.tipo, frente, hacia, 1.0, tarda)
+	else:
+		Efectos.avisar("herida", rival._quien(), rival.position - rival.alto_vuelo(), hacia, rival.get_meta("tamano_efectos", 1.0), tarda)
+	if fuerza:
+		if fuerza > 1:
+			Efectos.temblar("jefe_pega", position)
+		if figuras:
+			figuras[0].congelar(FichasEfectos.GOLPE.pausa[fuerza])
+	rival.recibir_golpe(cantidad, hacia, fuerza, tarda)
 	if datos.aliado:
 		Relato.pego(_quien(), efectivo)
 	elif rival is Edificio and rival.tipo == "hoguera":
@@ -478,21 +525,14 @@ func _acreditar(puntos: int) -> void:
 
 ## Solo es el dibujo volando: el dano ya se ha hecho al soltarlo.
 func _lanzar_proyectil(hasta: Vector2) -> void:
-	var dibujo := Sprite2D.new()
-	dibujo.texture = load("res://disenos/unidades/%s.png" % datos.proyectil)
-	dibujo.scale = scale
-	dibujo.position = position + position.direction_to(hasta) * datos.radio
-	dibujo.rotation = position.angle_to_point(hasta)
-	# Fuera del grupo de unidades, para que nadie lo confunda con una.
-	get_parent().get_parent().add_child(dibujo)
-	var hacia := position.direction_to(hasta)
+	var desde: Vector2 = position + position.direction_to(hasta) * datos.radio
 	var tarda := position.distance_to(hasta) / VUELO
-	Efectos.avisar("disparo", _quien(), dibujo.position, hasta - dibujo.position, 1.0, tarda)
-	var vuelo := dibujo.create_tween()
-	vuelo.tween_property(dibujo, "position", hasta, tarda)
-	vuelo.tween_callback(Sonidos.sonar.bind(get_tree(), SONIDO_ARMA[tipo]))
-	vuelo.tween_callback(Efectos.avisar.bind("llegada", _quien(), hasta, hacia))
-	vuelo.tween_callback(dibujo.queue_free)
+	# De la mano al cuerpo del rival. En el mapa antiguo todo va a ras de suelo.
+	var altos := Vector2.ZERO
+	if figuras:
+		altos = Vector2(figuras[0].subida * Figura.ESCALA + FichasEfectos.VUELO[tipo].mano, _objetivo.alto_golpe())
+	Proyectiles.en(get_parent().get_parent()).lanzar(tipo, _quien(), SONIDO_ARMA[tipo], desde, hasta, altos, tarda)
+	Efectos.avisar("disparo", _quien(), desde, hasta - desde, 1.0, tarda, altos)
 
 
 func _al_acabar_animacion() -> void:

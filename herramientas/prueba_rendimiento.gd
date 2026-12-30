@@ -109,7 +109,7 @@ func _abrir(caso: String) -> void:
 	juego = load("res://juego/%s.tscn" % opciones.nivel).instantiate()
 	root.add_child(juego)
 	Efectos.automatica = opciones.calidad == "auto"
-	Efectos.eventos = Efectos.AVISOS.duplicate()
+	Efectos.eventos = FichasEfectos.avisos()
 	var quita: String = opciones.get("quita", "")
 	if "/" in quita:
 		var aviso := quita.get_slice("/", 0)
@@ -247,7 +247,7 @@ func _caso(caso: String, vez: int) -> void:
 			if Efectos.actual:
 				m.particulas.append(Efectos.actual.vivas())
 			m.vivos.append(get_node_count_in_group("enemigos") + get_node_count_in_group("aliados"))
-			disparos = maxi(disparos, juego.get_children().filter(func(h: Node) -> bool: return h is Sprite2D).size() - 1)
+			disparos = maxi(disparos, Proyectiles.actual.vivos() if is_instance_valid(Proyectiles.actual) else 0)
 			if Time.get_ticks_msec() - empieza > TOPE_SEGUNDOS * 1000 * (15 if tope > medidos else 1) or OS.get_static_memory_usage() > TOPE_MEMORIA:
 				cortado = true
 				break

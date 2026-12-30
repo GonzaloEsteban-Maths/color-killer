@@ -130,11 +130,22 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 
 ### Efectos visuales y fluidez
 
-- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Están aprobados y hechos los **impactos** de las unidades anteriores a los Arqueros, la **sangre al recibir golpes**, la **salpicadura al morir** y las **estelas** de jabalinas y orbes. El golpe del jinete de raptor usa el impacto de jabalina (aprobado el 30 de diciembre de 2026). Los Arqueros disparan flechas sin estela ni efecto de impacto propio.
+- Los combates tendrán más efectos: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** El 30 de diciembre de 2026 se aprobaron juntas diez mejoras, y están hechas:
+  1. Los proyectiles salen de la mano o de la boca del arma, y quien los recibe reacciona cuando llegan.
+  2. Los golpes pesan: destello, retroceso y una pausa mínima en los fuertes.
+  3. Los muertos caen, levantan polvo, se quedan un momento y se deshacen.
+  4. Los golpes normales son pequeños y al mismo píxel que las tropas.
+  5. La torreta, la hoguera y los Arqueros tienen su propio disparo, estela e impacto.
+  6. Los edificios se notan al construirlos, mejorarlos, venderlos, recibir golpes y caer.
+  7. Los poderes y las habilidades de los héroes son píxel art, sin morado.
+  8. Cuerno Rojo y Sarka tienen golpe, pisada, llegada y caída propios.
+  9. Se anuncian el inicio de la oleada, la oleada superada, los jefes y la victoria; al perder, la hoguera se apaga.
+  10. Ambiente: caen hojas o copos, el fuego da luz y los animales grandes levantan polvo al andar.
+- **Estilo de los efectos:** píxel art del mismo tamaño que las tropas, pocos colores y pocos fotogramas. Nada de morado, neón ni círculos difuminados. Lo normal es discreto; lo especial, llamativo; los jefes y las explosiones, espectaculares. Unidades, barras de vida y proyectiles se distinguen siempre.
 - La fluidez y que se entienda la pelea van antes que lo espectacular. El objetivo son 60 imágenes por segundo.
 - Los efectos solo son dibujo: si se quitan o se reducen, el daño, los disparos y las muertes son los mismos.
 - La cantidad de efectos tiene un tope, haya las unidades que haya. Si el juego va lento, se reducen solos, primero los menos importantes.
-- La calidad máxima de los efectos se elige en Ajustes.
+- La calidad máxima de los efectos se elige en Ajustes. También la vibración de la cámara y los destellos: normales, reducidos o no.
 - No hay un máximo de coste para los efectos, pero cada uno se mide y se cuenta lo que cuesta.
 - La sangre se puede quitar del todo en Ajustes. Si está activada se mantiene incluso en Emergencia, con menos gotas y respetando los topes de la batalla.
 - El decorado que se mueve (agua y humo) no es un efecto de combate: no pasa por el gestor de efectos y no cambia la pelea.
@@ -463,7 +474,6 @@ Se deja para después: varios niveles.
 
 ### Hace falta para los efectos visuales
 
-- [ ] Qué efectos se hacen después de los impactos, la sangre y las estelas, y en qué orden. Se aprueban de uno en uno.
 - [ ] Cuántas unidades a la vez tiene que aguantar el juego con fluidez.
 
 ### Puede esperar

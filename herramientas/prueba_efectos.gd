@@ -11,6 +11,35 @@ const FALSOS := {
 	"mancha": {"cantidad": 1, "prioridad": Efectos.BAJA, "suelo": true, "dura": [5, 5], "velocidad": [0, 0]},
 	"muerte": {"cantidad": 1, "prioridad": Efectos.MEDIA, "grupo": "muerte", "dura": [1, 1]},
 }
+const AVISOS := ["golpe", "disparo", "llegada", "herida", "muerte", "desplome", "restos", "poder", "habilidad", "mella", "levantar", "mejorar", "vender", "derrumbe", "paso", "momento"]
+## Lo mas que puede durar en el aire lo de cada aviso. Lo que no esta aqui, 0,6 segundos. Los jefes, el doble.
+const TOPES := {"mella": 0.9, "levantar": 0.7, "mejorar": 1.5, "vender": 0.7, "poder": 3.0, "habilidad": 2.0, "derrumbe": 5.5, "momento": 4.0}
+## Los que ha aprobado la persona. Uno nuevo se apunta aqui cuando lo apruebe.
+const APROBADOS := [
+	# Golpes
+	"impacto_maza", "impacto_hueso", "impacto_jabalina", "impacto_flecha", "impacto_orbe", "impacto_mamut",
+	"impacto_mordisco", "impacto_ruk", "impacto_gorak", "impacto_fuego", "impacto_espiritu", "impacto_bruk",
+	"impacto_garra", "impacto_patada", "impacto_picotazo", "impacto_cuernos", "impacto_coletazo", "impacto_cabezazo",
+	"impacto_cuerno_rojo", "impacto_sarka", "impacto_torreta", "impacto_torreta_2", "impacto_torreta_3", "impacto_ascuas",
+	"boca_torreta", "boca_hoguera", "sangre_herida", "sangre_herida_grande", "sangre_herida_jefe", "placas_herida",
+	"sangre_herida_poca", "sangre_muerte", "sangre_muerte_grande", "sangre_muerte_jefe", "mancha_muerte", "mancha_muerte_grande",
+	"mancha_muerte_jefe", "caida_pequena", "caida_media", "caida_grande", "caida_jefe", "restos_pequenos",
+	"restos_grandes", "restos_jefe", "estela_jabalina", "estela_flecha", "estela_piedra", "estela_orbe",
+	"estela_torreta", "estela_ascuas",
+	# Poderes y heroes
+	"poder_peligro", "poder_meteorito", "poder_crater", "poder_rayo", "poder_rayo_suelo", "poder_polvareda",
+	"poder_arrolla", "poder_cura", "poder_copos", "poder_escarcha", "habilidad_gorak", "habilidad_gorak_suelo",
+	"habilidad_zara", "habilidad_zara_suelo", "habilidad_bruk", "habilidad_bruk_suelo", "habilidad_uma", "habilidad_uma_suelo",
+	# Edificios
+	"mella_madera", "mella_choza", "mella_hoguera", "levantar_choza", "levantar_torre", "levantar_muralla",
+	"mejorar_choza", "mejorar_torre", "vender_torre", "vender_muralla", "derrumbe_choza", "derrumbe_lena",
+	"derrumbe_torre", "derrumbe_muralla", "polvo_choza", "polvo_torre", "humo_choza", "humo_torre",
+	"humo_muralla", "escombros_choza", "escombros_torre", "escombros_muralla", "derrumbe_hoguera", "humo_hoguera",
+	"ceniza_hoguera", "escombros_hoguera",
+	# Momentos y ambiente
+	"paso", "paso_jefe", "ascuas_inicio", "ascuas_superada", "ascuas_victoria", "polvo_jefe",
+	"polvo_entrada",
+]
 var e: Efectos
 var fallos := 0
 
@@ -48,14 +77,30 @@ func _pedir(tipo: String, veces: int, separados := 0.0) -> void:
 
 func _todo() -> void:
 	await _nuevo()
-	# Las flechas no tienen estela ni impacto aprobados.
-	var bien := Efectos.eventos.keys() == ["golpe", "disparo", "llegada", "herida", "muerte"] and Efectos.tipos.keys().all(func(t: String) -> bool:
-		return t.begins_with("impacto_") or t.begins_with("estela_") or (t.contains("_muerte") or t.contains("_herida")) and Efectos.tipos[t].get("sangre", false))
-	for quien: String in Unidad.TIPOS.keys() + ["ruk", "gorak", "zara", "uma", "bruk", "lobo"]:
-		var lanza: bool = Unidad.TIPOS.get(quien, {}).has("proyectil")
-		var con_efecto := lanza and quien != "arquero_1"
-		bien = bien and Efectos.eventos.llegada.has(quien) == con_efecto and Efectos.eventos.disparo.has(quien) == con_efecto and Efectos.eventos.golpe.has(quien) != lanza
-	_ver("solo estan los efectos aprobados para cada unidad", bien)
+	var nombres := Efectos.tipos.keys()
+	nombres.sort()
+	var aprobados := APROBADOS.duplicate()
+	aprobados.sort()
+	_ver("solo estan los efectos aprobados", nombres == aprobados, [nombres.filter(func(n: String) -> bool: return n not in APROBADOS), APROBADOS.filter(func(n: String) -> bool: return n not in nombres)])
+	var sueltos := {}
+	var bien := Efectos.eventos.keys() == AVISOS
+	for que: String in Efectos.eventos:
+		for quien: String in Efectos.eventos[que]:
+			for tipo: String in Efectos.eventos[que][quien]:
+				sueltos[tipo] = true
+				bien = bien and Efectos.tipos.has(tipo)
+	_ver("cada aviso tiene su efecto y no sobra ninguno", bien and nombres.all(func(n: String) -> bool: return sueltos.has(n) or n == "estela_piedra"), nombres.filter(func(n: String) -> bool: return not sueltos.has(n)))      # la de los lanzapiedras, que ya no estan
+	bien = true
+	for quien: String in Unidad.TIPOS.keys() + ["ruk", "gorak", "zara", "uma", "bruk", "lobo", "torreta", "torreta_2", "torreta_3", "hoguera", "gallimimus", "pterodactilo", "anquilosaurio", "paquicefalosaurio", "cuerno_rojo", "sarka"]:
+		var lanza: bool = FichasEfectos.VUELO.has(quien)
+		bien = bien and Efectos.eventos.llegada.has(quien) == lanza and Efectos.eventos.disparo.has(quien) == lanza and Efectos.eventos.golpe.has(quien) != lanza
+	_ver("todas las armas tienen su golpe, o su disparo y su llegada", bien)
+	var raros := []
+	for tipo: String in Efectos.tipos:
+		for parte: Dictionary in Efectos._partes(Efectos.tipos[tipo]):
+			if parte.tamano[0] != parte.tamano[1] or parte.tamano[0] not in [4, 8, 12, 24]:
+				raros.append(tipo)
+	_ver("todos llevan el pixel del juego, sin estirar", raros.is_empty(), raros)
 	_ver("la lanza del jinete de raptor pincha como la jabalina", Efectos.eventos.golpe[Unidad.JINETE_RAPTOR] == ["impacto_jabalina"])
 	for que: String in Efectos.eventos:
 		for quien: String in Efectos.eventos[que]:
@@ -67,7 +112,8 @@ func _todo() -> void:
 			for tipo: String in Efectos.eventos[que][quien]:
 				var ficha: Dictionary = Efectos.tipos[tipo]
 				suma += int(Efectos._cantidad(ficha))
-				corto = corto and Efectos._duracion(ficha) <= (10.0 if ficha.get("suelo", false) else 0.6)
+				var tope: float = TOPES.get(que, 0.6) * (2.0 if quien in ["cuerno_rojo", "sarka"] else 1.0)
+				corto = corto and Efectos._duracion(ficha) <= (Efectos.Cuenta.VIDA_MAXIMA if ficha.get("suelo", false) else tope)
 			if e.emitidas != suma or not corto:
 				_ver("sale entero y es corto: " + quien, false, e.emitidas)
 	await _nuevo()
@@ -206,12 +252,104 @@ func _todo() -> void:
 	_ver("respeta la calidad maxima elegida", e.calidad == Efectos.BAJO)
 	Efectos.calidad_maxima = Efectos.ULTRA
 
+	await _respuesta()
 	# La pelea
 	var con := await _pelear(true)
 	var sin := await _pelear(false)
 	_ver("la pelea sale identica con efectos y sin gestor", con[0] == sin[0] and con[1] > 1000, "%d datos comparados, %d particulas emitidas" % [con[0].size(), con[1]])
 	print("FALLOS: %d" % fallos)
 	quit(int(fallos > 0))
+
+
+## Como responden los dibujos en la selva: el dano es inmediato y lo que se ve espera a que llegue el golpe.
+func _respuesta() -> void:
+	if e and is_instance_valid(e):
+		e.get_parent().free()
+		e = null
+	Sonidos._sonando = 100000
+	Efectos.eventos = FichasEfectos.avisos()
+	Efectos.tipos = FichasEfectos.fichas()
+	Efectos.automatica = false
+	Efectos.calidad_maxima = Efectos.ULTRA
+	root.size = Vector2i(1280, 720)      # sin pantalla la ventana es minuscula y la vibracion no llegaria a un pixel
+	var juego: Node2D = load("res://juego/nivel_oblicuo.tscn").instantiate()
+	root.add_child(juego)
+	await process_frame
+	var camara: Camera2D = juego.get_node("Camara")
+	camara.set_process(false)
+	var p: Vector2 = juego.claro + Vector2(150, 0)
+	camara.ir_a(p)
+	var lancero := Unidad.crear("lancero_1", p)
+	juego._unidades.add_child(lancero)
+	var raptor: Unidad = juego._enemigo("velocirraptor", p + Vector2(90, 0), [] as Array[Vector2])
+	await process_frame
+	var figura: Figura = raptor.get_meta("figura")
+	var tenia := raptor.vida
+	lancero._objetivo = raptor
+	lancero._golpear(raptor, 20)
+	lancero._lanzar_proyectil(raptor.position)
+	_ver("el dano es inmediato y la barra espera a la lanza", raptor.vida == tenia - 20 and figura.pendiente == 20.0 and figura._luz <= 0.0 and Proyectiles.actual.vivos() == 1)
+	for i in 20:
+		await process_frame
+	_ver("cuando llega, el dibujo lo nota", figura.pendiente == 0.0 and figura._ultima_luz > 0 and Proyectiles.actual.vivos() == 0)
+	lancero._golpear(raptor, 1000)
+	_ver("muere al momento, pero no cae hasta que llega", raptor.vida <= 0 and figura.estado == Figura.ESPERA)
+	for i in 20:
+		await process_frame
+	_ver("cae", figura.estado == Figura.CAE)
+	juego._unidades.remove_child(raptor)
+	raptor.free()
+	for i in 90:
+		await process_frame
+	_ver("el cuerpo se queda aunque la unidad ya no exista", is_instance_valid(figura) and figura.estado == Figura.YACE)
+	for i in 150:
+		await process_frame
+	_ver("y al final se deshace", not is_instance_valid(figura) and Figura._cuerpos.is_empty())
+	for i in 70:
+		var u: Unidad = juego._enemigo("velocirraptor", p + Vector2(i % 10 * 12, i / 10 * 12), [] as Array[Vector2])
+		await process_frame
+		u.recibir_dano(1e6)
+	for i in 80:
+		await process_frame
+	_ver("no quedan mas cuerpos que el tope", Figura._cuerpos.size() > 10 and Figura._cuerpos.size() <= FichasEfectos.CUERPOS.tope[Efectos.ULTRA], Figura._cuerpos.size())
+
+	# Las flechas de una torreta se vuelven a usar.
+	juego.obras._levantar("torreta", p + Vector2(0, 60))
+	var torreta: Edificio = juego.edificios.get_child(-1)
+	torreta.activa = true
+	var blanco: Unidad = juego._enemigo("triceratops", p + Vector2(90, 60), [] as Array[Vector2])
+	blanco.datos = blanco.datos.duplicate()
+	blanco.datos.velocidad = 0.0
+	var flechas := {}
+	for i in 60 * 5:
+		await physics_frame
+		for hija: Node in torreta.get_children():
+			if "alzada" in hija:
+				flechas[hija.get_instance_id()] = true
+	_ver("cuatro disparos y una sola flecha", flechas.size() == 1 and blanco.vida <= blanco.datos.vida - 60, [flechas.size(), blanco.vida])
+
+	# La vibracion no mueve el sitio de la camara, y se puede quitar.
+	var borde := Ajustes.borde
+	Ajustes.borde = false      # aqui el raton esta en la esquina y empujaria
+	camara.set_process(true)
+	camara._vibra_queda = 0.0
+	camara.mover(Vector2.ZERO)
+	var sitio := camara.position
+	var movida := 0.0
+	Efectos.temblar("jefe_cae", p)
+	for i in 60:
+		await process_frame
+		movida = maxf(movida, camara.position.distance_to(sitio) * camara.zoom.x * camara._estirado())
+	_ver("la camara vibra unos puntos y vuelve a su sitio", movida >= 2.0 and movida < 8.0 and camara.position == sitio, movida)
+	Efectos.sacudidas = Efectos.QUIETO
+	Efectos.temblar("jefe_cae", p)
+	blanco.recibir_golpe(1, Vector2.RIGHT, 2)
+	_ver("sin vibracion ni destellos si se quitan en Ajustes", camara._vibra_queda == 0.0 and blanco.get_meta("figura")._luz <= 0.0)
+	Efectos.sacudidas = Efectos.NORMAL
+	Ajustes.borde = borde
+	juego.free()
+	Efectos.tipos = FALSOS
+	await process_frame
 
 
 func _contar(capa: Efectos.Capa) -> int:

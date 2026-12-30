@@ -1,12 +1,17 @@
 class_name Ascenso
 extends Node2D
-## El destello de una tropa que sube de rango: un aro en el suelo, una columna de luz, chispas y un rombo dorado por
+## El destello de una tropa que sube de rango: un aro en el suelo, rayos de luz, chispas y un rombo dorado por
 ## rango sobre la cabeza. Sigue a la tropa y desaparece solo.
 
 const DURA := 1.6
 const ORO := Color("ffd45e")
 const CLARO := Color("fff3c4")
+const OCRE := Color("b8681f")
 const CHISPAS := 12
+const RAYOS := 5
+## Un pixel del juego, en unidades del mapa.
+const PIXEL := 0.5
+static var _rombos: Array[Texture2D] = []
 
 var tropa: Unidad
 ## Funciones que dicen donde se ven los pies y cuanto levanta el dibujo.
@@ -34,32 +39,55 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Un cuadro de tantos pixeles del juego, siempre en su cuadricula.
+func _pixel(p: Vector2, ancho: int, alto_px: int, color: Color) -> void:
+	draw_rect(Rect2((p / PIXEL).round() * PIXEL, Vector2(ancho, alto_px) * PIXEL), color)
+
+
+## El rombo del rango, entero y medio deshecho. Se dibuja una vez para todos.
+static func _rombo(deshecho: bool) -> Texture2D:
+	if _rombos.is_empty():
+		for roto: bool in [false, true]:
+			var dibujo := Image.create_empty(15, 15, false, Image.FORMAT_RGBA8)
+			for y in 15:
+				for x in 15:
+					var lejos := absi(x - 7) + absi(y - 7)
+					if lejos <= 7 and not (roto and (x + y) % 2):
+						dibujo.set_pixel(x, y, Color("1d1520") if lejos > 5 else CLARO if lejos < 2 or x + y == 11 else OCRE if x + y > 16 else ORO)
+			_rombos.append(ImageTexture.create_from_image(dibujo))
+	return _rombos[int(deshecho)]
+
+
 func _draw() -> void:
+	# A saltos de 24 por segundo, como los demas efectos, y en los pixeles del mapa aunque la tropa ande.
+	var t := floorf(_t * DURA * 24.0) / 24.0 / DURA
+	draw_set_transform((position / PIXEL).round() * PIXEL - position)
 	var radio: float = tropa.datos.radio
-	var se_va := 1.0 - _t
-	# Aro que se abre por el suelo
-	var abre := 1.0 - pow(1.0 - minf(1.0, _t * 1.8), 3.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.7))
-	draw_arc(Vector2.ZERO, radio * (0.6 + 1.3 * abre), 0, TAU, 32, Color(ORO, se_va), 2.5)
-	draw_circle(Vector2.ZERO, radio * 1.1, Color(ORO, 0.35 * se_va))
-	draw_set_transform(Vector2.ZERO)
-	# Columna de luz que se estrecha
-	var luz := clampf(1.0 - _t * 1.6, 0.0, 1.0)
-	var ancho := radio * (0.4 + 0.6 * luz)
-	var arriba := -alto - 26.0
-	draw_polygon([Vector2(-ancho, 0), Vector2(ancho, 0), Vector2(ancho * 0.7, arriba), Vector2(-ancho * 0.7, arriba)],
-		[Color(CLARO, 0.55 * luz), Color(CLARO, 0.55 * luz), Color(ORO, 0.0), Color(ORO, 0.0)])
+	# Aro de pinceladas que se abre por el suelo y va perdiendo trozos
+	var abre := 1.0 - pow(1.0 - minf(1.0, t * 1.8), 3.0)
+	var trazos := 14 + int(radio)
+	for n in trazos:
+		if fposmod(n * 0.618, 1.0) < 1.15 - t * 1.6:
+			var p := Vector2.from_angle(n * TAU / trazos) * radio * (0.6 + 1.3 * abre) * Vector2(1.0, 0.7)
+			var plano := absf(p.y) > absf(p.x) * 0.7
+			_pixel(p, 6 if plano else 3, 2 if plano else 4, ORO if n % 3 else CLARO)
+			_pixel(p + Vector2(0, 1 if plano else 2), 6 if plano else 3, 1, OCRE)
+	# Rayos de luz que despegan del suelo, cortados en tramos
+	for n in RAYOS:
+		var sube := t * 2.2 - absf(n - (RAYOS - 1) * 0.5) * 0.08
+		var x := (n / (RAYOS - 1.0) - 0.5) * radio * 1.7
+		for k in 4:
+			var desde := (sube * 1.6 - k * 0.22) * (alto + 26.0)
+			if desde > 0.0 and desde < alto + 26.0:
+				_pixel(Vector2(x, -desde), 2 if n % 2 else 3, 18 - k * 3, CLARO if k < 2 else ORO)
 	# Chispas que suben
 	for n in CHISPAS:
-		var sube := fposmod(_t * 1.5 + n * 0.37, 1.0)
-		var p := Vector2(sin(n * 2.4 + _t * 5.0) * radio, -sube * (alto + 16.0))
-		draw_rect(Rect2(p.round() - Vector2.ONE, Vector2(2, 2)), Color(CLARO if n % 2 else ORO, se_va * (1.0 - sube * 0.6)))
-	# Rombos del rango
-	var salta := minf(1.0, _t * 5.0)
-	var lado := 4.0 * salta
+		var sube := fposmod(t * 1.5 + n * 0.37, 1.0)
+		if sube < 1.3 - t:
+			_pixel(Vector2(sin(n * 2.4 + t * 5.0) * radio, -sube * (alto + 16.0)), 2, 2, CLARO if n % 2 else ORO)
+	# Rombos del rango: dan un salto al salir y se deshacen al final
+	var salta := minf(1.0, t * 8.0)
 	for n in tropa.rango:
-		var c := Vector2((n - (tropa.rango - 1) * 0.5) * 11.0, -alto - 12.0 - 5.0 * salta)
-		var fuerza := minf(1.0, se_va * 3.0)
-		for forma: Array in [[lado + 1.5, Color("1d1520")], [lado, ORO], [lado * 0.4, CLARO]]:
-			var g: float = forma[0]
-			draw_colored_polygon([c + Vector2(0, -g), c + Vector2(g, 0), c + Vector2(0, g), c + Vector2(-g, 0)], Color(forma[1], fuerza))
+		var c := Vector2((n - (tropa.rango - 1) * 0.5) * 9.0, -alto - 12.0 - 5.0 * sin(salta * PI * 0.75) * 1.4)
+		var dibujo := _rombo(t > 0.88)
+		draw_texture_rect(dibujo, Rect2((c / PIXEL).round() * PIXEL - Vector2(3.5, 3.5), dibujo.get_size() * PIXEL), false)

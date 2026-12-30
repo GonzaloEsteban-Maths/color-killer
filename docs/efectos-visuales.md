@@ -1,6 +1,6 @@
 # Efectos visuales: medidas y propuesta
 
-Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (**por ahora, los impactos, la sangre al recibir golpes y al morir, y las estelas**), el decorado que se mueve y el arreglo de los tirones.
+Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (primero los impactos, la sangre y las estelas; el 30 de diciembre, las **diez mejoras del combate**), el decorado que se mueve y el arreglo de los tirones.
 
 ## En pocas palabras
 
@@ -22,8 +22,8 @@ Los pasos para añadir un efecto están en `AGENTS.md`, en «Cómo añadir un ef
 - Godot 4.8, GDScript, 2D, con el modo de dibujo «Compatibility». El modo actual es el RTS: la selva y el valle nevado.
 - Cada unidad busca rival, anda y pega con su propio código (`unidad.gd` y `movimiento.gd`). Su dibujo y su sombra van aparte (`figura.gd`).
 - **El daño ya no depende del dibujo.** Jabalinas, piedras y orbes son solo un dibujo que vuela: el daño se hace al soltarlos. La excepción es la flecha de la hoguera, que hace daño al llegar.
-- Al morir, la unidad se cae y desaparece.
-- Cada disparo crea un dibujo y lo borra al llegar. No se reutilizan.
+- Al morir, la unidad se cae, se queda un momento en el suelo y se deshace. El dibujo del cuerpo sigue aunque la unidad ya no exista.
+- Los proyectiles los pinta todos un solo nodo (`juego/proyectiles.gd`) y se reutilizan.
 - **Se puede aprovechar:** las sombras ya se pintan en una sola capa, y los sonidos ya tienen un máximo a la vez, que es la misma idea que hace falta para los efectos.
 
 ## Medidas de partida
@@ -65,7 +65,7 @@ Todo **medido**, en la selva RTS, sin efectos nuevos y con la versión `8d6d596`
 
 ## El gestor de efectos
 
-Está en `juego/efectos.gd` y funciona en los dos mapas RTS. Las unidades solo avisan de lo que pasa: golpe, muerte, disparo y llegada del proyectil. Las listas `FICHAS` y `AVISOS` dicen qué efectos hay y cuándo salen: **ahí solo entra lo aprobado**.
+Está en `juego/efectos.gd` y funciona en los dos mapas RTS. Las unidades solo avisan de lo que pasa: golpe, muerte, disparo y llegada del proyectil. Las listas `FICHAS` y `AVISOS`, en `juego/efectos_fichas.gd`, dicen qué efectos hay y cuándo salen: **ahí solo entra lo aprobado**. En ese archivo están también los tiempos del golpe, de las caídas, de los edificios y de la vibración.
 
 - **Un solo dibujo por capa.** Hay dos: el suelo, bajo las sombras, y el aire, sobre las tropas. Las partículas no son nodos: las mueve la gráfica con `efectos.gdshader`.
 - **Sitio fijo que se reutiliza:** 1.000 partículas en el aire y 150 manchas en el suelo. Además, como mucho 100 impactos, 75 muertes y 100 estelas a la vez, y 200 partículas y 50 manchas nuevas por fotograma. No hay luces.
@@ -77,7 +77,7 @@ Está en `juego/efectos.gd` y funciona en los dos mapas RTS. Las unidades solo a
 - **Su propio azar:** la pelea sale idéntica con efectos y sin ellos.
 - **Panel de desarrollo (F1):** debajo se ve la calidad, las partículas y los efectos descartados. También salen en los monitores de Godot.
 
-La calidad máxima y la sangre se eligen en Ajustes, pestaña Efectos. Al quitar la sangre, las manchas que ya hay desaparecen al momento.
+La calidad máxima, la sangre y la vibración con los destellos se eligen en Ajustes, pestaña Efectos. Al quitar la sangre, las manchas que ya hay desaparecen al momento; las grietas y los escombros se quedan.
 
 **Para comprobarlo:** `godot --headless --fixed-fps 60 --path . -s res://herramientas/prueba_efectos.gd`. Usa cuadrados blancos inventados que el juego no tiene.
 
@@ -97,6 +97,44 @@ Vacío no se nota: esas diferencias son lo que varía una medida. A tope suma un
 **Ojo con las batallas enormes.** Si la propia pelea ya va lenta, la calidad automática baja hasta Emergencia y casi no se ven efectos, aunque cuesten poco. En esta velocidad pasa con 500 unidades.
 
 ## Efectos aprobados
+
+### Las diez mejoras del combate (30 de diciembre de 2026)
+
+La persona pidió que el combate dejara de verse plano, aprobó las diez juntas («Hazlos todos») y pidió no tocar los mapas antiguos. **Sustituyen el aspecto de los impactos, la sangre y las estelas de más abajo**, que se quedan como historia y como medida de aquel día.
+
+| | Qué se ve | Partículas |
+|---|---|---:|
+| 1. Proyectiles | Salen de la mano y vuelan en curva. Al llegar, el enemigo reacciona y entonces baja su barra. El daño sigue siendo inmediato | 3 a 5 de estela |
+| 2. Golpes con peso | Destello de hueso de 0,05 a 0,09 s, retroceso de 2 a 8 píxeles, postura de dolor y pausa de 0,05 a 0,09 s en los fuertes | — |
+| 3. Muertes | Caída, polvo al tocar el suelo, el cuerpo se queda 1,6 s (los jefes, 5) y se deshace en 0,7 s | 13; los grandes, 26; los jefes, 69 |
+| 4. Golpes normales | Cada arma tiene su dibujo, pequeño | 4 a 6; los grandes, 13 o 14 |
+| 5. Torreta, hoguera y Arqueros | La torreta da un tirón y deja polvo ocre; la hoguera lanza tizones que prenden; la flecha se clava | 4 a 6 |
+| 6. Edificios | Caen a su sitio y levantan polvo; brillan al mejorar; se desmontan al vender; se hunden entre maderos y humo. La muralla, de punta a punta | 6 a 55; la hoguera al caer, 150 |
+| 7. Poderes y héroes | Meteoritos con cráter, rayo que salta, mamuts de pintura rupestre, manos y copos | 3 a 102 |
+| 8. Jefes | Golpe, pisadas, llegada y caída propios, con vibración | 22 el golpe |
+| 9. Momentos | Brochazo de ocre con el nombre de la oleada (rojo el de los jefes) y ascuas de la hoguera | 14 a 132 |
+| 10. Ambiente | Hojas o copos, luz del fuego a escalones, polvo en las pisadas grandes | 2 a 5 por pisada |
+
+- **Topes:** los de siempre (1.000 en el aire y 150 en el suelo). Además, 40 cuerpos como mucho en Ultra y ninguno en Emergencia, y 600 proyectiles dibujados.
+- **Con muchos enemigos** se quitan primero las estelas, el polvo de las pisadas y los cuerpos.
+- **Ajustes:** «Vibración de la cámara y destellos» tiene normales, reducidos y no.
+- **La pelea es la misma.** Con la versión `66aac23` y con esta se jugó la misma batalla, con los cuatro héroes y los cinco poderes, en la selva y en el valle: vida y sitio de todas las unidades y edificios, apuntados cada medio segundo durante 40, salen iguales.
+- **En los mapas antiguos** no se ha trabajado ni probado nada. Como comparten código, allí también cambian los dibujos de los proyectiles.
+
+#### Lo que cuestan
+
+Medidas del 30 de diciembre contra la versión `66aac23`, alternadas, en la selva, con la calidad al máximo y **con batería, sin cargador**. El portátil cambiaba tanto de velocidad (la misma batalla tardaba hasta cinco veces más) que solo valen las hechas con el `ritmo` entre 9 y 12:
+
+| | Antes | Ahora | | Repeticiones válidas |
+|---|---:|---:|---:|---:|
+| 100 unidades, fotograma medio | 8,96 ms | 8,68 ms | −3 % | 2 y 2 |
+| 500 unidades, fotograma medio | 44,5 ms | 47,6 ms | +7 % | 1 y 1 |
+| 500 muertes a la vez, fotograma medio | 33,7 ms | 35,5 ms | +5 % | 2 y 1 |
+| 500 muertes a la vez, peor fotograma | 103 ms | 120 ms | +17 % | 2 y 1 |
+
+Salen menos partículas que antes (con 100 unidades, 757 a la vez en vez de 897) y unos 5 MB más de RAM.
+
+**Falta por medir:** la persona pidió parar la medida. No están la oleada 10 real, el valle nevado ni las tres repeticiones de 500 unidades, y con una sola no se sabe cuánto de ese 7 % es lo que varía el portátil. `con_cargador` sale siempre `true` en el resultado, aunque no esté enchufado: no te fíes de ese dato.
 
 ### Impactos (28 de diciembre de 2026, calidad espectacular)
 
@@ -200,7 +238,7 @@ El efecto no acelera el juego: esas diferencias son lo que varía el portátil. 
 
 ## El decorado que se mueve (29 de diciembre de 2026)
 
-No son efectos de combate: no pasan por el gestor, no los pone ninguna unidad y no cambian la pelea. La persona pidió arreglar la identidad visual y delegó las decisiones; aquí están sus fichas.
+No son efectos de combate: no pasan por el gestor, no los pone ninguna unidad y no cambian la pelea. Las hojas, los copos y la luz del fuego (30 de diciembre) van igual; están en «Las diez mejoras del combate». La persona pidió arreglar la identidad visual y delegó las decisiones; aquí están sus fichas.
 
 | | Agua | Humo | Pterosaurio |
 |---|---|---|---|
