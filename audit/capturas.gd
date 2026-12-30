@@ -129,7 +129,7 @@ func partida(escena: String, pre: String) -> void:
 			camara.ir_a(centro)
 		await acabar()
 		if juego.cartas.eleccion.visible:
-			if ronda == 5:
+			if ronda == 3:
 				await foto(pre + "10_bendicion")
 			juego.cartas.elegir(juego.cartas.opciones[0])
 			await esperar(5)

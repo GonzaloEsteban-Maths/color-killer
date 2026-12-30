@@ -40,7 +40,7 @@ var ensayo := false
 ## Como se manda a la tribu: elegir, mover, atacar y girar. Es igual entre oleadas y en combate.
 const Ordenes := preload("res://juego/ordenes.gd")
 var _ordenes: Ordenes
-## El menu del poblado: sale en el mapa, junto a un «+», una choza o la hoguera.
+## El menu del poblado: sale en el mapa, junto a un «+» o una choza.
 var menu := preload("res://juego/menu_mapa.gd").new()
 ## El «+» en el que se ha abierto, o -1.
 var _sitio_menu := -1
@@ -130,7 +130,7 @@ func _ganar_oleada() -> void:
 		ui.ronda += 1
 		_anunciar("superada")
 		_terminar("¡Victoria! " + _premiar_oleadas())
-		if ui.ronda in [6, 11]:
+		if cartas.RONDAS.has(ui.ronda - 1):
 			cartas.ofrecer(ui.ronda - 1)
 
 func _anunciar(momento: String) -> void:
@@ -182,18 +182,15 @@ func _cancelar() -> void:
 	cartas.apuntando = ""
 	ui.actualizar("Prepara tus defensas")
 
-## Entre oleadas abre el menu de la choza o de la hoguera. En combate solo ensena como esta.
+## Entre oleadas abre el menu de la choza. La hoguera, y todo en combate, solo ensena como esta.
 func _elegir_edificio(e: Edificio) -> void:
 	_cerrar_menu()
 	_ordenes.soltar()
 	ui.mirado = e
-	if ui.activa or ui.fin:
+	if ui.activa or ui.fin or e == hoguera:
 		return
 	var donde := func() -> Rect2: return get_canvas_transform() * _cuerpo(e)
-	if e == hoguera:
-		menu.hoguera(donde)
-		ui.actualizar("Llama a un héroe con carne")
-	elif e.tipo == "lena":
+	if e.tipo == "lena":
 		ui.edificio = e
 		menu.lena(donde, e)
 		ui.actualizar("Construye con madera o mejora la choza")
@@ -208,7 +205,7 @@ func _elegir_edificio(e: Edificio) -> void:
 
 ## Si el menu abierto es el de ese edificio.
 func _menu_de(e: Edificio) -> bool:
-	return menu.visible and _sitio_menu < 0 and ui.edificio == (null if e == hoguera else e)
+	return menu.visible and _sitio_menu < 0 and ui.edificio == e
 
 func _subir_nivel() -> void:
 	var e: Edificio = ui.edificio
@@ -424,7 +421,7 @@ func _abrir_menu(sitio: int) -> void:
 
 func _construir(i: int, sitio := -1) -> void:
 	var precio: int = ui.precio_choza(i)
-	if ui.activa or ui.fin or ui.huesos < precio or i in ui.construidos:
+	if ui.activa or ui.fin or ui.huesos < precio or i in ui.construidos or cartas.bloqueada(i):
 		return
 	if sitio < 0:
 		sitio = _sitio_para(i)

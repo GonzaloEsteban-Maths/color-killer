@@ -29,6 +29,8 @@ func comprar() -> void:
 			e.caido = false
 	# 2. construir en orden, con huesos: si no llega para la siguiente choza, ahorra
 	for i: int in orden:
+		if juego.cartas.bloqueada(i):
+			continue
 		if not _campamento(i):
 			if ui.huesos < ui.precio_choza(i):
 				break

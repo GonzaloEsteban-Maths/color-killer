@@ -55,6 +55,7 @@ func _probar() -> void:
 	juego.menu._filas[0].pressed.emit()
 	juego.manadas.elegir_rama(2)
 	comprobar(tienda.rama == 1 and tienda.mejorar_datos(Unidad.TIPOS.guerrero_maza_1).dano == 18, "Ramas excluyentes")
+	comprobar(Unidad.TIPOS.lancero_1.alcance == 8, "Alcance de los lanceros")
 	var p := Vector2(1025, 650)
 	var guerrero: Unidad = juego._crear_tropa(tienda.escuadrones[0], p)
 	var rivales: Array[Unidad] = []
@@ -206,7 +207,7 @@ func _probar() -> void:
 			u.recibir_dano(10000)
 		await process_frame
 		await process_frame
-		if n in [5, 10]:
+		if n in [3, 6, 9]:
 			comprobar(juego.cartas.eleccion.visible, "Pausa de bendición")
 			juego.cartas.eleccion.hide()
 	juego.free()

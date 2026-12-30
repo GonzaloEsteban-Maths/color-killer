@@ -20,7 +20,7 @@ const GUARDIAN := "guardian_hueso_1"
 const TIPOS := {
 	JINETE_RAPTOR: {"aliado": true, "vida": 150, "dano": 20, "pausa": 1.0, "velocidad": 5.0, "radio": 14.0},
 	"guardian_hueso_1": {"aliado": true, "vida": 240, "dano": 10, "pausa": 1.5, "velocidad": 1.4, "radio": 10.0, "bloqueos": 2},
-	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "jabalina"},
+	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 8, "proyectil": "jabalina"},
 	"arquero_1": {"aliado": true, "vida": 70, "dano": 25, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 16, "proyectil": "flecha"},
 	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "area": 1.5},
 	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},

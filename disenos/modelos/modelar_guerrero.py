@@ -353,13 +353,20 @@ for k in range(8):
             pies={'d': pie(f + .5, -1), 'i': pie(f, 1)}, manos={'d': (MANO[0], MANO[1], MANO[2] - .01 + .022 * math.cos(2 * math.tau * f + math.pi)), 'i': (.54, .02 + .30 * o, .90 + .06 * abs(o))}, maza=(-.05, (-.18 if MAGO else -.38) + .05 * o, 1) if VARA else (-.12, .93, .38 + .04 * o))
 accion('atacar')   # el golpe llega en el fotograma 3, como espera el juego
 ANCHO = {'d': (-.28, .22, .10, 0), 'i': (.26, -.30, .10, 0)}
-LANZAR = (   # apunta, echa el brazo atras y suelta: desde el fotograma 3 la jabalina ya vuela sola
-    dict(cadera=(0, .05, .74), inclina=.05, vuelta=-.30, manos={'d': (-.48, .02, 1.50), 'i': (.32, -.55, 1.30)}, maza=(.05, -1, .20)),
-    dict(cadera=(0, .12, .73), inclina=-.12, vuelta=-.55, manos={'d': (-.42, .34, 1.68), 'i': (.24, -.62, 1.42)}, maza=(.08, -1, .28)),
-    dict(cadera=(0, .00, .75), inclina=.08, vuelta=-.10, manos={'d': (-.34, -.16, 1.84), 'i': (.36, -.45, 1.15)}, maza=(.05, -1, .10)),
-    dict(cadera=(0, -.12, .70), inclina=.38, vuelta=.35, manos={'d': (-.16, -.76, 1.46), 'i': (.52, -.05, 1.00)}, lanzada=True),
-    dict(cadera=(0, -.14, .68), inclina=.45, vuelta=.45, manos={'d': (-.02, -.70, 1.02), 'i': (.54, .05, .95)}, lanzada=True),
-    dict(cadera=(0, -.03, .73), inclina=.22, vuelta=.10, manos={'d': (-.52, -.28, 1.14), 'i': (.56, -.12, .88)}, maza=(-.05, -.25, 1)))
+# Tiro largo, con todo el cuerpo: se echa atras apuntando al cielo, da un paso, suelta por encima de la cabeza y saca otra
+# jabalina de la espalda. Desde el fotograma 3 la jabalina ya vuela sola.
+LANZAR = (
+    dict(cadera=(0, .10, .73), inclina=-.10, vuelta=-.55, manos={'d': (-.52, .36, 1.42), 'i': (.26, -.62, 1.46)}, maza=(.05, -1, .32),
+         pies={'d': (-.28, .30, .10, 0), 'i': (.24, -.20, .14, .2)}),
+    dict(cadera=(0, .24, .67), inclina=-.36, vuelta=-.95, cabeza=(.15, -.15), manos={'d': (-.44, .82, 1.34), 'i': (.16, -.50, 1.74)}, maza=(.06, -1, .62),
+         pies={'d': (-.28, .36, .10, 0), 'i': (.24, -.34, .34, -.3)}),
+    dict(cadera=(0, -.04, .73), inclina=-.10, vuelta=-.25, manos={'d': (-.32, .16, 1.96), 'i': (.44, -.46, 1.20)}, maza=(.04, -1, .34),
+         pies={'d': (-.28, .36, .16, .5), 'i': (.24, -.48, .10, 0)}),
+    dict(cadera=(0, -.28, .66), inclina=.48, vuelta=.50, manos={'d': (-.10, -1.04, 1.52), 'i': (.56, .16, 1.02)}, lanzada=True,
+         pies={'d': (-.26, .36, .26, 1.0), 'i': (.24, -.50, .10, 0)}),
+    dict(cadera=(0, -.32, .60), inclina=.72, vuelta=.72, manos={'d': (.16, -.94, .74), 'i': (.52, .30, 1.10)}, lanzada=True,
+         pies={'d': (-.24, .30, .36, 1.2), 'i': (.24, -.50, .10, 0)}),
+    dict(cadera=(0, -.08, .72), inclina=.20, vuelta=-.10, manos={'d': (-.44, .10, 1.52), 'i': (.52, -.28, .96)}, maza=(-.10, -.35, 1)))
 DISPARAR = tuple(
     dict(inclina=.08, vuelta=.35, manos={'d': (-.22, -avance, alto), 'i': (-.10, -avance + tiro, alto + .07)},
          maza=(.04, 0, 1), lanzada=k >= 3)
@@ -379,7 +386,7 @@ for k, q in enumerate(LANZAR if LANCERO else DISPARAR if ARCO else HECHIZO if MA
     dict(cadera=(0, -.16, .66), inclina=.55, vuelta=.18, manos={'d': (-.06, -.82, .92), 'i': None}, maza=(.04, -1, -.42)),
     dict(cadera=(0, -.16, .64), inclina=.60, vuelta=.22, manos={'d': (-.04, -.80, .80), 'i': None}, maza=(.08, -1, -.40)),
     dict(cadera=(0, -.05, .71), inclina=.30, vuelta=.05, manos={'d': (-.42, -.50, .95), 'i': (.50, -.25, .90)}, maza=(-.40, -.55, .75)))):
-    postura(k, pies=ANCHO, cabeza=(0, .05), **q)
+    postura(k, **{'pies': ANCHO, 'cabeza': (0, .05), **q})
 accion('dano')
 for k, a in enumerate((.6, 1, .4)):
     postura(k, (0, .10 * a, .75 - .03 * a), 0, .15 - .38 * a, .10 + .30 * a, cabeza=(.25 * a, -.25 * a), pies=QUIETOS,

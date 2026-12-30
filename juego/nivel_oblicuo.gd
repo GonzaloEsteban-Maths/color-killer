@@ -494,8 +494,8 @@ func empezar() -> void:
 
 
 func _preparar_oleada() -> void:
-	# La eleccion de carta tras la quinta y la decima es obligatoria.
-	ui.puede_adelantar = ui.ronda < FASE_JEFA - 1 and ui.ronda != 5
+	# No se puede saltar la eleccion de carta, y la jefa llega sola.
+	ui.puede_adelantar = ui.ronda < FASE_JEFA - 1 and not cartas.RONDAS.has(ui.ronda)
 	if ui.puede_adelantar:
 		_adelantar_jefe(ui.ronda + 1)
 	if manadas and not ensayo:

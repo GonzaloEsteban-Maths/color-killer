@@ -1,11 +1,12 @@
 extends Panel
 ## El menu del poblado: sale en el mapa, junto a lo que se pulsa. En un «+» ensena que construir; en una choza, sus
-## escuadrones y mejoras; en la hoguera, los heroes. Es el unico sitio donde se compra. Se queda pegado aunque se mueva la camara.
+## escuadrones y mejoras. Es el unico sitio donde se compra. Se queda pegado aunque se mueva la camara.
 
 const FILA := Vector2(276, 46)
 const MARGEN := 18.0
 const MAXIMO := 8
 const RAMAS := [["Fuerza", "+20 % de daño"], ["Fortaleza", "+25 % de vida"]]
+## Lo que hace cada heroe, en pocas palabras. Lo usa el panel de informacion.
 const HEROES := {"ruk": "Invoca a tres lobos", "gorak": "Aturde a su alrededor", "zara": "Incendia a sus víctimas",
 	"uma": "Cura y recupera tropas", "bruk": "Embiste y empuja"}
 
@@ -43,10 +44,6 @@ func construir(donde: Callable, sitio: int) -> void:
 
 func choza(donde: Callable, e: Edificio) -> void:
 	_abrir(donde, _para_choza.bind(e))
-
-func hoguera(donde: Callable) -> void:
-	_abrir(donde, _para_heroes)
-
 
 func lena(donde: Callable, e: Edificio) -> void:
 	_abrir(donde, _para_lena.bind(e))
@@ -108,8 +105,14 @@ func _saldo(d: Dictionary) -> int:
 
 func _para_construir(sitio: int) -> Dictionary:
 	var filas := []
+	var bloqueadas := []
 	for i in ui.TIPOS.size():
-		if i not in ui.construidos:
+		if juego.cartas.bloqueada(i):
+			# Tras elegir la carta de tropa, las demas ya no se pueden conseguir y no se ensenan.
+			if juego.cartas.falta_tropa():
+				bloqueadas.append({"icono": ui.ICONO_CAMPAMENTO + i, "nombre": ui.NOMBRES[i], "detalle": "Carta de la oleada 3",
+					"precio": ui.precio_choza(i), "estado": "Bloqueada", "que": i, "hacer": juego._construir.bind(i, sitio)})
+		elif i not in ui.construidos:
 			filas.append({"icono": ui.ICONO_CAMPAMENTO + i, "nombre": ui.NOMBRES[i], "detalle": "%d de carne" % Edificio.CARNE_GRUPO[i],
 				"precio": ui.precio_choza(i), "hueso": true, "que": i, "hacer": juego._construir.bind(i, sitio)})
 	if juego.obras and not juego.obras.choza():
@@ -118,7 +121,7 @@ func _para_construir(sitio: int) -> Dictionary:
 	# De mas barata a mas cara. Con el mismo precio, por el orden de las tropas y la de madera al final.
 	var turno := func(d: Dictionary) -> int: return ui.TIPOS.size() if d.que is String else d.que
 	filas.sort_custom(func(a, b): return a.precio < b.precio if a.precio != b.precio else turno.call(a) < turno.call(b))
-	return {"titulo": "¿Qué construyes aquí?", "filas": filas}
+	return {"titulo": "¿Qué construyes aquí?", "filas": filas + bloqueadas}
 
 
 func _para_choza(e: Edificio) -> Dictionary:
@@ -219,17 +222,6 @@ func _elige_rama(e: Edificio) -> bool:
 	return juego.get("manadas") != null and e.nivel == Edificio.NIVEL_MAX and e.rama == 0
 
 
-func _para_heroes() -> Dictionary:
-	var filas := []
-	for id: String in HEROES:
-		var fila := {"icono": ui.numero_icono(id), "nombre": id.capitalize(), "detalle": HEROES[id], "que": "carta " + id,
-			"precio": 0 if juego.cartas.tiene(id) else juego.cartas.PRECIO_HEROE, "hacer": juego.cartas.comprar.bind(id)}
-		if id in juego.cartas.agotadas:
-			fila.estado = "En pie" if juego.cartas.heroes.has(id) else "Caído"
-		filas.append(fila)
-	return {"titulo": "Gran hoguera", "sub": "Llama a un héroe · Una sola vida", "filas": filas}
-
-
 # ---- En pantalla ----
 
 ## Lo que explica el panel de abajo de la fila que se senala, o null.
@@ -256,7 +248,7 @@ func _dibujar(b: Button, i: int) -> void:
 		return
 	var d: Dictionary = _datos[i]
 	var falta: int = d.precio - _saldo(d)
-	var claro: bool = not b.disabled or d.get("estado", "") in ["En pie", "Máximo"]
+	var claro: bool = not b.disabled or d.get("estado", "") == "Máximo"
 	ui._pintar_mini(b, d.icono, Vector2(6, 2), Color.WHITE if claro else Color(1, 1, 1, 0.4))
 	var tam := 16
 	while tam > 12 and Piezas.TITULOS.get_string_size(d.nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > 140:

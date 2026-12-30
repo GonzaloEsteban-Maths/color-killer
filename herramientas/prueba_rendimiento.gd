@@ -313,6 +313,7 @@ func _oleada_real() -> int:
 	# No hay sitio para todas las chozas: las de las tropas pedidas van primero.
 	for tropa: String in opciones.get("tropas", "").split(",", false):
 		var i: int = juego.ui.TIPOS.find(tropa)
+		juego.cartas.desbloquear(i)
 		juego.ui.huesos += juego.ui.precio_choza(i)
 		juego._construir(i, juego._sitio_para(i))
 		juego.ui.carne += Edificio.CARNE_GRUPO[i]

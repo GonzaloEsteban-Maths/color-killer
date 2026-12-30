@@ -97,7 +97,8 @@ func _probar() -> void:
 		for i in 200:
 			await physics_frame
 		comprobar(dino.position.distance_to(juego.claro) < falta - 20, "al caer la tropa sigue hacia la hoguera")
-		for limite in [5, 10]:
+		var cartas = juego.cartas
+		for limite: int in [3, 6, 9]:
 			ui.ronda = limite - 1
 			juego.empezar()
 			juego.empezar()
@@ -108,13 +109,25 @@ func _probar() -> void:
 			await process_frame
 			await process_frame
 			comprobar(juego.cartas.eleccion.visible and ui.ronda == limite + 1, "ofrecer bendicion")
-			var cartas = juego.cartas
-			var vistas := {}
-			for id in cartas.opciones:
-				comprobar(not vistas.has(id) and not cartas.tiene(id) and id not in cartas.GRUPOS[2], "Bendición nueva sin héroes")
-				vistas[id] = true
-			comprobar(vistas.size() == 6 and cartas.opciones.filter(func(id): return id in cartas.GRUPOS[0]).size() == 3, "Tres de tribu y tres poderes")
-			cartas.elegir(cartas.opciones[0])
+			comprobar(cartas.opciones == Array(cartas.GRUPOS[{3: 3, 6: 2, 9: 1}[limite]], TYPE_STRING, "", null), "Todas las cartas de su clase, y ninguna de tribu")
+			for hijo: Control in cartas.eleccion.get_child(0).get_children():
+				comprobar(hijo.position.x >= 0 and hijo.position.x + hijo.size.x <= 1200, "Las plaquetas caben en la mesa")
+			cartas.elegir("invierno" if limite == 9 else cartas.opciones[0])
+			comprobar(not cartas.eleccion.visible, "Solo se elige una")
+		comprobar(not cartas.bloqueada(3) and cartas.bloqueada(4) and cartas.heroes.has("ruk") and cartas.tiene("invierno"), "Tropa, héroe y poder")
+		# El poder se usa una vez por oleada.
+		ui.ronda = 10
+		juego.empezar()
+		comprobar(ui.inicio.disabled, "La jefa no se adelanta")
+		cartas.usar("invierno")
+		comprobar("invierno" in cartas.agotadas and get_nodes_in_group("enemigos")[0].hielo > 0, "Poder usado")
+		cartas.usar("invierno")
+		comprobar(cartas.apuntando == "", "No se usa dos veces en la misma oleada")
+		for u in get_nodes_in_group("enemigos"):
+			u.recibir_dano(10000)
+		await process_frame
+		await process_frame
+		comprobar("invierno" not in cartas.agotadas and not cartas.eleccion.visible, "Se recarga al acabar la oleada")
 		juego.empezar()
 		comprobar(ui.inicio.disabled and get_node_count_in_group("enemigos") == 1, "jefa sola")
 		juego.free()

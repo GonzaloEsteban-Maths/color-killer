@@ -54,7 +54,8 @@ func preparar(partida) -> void:
 	efectos.add_theme_color_override("font_outline_color", ui.TINTA)
 	efectos.reparent(panel, false)
 	var n := 0
-	for grupo: Array in cartas.GRUPOS:
+	# Las de tribu estan deshabilitadas.
+	for grupo: Array in cartas.GRUPOS.slice(1):
 		for id: String in grupo:
 			var b := _boton(panel, Rect2(zona.position + Vector2(20 + n % 5 * 44, 355 + n / 5 * 43), Vector2(42, 41)), "", tocar_carta.bind(id))
 			b.draw.connect(_dibujar_carta.bind(b, id))
@@ -117,7 +118,7 @@ func _process(_delta: float) -> void:
 	for b in solo_en_calma:
 		b.disabled = ui.activa or ui.fin
 	for id: String in casillas:
-		casillas[id].disabled = ui.fin or ui.activa and id in cartas.GRUPOS[0]
+		casillas[id].disabled = ui.fin
 		casillas[id].queue_redraw()
 
 func _dibujar_carta(b: Button, id: String) -> void:
@@ -144,6 +145,7 @@ func construir_todo() -> void:
 		juego.obras.levantar_choza()
 	for i in ui.TIPOS.size():
 		if i not in ui.construidos and juego._sitio_para(i) >= 0:
+			cartas.desbloquear(i)
 			ui.huesos += ui.precio_choza(i)
 			juego._construir(i)
 			ui.carne += Edificio.CARNE_GRUPO[i]
@@ -186,7 +188,7 @@ func desplegar_todo() -> void:
 	_sacar_escuadrones()
 	for id: String in cartas.GRUPOS[2]:
 		if cartas.tiene(id):
-			cartas.comprar(id)
+			cartas.llamar(id)
 	juego._cancelar()
 	ui.actualizar("Escuadrones desplegados")
 
@@ -251,7 +253,7 @@ func _gastada(id: String) -> bool:
 	return id in cartas.agotadas and not cartas.heroes.has(id)
 
 func tocar_carta(id: String) -> void:
-	if ui.fin or ui.activa and id in cartas.GRUPOS[0]:
+	if ui.fin:
 		return
 	if not cartas.tiene(id):
 		cartas.adquiridas.append(id)
@@ -265,8 +267,6 @@ func _todas(dar: bool) -> void:
 	if ui.fin:
 		return
 	for id: String in casillas:
-		if ui.activa and id in cartas.GRUPOS[0]:
-			continue
 		if not dar:
 			_quitar(id)
 		else:

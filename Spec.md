@@ -34,7 +34,7 @@ La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió 
 - **Paleta de la interfaz:** ocre, rojo óxido, carbón y blanco hueso. **El azul es solo de la tribu.**
 - **Interfaz:** piedra, cuero cosido, piel y franjas de roca, dibujados en píxel. Sin cajas redondeadas, madera ni pergaminos. Las barras de vida, los precios y los números siguen siendo claros y rápidos de leer.
 - **Letras, solo dos:** *Finger Paint* para los títulos y los nombres, y *Averia Sans Libre* en negrita para todo lo demás.
-- **Bendiciones:** seis plaquetas de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
+- **Bendiciones:** cuatro o cinco plaquetas de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
 - **Final de la partida:** al ganar o perder se ve un mural con una escena por oleada: quién luchó, qué dinosaurios vinieron y las bajas, en rayas rojas. Debajo, tres fichas dicen por dónde entraron, quién peleó más y qué faltó o qué costó.
 - **Poblado vivo:** el claro tiene ceniza, huellas, pieles a secar y huesos. Cada campamento cambia el suelo de alrededor y abre una senda hasta la hoguera.
 - **Mapa vivo:** el agua brilla y las hogueras echan humo. Es solo decorado.
@@ -161,10 +161,10 @@ En la selva y el valle nevado, una huella de dinosaurio rojiza flota sobre cada 
 
 En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tramos sin defensas. En el valle se mantiene la carrera a triple velocidad. Recuperan su paso normal al acercarse a una tropa o edificio, teniendo en cuenta el alcance de los arqueros, y vuelven a correr cuando queda libre el camino. El ritmo de ataque no cambia durante la carrera.
 
-«Adelantar +15 %» llama a la siguiente manada durante el combate. Las tropas mantienen su vida y sus órdenes hasta que se despeja el mapa. Cada oleada adelantada suma 6 huesos y 18 de carne al premio conjunto. No se pueden saltar las pausas de bendiciones tras la quinta y la décima oleada. La jefa final llega sola.
+«Adelantar +15 %» llama a la siguiente manada durante el combate. Las tropas mantienen su vida y sus órdenes hasta que se despeja el mapa. Cada oleada adelantada suma 6 huesos y 18 de carne al premio conjunto. No se pueden saltar las pausas de bendiciones tras las oleadas 3, 6 y 9. La jefa final llega sola.
 
 4. Se empieza con 0 huesos y 200 de carne. Cada oleada superada da 100 huesos y 160 de carne (desde el 30 de diciembre de 2026; antes, 40 y 120). Se cobra al vencer, sin pagos por bajas ni por derrotas. En la selva, la choza de madera da además madera (ver «Madera, murallas y torretas»). Las cantidades son provisionales.
-5. Tras las oleadas 5 y 10 se elige una bendición. Durante el combate se puede ajustar la velocidad, dar órdenes y usar poderes sobrenaturales.
+5. Tras las oleadas 3, 6 y 9 se elige una bendición. Durante el combate se puede ajustar la velocidad, dar órdenes y usar poderes sobrenaturales.
 
 - **Derrota:** se pierde si cae el edificio central, la gran hoguera. Los demás edificios se pueden perder y reconstruir.
 - **Niveles:** el juego completo tiene varios niveles, con mapas distintos que se van desbloqueando.
@@ -190,7 +190,6 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo en los tra
 
 - **Un «+»:** enseña las chozas disponibles, el coste en huesos y la carne que cuesta reclutar un grupo. Las que no se pueden pagar salen apagadas y dicen cuánto falta. El desbloqueo se paga una sola vez por partida y se conserva si destruyen la choza.
 - **Una choza:** reclutar, reponer un escuadrón caído, las tres mejoras y, en la selva, la especialidad.
-- **La gran hoguera:** llamar a los héroes.
 - **La choza de madera (selva):** elegir muralla o torreta para colocarla en el mapa, y mejorar la choza.
 - **Una muralla, una puerta o una torreta:** quitarla y recuperar la mitad de la madera, también la de las mejoras. La torreta se puede mejorar. La muralla se puede quitar entera de una vez, y en un trozo se puede poner una puerta.
 
@@ -272,13 +271,20 @@ Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unida
 
 ### Bendiciones de las estrellas
 
-Al superar las oleadas 5 y 10 se ofrecen tres mejoras de tribu y tres poderes distintos en dos filas de piedra. Se elige una de las seis opciones. Ninguna carta obtenida vuelve a ofrecerse en la misma partida. No hay elección inicial. Se pierden al reiniciar.
+Desde el 30 de diciembre de 2026 hay tres elecciones por partida, obligatorias. En cada una se ven todas las cartas de su clase y se elige una:
 
-Las cartas obtenidas se guardan en una bolita de piedra con una estrella, encima del minimapa. Al pulsarla abre un desplegable con todas. Los poderes se usan desde ahí.
+| Al superar la oleada | Se elige | Cartas |
+|---|---|---|
+| 3 | Una tropa | Hechiceros, mamuts, Guardianes de Hueso o jinetes de raptor |
+| 6 | Un héroe | Ruk, Gorak, Zara, Uma o Bruk |
+| 9 | Un poder | Lluvia de meteoritos, Ira del cielo, Lluvia de vida, Invierno eterno o Estampida espiritual |
 
-- **Tribu.** Sangre de mamut (+15 % de vida), Furia primitiva (+12 % de daño), Sabiduría de los ancianos (+25 % de experiencia), Cazadores expertos (+15 % de carne al vencer, redondeado sobre el total) y Espíritu indomable (conserva el 25 % de la experiencia al perder el escuadrón). Se aplican al elegirlas y duran toda la partida.
-- **Poderes.** Se reservan hasta usarlos durante una oleada. Cada meteorito causa 70 de daño, el rayo causa 300 y salta dos veces por 125, la estampida causa 225, la lluvia cura un 30 % y el invierno congela durante 2,5 segundos. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar la carta. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
-- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. Se compran en la hoguera durante la preparación por 360 de carne cada uno. Al llamarlos salen de la hoguera y van al punto de reunión. No se ofrecen como bendiciones. Entre oleadas se mueven y se giran igual que los escuadrones. Conservan su puesto y experiencia y recuperan su vida entre rondas. Si mueren no pueden volver ni ser resucitados.
+No hay elección inicial. Lo elegido se pierde al reiniciar. Las tropas y los poderes conseguidos se guardan en una bolita de piedra con una estrella, encima del minimapa. Al pulsarla abre un desplegable con todos. Los poderes se usan desde ahí.
+
+- **Tropas.** Esas cuatro empiezan bloqueadas: salen apagadas al final del menú de los «+». La carta permite construir la choza de la elegida, que se sigue pagando con huesos. Las otras tres no se pueden conseguir en esa partida y dejan de salir en el menú.
+- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. **Ya no se compran en la hoguera:** el elegido sale gratis de ella y va al punto de reunión. Entre oleadas se mueve y se gira igual que los escuadrones. Conserva su puesto y experiencia y recupera su vida entre rondas. Si muere no puede volver ni ser resucitado.
+- **Poderes.** Se usan **una vez por oleada** y se recargan al acabarla. Si se adelanta una oleada, no se recargan hasta despejar el mapa. Cada meteorito causa 70 de daño, el rayo causa 300 y salta dos veces por 125, la estampida causa 225, la lluvia cura un 30 % y el invierno congela durante 2,5 segundos. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar el poder. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
+- **Mejoras de tribu: deshabilitadas.** Sangre de mamut, Furia primitiva, Sabiduría de los ancianos, Cazadores expertos y Espíritu indomable ya no se ofrecen.
 
 La partida de prueba dura 15 rondas. La Matriarca raptor llega con la última oleada. Las cantidades de enemigos, el daño y la duración de los poderes son provisionales.
 
@@ -292,12 +298,12 @@ Queda por decidir si la primera versión pasa de tres defensas y tres animales a
 
 ### Campamentos y tropas
 
-Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lanceros, arqueros, hechiceros, mamuts, guardianes y jinetes de raptor cuestan respectivamente 40, 80, 120, 160, 120 y 60 huesos al construirlos por primera vez. Se puede ahorrar para cualquier choza sin desbloquear las anteriores.
+Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lanceros, arqueros, hechiceros, mamuts, guardianes y jinetes de raptor cuestan respectivamente 40, 80, 120, 160, 120 y 60 huesos al construirlos por primera vez. Se puede ahorrar para cualquier choza sin desbloquear las anteriores, pero las de hechiceros, mamuts, guardianes y raptores necesitan antes su carta de la oleada 3.
 
 | Tropa | Carne por grupo | Unidades | Vida por unidad | Ataque | Papel |
 |---|---:|---:|---:|---|---|
 | Guerreros con maza | 100 | 5 | 120 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
-| Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 5 | Atacan a distancia y alcanzan a los voladores |
+| Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 8 | Lanzan jabalinas a media distancia, la mitad que los arqueros (30 de diciembre de 2026; antes, alcance 5) y alcanzan a los voladores |
 | Arqueros | 150 | 2 | 70 | 25 cada 1,5 s, alcance 16 | Flechas contra un solo enemigo |
 | Hechiceros | 180 | 2 | 50 | 15 cada 2 s, alcance 5, área de radio 1,5 | Ralentizan un 30 % y alcanzan a los voladores |
 | Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
@@ -390,9 +396,9 @@ El camino tiene forma de U y se compone de tres tramos.
 
 La **aldea** ocupa las columnas 3 a 4 y las filas 15 a 18.
 
-En la selva RTS hay 10 oleadas de dificultad creciente. En la quinta aparece **Cuerno Rojo**, un triceratops de 10 metros, con dibujo propio y 800 de vida. Embiste con daño triple en su primer golpe y recarga la embestida cada 8 segundos. Tras superar las oleadas 5 y 10 es obligatorio elegir una bendición.
+En la selva RTS hay 10 oleadas de dificultad creciente. En la quinta aparece **Cuerno Rojo**, un triceratops de 10 metros, con dibujo propio y 800 de vida. Embiste con daño triple en su primer golpe y recarga la embestida cada 8 segundos. Tras superar las oleadas 3, 6 y 9 es obligatorio elegir una bendición.
 
-Después de la segunda elección llega **Sarka, la Matriarca**. Tiene 8.000 de vida, velocidad 1,2 y daño 60. En la selva entra sola por el centro, llama una sola vez a siete raptores por el norte y siete por el sur al llegar al 70 % de vida y, al 35 %, prioriza la hoguera y reduce un 30 % la pausa entre golpes. Hay que derrotarla y eliminar a los refuerzos. Las cifras de ambos jefes son provisionales.
+Después de la décima oleada llega **Sarka, la Matriarca**. Tiene 8.000 de vida, velocidad 1,2 y daño 60. En la selva entra sola por el centro, llama una sola vez a siete raptores por el norte y siete por el sur al llegar al 70 % de vida y, al 35 %, prioriza la hoguera y reduce un 30 % la pausa entre golpes. Hay que derrotarla y eliminar a los refuerzos. Las cifras de ambos jefes son provisionales.
 
 En la partida clásica de 15 rondas, la Matriarca conserva sus 2.000 de vida y llama a 3 velocirraptores cada 10 segundos.
 

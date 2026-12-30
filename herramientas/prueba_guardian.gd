@@ -20,6 +20,7 @@ func _probar() -> void:
 		await process_frame
 		var ui = juego.ui
 		ui.huesos = 120
+		juego.cartas.desbloquear(5)
 		ui.actualizar("")
 		juego._abrir_menu(0)
 		for k in juego.menu._datos.size():
@@ -85,6 +86,8 @@ func _probar() -> void:
 		ui.huesos = 1000
 		# La selva tiene un solar mas que el valle.
 		var solares: int = juego.sitios.size()
+		for i in range(3, 7):
+			juego.cartas.desbloquear(i)
 		for i in solares - 1:
 			juego._construir(i)
 		var saldo: int = ui.huesos

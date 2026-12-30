@@ -1,14 +1,22 @@
 extends Node2D
+## Las cartas de bendicion: al superar la oleada 3, una tropa; la 6, un heroe, y la 9, un poder.
 ## Las cartas elegidas quedan en el historial incluso cuando se han consumido.
 const HEROE := preload("res://juego/heroe.gd")
+## Las de tribu (la primera fila) estan deshabilitadas: no se ofrecen nunca.
 const GRUPOS := [
 	["sangre","furia","sabiduria","caza","espiritu"],
 	["meteoritos","rayo","lluvia","invierno","estampida"],
-	["ruk","gorak","zara","uma","bruk"]
+	["ruk","gorak","zara","uma","bruk"],
+	["hechicero","mamut","guardian","jinete"]
 ]
-const TIPOS := ["TRIBU", "PODER", "HÉROE"]
+## Oleada superada -> el grupo de cartas que se ofrece.
+const RONDAS := {3: 3, 6: 2, 9: 1}
+const PREGUNTAS := ["Elige una bendición", "Elige un poder", "Elige a un héroe", "Desbloquea una tropa"]
+const CLASES := ["Tribu · Permanente", "Poder · Una vez por oleada", "Héroe · Una sola vida", "Tropa · Toda la partida"]
+## La primera tropa bloqueada, en el orden de ui.TIPOS. Las demas van detras, como en su grupo.
+const PRIMERA_TROPA := 3
 ## Los mismos colores que las manchas de sus pinturas.
-const COLORES := ["e2b95c","f0906c","ddd0a4"]
+const COLORES := ["e2b95c","f0906c","ddd0a4","9fc4ea"]
 const CARTAS := {
 	"sangre": ["Sangre de mamut","Tus tropas ganan un 15 % de vida máxima."],
 	"furia": ["Furia primitiva","Tus tropas infligen un 12 % más de daño."],
@@ -24,7 +32,11 @@ const CARTAS := {
 	"gorak": ["Gorak, rompehuesos","Guerrero de gran resistencia. Su golpe sísmico aturde a los enemigos cercanos."],
 	"zara": ["Zara, hija del fuego","Ataca a distancia. Incendia a sus víctimas y crea círculos de fuego."],
 	"uma": ["Uma, madre de la tribu","Cura aliados cercanos y recupera combatientes caídos. No resucita héroes."],
-	"bruk": ["Bruk, jinete de dinosaurios","Su triceratops embiste y empuja a los enemigos. Recibe menos daño frontal."]
+	"bruk": ["Bruk, jinete de dinosaurios","Su triceratops embiste y empuja a los enemigos. Recibe menos daño frontal."],
+	"hechicero": ["Hechiceros","Magia con daño en área. Permite construir su choza, por 120 huesos."],
+	"mamut": ["Jinetes de mamut","Aguantan muchísimo y frenan a varios enemigos. Permite construir su choza, por 160 huesos."],
+	"guardian": ["Guardianes de Hueso","Quietos, su escudo para la mitad del daño de frente. Permite construir su choza, por 120 huesos."],
+	"jinete": ["Jinetes de raptor","Muy rápidos, con lanza. Permite construir su choza, por 60 huesos."]
 }
 const AYUDA := {"meteoritos":"Elige una zona","rayo":"Elige un enemigo","estampida":"Elige un camino"}
 var juego
@@ -32,15 +44,15 @@ var ui
 const PINTURAS := preload("res://disenos/pinturas/bendiciones.png")
 ## Cada pintura, en su dibujo.
 const LADO := 104
-const PRECIO_HEROE := 360
 var eleccion: ColorRect
 ## La bolita de piedra de encima del minimapa, y lo que se despliega al pulsarla.
 var bola: Button
 var desplegable: Panel
 const LADO_BOLA := 56.0
 const FILA := Vector2(248, 48)
-const FILAS := 6      # en modo desarrollador puede haber hasta diez cartas: siguen en otra columna
+const FILAS := 6      # en modo desarrollador puede haber mas cartas: siguen en otra columna
 var adquiridas: Array[String] = []
+## Los poderes ya usados en esta oleada y los heroes que ya han venido.
 var agotadas: Array[String] = []
 var opciones: Array[String] = []
 var heroes := {}
@@ -83,6 +95,19 @@ func _recolocar() -> void:
 func tiene(id: String) -> bool:
 	return id in adquiridas
 
+## Si una tropa (por su numero en ui.TIPOS) aun no se puede construir.
+func bloqueada(i: int) -> bool:
+	return i >= PRIMERA_TROPA and not tiene(GRUPOS[3][i - PRIMERA_TROPA])
+
+## Si aun no se ha elegido la carta de tropa.
+func falta_tropa() -> bool:
+	return not adquiridas.any(func(id: String) -> bool: return id in GRUPOS[3])
+
+## Sin pasar por la carta: para el panel de desarrollo y las pruebas.
+func desbloquear(i: int) -> void:
+	if bloqueada(i):
+		adquiridas.append(GRUPOS[3][i - PRIMERA_TROPA])
+
 func _vaciar(nodo: Node) -> void:
 	for hijo in nodo.get_children():
 		nodo.remove_child(hijo)
@@ -105,10 +130,8 @@ func pintura(id: String) -> Rect2:
 func ofrecer(ronda: int) -> void:
 	_vaciar(eleccion)
 	opciones.clear()
-	for grupo in [GRUPOS[0], GRUPOS[1]]:
-		var disponibles: Array = grupo.filter(func(id): return not tiene(id))
-		disponibles.shuffle()
-		opciones.append_array(disponibles.slice(0, 3))
+	var grupo: int = RONDAS[ronda]
+	opciones.assign(GRUPOS[grupo].filter(func(id: String) -> bool: return not tiene(id)))
 	if opciones.is_empty():
 		return
 	var mesa := Control.new()
@@ -117,7 +140,7 @@ func ofrecer(ronda: int) -> void:
 	eleccion.add_child(mesa)
 	Piezas.panel(mesa, Rect2(270, 0, 660, 88), "piel")
 	_rotulo(mesa, Rect2(270, 10, 660, 26), "Oleada %d superada" % ronda, 18, ui.ORO, Piezas.TITULOS)
-	_rotulo(mesa, Rect2(270, 34, 660, 42), "Elige una bendición", 30, ui.CREMA, Piezas.TITULOS)
+	_rotulo(mesa, Rect2(270, 34, 660, 42), PREGUNTAS[grupo], 30, ui.CREMA, Piezas.TITULOS)
 	for i in opciones.size():
 		_plaqueta(mesa, i, opciones[i])
 	_recolocar()
@@ -125,13 +148,15 @@ func ofrecer(ronda: int) -> void:
 
 
 func _plaqueta(mesa: Control, i: int, id: String) -> void:
-	var sitio := Vector2(4 + 400 * (i % 3), 96 + 270 * (i / 3))
+	# Dos filas centradas: cuatro son dos y dos, y cinco, tres y dos.
+	var arriba := ceili(opciones.size() / 2.0) if opciones.size() > 3 else opciones.size()
+	var en_fila := arriba if i < arriba else opciones.size() - arriba
+	var sitio := Vector2(604 - 200 * en_fila + 400 * (i if i < arriba else i - arriba), 96 + 270 * int(i >= arriba))
 	var b := Piezas.boton(mesa, Rect2(sitio, Vector2(392, 262)), "")
 	b.pressed.connect(elegir.bind(id))
-	var tribu := id in GRUPOS[0]
 	_rotulo(b, Rect2(12, 12, 368, 38), CARTAS[id][0], 20, ui.CREMA, Piezas.TITULOS)
 	_dibujo(b, PINTURAS, pintura(id), Vector2(0, 48))
-	_rotulo(b, Rect2(202, 52, 174, 42), "Tribu · Permanente" if tribu else "Poder · Un uso", 16, ui.ORO)
+	_rotulo(b, Rect2(202, 52, 174, 42), CLASES[grupo_de(id)], 16, ui.ORO)
 	_rotulo(b, Rect2(202, 94, 174, 150), CARTAS[id][1], 17, ui.CREMA)
 
 
@@ -149,23 +174,23 @@ func _dibujo(padre: Control, hoja: Texture2D, trozo: Rect2, donde: Vector2) -> T
 	return d
 
 
-## Se llama en la hoguera. Aparece junto al poblado, como cualquier tropa.
-func comprar(id: String) -> void:
-	if ui.activa or ui.fin or eleccion.visible or id not in GRUPOS[2] or id in agotadas:
-		return
-	var precio := 0 if tiene(id) else PRECIO_HEROE
-	if ui.carne < precio:
+## En que fila de GRUPOS esta una carta.
+func grupo_de(id: String) -> int:
+	for n in GRUPOS.size():
+		if id in GRUPOS[n]:
+			return n
+	return -1
+
+
+## El heroe elegido sale de la hoguera, gratis, y va al punto de reunion como cualquier tropa.
+func llamar(id: String) -> void:
+	if ui.activa or ui.fin or id not in GRUPOS[2] or id in agotadas:
 		return
 	var grupo := Escuadron.new(null)
 	grupo.heroe = id
 	heroes[id] = grupo
 	if not juego._presentar(grupo):
-		heroes.erase(id)
-		ui.actualizar("No queda sitio junto al poblado")
-		return
-	ui.carne -= precio
-	if not tiene(id):
-		adquiridas.append(id)
+		juego._salir(grupo, juego._frente())      # sin hueco libre, se aprieta con las demas: la carta no se pierde
 	agotadas.append(id)
 	Sonidos.sonar(get_tree(), "heroe_llega")
 	ui.actualizar("%s se une a la tribu" % id.capitalize())
@@ -178,14 +203,17 @@ func elegir(id: String) -> void:
 	Sonidos.sonar(get_tree(), "bendicion")
 	eleccion.hide()
 	juego._renovar_aliados()
+	if id in GRUPOS[2]:
+		llamar(id)
+		return
 	desplegar(true)      # para que se vea donde queda guardada
-	ui.actualizar(CARTAS[id][0])
+	ui.actualizar(CARTAS[id][0] + (" · Construye su choza en un «+»" if id in GRUPOS[3] else ""))
 
 # ---- La bolita y su desplegable ----
 
-## Las que hacen efecto o quedan por usar. Los heroes no: esos estan en el mapa.
+## Las tropas desbloqueadas y los poderes, tambien los ya usados en esta oleada. Los heroes no: esos estan en el mapa.
 func guardadas() -> Array:
-	return adquiridas.filter(func(id: String) -> bool: return id not in GRUPOS[2] and id not in agotadas)
+	return adquiridas.filter(func(id: String) -> bool: return id not in GRUPOS[2])
 
 func desplegar(si: bool) -> void:
 	desplegable.visible = si
@@ -210,22 +238,22 @@ func refrescar() -> void:
 	var columnas := maxi(1, ceili(visibles.size() / float(FILAS)))
 	desplegable.size = Vector2(FILA.x * columnas + 32, 32 + (FILA.y + 2) * clampi(visibles.size(), 1, FILAS))
 	if visibles.is_empty():
-		_rotulo(desplegable, Rect2(Vector2(16, 14), FILA + Vector2(0, 4)), "Ya las has usado todas" if adquiridas.any(func(id: String) -> bool: return id in GRUPOS[1]) else "Elige una al superar\nlas oleadas 5 y 10", 16, ui.CREMA)
+		_rotulo(desplegable, Rect2(Vector2(16, 14), FILA + Vector2(0, 4)), "Elige una al superar\nlas oleadas 3, 6 y 9", 16, ui.CREMA)
 	for i in visibles.size():
 		var id: String = visibles[i]
 		var b := Piezas.boton(desplegable, Rect2(Vector2(16 + i / FILAS * FILA.x, 16 + i % FILAS * (FILA.y + 2)), FILA), "")
 		b.set_meta("carta", id)
-		b.disabled = ui.fin or id not in GRUPOS[1] or not ui.activa
+		b.disabled = ui.fin or id not in GRUPOS[1] or not ui.activa or id in agotadas
 		b.draw.connect(_pintar_fila.bind(b, id))
 		b.pressed.connect(usar.bind(id))
 	_recolocar()
 
 func _pintar_fila(b: Button, id: String) -> void:
 	var poder := id in GRUPOS[1]
-	var estado := "Toda la partida" if not poder else "Cancelar" if apuntando == id else "Pulsa para usarla" if ui.activa else "Se usa en combate"
+	var estado := "Toda la partida" if not poder else "Vuelve en la próxima oleada" if id in agotadas else "Cancelar" if apuntando == id else "Pulsa para usarla" if ui.activa else "Se usa en combate"
 	ui._pintar_mini(b, ui.numero_icono(id), Vector2(4, 4))
 	ui._letra(b, CARTAS[id][0], 50, 21, 194, 14, ui.CREMA, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
-	ui._letra(b, estado, 50, 39, 194, 13, Color(COLORES[1 if poder else 0]), HORIZONTAL_ALIGNMENT_LEFT)
+	ui._letra(b, estado, 50, 39, 194, 13, Color(COLORES[grupo_de(id)]), HORIZONTAL_ALIGNMENT_LEFT)
 
 ## Un poder, en combate. Si hay que elegir donde, espera al clic.
 func usar(id: String) -> void:
@@ -353,6 +381,9 @@ func finalizar() -> void:
 	apuntando = ""
 	efectos.clear()
 	marchas.clear()
+	# Los poderes se recargan al acabar la oleada.
+	for id: String in GRUPOS[1]:
+		agotadas.erase(id)
 	queue_redraw()
 
 func destello(p: Vector2,color: Color,radio: float) -> void:

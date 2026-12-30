@@ -33,15 +33,8 @@ func _todo() -> void:
 	var ui = juego.ui
 	while not ui.fin:
 		if juego.cartas.eleccion.visible:
-			juego.cartas.elegir(juego.cartas.opciones[int(o.carta)])
+			juego.cartas.elegir(juego.cartas.opciones[int(o.carta) % juego.cartas.opciones.size()])
 			await process_frame
-			if int(o.carta) == 2:
-				juego.cartas.usar(juego.cartas.adquiridas[-1])
-				var t := r.meta()
-				for k in 400:
-					juego.cartas.aplicar(t + Vector2.from_angle(k * 0.7) * k * 0.6)
-					if juego.cartas.apuntando == "":
-						break
 		var antes := {"huesos": ui.huesos, "carne": ui.carne}
 		r.comprar()
 		await process_frame
@@ -63,9 +56,9 @@ func _todo() -> void:
 					if u.vida < u.datos.vida and u != juego.hoguera or u == juego.hoguera and u.vida < hog:
 						contacto = t
 						break
-			if int(o.carta) == 1 and t % 60 == 0 and contacto > 0:
+			if t % 60 == 0 and contacto > 0:
 				for id: String in juego.cartas.adquiridas:
-					if id not in juego.cartas.agotadas:
+					if id in juego.cartas.GRUPOS[1] and id not in juego.cartas.agotadas:
 						juego.cartas.usar(id)
 						var cerca: Unidad = juego.hoguera._rival_mas_cercano()
 						if cerca:

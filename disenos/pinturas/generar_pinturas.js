@@ -1,6 +1,6 @@
 // Las pinturas rupestres del juego. Uso: node disenos/pinturas/generar_pinturas.js
 // pared.png: 960x540, la roca lisa que hay detras del final.
-// bendiciones.png: 15 pinturas de 104x104, en 3 filas (tribu, poderes y heroes), en el orden de juego/bendiciones.gd.
+// bendiciones.png: 19 pinturas de 104x104, en 4 filas (tribu, poderes, heroes y tropas; en la ultima solo hay 4), en el orden de juego/bendiciones.gd.
 // plaquetas.png: 3 losas de caliza de 168x216, una distinta por bendicion. Abajo, las mismas, repasadas con ocre: la que se senala.
 // mural.png: figuras de 48x36 para contar cada oleada al final: ver las constantes de juego/mural.gd.
 // Cada pixel ocupa 2 puntos de la pantalla de 1280x720. El azul es solo de la tribu.
@@ -10,7 +10,7 @@ const D = fileURLToPath(new URL('.', import.meta.url));
 png(D + 'pared.png', 960, 540, (x, y) => [...ROCA[roca((x + 1400) / 1.5, (y + 60) / 1.5, Math.hypot((x - 480) / 520, (y - 270) / 330) * 1.3)], 255]);
 
 // ---- Bendiciones: una mancha de pigmento y la escena encima ----
-const L = 104, MANCHA = [['8a6a34', '9c7a40'], ['6b2a1e', '7d3524'], ['8f8468', 'a39776']];
+const L = 104, MANCHA = [['8a6a34', '9c7a40'], ['6b2a1e', '7d3524'], ['8f8468', 'a39776'], ['86725a', '9a856a']];
 const gota = (d, x, y, r = 2.4) => { d.el('rojo', x, y, r, r * 1.2); d.tu('rojo', x, y - r * 2.4, .4, x, y, r * .7); };
 const espiral = (d, c, x, y, r, vueltas = 2.6) => { const p = []; for (let a = 0; a < vueltas * 6.283; a += .35) p.push([x + Math.cos(a) * r * a / (vueltas * 6.283), y + Math.sin(a) * r * a / (vueltas * 6.283)]); d.ca(c, p, 1.1, 1.1); };
 const rayos = (d, c, x, y, r1, r2, n, g = 1) => { for (let k = 0; k < n; k++) { const a = k * 6.283 / n + .2; d.tu(c, x + Math.cos(a) * r1, y + Math.sin(a) * r1, g, x + Math.cos(a) * r2, y + Math.sin(a) * r2, g * .7); } };
@@ -31,10 +31,15 @@ const ESCENAS = [
   d => { d.con(34, 60, 2.2, p => persona(p, 'nada')); d.con(66, 46, 1.35, fogata); d.con(80, 82, .8, fogata); d.ca('negro', [[34, 32], [28, 40], [27, 50]], 2.2, 1); },
   d => { d.con(38, 56, 2.3, p => persona(p, 'baston')); d.con(74, 74, 1.1, p => persona(p, 'nada')); d.con(88, 78, .8, p => persona(p, 'nada')); rayos(d, 'blanco', 56.4, 5.4, 6, 11, 8, .9); d.ca('blanco', [[62, 54], [70, 48], [80, 48], [92, 56]], 1, 1); },
   d => { d.con(54, 62, 1.08, triceratops); d.con(58, 40, 1.4, persona, -1); },
+  // Tropas: hechicero con su orbe, jinete de mamut, guardian con escudo de costillas y jinete de raptor
+  d => { d.con(36, 60, 2.2, p => persona(p, 'baston')); d.el('blanco', 76, 40, 9, 9); d.el('azul', 76, 40, 6, 6); rayos(d, 'blanco', 76, 40, 12, 19, 10, 1); d.ca('ocre', [[52, 48], [60, 52], [67, 46]], 1.2, .8); d.con(82, 86, .8, raptor); },
+  d => { d.con(48, 64, .98, mamut); d.con(44, 32, 1.35, persona); },
+  d => { d.con(42, 58, 2.3, p => persona(p, 'maza')); d.el('negro', 68, 62, 17, 26); d.el('azul', 68, 62, 14, 23); d.tu('blanco', 68, 42, 1.7, 68, 82, 1.7); for (const y of [50, 60, 70]) d.ca('blanco', [[57, y - 4], [68, y], [79, y - 4]], 1.7, 1.7); },
+  d => { d.con(54, 66, 1.75, p => raptor(p, 'azul')); d.con(54, 42, 1.4, persona, -1); d.ca('ocre', [[20, 95], [40, 92], [62, 96], [86, 92]], 1.4, 1.4); },
 ];
-png(D + 'bendiciones.png', L * 5, L * 3, (() => {
+png(D + 'bendiciones.png', L * 5, L * 4, (() => {
   const celdas = ESCENAS.map((f, n) => { const d = new Pared(L, L, true); f(d); return d; });
-  return (X, Y) => { const n = (Y / L | 0) * 5 + (X / L | 0), x = X % L, y = Y % L, d = celdas[n], g = grano(X, Y);
+  return (X, Y) => { const n = (Y / L | 0) * 5 + (X / L | 0), x = X % L, y = Y % L, d = celdas[n], g = grano(X, Y); if (!d) return [0, 0, 0, 0];
     const borde = 48 + (ns(Math.atan2(y - 52, x - 52) * 3 + n * 7 + 20, 3) - .5) * 9 + (ns(x / 4, y / 4 + n) - .5) * 5 - Math.hypot(x - 52, y - 52); if (borde < 0) return [0, 0, 0, 0];
     const c = d.color(x, y); if (c && borde > 2) return [...c, 255];
     if (borde < 9 && g < .72 - borde * .06) return [0, 0, 0, 0];

@@ -32,23 +32,29 @@ func _probar() -> void:
 		comprobar(ui.huesos == 0 and ui.carne == 200 and ui.desbloqueadas == [0], "inicio")
 		juego._elegir_edificio(juego.hoguera)
 		var cartas = juego.cartas
-		comprobar(juego.menu._datos.size() == 5 and fila(juego, "Gorak").disabled, "Heroes en la hoguera")
-		cartas.comprar("gorak")
-		comprobar(ui.carne == 200 and not cartas.tiene("gorak"), "No compra sin carne")
-		ui.carne += cartas.PRECIO_HEROE
-		ui.actualizar("")
-		fila(juego, "Gorak").pressed.emit()
-		comprobar(ui.carne == 200 and cartas.heroes.has("gorak"), "Compra del héroe")
+		comprobar(not juego.menu.visible and ui.mirado == juego.hoguera, "La hoguera solo informa")
+		cartas.ofrecer(6)
+		cartas.elegir("gorak")
+		comprobar(ui.carne == 200 and cartas.heroes.has("gorak"), "El héroe llega gratis con su carta")
 		comprobar(juego._pega_desplegar(cartas.heroes.gorak, cartas.heroes.gorak.puesto).is_empty() and juego._ordenes.seleccion.is_empty(), "El héroe tiene sitio y no se elige solo")
-		comprobar(fila(juego, "Gorak").disabled, "Un héroe solo se compra una vez")
+		var gorak: Escuadron = cartas.heroes.gorak
+		cartas.llamar("gorak")
+		comprobar(cartas.heroes.gorak == gorak, "Un héroe solo viene una vez")
 		juego._cancelar()
 		comprobar(not juego.menu.visible and juego._ordenes.seleccion.is_empty(), "Cancelar cierra y suelta")
 		juego._abrir_menu(0)
 		await process_frame
 		comprobar(not juego.menu._filas[0].disabled and juego.menu._filas[1].disabled, "menu del mapa")
-		for i in range(1, juego.menu._datos.size()):
-			var opcion: Dictionary = juego.menu._datos[i]
-			comprobar(juego.menu._datos[i - 1].precio <= opcion.precio and opcion.hacer.get_bound_arguments()[0] == (0 if opcion.que is String else opcion.que), "Chozas por precio y con su accion correcta")
+		var libres: Array = juego.menu._datos.filter(func(d: Dictionary) -> bool: return not d.has("estado"))
+		comprobar(juego.menu._datos.size() == libres.size() + 4 and fila(juego, "Hechiceros").disabled, "Cuatro tropas bloqueadas, detrás de las demás")
+		ui.huesos = 500
+		for i in range(3, 7):
+			juego._construir(i)
+		comprobar(ui.construidos.is_empty() and ui.huesos == 500, "Una tropa bloqueada no se construye")
+		ui.huesos = 0
+		for i in range(1, libres.size()):
+			var opcion: Dictionary = libres[i]
+			comprobar(libres[i - 1].precio <= opcion.precio and opcion.hacer.get_bound_arguments()[0] == (0 if opcion.que is String else opcion.que), "Chozas por precio y con su accion correcta")
 		juego._construir(1)
 		comprobar(ui.construidos.is_empty(), "no gastar carne en chozas")
 		juego.menu._filas[0].pressed.emit()
@@ -106,8 +112,11 @@ func _probar() -> void:
 		# La pareja montada conserva su velocidad y su lanza en los dos mapas.
 		ui.huesos += 60
 		ui.carne += 120
+		cartas.ofrecer(3)
+		cartas.elegir("jinete")
 		juego._abrir_menu(juego._sitio_para(ui.TIPOS.find(Unidad.JINETE_RAPTOR)))
 		await process_frame
+		comprobar(not fila(juego, "Mamuts") and not cartas.bloqueada(6) and cartas.bloqueada(4), "Solo se desbloquea la elegida")
 		fila(juego, "Jinetes de raptor").pressed.emit()
 		await process_frame
 		comprobar(ui.huesos == 220 and ui.edificio.has_meta("figura"), "campamento de raptores")

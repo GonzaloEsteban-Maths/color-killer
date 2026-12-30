@@ -16,7 +16,7 @@ const CANTIDADES := [5, 3, 2, 2, 1, 3, 2]
 const EDIFICIOS := Edificio.CAMPAMENTOS
 const PAPELES := [
 	"Cada guerrero bloquea a un enemigo",
-	"Atacan desde la retaguardia",
+	"Jabalinas a media distancia",
 	"Flechas de largo alcance",
 	"Magia con daño en área",
 	"Pocos, pero aguantan muchísimo",
@@ -69,8 +69,8 @@ const FILA_ENEMIGO := {"velocirraptor": 11, "triceratops": 12}
 ## Los heroes, en el orden de sus retratos y sus iconos.
 const HEROES := ["ruk", "gorak", "zara", "uma", "bruk"]
 const FILA_HEROE := 13
-## Primer icono de cada grupo de cartas de bendiciones.gd: tribu, poderes y heroes.
-const ICONOS_CARTA := [19, 24, 14]
+## Primer icono de cada grupo de cartas de bendiciones.gd: tribu, poderes, heroes y tropas.
+const ICONOS_CARTA := [19, 24, 14, 3]
 const FILA_MATRIARCA := 18
 const FILA_LOBO := 19
 const FILA_HOGUERA_DEBIL := 20
@@ -567,16 +567,11 @@ func _informar_varios(cuales: Array) -> void:
 		_ayudar()
 
 func _informar_carta(id: String) -> void:
-	var clase := 0
-	while id not in bendiciones.GRUPOS[clase]:
-		clase += 1
 	_carta = id
 	titulo.text = bendiciones.CARTAS[id][0]
 	titulo.add_theme_font_size_override("font_size", 15 if titulo.text.length() > 24 else 18)
-	rango.text = ["Toda la partida", "Un solo uso", "Héroe"][clase]
+	rango.text = bendiciones.CLASES[bendiciones.grupo_de(id)]
 	detalle.text = bendiciones.CARTAS[id][1]
-	if clase == 2 and id not in bendiciones.agotadas:
-		rango.text = "Héroe · Una sola vida"
 
 func _numeros(d: Dictionary) -> String:
 	var alcance := "Alc. %d" % d.alcance if d.has("alcance") else "Cuerpo a cuerpo"
@@ -592,13 +587,15 @@ func _informar_campamento(i: int) -> void:
 		d = d.duplicate()
 		d.vida = 800
 	detalle.text = "%s · %d de vida\n%s\n%s" % ["1 tropa" if CANTIDADES[i] == 1 else "%d tropas" % CANTIDADES[i], d.vida, _numeros(d), _papel(i)]
-	if huesos < precio:
+	if bendiciones.bloqueada(i):
+		rango.text = "Bloqueada · Carta de la oleada 3"
+	elif huesos < precio:
 		detalle.text += "\nTe faltan %d huesos" % (precio - huesos)
 
 func _papel(i: int) -> String:
 	if not hoguera.selva or TIPOS[i] in [Unidad.GUARDIAN, Unidad.JINETE_RAPTOR]:
 		return PAPELES[i]
-	return ["Bloquea a un enemigo", "+75 % de daño a triceratops", "+15 % de daño desde la meseta",
+	return ["Bloquea a un enemigo", "Media distancia · +75 % a triceratops", "+15 % de daño desde la meseta",
 		"Magia con daño en área", "Bloquea a tres y frena embestidas"][i]
 
 func _informar_edificio(e: Edificio) -> void:
@@ -607,7 +604,7 @@ func _informar_edificio(e: Edificio) -> void:
 		_fila_retrato = FILA_HOGUERA_APAGADA if e.vida <= 0 else FILA_HOGUERA_DEBIL if e.vida < e.datos.vida / 2.0 else FILA_HOGUERA
 		titulo.text = "Gran hoguera"
 		rango.text = "Se ha apagado" if e.vida <= 0 else "Si se apaga, pierdes"
-		detalle.text = "%d daño / %s s · Alcance %d\nDispara flechas durante la oleada.%s" % [e.datos.dano, String.num(e.datos.pausa,1).trim_suffix(".0"), e.datos.alcance, "" if activa else "\nEntre oleadas llama a los héroes."]
+		detalle.text = "%d daño / %s s · Alcance %d\nDispara flechas durante la oleada." % [e.datos.dano, String.num(e.datos.pausa,1).trim_suffix(".0"), e.datos.alcance]
 		return
 	if e.tipo != "campamento":
 		_informar_madera(e.tipo)
@@ -678,8 +675,8 @@ func _informar_adelanto() -> void:
 func _informar_bendiciones() -> void:
 	_fila_retrato = FILA_HOGUERA
 	titulo.text = "Bendiciones"
-	rango.text = "%d sin usar" % bendiciones.guardadas().size()
-	detalle.text = "Pulsa para verlas y usar los poderes.\nSe eligen al superar las oleadas 5 y 10."
+	rango.text = "%d conseguidas" % bendiciones.guardadas().size()
+	detalle.text = "Pulsa para verlas y usar el poder.\nOleada 3: tropa · 6: héroe · 9: poder."
 
 ## Lo que se compra en el menu de una choza: "nivel", "reponer", "mejora0", "rama1"...
 func _informar_compra(que: String) -> void:
