@@ -190,7 +190,11 @@ func _elegir_edificio(e: Edificio) -> void:
 	if ui.activa or ui.fin or e == hoguera:
 		return
 	var donde := func() -> Rect2: return get_canvas_transform() * _cuerpo(e)
-	if e.tipo == "lena":
+	if obras and e.tipo in obras.CHOZAS:
+		ui.edificio = e
+		menu.servicio(donde, e)
+		ui.actualizar(obras.CHOZAS[e.tipo].detalle)
+	elif e.tipo == "lena":
 		ui.edificio = e
 		menu.lena(donde, e)
 		ui.actualizar("Construye con madera o mejora la choza")
@@ -377,7 +381,9 @@ func _atajo(evento: InputEvent) -> bool:
 		return false
 	if menu.visible:
 		var n: int = evento.physical_keycode - (KEY_KP_1 if evento.physical_keycode >= KEY_KP_0 and evento.physical_keycode <= KEY_KP_9 else KEY_1)
-		if n >= 0 and n < 9:
+		if n == -1 and menu._datos.size() == 10:
+			n = 9
+		if n >= 0 and n < 10:
 			menu.pulsar(n)
 			return true
 	if evento.is_action_pressed("abrir_solar"):
@@ -639,7 +645,7 @@ func _dibujar_zona() -> void:
 			suelo.draw_circle(centro, radio_sitio + 7, Color("ffbf363d"))
 		suelo.draw_circle(centro, radio_sitio, Color("382419aa"))
 		suelo.draw_circle(centro, radio_sitio, color, false, 3 if elegido else 1)
-		if elegido and (senalado is int or senalado is String and senalado == "lena"):
+		if elegido and (senalado is int or senalado is String and senalado in ["lena", "trampero", "trueque"]):
 			_dibujar_previa(centro, senalado)
 		else:
 			suelo.draw_line(centro - Vector2(6,0), centro + Vector2(6,0), color, 3)

@@ -8,15 +8,15 @@ extends RefCounted
 const TROZO := 4
 const POR_SITIO := 5
 ## Lo que cuesta cada una; la muralla, el trozo entero.
-const PRECIOS := {"muralla": 20, "torreta": 50, "puerta": 15}
+const PRECIOS := {"muralla": 20, "torreta": 60, "puerta": 15}
 const NOMBRES := {"muralla": "Muralla", "torreta": "Torreta", "puerta": "Puerta"}
 ## Lo que hay de mas en cada retrato e icono de la madera: ver iconos_madera.py.
 const DIBUJOS := {"muralla": 1, "torreta": 2, "puerta": 3}
 ## Lo que cambia la torreta al mejorarla. El nivel de cada una esta en su mejoras[0]: 0, 1 o 2.
 const NIVELES := [
-	{"cuesta": 0, "dano": 20, "vida": 300, "alcance": 14, "dibujos": "res://disenos/edificios/torreta"},
-	{"cuesta": 30, "dano": 32, "vida": 450, "alcance": 15, "dibujos": "res://disenos/edificios/torreta_2"},
-	{"cuesta": 45, "dano": 50, "vida": 650, "alcance": 16, "dibujos": "res://disenos/edificios/torreta_3"},
+	{"cuesta": 0, "dano": 18, "vida": 300, "alcance": 14, "dibujos": "res://disenos/edificios/torreta"},
+	{"cuesta": 35, "dano": 28, "vida": 450, "alcance": 15, "dibujos": "res://disenos/edificios/torreta_2"},
+	{"cuesta": 50, "dano": 44, "vida": 650, "alcance": 16, "dibujos": "res://disenos/edificios/torreta_3"},
 ]
 ## Madera de cada ronda superada segun las mejoras de la choza, y lo que da al levantarla la primera vez.
 const POR_RONDA := [40, 60, 80, 100]
@@ -27,6 +27,21 @@ const REJA := 12.0
 ## Las entradas de los dinosaurios quedan libres.
 const ENTRADA := 150.0
 
+const CHOZAS := {
+	"trueque": {"nombre": "Intercambios", "detalle": "Cambia tus recursos"},
+	"trampero": {"nombre": "Trampería", "detalle": "Coloca trampas"}
+}
+const OFERTAS := {
+	"carne_huesos": {"paga": "huesos", "recibe": "carne", "cantidad": 50},
+	"carne_madera": {"paga": "madera", "recibe": "carne", "cantidad": 40},
+	"madera_huesos": {"paga": "huesos", "recibe": "madera", "cantidad": 60}
+}
+const TRAMPAS := {
+	"estacas": {"nombre": "Estacas", "huesos": 10, "madera": 30, "detalle": "60 de daño en un radio de 3 casillas."},
+	"foso": {"nombre": "Foso", "huesos": 30, "madera": 40, "detalle": "Inmoviliza a un dinosaurio terrestre durante 4 s."}
+}
+var pagadas := {}
+var trampas: Array[Dictionary] = []
 var juego
 ## Lo que se esta colocando, o "". Con la muralla y la puerta se dibuja un plano.
 var colocando := ""
@@ -51,9 +66,9 @@ func _init(nivel) -> void:
 # ---- La choza de madera ----
 
 ## La choza en pie, o null.
-func choza() -> Edificio:
+func choza(tipo := "lena") -> Edificio:
 	for e: Edificio in juego.edificios.get_children():
-		if e.tipo == "lena" and e.vida > 0:
+		if e.tipo == tipo and e.vida > 0:
 			return e
 	return null
 
@@ -101,10 +116,38 @@ func mejorar() -> void:
 	ui.actualizar("Ahora ganas %d de madera por ronda" % por_ronda())
 
 
+func precio_servicio(tipo: String) -> int:
+	return 0 if pagadas.has(tipo) else 40
+
+
+func levantar_servicio(sitio: int, tipo: String) -> void:
+	var ui = juego.ui
+	var precio := precio_servicio(tipo)
+	if ui.activa or ui.fin or choza(tipo) or ui.huesos < precio or not juego._sitio_libre(sitio):
+		return
+	var e := Edificio.levantar(tipo, juego.claro + juego.sitios[sitio])
+	juego.edificios.add_child(e)
+	ui.huesos -= precio
+	pagadas[tipo] = true
+	juego._actualizar_poblado()
+	juego._elegir_edificio(e)
+	Sonidos.sonar(juego.get_tree(), "construir")
+
+
+func intercambiar(id: String) -> void:
+	var ui = juego.ui
+	var oferta: Dictionary = OFERTAS[id]
+	if ui.activa or ui.fin or not choza("trueque") or ui[oferta.paga] < 100:
+		return
+	ui[oferta.paga] -= 100
+	ui[oferta.recibe] += oferta.cantidad
+	ui.actualizar("Recibes %d de %s" % [oferta.cantidad, oferta.recibe])
+
+
 # ---- Colocar ----
 
 func empezar(tipo: String) -> void:
-	if juego.ui.activa or juego.ui.fin or not choza():
+	if juego.ui.activa or juego.ui.fin or not choza("trampero" if tipo in TRAMPAS else "lena"):
 		return
 	juego._cerrar_menu()
 	juego._ordenes.soltar()
@@ -139,6 +182,9 @@ func _borrar_plano() -> void:
 
 
 func _avisar() -> void:
+	if colocando in TRAMPAS:
+		juego.ui.actualizar("%s · Pulsa para colocar · Clic derecho termina" % TRAMPAS[colocando].nombre)
+		return
 	juego.ui.actualizar({"muralla": "Pulsa para marcar esquinas · Clic derecho deshace", "puerta": "Pulsa en un tramo de muralla para poner una puerta",
 		"torreta": "Pulsa donde quieras la torreta · Clic derecho termina"}[colocando])
 
@@ -513,6 +559,8 @@ func actualizar(delta: float) -> void:
 	if _repaso_puertas > 0:
 		return
 	_repaso_puertas = 0.08
+	if juego.ui.activa and not trampas.is_empty():
+		_activar_trampas()
 	for e: Edificio in juego.edificios.get_children():
 		if e.tipo != "puerta" or e.vida <= 0:
 			continue
@@ -567,6 +615,9 @@ func centrar(p: Vector2) -> Vector2:
 
 
 func _ocupado(centro: Vector2) -> bool:
+	for t in trampas:
+		if hueco(t.sitio).intersects(hueco(centro)):
+			return true
 	for e: Edificio in juego.edificios.get_children():
 		if e.vida > 0 and es_obra(e) and hueco_de(e).intersects(hueco(centro)):
 			return true
@@ -625,6 +676,8 @@ func pega(centro: Vector2) -> String:
 ## Construye una sola cosa, sin plano, si se puede: una torreta o, en las pruebas, un sitio de muralla. Devuelve por que no.
 func poner(p: Vector2, arrimar := true) -> String:
 	var ui = juego.ui
+	if colocando in TRAMPAS:
+		return _poner_trampa(centrar(p))
 	var precio: int = POR_SITIO if colocando == "muralla" else PRECIOS[colocando]
 	if ui.activa or ui.fin:
 		return "Entre oleadas"
@@ -640,6 +693,43 @@ func poner(p: Vector2, arrimar := true) -> String:
 	Sonidos.sonar(juego.get_tree(), "construir")
 	_avisar()
 	return ""
+
+
+func _poner_trampa(centro: Vector2) -> String:
+	var ui = juego.ui
+	var ficha: Dictionary = TRAMPAS[colocando]
+	if ui.activa or ui.fin or not choza("trampero"):
+		return "Necesitas la trampería entre oleadas"
+	if ui.huesos < ficha.huesos or ui.madera < ficha.madera:
+		return "Necesitas %d huesos y %d de madera" % [ficha.huesos, ficha.madera]
+	var mal := pega(centro)
+	if not mal.is_empty():
+		return mal
+	if juego._en_cima(centro):
+		return "Los dinosaurios no suben a las mesetas"
+	ui.huesos -= ficha.huesos
+	ui.madera -= ficha.madera
+	trampas.append({"tipo": colocando, "sitio": centro})
+	Sonidos.sonar(juego.get_tree(), "construir")
+	_avisar()
+	return ""
+
+
+func _activar_trampas() -> void:
+	var enemigos: Array = juego.get_tree().get_nodes_in_group("enemigos")
+	for i in range(trampas.size() - 1, -1, -1):
+		var t := trampas[i]
+		for u: Unidad in enemigos:
+			if u.vida <= 0 or u.demora > 0 or u.volador or u.position.distance_to(t.sitio) > REJA + u.datos.radio:
+				continue
+			trampas.remove_at(i)
+			if t.tipo == "foso":
+				u.congelar(4.0)
+			else:
+				for otro: Unidad in enemigos:
+					if otro.vida > 0 and otro.demora <= 0 and not otro.volador and otro.position.distance_to(t.sitio) <= 3 * Unidad.CASILLA + otro.datos.radio:
+						otro.recibir_dano(60)
+			break
 
 
 ## Si alguien parado ahi estorbaria en una puerta.
@@ -796,7 +886,23 @@ func _moja(p: Vector2) -> bool:
 
 
 ## Lo que se va a poner, transparente: con un marco verde lo del plano, en ocre el tramo que sigue al raton y en rojo lo que no cabe.
+func dibujar_trampa(lienzo: CanvasItem, tipo: String, p: Vector2, borde: Color) -> void:
+	var suelo := Rect2(p - Vector2(12, 8), Vector2(24, 16))
+	lienzo.draw_rect(suelo, Color("39231b"))
+	lienzo.draw_rect(suelo, borde, false, 2)
+	if tipo == "estacas":
+		for x in [-6, 0, 6]:
+			lienzo.draw_rect(Rect2(p + Vector2(x - 2, -6), Vector2(4, 12)), Color("b58048"))
+			lienzo.draw_rect(Rect2(p + Vector2(x - 1, -10), Vector2(2, 6)), Color("ffe6ae"))
+	else:
+		lienzo.draw_rect(suelo.grow(-4), Color("140f0c"))
+		for x in [-6, 0, 6]:
+			lienzo.draw_rect(Rect2(p + Vector2(x, -6), Vector2(2, 6)), Color("99824e"))
+
+
 func dibujar(lienzo: Node2D) -> void:
+	for t in trampas:
+		dibujar_trampa(lienzo, t.tipo, juego._visto(t.sitio), Color("d59d57"))
 	if con_plano():
 		_dibujar_plano(lienzo)
 		return
@@ -807,6 +913,11 @@ func dibujar(lienzo: Node2D) -> void:
 	if colocando.is_empty() or not juego._raton_en_mapa():
 		return
 	var centro := centrar(juego._punto_raton())
+	if colocando in TRAMPAS:
+		var ficha: Dictionary = TRAMPAS[colocando]
+		var cabe: bool = juego.ui.madera >= ficha.madera and juego.ui.huesos >= ficha.huesos and pega(centro).is_empty() and not juego._en_cima(centro)
+		dibujar_trampa(lienzo, colocando, juego._visto(centro), Color("98ee84") if cabe else Color("f0523c"))
+		return
 	var bien: bool = juego.ui.madera >= PRECIOS[colocando] and pega(centro).is_empty()
 	var color := Color("98ee84") if bien else Color("f0523c")
 	_dibujar_cosa(lienzo, {"tipo": colocando, "sitio": centro, "vertical": false, "largo": 1}, [0], color)

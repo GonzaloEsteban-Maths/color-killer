@@ -35,12 +35,12 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_lanzapiedras", "res://disenos/edificios/campamento_hechiceros",
 	"res://disenos/edificios/campamento_jinetes", "res://disenos/edificios/campamento_guardianes",
 	"res://disenos/edificios/campamento_raptores"]
-const OBRAS := {"lena": "res://disenos/edificios/choza_madera", "muralla": "res://disenos/edificios/muralla", "puerta": "res://disenos/edificios/puerta", "torreta": "res://disenos/edificios/torreta"}
+const OBRAS := {"trueque": "res://disenos/edificios/choza_madera", "trampero": "res://disenos/edificios/choza_madera", "lena": "res://disenos/edificios/choza_madera", "muralla": "res://disenos/edificios/muralla", "puerta": "res://disenos/edificios/puerta", "torreta": "res://disenos/edificios/torreta"}
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
+const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 46.0, "hoguera": 49.0, "campamento": 52.0, "trueque": 52.0, "trampero": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
-const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "lena": 28.0}
+const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 34.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "trueque": 28.0, "trampero": 28.0, "lena": 28.0}
 ## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py. El sexto solo esta en la selva; vale para cualquier choza.
 const SITIO_MADERA := Vector2(-132, -4)
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
@@ -313,6 +313,10 @@ func _vestir(u: Unidad) -> void:
 		return
 	var f := Figura.vestir(u, dibujos, _subida)
 	u.set_meta("figura", f)
+	if u.tipo == "trueque":
+		f.self_modulate = Color("ffcb86")
+	elif u.tipo == "trampero":
+		f.self_modulate = Color("a6cd91")
 	if not u is Edificio:
 		f.self_modulate = BRILLO_TROPAS
 	if u.has_meta("id_heroe"):
@@ -669,7 +673,7 @@ func _edificio_en(p: Vector2) -> Edificio:
 
 
 func _cuerpo(u: Unidad) -> Rect2:
-	var medio: float = PLANTA.x * 0.4 if u.tipo in ["campamento", "lena"] else u.datos.radio * 0.8
+	var medio: float = PLANTA.x * 0.4 if u.tipo in ["campamento", "lena", "trueque", "trampero"] else u.datos.radio * 0.8
 	var alto := _alto(u)
 	return Rect2(_pies(u) - Vector2(medio, alto) - u.medio_largo, Vector2(medio * 2, alto) + u.medio_largo * 2)
 

@@ -221,6 +221,13 @@ Desde el 30 de diciembre de 2026, en la selva y en el valle nevado. Se cambian e
 | F | Mejora la torreta elegida o la que señala el ratón (selva) |
 | X | Quita la muralla, puerta o torreta que señala el ratón. Con Mayúsculas, la muralla entera |
 
+### Intercambios y trampería (selva)
+
+Dos chozas independientes de 300 de vida. Cada una cuesta 40 huesos, ocupa un «+» y se puede reconstruir gratis. Se usan entre oleadas.
+
+- **Intercambios.** Por 100 huesos se reciben 50 de carne o 60 de madera. Por 100 de madera se reciben 40 de carne.
+- **Trampería.** Las trampas se pagan al colocarlas. Dejan pasar a la tribu y se conservan hasta que un enemigo terrestre las activa una vez. Las estacas cuestan 10 huesos y 30 de madera e infligen 60 de daño en un radio de 3 casillas. El foso cuesta 30 huesos y 40 de madera e inmoviliza a un enemigo durante 4 segundos.
+
 ### Madera, murallas y torretas
 
 Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son provisionales.
@@ -233,17 +240,17 @@ Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son pro
 | Sin mejorar | — | 40 | 2 trozos de muralla |
 | Primera | 60 huesos | 60 | 3 trozos, o 1 torreta |
 | Segunda | 120 huesos | 80 | 1 torreta y 1 trozo |
-| Tercera | 180 huesos | 100 | 2 torretas |
+| Tercera | 180 huesos | 100 | 1 torreta y 2 trozos |
 
 - **Muralla:** 20 de madera cada trozo, que mide 8 × 2 casillas (cuatro sitios), aguanta 800 de vida y cae entero (30 de diciembre de 2026; antes, un sitio, 5 de madera y 200 de vida). Si topa con la roca, con otra obra o con una puerta, se recorta: cada sitio cuesta 5 y da 200 de vida. Primero se dibuja **el plano entero**: cada clic marca una esquina y se ve transparente, con su precio total. Lo que sale en rojo no cabe y no se cobra. Con el clic derecho se deshace el último tramo, y «Construir» lo levanta todo de golpe. Los trozos se unen solos. Cerrar un sendero junto al poblado son entre 2 y 3 trozos, de 40 a 60 de madera.
 - **Puerta:** 15 de madera, y ocupa dos sitios seguidos de un tramo recto: medio trozo. Lo que sobra a los lados se queda. Se pone en el plano o en una muralla ya construida, pagando solo los 5 de diferencia. Tiene 200 de vida. Se abre sola cuando se acerca la tribu. Los dinosaurios no pasan nunca por ella: para ellos es muralla.
-- **Torreta:** 50 de madera. 300 de vida, 20 de daño cada 1,2 segundos y alcance de 14 casillas. También corta el paso. Se mejora una a una, con madera, y cada nivel tiene su dibujo:
+- **Torreta:** dispara cada 1,5 segundos en los tres niveles. También corta el paso. Se mejora una a una, con madera, y cada nivel tiene su dibujo.
 
 | Nivel | Cuesta | Daño | Vida | Alcance |
 |---|---|---|---|---|
-| 1 | 50 (construirla) | 20 | 300 | 14 casillas |
-| 2 | 30 | 32 | 450 | 15 casillas |
-| 3 | 45 | 50 | 650 | 16 casillas |
+| 1 | 60 (construirla) | 18 | 300 | 14 casillas |
+| 2 | 35 | 28 | 450 | 15 casillas |
+| 3 | 50 | 44 | 650 | 16 casillas |
 
 - **Se construye donde se quiera** entre oleadas, también sobre las mesetas. No se puede en el agua, en el poblado, en las rampas, junto a las entradas ni encima de una tropa o de otra construcción.
 - **Los anquilosaurios van a por las torretas** y pegan el triple a lo construido.
@@ -310,7 +317,7 @@ Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lance
 | Guerreros con maza | 100 | 5 | 120 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
 | Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 8 | Lanzan jabalinas a media distancia, la mitad que los arqueros (30 de diciembre de 2026; antes, alcance 5) y alcanzan a los voladores |
 | Arqueros | 150 | 2 | 70 | 25 cada 1,5 s, alcance 16 | Flechas contra un solo enemigo |
-| Hechiceros | 180 | 2 | 50 | 15 cada 2 s, alcance 5, área de radio 1,5 | Ralentizan un 30 % y alcanzan a los voladores |
+| Hechiceros | 180 | 2 | 50 | Curan 15 cada 2 s, alcance 5 | Curan a una sola unidad aliada herida, la de menos puntos de vida restantes. No atacan, no se curan a sí mismos ni reparan edificios. Ganan experiencia por la vida recuperada. Las mejoras de fuerza aumentan la cura. |
 | Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
 | Jinetes de raptor | 120 | 2 | 150 | 20 cada 1 s, cuerpo a cuerpo | Raptores azules con lanza. Velocidad 5. Campamento propio de 60 huesos. Valores provisionales |
 | Guardianes de Hueso | 180 | 3 | 240 | 10 cada 1,5 s, cuerpo a cuerpo | Bloquean a dos enemigos terrestres por guardián tras un segundo quietos |

@@ -22,7 +22,7 @@ const TIPOS := {
 	"guardian_hueso_1": {"aliado": true, "vida": 240, "dano": 10, "pausa": 1.5, "velocidad": 1.4, "radio": 10.0, "bloqueos": 2},
 	"lancero_1": {"aliado": true, "vida": 60, "dano": 20, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 8, "proyectil": "jabalina"},
 	"arquero_1": {"aliado": true, "vida": 70, "dano": 25, "pausa": 1.5, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 16, "proyectil": "flecha"},
-	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "area": 1.5},
+	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "sanador": true},
 	"guerrero_maza_1": {"aliado": true, "vida": 120, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},
 	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
 	"velocirraptor": {"aliado": false, "vida": 70, "dano": 10, "pausa": 1.0, "velocidad": 2.5, "radio": 12.0, "escala": 0.75},
@@ -390,6 +390,12 @@ func _al_cambiar_fotograma() -> void:
 		return
 	_golpe_dado = true
 	if is_instance_valid(_objetivo) and _objetivo.vida > 0:
+		if datos.has("sanador"):
+			_objetivo = _herido()
+			if _objetivo:
+				_lanzar_proyectil(_objetivo.position)
+				_curar(_objetivo)
+			return
 		if datos.has("proyectil"):
 			_lanzar_proyectil(_objetivo.position)
 		elif SONIDO_ARMA.has(_suena_a()):
@@ -436,7 +442,7 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 				cantidad = roundi(cantidad * 1.15)
 			if rival.datos.get("variante", "") == "acorazado":
 				cantidad = roundi(cantidad * 0.5)
-	if datos.has("ariete") and rival.tipo in ["campamento", "lena"]:
+	if datos.has("ariete") and rival.tipo in ["campamento", "lena", "trueque", "trampero"]:
 		cantidad *= datos.ariete
 	if datos.has("derribo") and rival is Edificio and rival.tipo != "hoguera":
 		cantidad *= datos.derribo
@@ -543,7 +549,7 @@ func punto_de(rival: Unidad) -> Vector2:
 
 
 func puede_atacar_a(blanco: Unidad) -> bool:
-	if not is_instance_valid(blanco) or blanco.vida <= 0 or blanco.datos.aliado or blanco.demora > 0 or not _llego_a(blanco):
+	if datos.has("sanador") or not is_instance_valid(blanco) or blanco.vida <= 0 or blanco.datos.aliado or blanco.demora > 0 or not _llego_a(blanco):
 		return false
 	if datos.has("alcance") and position.distance_to(blanco.position) <= datos.alcance * CASILLA:
 		return true
@@ -650,9 +656,36 @@ func _colocada() -> bool:
 
 
 ## El rival no cambia a cada instante: entre dos igual de cerca, se queda con el que tenia.
+func _puedo_curar(u: Unidad) -> bool:
+	return is_instance_valid(u) and u != self and not u is Edificio and u.datos.aliado and u.vida > 0 and u.vida < u.datos.vida and position.distance_to(u.position) <= datos.alcance * CASILLA
+
+
+func _herido() -> Unidad:
+	var elegido: Unidad
+	var menor := INF
+	for u: Unidad in get_tree().get_nodes_in_group("aliados"):
+		if _puedo_curar(u) and u.vida < menor:
+			menor = u.vida
+			elegido = u
+	return elegido
+
+
+func _curar(u: Unidad) -> void:
+	# La potencia de las mejoras y del rango se aplica a la cura.
+	var recuperado := minf(datos.dano, u.datos.vida - u.vida)
+	u.vida += recuperado
+	_acreditar(int(recuperado))
+
+
 func _elegir_rival(delta: float) -> Unidad:
 	if orden_marcha == Orden.MOVER:
 		return null
+	if datos.has("sanador"):
+		_repaso -= delta
+		if _repaso <= 0:
+			_repaso = REPASO_RIVAL
+			_rival = _herido()
+		return _rival if _puedo_curar(_rival) else null
 	var vale := is_instance_valid(_rival) and _rival.vida > 0 and _llego_a(_rival)
 	_repaso -= delta
 	if vale and _repaso > 0:
@@ -709,10 +742,12 @@ func _buscar_tirador() -> Unidad:
 func _para_derribar(e: Unidad, d: float) -> float:
 	if e.tipo == "torreta":
 		return d if d < VISTA_TORRETA ** 2 and (not terreno or terreno.rodeo(self, e.position) < VISTA_TORRETA * 2) else INF
-	return d + VISTA_TORRETA ** 2 if e.tipo in ["campamento", "lena"] and d < 220 * 220 else INF
+	return d + VISTA_TORRETA ** 2 if e.tipo in ["campamento", "lena", "trueque", "trampero"] and d < 220 * 220 else INF
 
 
 func _rival_mas_cercano() -> Unidad:
+	if datos.has("sanador"):
+		return null
 	_persigue = false
 	if selva and datos.get("variante", "") == "cazador":
 		return _buscar_tirador()

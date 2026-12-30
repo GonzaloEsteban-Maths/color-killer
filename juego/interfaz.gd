@@ -18,7 +18,7 @@ const PAPELES := [
 	"Cada guerrero bloquea a un enemigo",
 	"Jabalinas a media distancia",
 	"Flechas de largo alcance",
-	"Magia con daño en área",
+	"Curan al aliado con menos vida",
 	"Pocos, pero aguantan muchísimo",
 	"Quieto 1 s · Bloquea a 2 · -50 % frontal",
 	"Velocidad 5 · Lanza cuerpo a cuerpo",
@@ -388,7 +388,7 @@ func efecto_mejora(e: Edificio, k: int) -> String:
 	e.mejoras[k] -= 1
 	var clave: String = ["dano", "vida", "pausa"][k]
 	var numero := func(v: float) -> String: return String.num(v, 2).replace(".", ",").trim_suffix(",0")
-	return "%s %s → %s%s" % [["Daño", "Vida", "Ataca"][k], numero.call(antes[clave]), numero.call(luego[clave]), " s" if k == 2 else ""]
+	return "%s %s → %s%s" % [["Cura" if e.indice == 3 else "Daño", "Vida", "Ritmo"][k], numero.call(antes[clave]), numero.call(luego[clave]), " s" if k == 2 else ""]
 
 ## El arma del escuadron, sus ascensos y la vida que le queda.
 func _dibujar_tropa(b: Button, n: int) -> void:
@@ -499,7 +499,7 @@ func _informar(que: Variant) -> void:
 		_informar_varios(que)
 	elif que is String and que.begins_with("carta "):
 		_informar_carta(que.trim_prefix("carta "))
-	elif que is String and que in ["lena", "muralla", "puerta", "torreta", "tala", "refuerzo"]:
+	elif que is String and que in ["lena", "muralla", "puerta", "torreta", "tala", "refuerzo", "trueque", "trampero", "estacas", "foso", "carne_huesos", "carne_madera", "madera_huesos"]:
 		_informar_madera(que)
 	elif que is String and que == "adelantar":
 		_informar_adelanto()
@@ -576,7 +576,7 @@ func _informar_carta(id: String) -> void:
 
 func _numeros(d: Dictionary) -> String:
 	var alcance := "Alc. %d" % d.alcance if d.has("alcance") else "Cuerpo a cuerpo"
-	return "%d daño / %s s · %s" % [d.dano, String.num(d.pausa, 2).replace(".", ",").trim_suffix(",0"), alcance]
+	return "%d %s / %s s · %s" % [d.dano, "cura" if d.has("sanador") else "daño", String.num(d.pausa, 2).replace(".", ",").trim_suffix(",0"), alcance]
 
 func _informar_campamento(i: int) -> void:
 	_fila_retrato = FILA_CAMPAMENTO + i
@@ -597,7 +597,7 @@ func _papel(i: int) -> String:
 	if not hoguera.selva or TIPOS[i] in [Unidad.GUARDIAN, Unidad.JINETE_RAPTOR]:
 		return PAPELES[i]
 	return ["Bloquea a un enemigo", "Media distancia · +75 % a triceratops", "+15 % de daño desde la meseta",
-		"Magia con daño en área", "Bloquea a tres y frena embestidas"][i]
+		"Curan al aliado con menos vida", "Bloquea a tres y frena embestidas"][i]
 
 func _informar_edificio(e: Edificio) -> void:
 	_vida = Vector2(maxf(0, e.vida), e.datos.vida)
@@ -632,6 +632,19 @@ func _informar_edificio(e: Edificio) -> void:
 func _informar_madera(que: String) -> void:
 	var obras = ordenes.juego.obras
 	_fila_retrato = FILA_MADERA + obras.DIBUJOS.get(que, 0)
+	if que in obras.CHOZAS:
+		titulo.text = obras.CHOZAS[que].nombre
+		detalle.text = "Cambia huesos o madera por carne, o huesos por madera." if que == "trueque" else "Coloca estacas y fosos entre oleadas. Se consumen al activarse."
+		return
+	if que in obras.TRAMPAS:
+		titulo.text = obras.TRAMPAS[que].nombre
+		detalle.text = obras.TRAMPAS[que].detalle + "\nSolo enemigos terrestres."
+		return
+	if que in obras.OFERTAS:
+		var oferta: Dictionary = obras.OFERTAS[que]
+		titulo.text = "Intercambio"
+		detalle.text = "Entregas 100 de %s.\nRecibes %d de %s." % [oferta.paga, oferta.cantidad, oferta.recibe]
+		return
 	if que == "lena":
 		titulo.text = "Leñadores"
 		var precio := precio_madera()
@@ -695,12 +708,12 @@ func _informar_compra(que: String) -> void:
 		detalle.text = "Un escuadrón caído sale entero de la choza y vuelve a su puesto."
 	elif que.begins_with("rama"):
 		titulo.text = menu.RAMAS[int(que)][0]
-		detalle.text = "%s para toda la choza.\nSolo se elige una vez: la otra se pierde." % menu.RAMAS[int(que)][1]
+		detalle.text = "%s para toda la choza.\nSolo se elige una vez: la otra se pierde." % menu.RAMAS[int(que)][1].replace("daño", "cura" if edificio.indice == 3 else "daño")
 	else:
 		var k := int(que)
 		coste = precio_mejora(edificio.mejoras[k]) if edificio.mejoras[k] < Edificio.MEJORA_MAX else -1
-		titulo.text = MEJORAS[k][0]
-		detalle.text = "Nivel %d de %d\n%s para todos sus escuadrones" % [edificio.mejoras[k], Edificio.MEJORA_MAX, MEJORAS[k][1]]
+		titulo.text = "Curación" if edificio.indice == 3 and k == 0 else MEJORAS[k][0]
+		detalle.text = "Nivel %d de %d\n%s para todos sus escuadrones" % [edificio.mejoras[k], Edificio.MEJORA_MAX, MEJORAS[k][1].replace("daño", "cura") if edificio.indice == 3 else MEJORAS[k][1]]
 	rango.text = "Al máximo" if coste < 0 else "Gratis" if coste == 0 else "%d de carne" % coste
 	if coste > carne:
 		detalle.text += "\nTe faltan %d de carne" % (coste - carne)

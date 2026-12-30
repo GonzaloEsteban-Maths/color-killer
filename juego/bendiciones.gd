@@ -33,7 +33,7 @@ const CARTAS := {
 	"zara": ["Zara, hija del fuego","Ataca a distancia. Incendia a sus víctimas y crea círculos de fuego."],
 	"uma": ["Uma, madre de la tribu","Cura aliados cercanos y recupera combatientes caídos. No resucita héroes."],
 	"bruk": ["Bruk, jinete de dinosaurios","Su triceratops embiste y empuja a los enemigos. Recibe menos daño frontal."],
-	"hechicero": ["Hechiceros","Magia con daño en área. Permite construir su choza, por 120 huesos."],
+	"hechicero": ["Hechiceros","Curan a las tropas heridas. Permite construir su choza, por 120 huesos."],
 	"mamut": ["Jinetes de mamut","Aguantan muchísimo y frenan a varios enemigos. Permite construir su choza, por 160 huesos."],
 	"guardian": ["Guardianes de Hueso","Quietos, su escudo para la mitad del daño de frente. Permite construir su choza, por 120 huesos."],
 	"jinete": ["Jinetes de raptor","Muy rápidos, con lanza. Permite construir su choza, por 60 huesos."]

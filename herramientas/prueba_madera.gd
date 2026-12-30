@@ -77,6 +77,7 @@ func _probar() -> void:
 	await _quitar(ui, obras)
 	await _anquilosaurio(ui, obras)
 	await _caidas(ui, obras)
+	_servicios(ui, obras)
 	juego.free()
 	await process_frame
 	var nieve = load("res://juego/nivel_nevado.tscn").instantiate()
@@ -99,7 +100,7 @@ func _choza(ui, obras) -> void:
 	ui.carne = 1000
 	for sitio in 6:
 		juego._abrir_menu(sitio)
-		_ver("el sitio %d ofrece todas" % sitio, juego.menu._datos.size() == 8 and juego.menu._datos.any(func(d: Dictionary) -> bool: return d.nombre == "Leñadores"))
+		_ver("el sitio %d ofrece todas" % sitio, juego.menu._datos.size() == 10 and juego.menu._datos.any(func(d: Dictionary) -> bool: return d.nombre == "Leñadores"))
 		juego._cancelar()
 	# En un sitio cualquiera, y en el del oeste, una de tropas.
 	juego._construir(0, 5)
@@ -111,7 +112,7 @@ func _choza(ui, obras) -> void:
 			break
 	_ver("la de madera va donde se elige", obras.choza() != null and obras.choza().position == juego.claro + juego.sitios[2])
 	juego._abrir_menu(3)
-	_ver("solo hay una", juego.menu._datos.size() == 6)
+	_ver("solo hay una", juego.menu._datos.size() == 8)
 	juego._cancelar()
 	juego._elegir_edificio(obras.choza())
 	_ver("cuesta 40 huesos y da 40 de madera", ui.huesos == 60 and ui.madera == 40 and obras.choza() != null)
@@ -468,7 +469,7 @@ func _torreta(ui, obras) -> void:
 	_ver("en calma no dispara", u.vida == vida)
 	juego._armar_torretas(true)
 	await _esperar(120)
-	_ver("en la oleada si: %d" % (vida - u.vida), u.vida < vida and int(vida - u.vida) % 20 == 0)
+	_ver("en la oleada si: %d" % (vida - u.vida), u.vida < vida and int(vida - u.vida) % 18 == 0 and t.datos.pausa == 1.5)
 	_ver("su dano cuenta en el mural", Relato.dano.get("torreta", 0) > 0)
 	u.activa = true
 	_ver("un dinosaurio la ataca", u._rival_mas_cercano() == t)
@@ -481,19 +482,19 @@ func _refuerzo(ui, obras) -> void:
 	var t: Edificio = _obras("torreta")[0]
 	var otra: Dictionary = Edificio.EDIFICIOS.torreta
 	juego._elegir_edificio(t)
-	ui.madera = 29
+	ui.madera = 34
 	juego.menu.refrescar()
 	_ver("sin madera no se mejora", juego.menu._filas[0].disabled)
 	ui.madera = 100
 	juego.menu.refrescar()
 	juego.menu._filas[0].pressed.emit()
-	_ver("nivel 2: %s" % t.datos, ui.madera == 70 and t.datos.dano == 32 and t.datos.alcance == 15 and t.vida == 450)
-	_ver("el menu sigue abierto", juego.menu.visible and juego.menu._datos[0].precio == 45)
+	_ver("nivel 2: %s" % t.datos, ui.madera == 65 and t.datos.dano == 28 and t.datos.alcance == 15 and t.vida == 450)
+	_ver("el menu sigue abierto", juego.menu.visible and juego.menu._datos[0].precio == 50)
 	_tecla(KEY_F)
-	_ver("nivel 3 con la tecla", ui.madera == 25 and t.datos.dano == 50 and t.datos.alcance == 16 and t.vida == 650)
+	_ver("nivel 3 con la tecla", ui.madera == 15 and t.datos.dano == 44 and t.datos.pausa == 1.5 and t.datos.alcance == 16 and t.vida == 650)
 	_tecla(KEY_F)
-	_ver("no hay nivel 4", ui.madera == 25 and juego.menu._filas[0].disabled)
-	_ver("las demas torretas no cambian", otra.dano == 20 and otra.vida == 300 and otra.alcance == 14)
+	_ver("no hay nivel 4", ui.madera == 15 and juego.menu._filas[0].disabled)
+	_ver("las demas torretas no cambian", otra.dano == 18 and otra.vida == 300 and otra.alcance == 14)
 	_ver("cambia de dibujo", t.get_meta("figura").sprite_frames == Figura._preparar(obras.NIVELES[2].dibujos).dibujos)
 	juego._cancelar()
 	t.recibir_dano(100)
@@ -505,7 +506,7 @@ func _refuerzo(ui, obras) -> void:
 	var vida := u.vida
 	juego._armar_torretas(true)
 	await _esperar(90)
-	_ver("pega 50: %d" % (vida - u.vida), u.vida < vida and int(vida - u.vida) % 50 == 0)
+	_ver("pega 44: %d" % (vida - u.vida), u.vida < vida and int(vida - u.vida) % 44 == 0)
 	juego.ui.activa = true
 	obras.reforzar(t)
 	juego._armar_torretas(false)
@@ -557,7 +558,48 @@ func _quitar(ui, obras) -> void:
 	_ver("menu de la torreta", juego.menu._datos.size() == 2 and ui.titulo.text == "Torreta")
 	var madera: int = ui.madera
 	juego.menu._filas[1].pressed.emit()
-	_ver("quitarla devuelve la mitad de todo", ui.madera == madera + 62 and _obras("torreta").is_empty())
+	_ver("quitarla devuelve la mitad de todo", ui.madera == madera + 72 and _obras("torreta").is_empty())
+
+
+func _servicios(ui, obras) -> void:
+	_quitar_todo()
+	_parar()
+	ui.huesos = 400
+	ui.madera = 100
+	ui.carne = 0
+	for tipo: String in ["trueque", "trampero"]:
+		juego._abrir_menu(juego._sitio_para(0))
+		for i in juego.menu._datos.size():
+			if juego.menu._datos[i].que is String and juego.menu._datos[i].que == tipo:
+				juego.menu.pulsar(i)
+				break
+		_ver("choza " + tipo, obras.choza(tipo) != null)
+	_ver("dos chozas independientes", ui.huesos == 320)
+	juego._elegir_edificio(obras.choza("trueque"))
+	for n in 3:
+		juego.menu.pulsar(n)
+	_ver("tres intercambios", ui.huesos == 120 and ui.madera == 60 and ui.carne == 90)
+	obras.intercambiar("carne_madera")
+	_ver("sin saldo no cambia", ui.madera == 60 and ui.carne == 90)
+	juego._elegir_edificio(obras.choza("trampero"))
+	juego.menu.pulsar(0)
+	var p := Vector2(960, 600)
+	_ver("estacas", obras.poner(p).is_empty() and ui.madera == 30 and ui.huesos == 110)
+	_ver("no se solapan", not obras.poner(p).is_empty() and ui.madera == 30 and ui.huesos == 110)
+	obras.empezar("foso")
+	_ver("exige madera", not obras.poner(Vector2(1020, 648)).is_empty() and ui.huesos == 110)
+	ui.madera = 40
+	_ver("foso", obras.poner(Vector2(1020, 648)).is_empty() and ui.huesos == 80 and ui.madera == 0)
+	obras.dejar()
+	var a := _dino("triceratops")
+	var b := _dino("triceratops")
+	a.position = p
+	b.position = Vector2(1020, 648)
+	var antes := a.vida
+	obras._activar_trampas()
+	obras._activar_trampas()
+	_ver("solo una vez", a.vida == antes - 60 and b.hielo == 4 and obras.trampas.is_empty())
+	_parar()
 
 
 func _caidas(ui, obras) -> void:

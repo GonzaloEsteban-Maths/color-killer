@@ -22,12 +22,41 @@ func fila(juego, nombre: String) -> Button:
 	return null
 
 
+func probar_cura(juego) -> void:
+	var p := Vector2(960, 600)
+	var mago := Unidad.crear("hechicero_1", p)
+	var herido := Unidad.crear("guerrero_maza_1", p + Vector2(30, 0))
+	var grande := Unidad.crear("jinete_mamut_1", p - Vector2(35, 0))
+	var rival := Unidad.crear("triceratops", p + Vector2(0, 45))
+	for u: Unidad in [mago, herido, grande, rival]:
+		juego._unidades.add_child(u)
+	mago.vida = 1
+	herido.vida = 10
+	grande.vida = 20
+	var antes := rival.vida
+	comprobar(mago._herido() == herido and not mago.puede_atacar_a(rival), "Prioriza la vida restante")
+	mago.ordenar(Unidad.Orden.MANTENER)
+	mago.activa = true
+	for n in 50:
+		await process_frame
+	comprobar(herido.vida == 25 and grande.vida == 20 and mago.vida == 1 and rival.vida == antes, "Cura individual sin atacar")
+	mago.activa = false
+	grande.position = p + Vector2(200, 0)
+	herido.vida = herido.datos.vida - 1
+	mago._curar(herido)
+	comprobar(herido.vida == herido.datos.vida and mago._herido() == null, "Respeta alcance y vida maxima")
+	for u: Unidad in [mago, herido, grande, rival]:
+		u.queue_free()
+	await process_frame
+
+
 func _probar() -> void:
 	for mapa in ["oblicuo", "nevado"]:
 		print(mapa)
 		var juego = load("res://juego/nivel_" + mapa + ".tscn").instantiate()
 		root.add_child(juego)
 		await process_frame
+		await probar_cura(juego)
 		var ui = juego.ui
 		comprobar(ui.huesos == 0 and ui.carne == 200 and ui.desbloqueadas == [0], "inicio")
 		juego._elegir_edificio(juego.hoguera)

@@ -7,11 +7,13 @@ const EDIFICIOS := {
 	"hoguera": {"aliado": true, "vida": 1000, "radio": 36.0, "alcance": 12, "dano": 20, "pausa": 1.0},
 	"campamento": {"aliado": true, "vida": 300, "radio": 18.0},
 	# Lo de la madera: solo en la selva. Ver obras.gd.
+	"trueque": {"aliado": true, "vida": 300, "radio": 18.0},
+	"trampero": {"aliado": true, "vida": 300, "radio": 18.0},
 	"lena": {"aliado": true, "vida": 300, "radio": 18.0},
 	# La vida de la muralla es por cada sitio que ocupa el trozo.
 	"muralla": {"aliado": true, "vida": 200, "radio": 14.0},
 	"puerta": {"aliado": true, "vida": 200, "radio": 20.0},
-	"torreta": {"aliado": true, "vida": 300, "radio": 14.0, "alcance": 14, "dano": 20, "pausa": 1.2},
+	"torreta": {"aliado": true, "vida": 300, "radio": 14.0, "alcance": 14, "dano": 18, "pausa": 1.5},
 }
 const LADO_HOGUERA := 88
 const CAMPAMENTOS := ["guerreros", "lanceros", "lanzapiedras", "hechiceros", "jinetes", "guardianes", "raptores"]
@@ -75,7 +77,7 @@ func mejorar_tropa(u: Unidad) -> void:
 func _ready() -> void:
 	add_to_group("aliados")
 	sprite_frames = SpriteFrames.new()
-	if tipo in ["lena", "muralla", "puerta", "torreta"]:
+	if tipo in ["trueque", "trampero", "lena", "muralla", "puerta", "torreta"]:
 		return      # solo existen en los mapas nuevos, con su Figura
 	if tipo == "campamento":
 		if CAMPAMENTOS[indice] not in ["guardianes", "raptores"]:
