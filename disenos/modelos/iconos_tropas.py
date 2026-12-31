@@ -59,11 +59,15 @@ def ojos_mamut(arm, blanco, negro):
     return ojos
 
 
+ARCO = ('maza', 'flecha', 'pala_d', 'pala_i', 'cuerda_d', 'cuerda_i')
+
+
 def mostrar_arco(arm):
-    # Acercar el arco al rostro para que entre en el recorte de 64 pixeles.
+    # Acercar el arco al rostro para que entre en el recorte de 64 pixeles. Las palas y la cuerda van con el.
     giro = Matrix.Rotation(math.radians(-55), 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X')
-    for h in ('maza', 'flecha'):
-        arm.pose.bones[h].matrix = Matrix.Translation((-.39, -.36, 1.27)) @ giro
+    huesos = arm.pose.bones; lleva = Matrix.Translation((-.39, -.36, 1.27)) @ giro @ huesos['maza'].matrix.inverted()
+    for h, donde in {h: lleva @ huesos[h].matrix for h in ARCO}.items():
+        huesos[h].matrix = donde
     bpy.context.view_layer.update()
 
 
@@ -106,7 +110,7 @@ def cara(nombre):
 def icono(nombre):
     """Solo el arma, en diagonal; del jinete, la cabeza del mamut de frente."""
     mamut = 'mamut' in nombre
-    grupos = ('cabeza','boca') if 'raptor' in nombre else ('escudo',) if nombre == 'guardian_hueso_1' else MONTURA if mamut else ('maza', 'flecha', 'cristal')
+    grupos = ('cabeza','boca') if 'raptor' in nombre else ('escudo',) if nombre == 'guardian_hueso_1' else MONTURA if mamut else ARCO + ('cristal',)
     e, o, arm = preparar(nombre, 32, 20, (16, 16), 0)
     nums = {g.index for g in o.vertex_groups if g.name in grupos}
     fuera = [v.index for v in o.data.vertices if not any(g.group in nums for g in v.groups)]

@@ -20,6 +20,10 @@
    "fotogramas": 6,
    "velocidad": 10
   },
+  "tensar": {
+   "fotogramas": 3,
+   "velocidad": 4
+  },
   "dano": {
    "fotogramas": 3,
    "velocidad": 10

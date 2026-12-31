@@ -60,7 +60,7 @@ var eleccion: ColorRect
 var bola: Button
 var desplegable: Panel
 const LADO_BOLA := 56.0
-const FILA := Vector2(248, 48)
+const FILA := Vector2(290, 48)
 const FILAS := 6      # en modo desarrollador puede haber mas cartas: siguen en otra columna
 var adquiridas: Array[String] = []
 ## Los poderes ya usados en esta oleada y los heroes que ya han venido.
@@ -108,6 +108,7 @@ func preparar(partida) -> void:
 	desplegable.hide()
 	bola = Piezas.boton(ui, Rect2(0, 0, LADO_BOLA, LADO_BOLA), "", "bola")
 	bola.pressed.connect(func() -> void: desplegar(not desplegable.visible))
+	bola.draw.connect(func() -> void: ui._pintar_icono(bola, ui.ICONOS.estrella, Rect2(bola.size / 2 - Vector2(19, 20), Vector2(38, 38)), ui.ORO))
 	ui.islas.append_array([bola, desplegable] as Array[Control])
 	eleccion = ColorRect.new()
 	# El poblado se sigue viendo detras, solo un poco mas oscuro.
@@ -176,7 +177,7 @@ func ofrecer(ronda: int) -> void:
 	mesa.size = Vector2(TABLILLA.x * 6 + ENTRE_TABLILLAS * 2, ALTO_CARTEL + TABLILLA.y * 2)
 	mesa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	eleccion.add_child(mesa)
-	Piezas.panel(mesa, Rect2(mesa.size.x / 2 - 330, 0, 660, 112), "piel")
+	Piezas.panel(mesa, Rect2(mesa.size.x / 2 - 330, 0, 660, 112), "losa")
 	_rotulo(mesa, Rect2(0, 17, mesa.size.x, 26), "Oleada %d superada" % ronda, 19, ui.ORO, Piezas.TITULOS)
 	_rotulo(mesa, Rect2(0, 42, mesa.size.x, 46), PREGUNTAS[grupo], 34, ui.CREMA, Piezas.TITULOS)
 	for i in opciones.size():
@@ -275,7 +276,7 @@ func elegir(id: String) -> void:
 		llamar(id)
 		return
 	desplegar(true)      # para que se vea donde queda guardada
-	ui.actualizar(CARTAS[id][0] + (" · Construye su choza con el martillo" if id in GRUPOS[3] else ""))
+	ui.actualizar(CARTAS[id][0] + (" · Construye su choza" if id in GRUPOS[3] else ""))
 
 # ---- La bolita y su desplegable ----
 
@@ -304,12 +305,13 @@ func refrescar() -> void:
 	_vaciar(desplegable)
 	var visibles := guardadas()
 	var columnas := maxi(1, ceili(visibles.size() / float(FILAS)))
-	desplegable.size = Vector2(FILA.x * columnas + 32, 32 + (FILA.y + 2) * clampi(visibles.size(), 1, FILAS))
+	var margen := Vector2.ONE * Piezas.MARGEN
+	desplegable.size = margen * 2 + Vector2((FILA.x + 4) * columnas - 4, (FILA.y + 2) * clampi(visibles.size(), 1, FILAS) - 2)
 	if visibles.is_empty():
-		_rotulo(desplegable, Rect2(Vector2(16, 14), FILA + Vector2(0, 4)), "Elige una al superar\nlas oleadas 3, 6 y 9", 16, ui.CREMA)
+		_rotulo(desplegable, Rect2(margen - Vector2(0, 2), FILA + Vector2(0, 4)), "Elige una al superar\nlas oleadas 3, 6 y 9", 16, ui.CREMA)
 	for i in visibles.size():
 		var id: String = visibles[i]
-		var b := Piezas.boton(desplegable, Rect2(Vector2(16 + i / FILAS * FILA.x, 16 + i % FILAS * (FILA.y + 2)), FILA), "")
+		var b := Piezas.boton(desplegable, Rect2(margen + Vector2(i / FILAS * (FILA.x + 4), i % FILAS * (FILA.y + 2)), FILA), "", "fila")
 		b.set_meta("carta", id)
 		b.disabled = ui.fin or id not in GRUPOS[1] or not ui.activa or id in agotadas
 		b.draw.connect(_pintar_fila.bind(b, id))
@@ -319,9 +321,9 @@ func refrescar() -> void:
 func _pintar_fila(b: Button, id: String) -> void:
 	var poder := id in GRUPOS[1]
 	var estado := "Toda la partida" if not poder else "Vuelve en la próxima oleada" if id in agotadas else "Cancelar" if apuntando == id else "Pulsa para usarla" if ui.activa else "Se usa en combate"
-	ui._pintar_mini(b, ui.numero_icono(id), Vector2(4, 4))
-	ui._letra(b, CARTAS[id][0], 50, 21, 194, 14, ui.CREMA, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
-	ui._letra(b, estado, 50, 39, 194, 13, Color(COLORES[grupo_de(id)]), HORIZONTAL_ALIGNMENT_LEFT)
+	ui._pintar_icono(b, ui.numero_icono(id), Rect2(7, 3, 42, 42))
+	ui._letra(b, CARTAS[id][0], 56, 21, 226, 16, ui.CREMA, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	ui._letra(b, estado, 56, 40, 226, 14, Color(COLORES[grupo_de(id)]), HORIZONTAL_ALIGNMENT_LEFT)
 
 ## Un poder, en combate. Si hay que elegir donde, espera al clic.
 func usar(id: String) -> void:
