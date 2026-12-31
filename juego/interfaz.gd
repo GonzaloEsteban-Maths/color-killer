@@ -330,6 +330,12 @@ func _marcar(b: Button, elegida: bool) -> void:
 # ---- Dibujo de las casillas ----
 
 func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE, trozo := Rect2(0, 0, 32, 32)) -> void:
+	# Canto de ocre y fondo oscuro para separar la silueta del boton.
+	if rect.size.x >= 32:
+		donde.draw_style_box(Piezas.estilo("hueco"), rect.grow(2))
+		var tinta := Color(ORO, tono.a * 0.8)
+		for esquina in [rect.position, rect.end - Vector2(6, 2)]:
+			donde.draw_rect(Rect2(esquina, Vector2(6, 2)), tinta)
 	if iconos_tropa and n < TIPOS.size():
 		donde.draw_texture_rect_region(iconos_tropa, rect, Rect2(trozo.position + Vector2(n * 32, 0), trozo.size), tono)
 		return
@@ -372,7 +378,7 @@ func pintar_carta(donde: CanvasItem, id: String, rect: Rect2) -> void:
 	donde.draw_texture_rect_region(bendiciones.PINTURAS, rect, Rect2(bendiciones.pintura(id).get_center() - rect.size / 4, rect.size / 2))
 
 func _letra(b: Button, texto: String, x: int, y: int, ancho: int, tam: int, color: Color, lado := HORIZONTAL_ALIGNMENT_CENTER, letra: Font = Piezas.LETRA) -> void:
-	b.draw_string_outline(letra, Vector2(x, y), texto, lado, ancho, tam, 4, TINTA)
+	b.draw_string_outline(letra, Vector2(x, y), texto, lado, ancho, tam, Piezas.contorno(tam), TINTA)
 	b.draw_string(letra, Vector2(x, y), texto, lado, ancho, tam, color)
 
 ## Un hueso o, si no, un trozo de carne. Con tronco, madera.
@@ -411,7 +417,7 @@ func _en_el_mapa(e: Escuadron) -> bool:
 
 ## Sin color, va del verde al rojo segun lo que quede.
 func _barra(donde: CanvasItem, rect: Rect2, parte: float, color := Color.TRANSPARENT) -> void:
-	donde.draw_rect(rect.grow(2), Color("0f0c10"))
+	donde.draw_rect(rect.grow(2), TINTA)
 	if color.a == 0:
 		color = Color("7fae4a") if parte > 0.5 else ORO if parte > 0.25 else Color("e0533d")
 	var lleno := Rect2(rect.position, Vector2(roundf(rect.size.x * clampf(parte, 0, 1) / 2) * 2, rect.size.y))

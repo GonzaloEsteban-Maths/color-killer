@@ -291,14 +291,14 @@ func _dibujar(b: Button, i: int) -> void:
 	var tam := 16
 	while tam > 12 and Piezas.TITULOS.get_string_size(d.nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > 140:
 		tam -= 1
-	ui._letra(b, d.nombre, 54, 21, 140, tam, ui.CREMA if claro else Color("a89f9a"), HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	ui._letra(b, d.nombre, 54, 21, 140, tam, ui.CREMA if claro else Color("bdaf9c"), HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
 	if d.has("atajo"):
 		var ancho := Piezas.TITULOS.get_string_size(d.nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
 		ui._letra(b, "[%s]" % Controles.tecla(d.atajo), 60 + ancho, 20, 90, 13, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
 	# El numero que la elige con el teclado.
 	b.draw_rect(Rect2(2, 28, 14, 16), Piezas.TINTA)
 	ui._letra(b, str((i + 1) % 10), 2, 41, 14, 13, ui.ORO if claro else Piezas.TENUE, HORIZONTAL_ALIGNMENT_CENTER)
-	ui._letra(b, d.detalle, 54, 37, 156, 13, Piezas.TENUE if claro else Color("8f8780"), HORIZONTAL_ALIGNMENT_LEFT)
+	ui._letra(b, d.detalle, 54, 37, 156, 13, Piezas.TENUE if claro else Color("b3a28e"), HORIZONTAL_ALIGNMENT_LEFT)
 	var con_nivel := d.has("nivel")
 	if d.has("coste_madera"):
 		for k in 2:

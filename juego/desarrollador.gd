@@ -33,7 +33,7 @@ func preparar(partida) -> void:
 	var fondo := Panel.new()
 	fondo.position = zona.position
 	fondo.size = zona.size
-	fondo.add_theme_stylebox_override("panel", _liso(ui.TINTA, ui.ORO))
+	fondo.add_theme_stylebox_override("panel", Piezas.estilo("piel"))
 	panel.add_child(fondo)
 	_titulo(0, "MODO DESARROLLADOR", 14)
 	_fila(1, [["+1.000 huesos", _dar_recursos.bind(1000, 0)], ["+1.000 carne", _dar_recursos.bind(0, 1000)]] + ([["+500 mad.", _dar_recursos.bind(0, 0, 500)]] if juego.obras else []))
@@ -66,21 +66,9 @@ func preparar(partida) -> void:
 func _boton(padre: Node, rect: Rect2, texto: String, accion: Callable) -> Button:
 	var b: Button = ui._boton(rect, texto)
 	b.add_theme_font_size_override("font_size", 12)
-	b.add_theme_stylebox_override("normal", _liso(Color("44312b"), Color("98684b")))
-	b.add_theme_stylebox_override("hover", _liso(Color("5c443a"), ui.ORO))
-	b.add_theme_stylebox_override("pressed", _liso(Color("755133"), ui.ORO))
-	b.add_theme_stylebox_override("disabled", _liso(Color("353135"), Color("5f5a60")))
 	b.pressed.connect(accion)
 	b.reparent(padre, false)
 	return b
-
-## Es una herramienta, no parte del juego: cuadros lisos, para que quepa todo.
-func _liso(fondo: Color, borde: Color) -> StyleBoxFlat:
-	var e := StyleBoxFlat.new()
-	e.bg_color = fondo
-	e.border_color = borde
-	e.set_border_width_all(1)
-	return e
 
 func _fila(n: int, partes: Array) -> Array[Button]:
 	var botones: Array[Button] = []
@@ -124,7 +112,7 @@ func _process(_delta: float) -> void:
 func _dibujar_carta(b: Button, id: String) -> void:
 	var tengo: bool = cartas.tiene(id)
 	var gastada := _gastada(id)
-	ui._pintar_icono(b, ui.numero_icono(id), Rect2(5, 4, 32, 32), Color(1, 1, 1, 0.3) if not tengo else Color(1, 0.5, 0.45, 0.6) if gastada else Color.WHITE)
+	ui._pintar_icono(b, ui.numero_icono(id), Rect2(4, 4, 32, 32), Color(1, 1, 1, 0.3) if not tengo else Color(1, 0.5, 0.45, 0.6) if gastada else Color.WHITE, Rect2(8, 4, 16, 16))
 	if tengo:
 		b.draw_rect(Rect2(1, 1, 40, 39), ui.ROJO if gastada else ui.ORO, false, 2)
 

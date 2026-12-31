@@ -165,20 +165,20 @@ const meteoritos = L => {
   L.bola(-4, 5, 7.5, 7.5, PIEDRA); L.bola(-6, 3, 1.8, 1.6, OSCURO, r); L.bola(-2, 8, 1.5, 1.3, OSCURO, r);
   L.bola(9, 10, 2.6, 2.6, PIEDRA); L.raya(12, 5, 11, 7, BRASA[2], .8);
 };
-const rayo = L => { nube(L, TRICE); L.poli([[2, -3], [-7, 6], [-1, 6], [-4, 15], [8, 3], [2, 3], [6, -3]], [BRASA[2], ORO[3], BRASA[3], BRASA[3]]); };
+const rayo = L => { nube(L, PIEDRA); L.poli([[2, -3], [-7, 6], [-1, 6], [-4, 15], [8, 3], [2, 3], [6, -3]], [BRASA[2], ORO[3], BRASA[3], BRASA[3]]); };
 const lluvia = L => {
   nube(L, LOBO); for (const [x, y] of [[-11, 5], [11, 5], [-9, 12], [9, 12]]) L.poli([[x, y - 4], [x + 2.4, y + 1], [x, y + 3], [x - 2.4, y + 1]], VERDE);
   L.poli([[-2, 1], [2, 1], [2, 5], [6, 5], [6, 9], [2, 9], [2, 13], [-2, 13], [-2, 9], [-6, 9], [-6, 5], [-2, 5]], [VERDE[2], VERDE[3], VERDE[3], BLANCO]);
 };
 const invierno = L => {
   for (let pasada = 0; pasada < 2; pasada++) for (let k = 0; k < 6; k++) L.con(0, 0, 1, k * Math.PI / 3, () => {
-    const c = [AZUL[2], AZUL[3], MAGIA[3], BLANCO], o = { borde: !pasada };
+    const c = [MARFIL[1], MARFIL[2], MARFIL[3], BLANCO], o = { borde: !pasada };
     L.tubo(0, 0, 1.3, 0, -13, 1.1, c, o); for (const s of [-1, 1]) L.tubo(0, -7, .9, s * 4, -11, .8, c, o);
   });
-  L.bola(0, 0, 3, 3, AZUL);
+  L.bola(0, 0, 3, 3, ORO);
 };
 const espectro = L => {
-  const V = pal('504d70 7d5fa0 a983cf e2cbff');
+  const V = pal('684333 a66840 dfab69 ffe5aa');
   for (const [x, y, l] of [[-15, -7, 5], [-15, -1, 3], [-15, 5, 4]]) L.raya(x, y, x + l, y, V[2], .8);
   for (const x of [-6, 0, 5]) L.tubo(x, 4, 2.4, x - 1.5, 12, 2, V); L.bola(-2, -1, 9, 7.5, V); L.bola(7, -4, 5.5, 6.5, V);
   L.tubo(11, -1, 2.2, 13, 9, 1.3, V); L.tubo(8, 2, 1.5, 12, 6, 1.2, MARFIL); L.tubo(12, 6, 1.2, 15, 3, .6, MARFIL);
@@ -351,7 +351,18 @@ function png(archivo, L) {
 const DIBUJOS = [...SIMBOLOS, ...[0, 1, 2, 3, 4].map(i => L => tienda(L, i)), nivel, armas, resistencia, instinto, lobo, martillo, fuego, curacion, tricornio,
   sangre, furia, sabiduria, caza, espiritu, meteoritos, rayo, lluvia, invierno, espectro].map(fn => L => fn(L));
 const iconos = new Lienzo(32 * DIBUJOS.length, 32);
-DIBUJOS.forEach((fn, i) => { const L = new Lienzo(32); L.con(16, 16, 1, 0, () => fn(L)); iconos.pega(L, i * 32, 0); });
+// Luz de la hoguera en el canto superior, sin modificar los retratos.
+const canto = rgb('bc8858');
+DIBUJOS.forEach((fn, i) => {
+  const L = new Lienzo(32);
+  L.con(16, 16, 1, 0, () => fn(L));
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const p = (y * 32 + x) * 4;
+    if (L.d[p + 3] && !L.d[p - 128 + 3] && BORDE.every((v, k) => L.d[p + k] === v))
+      L.pon(x, y, canto);
+  }
+  iconos.pega(L, i * 32, 0);
+});
 png('iconos.png', iconos);
 const retratos = new Lienzo(64 * 8, 64 * RETRATOS.length);
 RETRATOS.forEach(([fn, col], j) => FOTOGRAMAS.forEach((f, t) => { const L = new Lienzo(64); L.fondo(col); fn(L, { ...f, t }); retratos.pega(L, t * 64, j * 64); }));

@@ -61,7 +61,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	hide()
 	var velo := ColorRect.new()
-	velo.color = Color(0.05, 0.03, 0.04, 0.72)
+	velo.color = Color(Piezas.TINTA, 0.72)
 	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(velo)
 	var caja := Piezas.panel(self, Rect2(Vector2.ZERO, CAJA), "piel")
@@ -168,14 +168,14 @@ func _montar_controles(p: Control) -> void:
 	_boton_borde = _boton(p, Rect2(24, y + 4, 612, 34), "", func() -> void:
 		borde = not borde
 		_rotular())
-	var fijos := _texto(p, Rect2(24, y + 42, 612, 52), "Clic en una tecla para cambiarla · Supr la deja vacía\nFijos: clic izquierdo elige (con Mayús, suma) · clic derecho mueve (con Ctrl, ataca) · Esc suelta o abre este menú", 12, Color("cdb99a"))
+	var fijos := _texto(p, Rect2(24, y + 42, 612, 52), "Clic en una tecla para cambiarla · Supr la deja vacía\nFijos: clic izquierdo elige (con Mayús, suma) · clic derecho mueve (con Ctrl, ataca) · Esc suelta o abre este menú", 12, Piezas.TENUE)
 	fijos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 ## Las de construir, aparte para que quepan.
 func _montar_construir(p: Control) -> void:
 	var y := _montar_teclas(p, Controles.CONSTRUIR)
-	var fijos := _texto(p, Rect2(24, y + 12, 612, 90), "Clic en una tecla para cambiarla · Supr la deja vacía\nCon un menú del poblado abierto, los números del 1 al 8 eligen su fila.\nMayúsculas + la tecla de quitar se lleva la muralla entera.", 13, Color("cdb99a"))
+	var fijos := _texto(p, Rect2(24, y + 12, 612, 90), "Clic en una tecla para cambiarla · Supr la deja vacía\nCon un menú del poblado abierto, los números del 1 al 8 eligen su fila.\nMayúsculas + la tecla de quitar se lleva la muralla entera.", 13, Piezas.TENUE)
 	fijos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
@@ -235,7 +235,7 @@ func _montar_sonido(p: Control) -> void:
 		barra.position = Vector2(244, y + 8)
 		barra.size = Vector2(320, 24)
 		barra.step = 5
-		barra.modulate = Color(1.3, 1.0, 0.62)
+		Piezas.volumen(barra)
 		barra.focus_mode = Control.FOCUS_NONE
 		barra.value_changed.connect(_cambiar.bind(canal))
 		barra.drag_ended.connect(_probar.bind(canal).unbind(1))
@@ -253,7 +253,7 @@ func _montar_sonido(p: Control) -> void:
 	for b: Button in [_boton_silencio, _boton_fuera]:
 		b.add_theme_font_size_override("font_size", 14)
 	# La licencia de la musica pide nombrar a su autor.
-	_texto(p, Rect2(24, y + 52, 612, 40), "Música: «Tribal Music», de Alexandr Zhelanov\nLicencia CC-BY 4.0", 12, Color("cdb99a"))
+	_texto(p, Rect2(24, y + 52, 612, 40), "Música: «Tribal Music», de Alexandr Zhelanov\nLicencia CC-BY 4.0", 12, Piezas.TENUE)
 
 
 func _cambiar(cuanto: float, canal: String) -> void:
@@ -292,7 +292,7 @@ func _montar_efectos(p: Control) -> void:
 	_boton_sacudidas = _boton(p, Rect2(24, 210, 612, 40), "", func() -> void:
 		Efectos.sacudidas = posmod(Efectos.sacudidas - 1, SACUDIDAS.size())
 		_rotular())
-	var nota := _texto(p, Rect2(24, 260, 612, 60), "Si el juego va lento, los efectos bajan solos hasta que vuelve a ir bien.\nNada de esto cambia el daño ni el resultado de los combates.", 14, Color("cdb99a"))
+	var nota := _texto(p, Rect2(24, 260, 612, 60), "Si el juego va lento, los efectos bajan solos hasta que vuelve a ir bien.\nNada de esto cambia el daño ni el resultado de los combates.", 14, Piezas.TENUE)
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 

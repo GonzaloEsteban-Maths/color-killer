@@ -6,12 +6,12 @@ class_name Piezas
 const TITULOS := preload("res://disenos/menu/letra/FingerPaint-Regular.ttf")
 ## Para numeros y explicaciones. Tambien es la que sale si no se dice nada (project.godot).
 const LETRA := preload("res://disenos/letras/AveriaSansLibre-Bold.ttf")
-const TINTA := Color("1c1312")
-const ORO := Color("ffc766")
-const CREMA := Color("f4e8cc")
+const TINTA := Color("180f0d")
+const ORO := Color("ffca70")
+const CREMA := Color("fff0d2")
 const VERDE := Color("a5d46e")
 const ROJO := Color("ff8f7a")
-const TENUE := Color("cbb795")
+const TENUE := Color("e0c49c")
 
 enum {NORMAL, SENALADO, PULSADO, APAGADO, ELEGIDO}
 ## Material -> [dibujo, lado de cada cuadro, esquina que no se estira], en puntos.
@@ -57,12 +57,14 @@ static func boton(padre: Node, rect: Rect2, texto: String, material := "piedra")
 	b.position = rect.position
 	b.size = rect.size
 	b.text = texto
+	b.add_theme_font_override("font", LETRA)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 17)
 	b.add_theme_color_override("font_color", CREMA)
-	b.add_theme_color_override("font_hover_color", CREMA)
+	b.add_theme_color_override("font_hover_color", Color("fff9e6"))
 	b.add_theme_color_override("font_pressed_color", ORO)
-	b.add_theme_color_override("font_disabled_color", Color("a39a8e"))
+	b.add_theme_color_override("font_disabled_color", Color("b9ab99"))
 	b.add_theme_color_override("font_outline_color", TINTA)
 	b.add_theme_constant_override("outline_size", 4)
 	b.set_meta("material", material)
@@ -87,12 +89,11 @@ static func texto(padre: Node, rect: Rect2, tam: int, color := CREMA, lado := HO
 	t.size = rect.size
 	t.horizontal_alignment = lado
 	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	if letra:
-		t.add_theme_font_override("font", letra)
+	t.add_theme_font_override("font", letra if letra else LETRA)
 	t.add_theme_font_size_override("font_size", tam)
 	t.add_theme_color_override("font_color", color)
 	t.add_theme_color_override("font_outline_color", TINTA)
-	t.add_theme_constant_override("outline_size", 4)
+	t.add_theme_constant_override("outline_size", contorno(tam))
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	padre.add_child(t)
 	return t
@@ -108,3 +109,21 @@ static func pared(padre: Control) -> TextureRect:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	padre.add_child(p)
 	return p
+
+
+static func contorno(tam: int) -> int:
+	return 2 if tam <= 15 else 4
+
+
+static func volumen(barra: HSlider) -> void:
+	barra.add_theme_icon_override("grabber", preload("res://disenos/interfaz/piezas/punta.png"))
+	barra.add_theme_icon_override("grabber_highlight", preload("res://disenos/interfaz/piezas/punta_ocre.png"))
+	var fondo := StyleBoxTexture.new()
+	fondo.texture = preload("res://disenos/interfaz/piezas/ranura.png")
+	fondo.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	fondo.set_content_margin_all(5)
+	var lleno := fondo.duplicate() as StyleBoxTexture
+	lleno.texture = preload("res://disenos/interfaz/piezas/volumen.png")
+	barra.add_theme_stylebox_override("slider", fondo)
+	barra.add_theme_stylebox_override("grabber_area", lleno)
+	barra.add_theme_stylebox_override("grabber_area_highlight", lleno)

@@ -6,9 +6,9 @@ const CUEVA := preload("res://disenos/menu/cueva.png")
 const MANO := preload("res://disenos/menu/mano.png")
 const ARO := preload("res://disenos/menu/aro.png")
 const ANTORCHA := preload("res://juego/antorcha.gdshader")
-const HUESO := Color("f4e8cc")
-const FUEGO := Color("ffc766")
-const SOMBRA := Color("221716")
+const HUESO := Piezas.CREMA
+const FUEGO := Piezas.ORO
+const SOMBRA := Piezas.TINTA
 ## Cada opcion ocupa un tercio del ancho.
 const OPCIONES := Rect2(36, 572, 296, 124)
 ## Las pinturas ocupan mas que la pared: con cuatro, salen un poco por cada lado.
@@ -174,7 +174,7 @@ func _cuadro(i: int) -> void:
 	dibujo.texture = nivel.pintura
 	dibujo.position = Vector2(10, 12)
 	dibujo.size = Vector2(276, 276)
-	dibujo.modulate = Color(0.6, 0.55, 0.55)
+	dibujo.modulate = Color(0.78, 0.71, 0.62)
 	dibujo.mouse_filter = MOUSE_FILTER_IGNORE
 	boton.add_child(dibujo)
 	var aro := TextureRect.new()
@@ -192,7 +192,7 @@ func _cuadro(i: int) -> void:
 		nombre.add_theme_color_override("font_color", FUEGO))
 	boton.focus_exited.connect(func() -> void:
 		aro.hide()
-		dibujo.modulate = Color(0.6, 0.55, 0.55)
+		dibujo.modulate = Color(0.78, 0.71, 0.62)
 		nombre.add_theme_color_override("font_color", HUESO))
 	boton.pressed.connect(_jugar.bind(Niveles.ORDEN[i], boton))
 
@@ -214,20 +214,13 @@ func _boton(sitio: Rect2, i: int, pared: int) -> Button:
 
 
 func _texto(padre: Control, sitio: Rect2, rotulo: String, tamano: int, sombra: int) -> Label:
-	var texto := Label.new()
+	var letra := Piezas.TITULOS if tamano >= 30 else Piezas.LETRA
+	var texto := Piezas.texto(padre, sitio, tamano, FUEGO if tamano >= 60 else HUESO, HORIZONTAL_ALIGNMENT_CENTER, letra)
 	texto.text = rotulo
-	texto.position = sitio.position
-	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	texto.add_theme_font_override("font", Piezas.TITULOS)
-	texto.add_theme_font_size_override("font_size", tamano)
-	texto.add_theme_color_override("font_color", HUESO)
 	texto.add_theme_color_override("font_shadow_color", SOMBRA)
 	texto.add_theme_constant_override("shadow_offset_x", 0)
 	texto.add_theme_constant_override("shadow_offset_y", sombra)
 	texto.mouse_filter = MOUSE_FILTER_IGNORE
-	padre.add_child(texto)
-	texto.size = sitio.size
 	return texto
 
 

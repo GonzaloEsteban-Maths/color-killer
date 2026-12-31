@@ -76,8 +76,8 @@ var ambiente := preload("res://juego/efectos_poder.gd").new()
 const HOJA := preload("res://disenos/efectos/efectos.png")
 const MAMUT := preload("res://disenos/unidades/jinete_mamut_1/caminar.png")
 const PIXEL := 0.5
-const OCRE := Color("ffb84f")
-const PALIDO := Color("cdbd98")
+const OCRE := Piezas.ORO
+const PALIDO := Piezas.TENUE
 ## Lo que tarda en caer un meteorito y desde que altura.
 const CAIDA := 0.42
 const ALTURA := 420.0
