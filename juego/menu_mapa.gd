@@ -1,9 +1,12 @@
 extends Panel
-## El menu del poblado: sale en el mapa, junto a lo que se pulsa. En un «+» ensena que construir; en una choza, sus
+## El menu del poblado: sale en el mapa, junto a lo que se pulsa. Con «Construir» ensena que levantar; en una choza, sus
 ## escuadrones y mejoras. Es el unico sitio donde se compra. Se queda pegado aunque se mueva la camara.
 
-const FILA := Vector2(276, 46)
-const MARGEN := 18.0
+const FILA := Vector2(340, 52)
+const MARGEN := Piezas.MARGEN
+## Donde empieza el nombre de cada fila, detras del numero y del icono, y donde acaba el precio.
+const NOMBRE := 78
+const PRECIO := FILA.x - 14
 const MAXIMO := 10
 const RAMAS := [["Fuerza", "+20 % de daño"], ["Fortaleza", "+25 % de vida"]]
 ## Lo que hace cada heroe, en pocas palabras. Lo usa el panel de informacion.
@@ -28,11 +31,11 @@ func preparar(partida) -> void:
 	ui = juego.ui
 	ui.add_child(self)
 	ui.islas.append(self)
-	add_theme_stylebox_override("panel", Piezas.estilo("piel"))
-	_titulo = Piezas.texto(self, Rect2(MARGEN, 12, FILA.x, 28), 18, ui.ORO, HORIZONTAL_ALIGNMENT_CENTER, Piezas.TITULOS)
-	_sub = Piezas.texto(self, Rect2(MARGEN, 38, FILA.x, 20), 13, Piezas.TENUE)
+	add_theme_stylebox_override("panel", Piezas.estilo("losa"))
+	_titulo = Piezas.texto(self, Rect2(MARGEN, 16, FILA.x, 30), 21, ui.ORO, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	_sub = Piezas.texto(self, Rect2(MARGEN, 45, FILA.x, 20), 15, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
 	for i in MAXIMO:
-		var b := Piezas.boton(self, Rect2(Vector2.ZERO, FILA), "")
+		var b := Piezas.boton(self, Rect2(Vector2.ZERO, FILA), "", "fila")
 		b.pressed.connect(func() -> void: _datos[i].hacer.call())
 		b.draw.connect(_dibujar.bind(b, i))
 		_filas.append(b)
@@ -73,7 +76,7 @@ func refrescar() -> void:
 	_titulo.text = c.titulo
 	_sub.text = c.get("sub", "")
 	_datos = c.filas
-	var inicio := 64.0 if c.has("sub") else 46.0
+	var inicio := 82.0 if c.has("sub") else 62.0
 	var columnas := 2 if _datos.size() > 8 else 1
 	var filas := ceili(float(_datos.size()) / columnas)
 	for i in _filas.size():
@@ -85,7 +88,12 @@ func refrescar() -> void:
 		b.position = Vector2(MARGEN + floori(float(i) / filas) * (FILA.x + 8), inicio + (i % filas) * (FILA.y + 2))
 		b.disabled = d.has("estado") or d.precio > _saldo(d) or d.get("coste_madera", 0) > ui.madera
 		b.queue_redraw()
-	size = Vector2(FILA.x * columnas + 8 * (columnas - 1) + MARGEN * 2, inicio + filas * (FILA.y + 2) + 18)
+	size = Vector2(FILA.x * columnas + 8 * (columnas - 1) + MARGEN * 2, inicio + filas * (FILA.y + 2) + MARGEN - 2)
+	queue_redraw()
+
+
+func _draw() -> void:
+	Piezas.trazo(self, Vector2(MARGEN, _filas[0].position.y - 13), FILA.x)
 
 
 ## La fila n, elegida con el teclado.
@@ -125,7 +133,7 @@ func _para_construir(sitio: int) -> Dictionary:
 		for tipo: String in juego.obras.CHOZAS:
 			if not juego.obras.choza(tipo):
 				var ficha: Dictionary = juego.obras.CHOZAS[tipo]
-				filas.append({"icono": ui.ICONO_MADERA, "nombre": ficha.nombre, "detalle": ficha.detalle,
+				filas.append({"icono": ui.ICONOS[tipo], "nombre": ficha.nombre, "detalle": ficha.detalle,
 					"precio": juego.obras.precio_servicio(tipo), "hueso": true, "que": tipo, "hacer": juego.obras.levantar_servicio.bind(sitio, tipo)})
 	# De mas barata a mas cara. Con el mismo precio, por el orden de las tropas y la de madera al final.
 	var turno := func(d: Dictionary) -> int: return ui.TIPOS.size() if d.que is String else d.que
@@ -143,13 +151,13 @@ func _para_servicio(e: Edificio) -> Dictionary:
 	if e.tipo == "trueque":
 		for id: String in obras.OFERTAS:
 			var oferta: Dictionary = obras.OFERTAS[id]
-			filas.append({"icono": ui.ICONO_MADERA, "nombre": "+%d de %s" % [oferta.cantidad, oferta.recibe],
+			filas.append({"icono": ui.ICONOS[oferta.recibe], "nombre": "+%d de %s" % [oferta.cantidad, oferta.recibe],
 				"detalle": "Pagas con " + oferta.paga, "precio": 100, "hueso": oferta.paga == "huesos", "madera": oferta.paga == "madera",
 				"que": id, "hacer": obras.intercambiar.bind(id)})
 	else:
 		for tipo: String in obras.TRAMPAS:
 			var ficha: Dictionary = obras.TRAMPAS[tipo]
-			filas.append({"icono": ui.ICONO_MADERA + 1, "nombre": ficha.nombre, "detalle": "Un solo uso", "precio": ficha.huesos,
+			filas.append({"icono": ui.ICONOS[tipo], "nombre": ficha.nombre, "detalle": "Un solo uso", "precio": ficha.huesos,
 				"hueso": true, "coste_madera": ficha.madera, "que": tipo, "hacer": obras.empezar.bind(tipo)})
 	return {"titulo": obras.CHOZAS[e.tipo].nombre, "filas": filas}
 
@@ -189,7 +197,7 @@ func _para_lena(e: Edificio) -> Dictionary:
 			"detalle": "Dibújala entera" if tipo == "muralla" else "Dispara flechas", "precio": juego.obras.PRECIOS[tipo],
 			"madera": true, "que": tipo, "atajo": "obra_" + tipo, "hacer": juego.obras.empezar.bind(tipo)})
 	var n: int = e.mejoras[0]
-	var fila := {"icono": ui.ICONO_MADERA, "nombre": "Más madera", "nivel": n, "hueso": true, "que": "tala", "hacer": juego.obras.mejorar}
+	var fila := {"icono": ui.ICONOS.madera, "nombre": "Más madera", "nivel": n, "hueso": true, "que": "tala", "hacer": juego.obras.mejorar}
 	if n < Edificio.MEJORA_MAX:
 		fila.merge({"detalle": "%d → %d por ronda" % [juego.obras.POR_RONDA[n], juego.obras.POR_RONDA[n + 1]], "precio": ui.precio_mejora(n)})
 	else:
@@ -214,11 +222,11 @@ func _para_obra(e: Edificio) -> Dictionary:
 			fila.icono = ui.ICONO_MADERA + 4 + e.mejoras[0]
 			fila.merge({"detalle": "Daño %d → %d" % [e.datos.dano, nivel.dano], "precio": nivel.cuesta})
 		filas.append(fila)
-	filas.append({"icono": icono, "nombre": "Quitar", "detalle": "Recuperas la mitad", "precio": 0,
+	filas.append({"icono": ui.ICONOS.quitar, "nombre": "Quitar", "detalle": "Recuperas la mitad", "precio": 0,
 		"devuelve": obras.devuelve(e), "que": e.tipo, "hacer": obras.quitar.bind(e)})
 	if e.tipo != "torreta":
 		var suyas: Array = obras.entera(e)
-		filas.append({"icono": icono, "nombre": "Quitar entera", "detalle": "%d piezas" % suyas.size(), "precio": 0,
+		filas.append({"icono": ui.ICONOS.quitar, "nombre": "Quitar entera", "detalle": "%d piezas" % suyas.size(), "precio": 0,
 			"devuelve": suyas.reduce(func(suma: int, otra: Edificio) -> int: return suma + obras.devuelve(otra), 0), "que": e.tipo, "hacer": obras.quitar_entera.bind(e)})
 	var menu := {"titulo": obras.NOMBRES[e.tipo], "filas": filas}
 	if e.tipo == "torreta":
@@ -231,7 +239,7 @@ func _para_plano() -> Dictionary:
 	var obras = juego.obras
 	var trozos: int = obras.cuenta("muralla")
 	var puertas: int = obras.cuenta("puerta")
-	var construir := {"icono": ui.ICONO_MADERA + 1, "nombre": "Construir", "precio": obras.precio_plano(), "madera": true, "que": "muralla", "atajo": "obra_construir", "hacer": obras.construir,
+	var construir := {"icono": ui.ICONOS.construir, "nombre": "Construir", "precio": obras.precio_plano(), "madera": true, "que": "muralla", "atajo": "obra_construir", "hacer": obras.construir,
 		"detalle": "%d %s · %d %s" % [trozos, "trozo" if trozos == 1 else "trozos", puertas, "puerta" if puertas == 1 else "puertas"]}
 	if trozos + puertas == 0:
 		construir.estado = ""
@@ -240,8 +248,8 @@ func _para_plano() -> Dictionary:
 	if obras.colocando == "puerta":
 		modo = {"icono": ui.ICONO_MADERA + 1, "nombre": "Seguir la muralla", "detalle": "Marca más esquinas", "que": "muralla", "atajo": "obra_muralla", "hacer": obras.cambiar.bind("muralla")}
 	var filas := [construir, modo,
-		{"icono": ui.ICONO_MADERA + 1, "nombre": "Deshacer", "detalle": "La última puerta" if obras.colocando == "puerta" else "El último tramo", "que": "muralla", "atajo": "obra_deshacer", "hacer": obras.deshacer},
-		{"icono": ui.ICONO_MADERA, "nombre": "Cancelar", "detalle": "Borra el plano", "que": "muralla", "hacer": obras.dejar}]
+		{"icono": ui.ICONOS.deshacer, "nombre": "Deshacer", "detalle": "La última puerta" if obras.colocando == "puerta" else "El último tramo", "que": "muralla", "atajo": "obra_deshacer", "hacer": obras.deshacer},
+		{"icono": ui.ICONOS.cancelar, "nombre": "Cancelar", "detalle": "Borra el plano", "que": "muralla", "hacer": obras.dejar}]
 	for fila: Dictionary in filas.slice(1):
 		fila.merge({"precio": 0, "sin_precio": true})
 	return {"titulo": "Plano de la muralla", "sub": "Con lo que señalas: %d de madera" % obras.precio_plano(true), "filas": filas}
@@ -266,62 +274,73 @@ func senalado() -> Variant:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
-	# A la derecha de lo que se ha pulsado, o a la izquierda si no cabe. Nunca encima de lo de abajo.
+	# A la derecha de lo que se ha pulsado, o a la izquierda si no cabe. Si es el boton de construir, encima. Nunca tapa lo de abajo.
 	var cosa: Rect2 = _donde.call()
-	var cabe: Rect2 = ui.despejado().grow(-8)
+	var cabe: Rect2 = ui.despejado(size.y + 16).grow(-8)
 	var x := cosa.end.x + 10 if cosa.end.x + 10 + size.x < cabe.end.x else cosa.position.x - 10 - size.x
-	position = (Vector2(x, cosa.get_center().y - size.y / 2).clamp(cabe.position, cabe.end - size) / 2).round() * 2
+	var y := cosa.get_center().y - size.y / 2
+	if cosa.position.y >= cabe.end.y:
+		x = cosa.position.x
+		# Si cabe a la izquierda del panel de informacion, baja hasta su boton o hasta los escuadrones.
+		if x + size.x < ui.panel.position.x - 8:
+			cabe = ui.despejado(INF).grow(-8)
+		y = cabe.end.y - size.y
+	position = (Vector2(x, y).clamp(cabe.position, cabe.end - size) / 2).round() * 2
 
 
+## Una fila: el numero que la elige, su icono, el nombre con lo que hace debajo y, a la derecha y sin que nada lo pise, el precio.
 func _dibujar(b: Button, i: int) -> void:
 	if i >= _datos.size():
 		return
 	var d: Dictionary = _datos[i]
 	var falta: int = d.precio - _saldo(d)
 	var claro: bool = not b.disabled or d.get("estado", "") == "Máximo"
-	var tono := Color.WHITE if claro else Color(1, 1, 1, 0.4)
-	if d.get("que") is String and juego.obras and d.que in juego.obras.OFERTAS:
-		ui._recurso(b, Vector2(22, 10), false, juego.obras.OFERTAS[d.que].recibe == "madera")
-	elif d.get("que") is String and juego.obras and d.que in juego.obras.TRAMPAS:
-		juego.obras.dibujar_trampa(b, d.que, Vector2(30, 22), ui.ORO if claro else Piezas.TENUE)
-	else:
-		if d.get("que") is String and d.que in ["trueque", "trampero"]:
-			tono *= Color("ffcb86") if d.que == "trueque" else Color("a6cd91")
-		ui._pintar_mini(b, d.icono, Vector2(6, 2), tono)
-	var tam := 16
-	while tam > 12 and Piezas.TITULOS.get_string_size(d.nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > 140:
+	ui._pintar_icono(b, d.icono, Rect2(26, 4, 44, 44), Color.WHITE if claro else Color(1, 1, 1, 0.4))
+	ui._letra(b, str((i + 1) % 10), 4, 32, 20, 15, ui.ORO if claro else Piezas.TENUE)
+	var hueco := int(PRECIO) - NOMBRE - (0 if d.get("sin_precio", false) else 74)
+	var atajo := "  [%s]" % Controles.tecla(d.atajo) if d.has("atajo") else ""
+	var ancho_atajo := Piezas.LETRA.get_string_size(atajo, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var tam := 18
+	while tam > 13 and _ancho(d.nombre, tam) + ancho_atajo > hueco:
 		tam -= 1
-	ui._letra(b, d.nombre, 54, 21, 140, tam, ui.CREMA if claro else Color("bdaf9c"), HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
-	if d.has("atajo"):
-		var ancho := Piezas.TITULOS.get_string_size(d.nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
-		ui._letra(b, "[%s]" % Controles.tecla(d.atajo), 60 + ancho, 20, 90, 13, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
-	# El numero que la elige con el teclado.
-	b.draw_rect(Rect2(2, 28, 14, 16), Piezas.TINTA)
-	ui._letra(b, str((i + 1) % 10), 2, 41, 14, 13, ui.ORO if claro else Piezas.TENUE, HORIZONTAL_ALIGNMENT_CENTER)
-	ui._letra(b, d.detalle, 54, 37, 156, 13, Piezas.TENUE if claro else Color("b3a28e"), HORIZONTAL_ALIGNMENT_LEFT)
+	ui._letra(b, d.nombre, NOMBRE, 23, -1, tam, ui.CREMA if claro else Color("bdaf9c"), HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	if atajo:
+		ui._letra(b, atajo, NOMBRE + int(_ancho(d.nombre, tam)), 22, -1, 14, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
+	ui._letra(b, d.detalle, NOMBRE, 42, hueco, 14, Piezas.TENUE if claro else Color("b3a28e"), HORIZONTAL_ALIGNMENT_LEFT)
 	var con_nivel := d.has("nivel")
 	if d.has("coste_madera"):
-		for k in 2:
-			var precio: int = d.precio if k == 0 else d.coste_madera
-			var saldo: int = ui.huesos if k == 0 else ui.madera
-			ui._recurso(b, Vector2(198, k * 20), k == 0, k == 1)
-			ui._letra(b, str(precio), 222, 17 + k * 20, 44, 16, ui.ORO if saldo >= precio else ui.ROJO, HORIZONTAL_ALIGNMENT_RIGHT)
+		_precio(b, d.precio, 23, 16, ui.huesos < d.precio, true)
+		_precio(b, d.coste_madera, 44, 16, ui.madera < d.coste_madera, false, true)
 	elif d.has("estado"):
-		ui._letra(b, d.estado, 160, 22 if con_nivel else 29, 106, 15, ui.VERDE if claro else ui.ROJO, HORIZONTAL_ALIGNMENT_RIGHT)
+		_a_la_derecha(b, d.estado, 25 if con_nivel else 32, 15, ui.VERDE if claro else ui.ROJO)
 	elif d.has("devuelve"):
-		ui._recurso(b, Vector2(194, 12), false, true)
-		ui._letra(b, "+%d" % d.devuelve, 200, 30, 66, 18, ui.VERDE, HORIZONTAL_ALIGNMENT_RIGHT)
+		_precio(b, d.devuelve, 33, 18, false, false, true, "+")
 	elif d.get("sin_precio", false):
 		return
 	elif d.precio == 0:
-		ui._letra(b, "Gratis", 160, 30, 106, 17, ui.ORO, HORIZONTAL_ALIGNMENT_RIGHT)
+		_a_la_derecha(b, "Gratis", 32, 17, ui.ORO)
 	else:
-		var y := 22 if con_nivel or falta > 0 else 30
-		ui._recurso(b, Vector2(200, y - 18), d.get("hueso", false), d.get("madera", false))
-		ui._letra(b, str(d.precio), 200, y, 66, 18, ui.ROJO if falta > 0 else ui.ORO, HORIZONTAL_ALIGNMENT_RIGHT)
+		var y := 25 if con_nivel or falta > 0 else 33
+		_precio(b, d.precio, y, 18, falta > 0, d.get("hueso", false), d.get("madera", false))
 		if falta > 0 and not con_nivel:
-			ui._letra(b, "Faltan %d" % falta, 160, 38, 106, 13, ui.ROJO, HORIZONTAL_ALIGNMENT_RIGHT)
+			_a_la_derecha(b, "Faltan %d" % falta, 43, 14, ui.ROJO)
 	if con_nivel:
 		for n in Edificio.MEJORA_MAX:
-			b.draw_rect(Rect2(208 + n * 20, 30, 18, 8), Piezas.TINTA)
-			b.draw_rect(Rect2(210 + n * 20, 32, 14, 4), ui.ORO if n < d.nivel else Color("7a6a58"))
+			var x := PRECIO - (Edificio.MEJORA_MAX - n) * 20 + 2
+			b.draw_rect(Rect2(x, 34, 18, 8), Piezas.TINTA)
+			b.draw_rect(Rect2(x + 2, 36, 14, 4), ui.ORO if n < d.nivel else Color("7a6a58"))
+
+
+func _ancho(texto: String, tam: int) -> float:
+	return Piezas.TITULOS.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+
+
+func _a_la_derecha(b: Button, texto: String, y: int, tam: int, color: Color) -> void:
+	ui._letra(b, texto, int(PRECIO) - 110, y, 110, tam, color, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+## El dibujo del recurso va pegado al numero, mida lo que mida. y es donde se apoya el numero.
+func _precio(b: Button, cuanto: int, y: int, tam: int, falta: bool, hueso: bool, tronco := false, signo := "") -> void:
+	var texto := signo + str(cuanto)
+	_a_la_derecha(b, texto, y, tam, ui.ROJO if falta else ui.VERDE if signo else ui.ORO)
+	ui._recurso(b, Vector2(PRECIO - Piezas.LETRA.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x - 26, y - 17), hueso, tronco)

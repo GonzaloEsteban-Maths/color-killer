@@ -42,11 +42,12 @@ func tropas(juego, e: Escuadron) -> Array:
 
 
 ## Espera a que el escuadron llegue a su puesto. Devuelve los segundos que tarda, o -1 si no llega.
+## Cada una en su hueco. Al llegar, las companeras la pueden apartar un poco, y ahi se queda: ver _colocada, en unidad.gd.
 func llegar(juego, e: Escuadron, tope := 20.0) -> float:
 	for i in int(tope * 60):
 		var huecos: Array[Vector2] = juego._huecos(e, e.puesto, e.giro)
 		var suyas := tropas(juego, e)
-		if range(suyas.size()).all(func(k: int) -> bool: return suyas[k].position.distance_to(huecos[k]) < 15 and absf(angle_difference(suyas[k].rotation, e.giro)) < 0.05):
+		if range(suyas.size()).all(func(k: int) -> bool: return suyas[k].position.distance_to(huecos[k]) <= Unidad.LLEGADA + Unidad.MARGEN_SITIO and absf(angle_difference(suyas[k].rotation, e.giro)) < 0.05):
 			return i / 60.0
 		await physics_frame
 	return -1.0

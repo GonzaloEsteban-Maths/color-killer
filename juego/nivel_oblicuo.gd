@@ -102,6 +102,12 @@ var _tiempo_refuerzos := 0.0
 var anuncio
 const Manadas := preload("res://juego/manadas_selva.gd")
 var manadas: Manadas
+## Donde se pueden poner chozas: el suelo llano y sin bosque que rodea la hoguera. Es bastante mayor que el claro, donde no caben
+## ni murallas ni torretas.
+var zona_obra := PackedVector2Array()
+## Lo que no se puede quitar para construir (arboles y rocas) y lo que se aparta solo (matas, tocones y utiles).
+var arboles := PackedVector2Array()
+var _adornos: Array[Sprite2D] = []
 ## Por donde andan los dinosaurios. En el valle, tambien la tribu.
 var _terreno: Terreno
 ## En la selva, por donde anda la tribu: el suelo, las rampas y las mesetas despejadas. Los dinosaurios no suben.
@@ -139,9 +145,6 @@ func _ready() -> void:
 	_unidades.child_entered_tree.connect(_vestir)
 	edificios.child_entered_tree.connect(_vestir)
 	_aros.draw.connect(_dibujar_aros)
-	ui.iconos_tropa = load("res://disenos/interfaz/iconos_tropas.png")
-	ui.iconos_campamento = load("res://disenos/interfaz/iconos_campamentos.png")
-	ui.iconos_madera = load("res://disenos/interfaz/iconos_madera.png")
 	_poner_retratos()
 	super()
 	if obras:
@@ -151,7 +154,9 @@ func _ready() -> void:
 	$Mapa.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE
 	_animar_agua()
 	_sombrear()
+	_medir_obra()
 	_plantar()
+	edificios.child_order_changed.connect(_apartar_adornos)
 	_dar_vida()
 	$Camara.terreno = _tamano
 	$Camara.ir_a(claro)
@@ -171,7 +176,7 @@ func _ready() -> void:
 		_valle[FASE_JEFA] = plan_final()
 	ui.fase_extra = true
 	construccion = preload("res://juego/construccion.gd").new(self)
-	ui.actualizar("Pulsa el martillo para construir")
+	ui.actualizar("Pulsa Construir para empezar")
 	# Los dibujos de los dinosaurios son grandes. Se cargan al abrir el mapa, para que la primera oleada no de un tiron.
 	for fiera: String in ["velocirraptor", "triceratops", "guardian_hueso_1", "jinete_raptor_1"]:
 		Figura._preparar(FIGURAS[fiera])
@@ -241,6 +246,55 @@ func _leer_mapa() -> void:
 	rutas = mapa.rutas.map(func(ruta: Array) -> Array: return ruta.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1])))
 
 
+## Hasta donde llega la zona de construir, a lo ancho y a lo alto, y lo que se aparta de cada arbol.
+const OBRA_LEJOS := Vector2(310, 262)
+const OBRA_ARBOL := 30.0
+const RAYOS := 72
+const GRANDES := ["arbol", "palmera", "pino", "seco", "roca", "pena", "hielo"]
+
+
+## Desde la hoguera, en cada direccion, hasta que el suelo sube o baja, no se puede pisar o empieza el bosque.
+func _medir_obra() -> void:
+	var cerca := Rect2(claro - OBRA_LEJOS, OBRA_LEJOS * 2).grow(OBRA_ARBOL)
+	for pieza: Dictionary in _piezas:
+		var pie := Vector2(pieza.x, pieza.y) * Figura.ESCALA
+		if cerca.has_point(pie) and pieza.n.get_slice("_", 0) in GRANDES:
+			arboles.append(pie)
+	var llega := PackedFloat32Array()
+	for k in RAYOS:
+		var rumbo := Vector2.from_angle(k * TAU / RAYOS)
+		var tope := 1.0 / (rumbo / OBRA_LEJOS).length()
+		var d := 60.0
+		while d < tope and _vale_para_obra(claro + rumbo * (d + 6.0)):
+			d += 6.0
+		llega.append(minf(d, tope))
+	for k in RAYOS:
+		# Sin picos: cada punto, como mucho, a la media de los que tiene al lado.
+		var media := (llega[k - 1] + llega[k] + llega[(k + 1) % RAYOS] + llega[k - 2] + llega[(k + 2) % RAYOS]) / 5.0
+		zona_obra.append(claro + Vector2.from_angle(k * TAU / RAYOS) * minf(llega[k], media))
+
+
+func _vale_para_obra(p: Vector2) -> bool:
+	if not limites().grow(-24).has_point(p) or not _se_pisa(p) or absf(_subida(p) - _subida(claro)) > 2.0:
+		return false
+	for pie in arboles:
+		if pie.distance_squared_to(p) < OBRA_ARBOL * OBRA_ARBOL:
+			return false
+	return true
+
+
+## Las matas y los utiles que quedan debajo de una choza se quitan de en medio, y vuelven si se vende.
+func _apartar_adornos() -> void:
+	if not is_inside_tree():
+		return
+	var ocupado: Array[Rect2] = []
+	for e: Edificio in edificios.get_children():
+		if e.vida > 0 and e != hoguera and not e.is_queued_for_deletion() and not (obras and obras.es_obra(e)):
+			ocupado.append(_huella(e.position).grow(4))
+	for adorno in _adornos:
+		adorno.visible = not ocupado.any(func(r: Rect2) -> bool: return r.has_point(adorno.position))
+
+
 func _animar_agua() -> void:
 	var agua := ShaderMaterial.new()
 	agua.shader = preload("res://juego/agua.gdshader")
@@ -292,6 +346,8 @@ func _plantar() -> void:
 		p.position = Vector2(pieza.x, pieza.y) * Figura.ESCALA
 		p.offset = -Vector2(_apoyos[pieza.n][0], _apoyos[pieza.n][1] + pieza.sube)
 		_mundo.add_child(p)
+		if p.position not in arboles and Geometry2D.is_point_in_polygon(p.position, zona_obra):
+			_adornos.append(p)
 
 
 ## Lo que aun no tiene dibujos nuevos, y solo se puede sacar con el panel de desarrollo, sale con los antiguos.
@@ -512,13 +568,32 @@ func _alzar_disparos(delta: float) -> void:
 				flecha.alzada = lerpf(flecha.alzada, flecha.objetivo.alto_golpe(), clampf(paso / maxf(falta, paso + 0.01), 0.0, 1.0))
 
 
+## Los reclutas esperan donde siempre, delante de las chozas, aunque ahora la tribu tambien pueda quedarse entre ellas.
+func _frente() -> Vector2:
+	var p := super()
+	var hacia := claro.direction_to(p)
+	while _en_claro(p, 36.0):
+		p += hacia * 6.0
+	return p
+
+
+## La tribu anda y se queda por todo el poblado, menos encima de la hoguera y de las chozas. Las murallas ya cuentan en _tribu.
+func _en_choza(p: Vector2, radio: float) -> bool:
+	for e: Edificio in edificios.get_children():
+		if e.vida > 0 and not (obras and obras.es_obra(e)) and e.position.distance_to(p) < e.datos.radio + radio:
+			return true
+	return false
+
+
 ## El grupo entero debe caber sobre la misma superficie.
 func _pega_en(e: Escuadron, p: Vector2, estorbos: Array) -> String:
 	var radio := _radio_de(e)
 	var arriba := _en_cima(p)
 	for punto in _huecos(e, p, e.giro):
-		if _en_claro(punto, radio) or not Rect2(Vector2.ZERO, _tamano).grow(-radio).has_point(punto):
-			return "Busca espacio fuera del claro"
+		if not Rect2(Vector2.ZERO, _tamano).grow(-radio).has_point(punto):
+			return "Busca un sitio dentro del mapa"
+		if _en_choza(punto, radio):
+			return "Deja libre la choza"
 		if not _se_pisa(punto) or _en_cima(punto) != arriba:
 			return "Busca un terreno llano"
 		if _en_rampa(punto):
@@ -880,7 +955,7 @@ func _dibujar_jefe(u: Unidad) -> void:
 	_vidas.draw_set_transform(_pies(u) - Vector2(0, _alto(u) + 12 * escala), 0, Vector2.ONE * escala)
 	var ancho := 230 if u.tipo == "velocirraptor" else 180
 	var caja := Rect2(-ancho / 2.0, -46, ancho, 54)
-	_vidas.draw_style_box(Piezas.estilo("cuero"), caja)
+	_vidas.draw_style_box(Piezas.estilo("fila"), caja)
 	_vidas.draw_string_outline(Piezas.TITULOS, Vector2(caja.position.x, -23), u.get_meta("nombre"), HORIZONTAL_ALIGNMENT_CENTER, ancho, 17, 4, Piezas.TINTA)
 	_vidas.draw_string(Piezas.TITULOS, Vector2(caja.position.x, -23), u.get_meta("nombre"), HORIZONTAL_ALIGNMENT_CENTER, ancho, 17, Piezas.CREMA)
 	ui._barra(_vidas, Rect2(caja.position.x + 16, -14, ancho - 32, 8), u.vida / u.datos.vida, Color("d63830"))

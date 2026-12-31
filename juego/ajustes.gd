@@ -64,14 +64,14 @@ func _ready() -> void:
 	velo.color = Color(Piezas.TINTA, 0.72)
 	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(velo)
-	var caja := Piezas.panel(self, Rect2(Vector2.ZERO, CAJA), "piel")
+	var caja := Piezas.panel(self, Rect2(Vector2.ZERO, CAJA), "losa")
 	caja.mouse_filter = Control.MOUSE_FILTER_STOP
 	_caja = caja
 	get_viewport().size_changed.connect(_centrar)
 	_centrar()
 	_texto(caja, Rect2(0, 14, 660, 42), "Ajustes", 30, ORO).add_theme_font_override("font", Piezas.TITULOS)
 	for i in 4:
-		var b := _boton(caja, Rect2(24 + i * 154, 58, 150, 38), ["Controles", "Sonido", "Efectos", "Construir"][i], _ver.bind(i), "cuero")
+		var b := _boton(caja, Rect2(24 + i * 154, 58, 150, 38), ["Controles", "Sonido", "Efectos", "Construir"][i], _ver.bind(i), "fila")
 		_pestanas.append(b)
 		var p := Control.new()
 		p.size = CAJA

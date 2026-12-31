@@ -39,28 +39,28 @@ const BORDE := 6.0
 ## Lo que mide el minimapa. Lo cambia el nivel si su mapa es cuadrado.
 var minimapa := Vector2(224, 126)
 const MARCO := 10.0
-## El retrato y la informacion, abajo a la derecha. Sus medidas se cuentan desde su esquina.
-const PANEL := Vector2(448, 168)
-## Los retratos son de 64 x 64 y los iconos, de 32 x 32: siempre al doble, como todo.
-const RETRATO := Rect2(8, 32, 128, 128)
-const TEXTO := Vector2(162, 258)      # donde empieza y lo que mide de ancho
+## El retrato y la informacion, abajo a la derecha. Sus medidas se cuentan desde su esquina: arriba, el retrato y, a su lado, el
+## nombre, la vida y las cifras; debajo, a todo lo ancho, lo que hace.
+const PANEL := Vector2(396, 200)
+## Los retratos son de 64 x 64 y salen siempre al doble.
+const RETRATO := Rect2(18, 18, 96, 96)
+const TEXTO := Vector2(126, 252)      # donde empieza y lo que mide de ancho
+const DEBAJO := Rect2(18, 127, 360, 58)
+## El boton de construir, abajo, junto al minimapa.
+const CONSTRUIR := Vector2(88, 72)
 ## El boton de cada escuadron, y cuantos puede haber: tres por choza y cinco heroes.
-const TROPA := Vector2(64, 72)
+const TROPA := Vector2(58, 72)
 const MAXIMO_TROPAS := 20
 ## Si no caben en dos filas, se estrechan: con tres taparian las chozas.
-const TROPA_ESTRECHA := Vector2(52, 72)
-## El trozo de un icono que cabe en las casillas pequenas y en los botones de las tropas.
-const CARA_ICONO := Rect2(6, 4, 20, 20)
-const CUERPO_ICONO := Rect2(3, 3, 26, 26)
+const TROPA_ESTRECHA := Vector2(40, 72)
 
-## Un hueso y un trozo de carne: van junto al saldo y al precio de cada compra.
-const RECURSOS := preload("res://disenos/interfaz/piezas/recursos.png")
-const ICONOS := preload("res://disenos/interfaz/iconos.png")
 const RETRATOS := preload("res://disenos/interfaz/retratos.png")
-## Las siete tropas usan 0 a 6. Las chozas tienen su propia hoja a partir de 30.
+## Los iconos van numerados en disenos/pinturas/generar_iconos.js. Las siete tropas usan 0 a 6 y sus chozas, de 30 en adelante.
 const ICONO_CAMPAMENTO := 30
 const ICONO_NIVEL := 10
-## La choza de madera, la muralla y la torreta, en iconos_madera.png y retratos_madera.png.
+const ICONOS := {"militares": 46, "civiles": 47, "volver": 48, "trueque": 49, "trampero": 50, "explorador": 51, "estacas": 52, "foso": 53,
+	"quitar": 54, "deshacer": 55, "cancelar": 56, "construir": 57, "hueso": 58, "carne": 59, "madera": 60, "explorar": 61, "estrella": 62}
+## La choza de madera, la muralla y la torreta. Los retratos estan en retratos_madera.png.
 const ICONO_MADERA := 40
 const FILA_MADERA := 33
 ## Filas de retratos.png. Las tropas empiezan en 0 y los campamentos tienen filas propias.
@@ -157,10 +157,10 @@ var _montones := []
 var _estrellas := 0
 ## Escuadron -> la vida y la vida maxima de cada tropa en pie. Se cuenta una vez por fotograma.
 var _vidas := {}
-## Dibujos propios de una escena, en lugar de los de iconos.png y retratos.png.
-var iconos_tropa: Texture2D
-var iconos_campamento: Texture2D
-var iconos_madera: Texture2D
+## Las cifras de lo que se ensena, una por columna: [cuanto, que es].
+var _cifras := []
+## Lo pone construccion.gd en los mapas donde se construye.
+var boton_construir: Button
 ## Fila de retratos.png -> [hoja, fila en esa hoja, fotogramas]
 var retratos_propios := {}
 ## Si se ensena una carta, su dibujo ocupa el sitio del retrato.
@@ -200,14 +200,18 @@ func franja() -> Rect2:
 	return Rect2(0, MAPA_ARRIBA, mide.x, mide.y - MAPA_ARRIBA)
 
 
-## Donde caben los menus sin tapar lo de abajo ni la bolita de las bendiciones.
-func despejado() -> Rect2:
+## Donde caben los menus sin tapar lo de abajo ni la bolita de las bendiciones. Uno mas alto que el hueco que queda encima del
+## panel de informacion se pone a su izquierda.
+func despejado(alto := 0.0) -> Rect2:
 	var mide := pantalla()
-	var abajo := panel.position.y
-	for b in botones_tropa:
-		if b.visible:
+	var abajo := mide.y - BORDE
+	for b: Button in botones_tropa + [boton_construir]:
+		if b and b.visible:
 			abajo = minf(abajo, b.position.y)
-	return Rect2(72, MAPA_ARRIBA, mide.x - 72, abajo - MAPA_ARRIBA)
+	var libre := Rect2(72, MAPA_ARRIBA, mide.x - 72, minf(abajo, panel.position.y) - MAPA_ARRIBA)
+	if alto > libre.size.y:
+		libre = Rect2(72, MAPA_ARRIBA, panel.position.x - 72, abajo - MAPA_ARRIBA)
+	return libre
 
 
 ## Abajo a la izquierda, con sitio para su marco.
@@ -228,7 +232,14 @@ func _recolocar() -> void:
 	ritmo.position.x = mide.x - 240
 	_boton_menu.position.x = mide.x - 128
 	aviso.size.x = mide.x - 442 - aviso.position.x - 12
+	if boton_construir:
+		boton_construir.position = Vector2(_tras_minimapa(), mide.y - BORDE - CONSTRUIR.y)
 	_repartir_tropas()
+
+
+## Donde empieza lo que va a la derecha del minimapa.
+func _tras_minimapa() -> float:
+	return sitio_minimapa().x + minimapa.x + MARCO + 10
 
 func _montar_arriba() -> void:
 	saldo = _texto(Rect2(44, 2, 60, 42), 21, ORO, HORIZONTAL_ALIGNMENT_LEFT)
@@ -264,18 +275,17 @@ func _montar_informacion() -> void:
 	panel.size = PANEL
 	add_child(panel)
 	islas.append(panel)
-	Piezas.panel(panel, Rect2(136, 0, 312, PANEL.y), "piel")
-	Piezas.panel(panel, RETRATO.grow(8), "piedra")
-	titulo = Piezas.texto(panel, Rect2(TEXTO.x, 12, TEXTO.y, 26), 19, ORO, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
+	Piezas.panel(panel, Rect2(Vector2.ZERO, PANEL))
+	titulo = Piezas.texto(panel, Rect2(TEXTO.x, 12, TEXTO.y, 28), 20, ORO, HORIZONTAL_ALIGNMENT_LEFT, Piezas.TITULOS)
 	titulo.clip_text = true
-	rango = Piezas.texto(panel, Rect2(TEXTO.x, 35, TEXTO.y, 18), 14, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
-	detalle = Piezas.texto(panel, Rect2(TEXTO.x, 68, TEXTO.y, 86), 14, CREMA, HORIZONTAL_ALIGNMENT_LEFT)
+	rango = Piezas.texto(panel, Rect2(TEXTO.x, 38, TEXTO.y, 20), 14, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
+	rango.clip_text = true
+	detalle = Piezas.texto(panel, DEBAJO, 14, CREMA, HORIZONTAL_ALIGNMENT_LEFT)
 	detalle.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	detalle.clip_text = true
-	detalle.max_lines_visible = 5
 	detalle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detalle.add_theme_constant_override("line_spacing", -1)
-	ayuda = Piezas.texto(panel, Rect2(TEXTO.x, 130, TEXTO.y, 18), 13, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
+	ayuda = Piezas.texto(panel, Rect2(DEBAJO.position.x, 165, DEBAJO.size.x, 18), 13, Piezas.TENUE, HORIZONTAL_ALIGNMENT_LEFT)
 	lienzo = Control.new()
 	lienzo.size = PANEL
 	lienzo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -297,7 +307,8 @@ func grupos() -> Array:
 
 ## En filas centradas entre el minimapa y el retrato, de abajo arriba.
 func _repartir_tropas() -> void:
-	var izquierda := sitio_minimapa().x + minimapa.x + MARCO + 10
+	# El sitio del boton de construir se guarda tambien en la pelea: si no, los escuadrones cambiarian de sitio.
+	var izquierda := _tras_minimapa() + (CONSTRUIR.x + 8 if boton_construir else 0.0)
 	var ancho := panel.position.x - 10 - izquierda
 	var total := mini(grupos().size(), MAXIMO_TROPAS)
 	var mide := TROPA if total <= 2 * int(ancho / (TROPA.x + 2)) else TROPA_ESTRECHA
@@ -329,27 +340,10 @@ func _marcar(b: Button, elegida: bool) -> void:
 
 # ---- Dibujo de las casillas ----
 
-func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE, trozo := Rect2(0, 0, 32, 32)) -> void:
-	# Canto de ocre y fondo oscuro para separar la silueta del boton.
-	if rect.size.x >= 32:
-		donde.draw_style_box(Piezas.estilo("hueco"), rect.grow(2))
-		var tinta := Color(ORO, tono.a * 0.8)
-		for esquina in [rect.position, rect.end - Vector2(6, 2)]:
-			donde.draw_rect(Rect2(esquina, Vector2(6, 2)), tinta)
-	if iconos_tropa and n < TIPOS.size():
-		donde.draw_texture_rect_region(iconos_tropa, rect, Rect2(trozo.position + Vector2(n * 32, 0), trozo.size), tono)
-		return
-	if iconos_campamento and n >= ICONO_CAMPAMENTO and n < ICONO_CAMPAMENTO + TIPOS.size():
-		donde.draw_texture_rect_region(iconos_campamento, rect, Rect2(trozo.position + Vector2((n - ICONO_CAMPAMENTO) * 32, 0), trozo.size), tono)
-		return
-	if iconos_madera and n >= ICONO_MADERA:
-		donde.draw_texture_rect_region(iconos_madera, rect, Rect2(trozo.position + Vector2((n - ICONO_MADERA) * 32, 0), trozo.size), tono)
-		return
-	donde.draw_texture_rect_region(ICONOS, rect, Rect2(trozo.position + Vector2(n * 32, 0), trozo.size), tono)
-
-## Para las casillas pequenas, solo el centro del icono: encogerlo mezclaria tamanos de pixel.
-func _pintar_mini(donde: CanvasItem, n: int, p: Vector2, tono := Color.WHITE) -> void:
-	_pintar_icono(donde, n, Rect2(p, CARA_ICONO.size * 2), tono, CARA_ICONO)
+## Una pintura rupestre sobre su lasca de piedra, del tamano que haga falta: no es pixel art. Queda por encima de lo que
+## dibuje su dueno.
+func _pintar_icono(donde: CanvasItem, n: int, rect: Rect2, tono := Color.WHITE) -> void:
+	CapaPinturas.en(donde).poner(n, rect, tono)
 
 func pintar_retrato(donde: CanvasItem, fila: int, rect: Rect2, trozo := Rect2(0, 0, 64, 64)) -> void:
 	if fila in retratos_propios:
@@ -373,9 +367,9 @@ func numero_icono(id: String) -> int:
 ## La cara de un heroe o, en las demas cartas, su icono en grande.
 func pintar_carta(donde: CanvasItem, id: String, rect: Rect2) -> void:
 	if id in HEROES:
-		pintar_retrato(donde, fila_heroe(id), rect)
+		pintar_retrato(donde, fila_heroe(id), rect, Rect2(8, 8, 48, 48))
 		return
-	donde.draw_texture_rect_region(bendiciones.PINTURAS, rect, Rect2(bendiciones.pintura(id).get_center() - rect.size / 4, rect.size / 2))
+	_pintar_icono(donde, numero_icono(id), rect)
 
 func _letra(b: Button, texto: String, x: int, y: int, ancho: int, tam: int, color: Color, lado := HORIZONTAL_ALIGNMENT_CENTER, letra: Font = Piezas.LETRA) -> void:
 	b.draw_string_outline(letra, Vector2(x, y), texto, lado, ancho, tam, Piezas.contorno(tam), TINTA)
@@ -383,7 +377,7 @@ func _letra(b: Button, texto: String, x: int, y: int, ancho: int, tam: int, colo
 
 ## Un hueso o, si no, un trozo de carne. Con tronco, madera.
 func _recurso(donde: CanvasItem, esquina: Vector2, hueso: bool, tronco := false) -> void:
-	donde.draw_texture_rect_region(RECURSOS, Rect2(esquina, Vector2(22, 22)), Rect2(44 if tronco else 0 if hueso else 22, 0, 22, 22))
+	_pintar_icono(donde, ICONOS.madera if tronco else ICONOS.hueso if hueso else ICONOS.carne, Rect2(esquina, Vector2(22, 22)))
 
 ## Lo que cambia en cada tropa al comprar la siguiente: "Daño 15 → 19".
 func efecto_mejora(e: Edificio, k: int) -> String:
@@ -403,11 +397,10 @@ func _dibujar_tropa(b: Button, n: int) -> void:
 	var e: Escuadron = grupos()[n]
 	var icono := numero_icono(e.heroe) if e.heroe else e.campamento.indice
 	var ancho := int(b.size.x)
-	if b.size == TROPA:
-		_pintar_icono(b, icono, Rect2(6, 4, 52, 52), Color.WHITE, CUERPO_ICONO)
-	else:
-		_pintar_mini(b, icono, Vector2(6, 10))
-	_dibujar_estrellas(b, Vector2(14, 50), e.rango())
+	var lado := minf(50, ancho - 8)
+	_pintar_icono(b, icono, Rect2((ancho - lado) / 2, 5, lado, lado))
+	if e.rango():
+		CapaPinturas.en(b).encima(_dibujar_estrellas.bind(Vector2(14, 48), e.rango()))
 	if _en_el_mapa(e):
 		_barra(b, Rect2(8, 58, ancho - 16, 6), _parte(e))
 
@@ -495,12 +488,12 @@ func _de(e: Escuadron) -> Variant:
 func _informar(que: Variant) -> void:
 	_miembros.clear()
 	_montones.clear()
+	_cifras.clear()
 	_estrellas = 0
 	_carta = ""
 	_vida = Vector2.ZERO
 	rango.text = ""
 	ayuda.text = ""
-	titulo.add_theme_font_size_override("font_size", 18)
 	if que is int:
 		_informar_campamento(que)
 	elif que is Array:
@@ -523,8 +516,11 @@ func _informar(que: Variant) -> void:
 		_informar_edificio(que)
 	elif que is Unidad:
 		_informar_suelto(que)
-	# Sin barra de vida, el texto sube a su sitio.
-	detalle.position.y = 68 if _vida.y > 0 else 56
+	# Los nombres largos, con la letra mas pequena.
+	var tam := 20
+	while tam > 14 and Piezas.TITULOS.get_string_size(titulo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > TEXTO.y - 6:
+		tam -= 1
+	titulo.add_theme_font_size_override("font_size", tam)
 
 ## Como se manda a los elegidos.
 func _ayudar() -> void:
@@ -536,17 +532,18 @@ func _informar_suelto(u: Unidad) -> void:
 	titulo.text = u.get_meta("nombre", u.get_meta("variedad", u.tipo.capitalize()))
 	rango.text = u.get_meta("rango", "Invocado" if u.datos.aliado else "Enemigo")
 	_vida = Vector2(u.vida, u.datos.vida)
-	detalle.text = _numeros(u.datos)
+	detalle.text = ""
+	_cifrar(u.datos)
 	if u.datos.has("variante"):
-		detalle.text += "\n" + str({"cazador": "Ataca en vuelo y prefiere a las tropas a distancia.\nEn el aire solo le dan los que disparan", "acorazado": "Va a por las torretas. Pega el triple a lo construido.\nResiste las flechas, pero no las lanzas",
-			"veloz": "Pasa de tus tropas y corre a la hoguera.\nGuerreros, mamuts y guardianes lo frenan", "demoledor": "Va a por las chozas y les pega el doble", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))
+		detalle.text += str({"cazador": "Ataca en vuelo y prefiere a las tropas a distancia. En el aire solo le dan los que disparan.", "acorazado": "Va a por las torretas. Pega el triple a lo construido. Resiste las flechas, pero no las lanzas.",
+			"veloz": "Pasa de tus tropas y corre a la hoguera. Guerreros, mamuts y guardianes lo frenan.", "demoledor": "Va a por las chozas y les pega el doble.", "furia": "Ataca la hoguera más deprisa."}.get(u.datos.variante, ""))
 	if u.datos.get("embiste", false):
 		var fuerza := "triple" if u.datos.get("multiplicador_embestida", 2) == 3 else "doble"
-		detalle.text += "\nSu primer golpe hace el %s de daño" % fuerza
+		detalle.text += ("\n" if detalle.text else "") + "Su primer golpe hace el %s de daño." % fuerza
 	if u.has_meta("heroe"):
 		rango.text = u.get_meta("heroe").progreso()
 		_estrellas = u.get_meta("heroe").rango()
-		detalle.text += "\n" + menu.HEROES[u.get_meta("id_heroe")]
+		detalle.text += ("\n" if detalle.text else "") + menu.HEROES[u.get_meta("id_heroe")]
 		_ayudar()
 
 ## Varios escuadrones a la vez: cuantos hay de cada clase y la vida que suman.
@@ -574,34 +571,38 @@ func _informar_varios(cuales: Array) -> void:
 	titulo.text = " y ".join(partes)
 	rango.text = "%d en pie" % tropas
 	detalle.text = ""
-	if _montones.size() <= 6:
-		_ayudar()
+	_ayudar()
 
 func _informar_carta(id: String) -> void:
 	_carta = id
 	titulo.text = bendiciones.CARTAS[id][0]
-	titulo.add_theme_font_size_override("font_size", 15 if titulo.text.length() > 24 else 18)
 	rango.text = bendiciones.CLASES[bendiciones.grupo_de(id)]
 	detalle.text = bendiciones.CARTAS[id][1]
 
-func _numeros(d: Dictionary) -> String:
-	var alcance := "Alc. %d" % d.alcance if d.has("alcance") else "Cuerpo a cuerpo"
-	return "%d %s / %s s · %s" % [d.dano, "cura" if d.has("sanador") else "daño", String.num(d.pausa, 2).replace(".", ",").trim_suffix(",0"), alcance]
+## Lo que hace una tropa, un animal o una torreta, en columnas. Con vida, tambien lo que aguanta cada una.
+func _cifrar(d: Dictionary, vida := false) -> void:
+	if vida:
+		_cifras.append([str(d.vida), "Vida"])
+	_cifras.append([str(d.dano), "Cura" if d.has("sanador") else "Daño"])
+	_cifras.append([String.num(d.pausa, 2).replace(".", ",").trim_suffix(",0") + " s", "Ritmo"])
+	_cifras.append([str(d.alcance) if d.has("alcance") else "Cerca", "Alcance"])
 
 func _informar_campamento(i: int) -> void:
 	_fila_retrato = FILA_CAMPAMENTO + i
 	titulo.text = NOMBRES[i]
 	var precio := precio_choza(i)
-	rango.text = "%d huesos · %d de carne el primer grupo" % [precio, Edificio.CARNE_GRUPO[i]] if precio else "Gratis · %d de carne el primer grupo" % Edificio.CARNE_GRUPO[i]
+	rango.text = "%d huesos" % precio if precio else "Gratis"
 	var d: Dictionary = Unidad.TIPOS[TIPOS[i]]
 	if hoguera.selva and i == 4:
 		d = d.duplicate()
 		d.vida = 800
-	detalle.text = "%s · %d de vida\n%s\n%s" % ["1 tropa" if CANTIDADES[i] == 1 else "%d tropas" % CANTIDADES[i], d.vida, _numeros(d), _papel(i)]
+	_cifras.append([str(CANTIDADES[i]), "Tropa" if CANTIDADES[i] == 1 else "Tropas"])
+	_cifrar(d, true)
+	detalle.text = "%s.\nEl primer grupo cuesta %d de carne." % [_papel(i), Edificio.CARNE_GRUPO[i]]
 	if bendiciones.bloqueada(i):
 		rango.text = "Bloqueada · Carta de la oleada 3"
 	elif huesos < precio:
-		detalle.text += "\nTe faltan %d huesos" % (precio - huesos)
+		detalle.text += "\nTe faltan %d huesos." % (precio - huesos)
 
 func _papel(i: int) -> String:
 	if not hoguera.selva or TIPOS[i] in [Unidad.GUARDIAN, Unidad.JINETE_RAPTOR]:
@@ -615,7 +616,8 @@ func _informar_edificio(e: Edificio) -> void:
 		_fila_retrato = FILA_HOGUERA_APAGADA if e.vida <= 0 else FILA_HOGUERA_DEBIL if e.vida < e.datos.vida / 2.0 else FILA_HOGUERA
 		titulo.text = "Gran hoguera"
 		rango.text = "Se ha apagado" if e.vida <= 0 else "Si se apaga, pierdes"
-		detalle.text = "%d daño / %s s · Alcance %d\nDispara flechas durante la oleada." % [e.datos.dano, String.num(e.datos.pausa,1).trim_suffix(".0"), e.datos.alcance]
+		_cifrar(e.datos)
+		detalle.text = "Dispara flechas durante la oleada."
 		return
 	if e.tipo == "explorador":
 		_informar_construccion("explorador")
@@ -627,18 +629,20 @@ func _informar_edificio(e: Edificio) -> void:
 			rango.text = "%d de madera por ronda" % ordenes.juego.obras.por_ronda()
 		elif e.tipo == "muralla":
 			rango.text = "Ha costado %d de madera" % (ordenes.juego.obras.POR_SITIO * e.get_meta("largo"))
-			detalle.text = "Cae entera de una vez.\nLos dinosaurios la rodean. Si no queda hueco, la rompen."
+			detalle.text = "Cae entera de una vez. Los dinosaurios la rodean y, si no queda hueco, la rompen."
 		elif e.tipo == "torreta":
 			_fila_retrato = FILA_MADERA + ordenes.juego.obras.dibujo_de(e)
 			rango.text = "Nivel %d de 3" % (e.mejoras[0] + 1)
-			detalle.text = "%s\nDispara durante la oleada." % _numeros(e.datos)
+			_cifras.clear()
+			_cifrar(e.datos)
+			detalle.text = "Dispara durante la oleada."
 		return
 	_fila_retrato = FILA_CAMPAMENTO + e.indice
 	titulo.text = NOMBRES[e.indice]
 	rango.text = "Escuadrones %d de %d" % [e.nivel, Edificio.NIVEL_MAX]
 	if e.selva and e.nivel == 3:
 		rango.text += [" · Elige especialidad", " · Fuerza", " · Fortaleza"][e.rama]
-	detalle.text = _papel(e.indice)
+	detalle.text = _papel(e.indice) + "."
 	if e.escuadrones.is_empty() and not activa:
 		detalle.text += "\nRecluta un grupo por %d de carne." % Edificio.CARNE_GRUPO[e.indice]
 
@@ -675,11 +679,13 @@ func _informar_madera(que: String) -> void:
 		if nivel.is_empty():
 			_fila_retrato = FILA_MADERA + obras.dibujo_de(e)
 			rango.text = "Al máximo"
-			detalle.text = "%d de vida\n%s" % [e.datos.vida, _numeros(e.datos)]
+			_cifrar(e.datos, true)
+			detalle.text = "Ya no se puede mejorar más."
 			return
 		_fila_retrato = FILA_MADERA + 4 + e.mejoras[0]
 		rango.text = "Nivel %d · %d de madera" % [e.mejoras[0] + 2, nivel.cuesta]
-		detalle.text = "Daño: %d → %d\nVida: %d → %d\nAlcance: %d → %d" % [e.datos.dano, nivel.dano, e.datos.vida, nivel.vida, e.datos.alcance, nivel.alcance]
+		_cifras = [["%d → %d" % [e.datos.dano, nivel.dano], "Daño"], ["%d → %d" % [e.datos.vida, nivel.vida], "Vida"], ["%d → %d" % [e.datos.alcance, nivel.alcance], "Alcance"]]
+		detalle.text = "Pega más fuerte, aguanta más y llega más lejos."
 	elif que == "tala":
 		var e: Edificio = obras.choza()
 		var n: int = e.mejoras[0] if e else 0
@@ -692,7 +698,12 @@ func _informar_madera(que: String) -> void:
 		var d: Dictionary = Edificio.EDIFICIOS[que]
 		titulo.text = obras.NOMBRES[que]
 		rango.text = "%d de madera%s" % [obras.PRECIOS[que], " cada trozo" if que == "muralla" else ""]
-		detalle.text = "%d de vida\n%s" % [d.vida * (obras.TROZO if que == "muralla" else 1), "Los dinosaurios la rodean. Si no queda hueco, la rompen." if que == "muralla" else "Se abre sola para la tribu. Los dinosaurios no pasan si no la rompen." if que == "puerta" else _numeros(d) + "\nTambién corta el paso."]
+		if que == "torreta":
+			_cifrar(d, true)
+		else:
+			_cifras.append([str(d.vida * (obras.TROZO if que == "muralla" else 1)), "Vida"])
+		detalle.text = {"muralla": "Los dinosaurios la rodean. Si no queda hueco, la rompen.", "puerta": "Se abre sola para la tribu. Los dinosaurios no pasan si no la rompen.",
+			"torreta": "Dispara durante la oleada y también corta el paso."}[que]
 
 func _informar_construccion(que: String) -> void:
 	_fila_retrato = FILA_MADERA
@@ -702,9 +713,10 @@ func _informar_construccion(que: String) -> void:
 		"volver": ["Volver", "Vuelve a elegir la categoría del edificio."],
 		"explorador": ["Explorador", "Revela las rutas de la próxima oleada. Mejora la choza para conocer los enemigos."],
 		"explorar": ["Exploración", "Identifica los enemigos de cada ruta antes de cada oleada."],
-		"martillo": ["Construir", "Elige una choza y pulsa en un lugar libre del claro. Clic derecho para cancelar."]
+		"martillo": ["Construir", "Elige una choza y pulsa donde quieras ponerla, dentro de la zona marcada. Con el clic derecho se cancela."]
 	}[que]
 	titulo.text = datos[0]
+	rango.text = {"martillo": "Tecla " + Controles.tecla("abrir_solar"), "explorador": "Edificio civil"}.get(que, "")
 	detalle.text = datos[1]
 
 
@@ -729,6 +741,8 @@ func _informar_compra(que: String) -> void:
 	if que == "nivel":
 		coste = edificio.coste_nivel()
 		titulo.text = "Reclutar " + NOMBRES[edificio.indice].to_lower()
+		_cifras.append([str(CANTIDADES[edificio.indice]), "Tropa" if CANTIDADES[edificio.indice] == 1 else "Tropas"])
+		_cifrar(edificio.mejorar_datos(Unidad.TIPOS[TIPOS[edificio.indice]]), true)
 		detalle.text = "%s Sale de la choza y espera delante del poblado." % ("Una tropa." if CANTIDADES[edificio.indice] == 1 else "Un grupo de %d." % CANTIDADES[edificio.indice])
 	elif que == "reponer":
 		coste = precio_reponer(edificio.indice)
@@ -744,7 +758,7 @@ func _informar_compra(que: String) -> void:
 		detalle.text = "Nivel %d de %d\n%s para todos sus escuadrones" % [edificio.mejoras[k], Edificio.MEJORA_MAX, MEJORAS[k][1].replace("daño", "cura") if edificio.indice == 3 else MEJORAS[k][1]]
 	rango.text = "Al máximo" if coste < 0 else "Gratis" if coste == 0 else "%d de carne" % coste
 	if coste > carne:
-		detalle.text += "\nTe faltan %d de carne" % (coste - carne)
+		detalle.text += "\nTe faltan %d de carne." % (coste - carne)
 
 func _informar_escuadron(e: Escuadron) -> void:
 	var i := e.campamento.indice
@@ -765,7 +779,8 @@ func _informar_escuadron(e: Escuadron) -> void:
 			if u.has_meta("escuadron") and u.get_meta("escuadron") == e and u.en_guardia():
 				firmes += 1
 		estado = "En guardia: %d · -50 %% de daño frontal" % firmes
-	detalle.text = _numeros(d) + "\n" + estado
+	_cifrar(d, true)
+	detalle.text = estado
 	if not e.caido:
 		_ayudar()
 	_miembros = _vidas_de(e)
@@ -815,26 +830,36 @@ func _parte(e: Escuadron) -> float:
 
 func _dibujar_informacion() -> void:
 	if _carta.is_empty():
-		pintar_retrato(lienzo, _fila_retrato, RETRATO)
+		# De cerca: el cuadro es de 48 pixeles y cada uno sigue midiendo 2 puntos.
+		pintar_retrato(lienzo, _fila_retrato, RETRATO, Rect2(8, 8, 48, 48))
 	else:
 		pintar_carta(lienzo, _carta, RETRATO)
 	lienzo.draw_rect(RETRATO.grow(1), TINTA, false, 2)
-	_dibujar_estrellas(lienzo, Vector2(72 - maxi(0, _estrellas - 1) * 8, RETRATO.end.y - 8), _estrellas)
+	_dibujar_estrellas(lienzo, Vector2(RETRATO.get_center().x - maxi(0, _estrellas - 1) * 8, RETRATO.end.y - 8), _estrellas)
 	if _vida.y > 0:
-		_barra(lienzo, Rect2(TEXTO.x + 2, 58, 156, 6), _vida.x / _vida.y)
-		lienzo.draw_string(Piezas.LETRA, Vector2(TEXTO.x + 166, 66), "%d / %d" % [_vida.x, _vida.y], HORIZONTAL_ALIGNMENT_RIGHT, TEXTO.y - 166, 14, CREMA)
+		_barra(lienzo, Rect2(TEXTO.x + 2, 63, 150, 8), _vida.x / _vida.y)
+		lienzo.draw_string(Piezas.LETRA, Vector2(TEXTO.x + 156, 72), "%d / %d" % [_vida.x, _vida.y], HORIZONTAL_ALIGNMENT_RIGHT, TEXTO.y - 156, 14, CREMA)
+	# Cada cifra en su columna, con lo que es debajo.
+	var columna := TEXTO.y / maxf(3, _cifras.size())
+	for n in _cifras.size():
+		var x := TEXTO.x + n * columna
+		if n:
+			lienzo.draw_rect(Rect2(x - 2, 80, 2, 32), Color(ORO, 0.25))
+		lienzo.draw_string(Piezas.LETRA, Vector2(x, 95), _cifras[n][0], HORIZONTAL_ALIGNMENT_CENTER, columna - 2, 17 if columna > 60 else 16, CREMA)
+		lienzo.draw_string(Piezas.LETRA, Vector2(x, 111), _cifras[n][1], HORIZONTAL_ALIGNMENT_CENTER, columna - 2, 13 if columna > 60 else 12, Piezas.TENUE)
+	Piezas.trazo(lienzo, Vector2(DEBAJO.position.x, 118), DEBAJO.size.x)
 	for n in _miembros.size():
-		var p := Vector2(TEXTO.x + n * 50, 102)
+		var p := Vector2(DEBAJO.position.x + n * 72, 143)
 		var v := _miembros[n]
-		_pintar_icono(lienzo, _icono_miembro, Rect2(p, Vector2(28, 28)), Color.WHITE if v.x > 0 else Color(0.3, 0.3, 0.3, 0.6), Rect2(9, 4, 14, 14))
-		_barra(lienzo, Rect2(p + Vector2(32, 14), Vector2(14, 4)), v.x / v.y)
+		_pintar_icono(lienzo, _icono_miembro, Rect2(p, Vector2(24, 24)), Color.WHITE if v.x > 0 else Color(0.4, 0.4, 0.4, 0.6))
+		_barra(lienzo, Rect2(p + Vector2(29, 9), Vector2(34, 6)), v.x / v.y)
+	# Los de muchas clases, en dos filas, algo mas pequenos.
+	var grande := _montones.size() <= 6
 	for n in _montones.size():
-		var p := Vector2(TEXTO.x + n % 6 * 43, 72 + n / 6 * 38)
-		_pintar_mini(lienzo, _montones[n][0], p)
-		if _montones[n][1] > 1:
-			var cuantos := "×%d" % _montones[n][1]
-			lienzo.draw_string_outline(Piezas.LETRA, p + Vector2(0, 38), cuantos, HORIZONTAL_ALIGNMENT_RIGHT, 40, 15, 4, TINTA)
-			lienzo.draw_string(Piezas.LETRA, p + Vector2(0, 38), cuantos, HORIZONTAL_ALIGNMENT_RIGHT, 40, 15, ORO)
+		var p := DEBAJO.position + (Vector2(n * 60, 0) if grande else Vector2(n % 8 * 45, n / 8 * 21))
+		var lado := 36.0 if grande else 20.0
+		_pintar_icono(lienzo, _montones[n][0], Rect2(p, Vector2(lado, lado)))
+		lienzo.draw_string(Piezas.LETRA, p + Vector2(lado + 3, lado / 2 + 6), "×%d" % _montones[n][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 15 if grande else 13, ORO)
 
 ## Las personas y los animales respiran, parpadean y hablan un momento al seleccionarlos; el resto se mueve sin parar.
 func _fotograma(fila: int) -> int:

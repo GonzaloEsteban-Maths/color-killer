@@ -5,7 +5,7 @@
 // mural.png: figuras de 48x36 para contar cada oleada al final: ver las constantes de juego/mural.gd.
 // Cada pixel ocupa 2 puntos de la pantalla de 1280x720. El azul es solo de la tribu.
 import { fileURLToPath } from 'node:url';
-import { png, hx, az, ns, fb, by, roca, grano, ROCA, PIGMENTO, Pared, mamut, triceratops, raptor, persona, mano, fogata } from './lapiz.js';
+import { png, hx, az, ns, fb, by, roca, grano, ROCA, PIGMENTO, Pared, mamut, triceratops, raptor, persona, mano, fogata, lobo } from './lapiz.js';
 const D = fileURLToPath(new URL('.', import.meta.url));
 png(D + 'pared.png', 960, 540, (x, y) => [...ROCA[roca((x + 1400) / 1.5, (y + 60) / 1.5, Math.hypot((x - 480) / 520, (y - 270) / 330) * 1.3)], 255]);
 
@@ -14,7 +14,6 @@ const L = 104, MANCHA = [['8a6a34', '9c7a40'], ['6b2a1e', '7d3524'], ['8f8468', 
 const gota = (d, x, y, r = 2.4) => { d.el('rojo', x, y, r, r * 1.2); d.tu('rojo', x, y - r * 2.4, .4, x, y, r * .7); };
 const espiral = (d, c, x, y, r, vueltas = 2.6) => { const p = []; for (let a = 0; a < vueltas * 6.283; a += .35) p.push([x + Math.cos(a) * r * a / (vueltas * 6.283), y + Math.sin(a) * r * a / (vueltas * 6.283)]); d.ca(c, p, 1.1, 1.1); };
 const rayos = (d, c, x, y, r1, r2, n, g = 1) => { for (let k = 0; k < n; k++) { const a = k * 6.283 / n + .2; d.tu(c, x + Math.cos(a) * r1, y + Math.sin(a) * r1, g, x + Math.cos(a) * r2, y + Math.sin(a) * r2, g * .7); } };
-const lobo = d => { d.el('negro', 0, 0, 12, 5); d.el('negro', 11, -5, 5, 4); d.tu('negro', 13, -5, 2.6, 20, -3, 1.4); d.po('negro', [[8, -8], [10, -14], [13, -8]]); d.ca('negro', [[-11, -1], [-17, -5], [-23, -4]], 2, .8); for (const [x, g] of [[-9, -12], [-5, -4], [6, 9], [10, 15]]) d.ca('negro', [[x, 2], [(x + g) / 2, 8], [g, 14]], 1.8, .9); };
 const ESCENAS = [
   d => { d.con(50, 48, .92, mamut); for (const [x, y] of [[30, 84], [42, 90], [54, 85], [66, 91], [78, 84]]) gota(d, x, y); },
   d => { d.con(48, 64, 2.2, p => persona(p, 'maza', 'rojo')); rayos(d, 'negro', 48, 35, 11, 19, 11, 1); d.ca('ocre', [[20, 92], [40, 88], [64, 93], [86, 88]], 1.4, 1.4); },

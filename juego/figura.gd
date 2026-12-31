@@ -58,6 +58,8 @@ var _ha_tocado := false
 var _derrumba := false
 ## Desde cuantos pixeles por encima de los pies un dibujo es de los grandes, que apenas retroceden.
 const GRANDE := 105.0
+## Lo que dura el dibujo de un disparo. El resto de la pausa entre dos, el arquero recarga.
+const DISPARO := 0.6
 ## Fotogramas por segundo de la caida.
 const CAIDA := 5.0
 var _pisa := ""
@@ -469,6 +471,13 @@ func _copiar_postura(delta: float) -> void:
 		frame = dueno.frame
 		return
 	_quieto = 0.0 if dueno.is_playing() else _quieto + delta
+	# Entre dos disparos, el arquero coge otra flecha, la pone en la cuerda y empieza a tirar.
+	if dueno._peleando and _quieto > 0.0 and sprite_frames.has_animation(&"tensar_0"):
+		pause()
+		animation = "tensar_%d" % direccion
+		var recarga: float = maxf(0.1, dueno.datos.pausa - DISPARO)
+		frame = clampi(int((1.0 - dueno._espera / recarga) * 3.0), 0, 2)
+		return
 	speed_scale = dueno.speed_scale * ((1.5 if dueno.volador else 3.0) if dueno.corriendo and dueno.is_playing() else 1.0) * dueno.prisa
 	# Un paron de un instante no cuenta: si no, el paso se cortaria a cada momento.
 	_poner("caminar" if _quieto < 0.12 and dueno.activa else "reposo")

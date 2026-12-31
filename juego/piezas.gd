@@ -1,5 +1,5 @@
 class_name Piezas
-## Con que se monta toda la interfaz: piedra, cuero y piel dibujados en pixeles, y las dos unicas letras del juego.
+## Con que se monta toda la interfaz: losas y piedras dibujadas en pixeles, y las dos unicas letras del juego.
 ## Los dibujos los hace disenos/interfaz/generar_piezas.js. Todo va en puntos pares: un pixel de la interfaz son 2 puntos.
 
 ## Para titulos y nombres. Es la misma del menu.
@@ -18,11 +18,15 @@ enum {NORMAL, SENALADO, PULSADO, APAGADO, ELEGIDO}
 const MATERIALES := {
 	"piedra": [preload("res://disenos/interfaz/piezas/piedra.png"), 96, 16],
 	"ocre": [preload("res://disenos/interfaz/piezas/ocre.png"), 96, 16],
-	"cuero": [preload("res://disenos/interfaz/piezas/cuero.png"), 96, 16],
 	"hueco": [preload("res://disenos/interfaz/piezas/hueco.png"), 96, 16],
-	"piel": [preload("res://disenos/interfaz/piezas/piel.png"), 192, 32],
+	"losa": [preload("res://disenos/interfaz/piezas/losa.png"), 192, 32],      # las ventanas
+	"fila": [preload("res://disenos/interfaz/piezas/fila.png"), 96, 16],      # cada linea de un menu
 	"bola": [preload("res://disenos/interfaz/piezas/bola.png"), 56, 0],      # no se estira: mide siempre eso
 }
+
+## Lo que se deja libre entre el borde de una ventana y lo que lleva dentro. Con menos, la letra se junta con el canto.
+const MARGEN := 22.0
+const TRAZO := preload("res://disenos/interfaz/piezas/trazo.png")
 
 static var _hechos := {}
 
@@ -42,7 +46,7 @@ static func estilo(material: String, estado := NORMAL) -> StyleBoxTexture:
 	return _hechos[clave]
 
 
-static func panel(padre: Node, rect: Rect2, material := "piel") -> Panel:
+static func panel(padre: Node, rect: Rect2, material := "losa") -> Panel:
 	var p := Panel.new()
 	p.position = rect.position
 	p.size = rect.size
@@ -50,6 +54,12 @@ static func panel(padre: Node, rect: Rect2, material := "piel") -> Panel:
 	p.add_theme_stylebox_override("panel", estilo(material))
 	padre.add_child(p)
 	return p
+
+
+## El brochazo de ocre que separa el titulo de lo demas. Si no cabe entero, pierde el principio, no el final gastado.
+static func trazo(donde: CanvasItem, desde: Vector2, ancho: float) -> void:
+	var mide := Vector2(minf(ancho, TRAZO.get_width()), TRAZO.get_height())
+	donde.draw_texture_rect_region(TRAZO, Rect2(desde, mide), Rect2(Vector2(TRAZO.get_width() - mide.x, 0), mide))
 
 
 static func boton(padre: Node, rect: Rect2, texto: String, material := "piedra") -> Button:

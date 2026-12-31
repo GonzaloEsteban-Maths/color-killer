@@ -626,7 +626,7 @@ func _ocupado(centro: Vector2) -> bool:
 		if hueco(t.sitio).intersects(hueco(centro)):
 			return true
 	for e: Edificio in juego.edificios.get_children():
-		if e.vida > 0 and es_obra(e) and hueco_de(e).intersects(hueco(centro)):
+		if e.vida > 0 and (hueco_de(e) if es_obra(e) else juego._huella(e.position)).intersects(hueco(centro)):
 			return true
 	return false
 

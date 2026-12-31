@@ -32,7 +32,7 @@ Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las t
 La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió el 29 de diciembre de 2026, a partir de la auditoría (`audit/informe.md`).
 
 - **Paleta de la interfaz:** ocre, rojo óxido, carbón y blanco hueso. **El azul es solo de la tribu.**
-- **Interfaz:** piedra, cuero cosido, piel y franjas de roca, dibujados en píxel. Sin cajas redondeadas, madera ni pergaminos. Las barras de vida, los precios y los números siguen siendo claros y rápidos de leer.
+- **Interfaz:** losas de piedra oscura y lisa, con el borde mellado, y franjas de roca, dibujadas en píxel. Las ventanas ya no son de cuero cosido (31 de diciembre de 2026): las costuras chocaban con las letras. **Detrás de un texto no hay dibujo**, y los apartados se separan con un brochazo de ocre. Sin cajas redondeadas, madera ni pergaminos. Las barras de vida, los precios y los números siguen siendo claros y rápidos de leer.
 - **Letras, solo dos:** *Finger Paint* para los títulos y los nombres, y *Averia Sans Libre* en negrita para todo lo demás.
 - **Bendiciones:** tres tablillas grandes de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
 - **Final de la partida:** al ganar o perder se ve un mural con una escena por oleada: quién luchó, qué dinosaurios vinieron y las bajas, en rayas rojas. Debajo, tres fichas dicen por dónde entraron, quién peleó más y qué faltó o qué costó.
@@ -101,7 +101,7 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 - **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
 - **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. En la selva se pueden desplegar escuadrones enteros sobre las cuatro mesetas despejadas entre caminos. Cada una tiene **una rampa** de tierra pisada que mira al poblado (30 de diciembre de 2026): la tribu sube y baja andando, también en combate. Los dinosaurios que van a pie no suben, y quien está en la rampa queda fuera de su alcance (provisional). Las tropas a distancia disparan desde arriba y no bajan si no se les manda. Las paredes impiden el paso y el combate cuerpo a cuerpo entre alturas. En el valle se mantiene el acceso al poblado por las rampas.
 - **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos miden unas 11 casillas en la selva y unas 8 en el valle nevado. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
-- **Panel e iconos:** no hay una banda que tape la parte de abajo del mapa. La interfaz son piezas sueltas de piedra y cuero: el minimapa, los botones de los escuadrones y el panel de información. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos de tropas y campamentos. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos. El menú de inicio rupestre usa el mismo tamaño de píxel que el resto de la interfaz.
+- **Panel e iconos:** no hay una banda que tape la parte de abajo del mapa. La interfaz son piezas sueltas de piedra: el minimapa, el botón de construir, los botones de los escuadrones y el panel de información. **Los iconos son pinturas rupestres, no pixel art** (31 de diciembre de 2026): figuras de carbón, óxido y hueso sobre una mancha de ocre, con trazo liso. Los retratos siguen en píxel. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos rupestres de tropas, campamentos, obras y mejoras. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos. El menú de inicio rupestre usa el mismo tamaño de píxel que el resto de la interfaz.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
 
 #### Luz
@@ -119,6 +119,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 | Reposo | 4 | 4 por segundo |
 | Caminar | 8 | 10 por segundo |
 | Atacar | 6, con el golpe en el cuarto dibujo | 10 por segundo |
+| Tensar (solo los arqueros) | 3 | según lo que falte para el siguiente disparo |
 | Daño | 3 | 10 por segundo |
 | Morir | 6 | 5 por segundo |
 
@@ -201,18 +202,19 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo y en el va
 - El edificio central es una gran hoguera. Tiene 1.800 de vida en la selva y el valle nevado. Se va apagando según la pierde: fuerte, débil y apagada. El retrato del panel también cambia. Los dibujos están en `disenos/edificios/hoguera/`.
 - Una tropa sale a por los enemigos que se acercan a menos de 12 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.
 - Durante las oleadas, la hoguera dispara flechas de asta fina, punta de sílex y plumas de ocre al enemigo más cercano como última defensa. Dispara una vez por segundo y causa 20 de daño por impacto. En la selva y el valle nevado alcanza 17 casillas para cubrir incluso a los jefes que atacan los campamentos desde el lado exterior.
-- En el claro de la hoguera se puede colocar libremente una choza de cada tipo. Hay que dejar espacio entre edificios y evitar las tropas. Las murallas, puertas y torretas se pueden repetir.
+- Alrededor de la hoguera se puede colocar libremente una choza de cada tipo. Desde el 31 de diciembre de 2026, la zona es unas tres veces mayor: llega hasta donde empiezan los árboles, los barrancos o las rampas, y se ve entera al ir a construir. Hay que dejar espacio entre edificios. Las murallas, puertas y torretas se pueden repetir.
+- **La tribu anda por el poblado** y se puede quedar en él (31 de diciembre de 2026), pero no encima de una choza ni de la hoguera. Las tropas no estorban para construir una choza: si se les pone encima, se apartan solas.
 - Cada edificio tiene su propia mecánica y da alguna ventaja. También hay que protegerlo.
 
 ### Poblado y escuadrones
 
-- La interfaz de abajo es solo para mandar a la tribu, al estilo de *StarCraft*. En el centro hay un botón por escuadrón y por héroe, con su vida. Sale en blanco y negro, sin texto, si el escuadrón ha caído o no está en el mapa. A la derecha salen el retrato animado y la información de lo elegido o señalado; si no hay nada, no se ve.
+- La interfaz de abajo es solo para mandar a la tribu, al estilo de *StarCraft*. En el centro hay un botón por escuadrón y por héroe, con su vida. Sale en blanco y negro, sin texto, si el escuadrón ha caído o no está en el mapa. A la derecha salen el retrato animado y la información de lo elegido o señalado; si no hay nada, no se ve. Ese panel mide 396 × 200 puntos (31 de diciembre de 2026; con 484 × 252 era demasiado grande): cada cifra va en su columna, con su nombre debajo.
 - Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. No son los dibujos del mapa, aunque los nuevos salen de los mismos modelos, vistos de cerca. Están en `disenos/interfaz/`.
 - Durante la oleada se puede pulsar cualquier tropa, edificio o enemigo para ver su información.
 
 **El poblado se maneja entero pulsando en el mapa,** con un menú que sale al lado de lo que se pulsa. No hay otro sitio donde comprar:
 
-- **Martillo (B)** abre las categorías militar y civil. Elige la choza y pulsa en el claro para colocarla. El borde verde indica que cabe y el rojo que hay un obstáculo. El clic derecho cancela. Reconstruir una choza destruida es gratis.
+- **El botón «Construir» (B)**, abajo, al lado del minimapa, abre las categorías militar y civil. Es lo único del poblado que está abajo, y se esconde en combate. Elige la choza y pulsa en la zona marcada para colocarla. El borde verde indica que cabe y el rojo que hay un obstáculo. El clic derecho cancela. Reconstruir una choza destruida es gratis.
 - **Una choza:** reclutar, reponer un escuadrón caído, las tres mejoras y, en la selva, la especialidad.
 - **La choza de madera (selva):** elegir muralla o torreta para colocarla en el mapa, y mejorar la choza.
 - **Una muralla, una puerta o una torreta:** quitarla y recuperar la mitad de la madera, también la de las mejoras. La torreta se puede mejorar. La muralla se puede quitar entera de una vez, y en un trozo se puede poner una puerta.
@@ -242,7 +244,7 @@ Desde el 30 de diciembre de 2026, en la selva y en el valle nevado. Se cambian e
 
 ### Intercambios y trampería (selva)
 
-Dos chozas independientes de 300 de vida. Cada una cuesta 40 huesos, se coloca en el claro y se puede reconstruir gratis. Se usan entre oleadas.
+Dos chozas independientes de 300 de vida. Cada una cuesta 40 huesos, se coloca en la zona del poblado y se puede reconstruir gratis. Se usan entre oleadas.
 
 - **Intercambios.** Por 100 huesos se reciben 50 de carne o 60 de madera. Por 100 de madera se reciben 40 de carne.
 - **Trampería.** Las trampas se pagan al colocarlas. Dejan pasar a la tribu y se conservan hasta que un enemigo terrestre las activa una vez. Las estacas cuestan 10 huesos y 30 de madera e infligen 60 de daño en un radio de 3 casillas. El foso cuesta 30 huesos y 40 de madera e inmoviliza a un enemigo durante 4 segundos.
@@ -251,7 +253,7 @@ Dos chozas independientes de 300 de vida. Cada una cuesta 40 huesos, se coloca e
 
 Solo en la selva, desde el 30 de diciembre de 2026. Todas las cantidades son provisionales.
 
-- **La choza de madera** se construye con 40 huesos en el claro, como las demás. No recluta tropas. Al levantarla por primera vez da 40 de madera. Si cae, reconstruirla es gratis, pero pierde sus mejoras y no vuelve a dar esos 40.
+- **La choza de madera** se construye con 40 huesos en la zona del poblado, como las demás. No recluta tropas. Al levantarla por primera vez da 40 de madera. Si cae, reconstruirla es gratis, pero pierde sus mejoras y no vuelve a dar esos 40.
 - **La madera se cobra al superar cada ronda,** en una cantidad fija que depende de las mejoras de la choza. Si la choza ha caído en esa oleada, no hay madera. Si se adelantan oleadas, se cobra por cada una.
 
 | Mejora | Cuesta | Madera por ronda | Da para |
@@ -335,7 +337,7 @@ Solo la choza de guerreros está desbloqueada al inicio. Se coloca gratis. Lance
 |---|---:|---:|---:|---|---|
 | Guerreros con maza | 100 | 5 | 110 | 15 por segundo, cuerpo a cuerpo | Cada guerrero bloquea a 1 enemigo |
 | Lanceros | 120 | 3 | 60 | 20 cada 1,5 s, alcance 8 | Lanzan jabalinas a media distancia, la mitad que los arqueros (30 de diciembre de 2026; antes, alcance 5) y alcanzan a los voladores |
-| Arqueros | 150 | 2 | 70 | 22 cada 1,7 s, alcance 16 | Flechas contra un solo enemigo |
+| Arqueros | 150 | 2 | 70 | 22 cada 1,7 s, alcance 16 | Flechas contra un solo enemigo. Entre disparo y disparo sacan otra flecha y tensan el arco: se doblan las palas y la cuerda va con la mano (31 de diciembre de 2026) |
 | Hechiceros | 180 | 2 | 50 | Curan 15 cada 2 s, alcance 5 | Curan a una sola unidad aliada herida, la de menos puntos de vida restantes. No atacan, no se curan a sí mismos ni reparan edificios. Ganan experiencia por la vida recuperada. Las mejoras de fuerza aumentan la cura. |
 | Jinetes de mamut | 250 | 1 | 600 | 40 cada 2 s, cuerpo a cuerpo | Cada jinete bloquea hasta 3 enemigos |
 | Jinetes de raptor | 120 | 2 | 150 | 20 cada 1 s, cuerpo a cuerpo | Raptores azules con lanza. Velocidad 5. Campamento propio de 60 huesos. Valores provisionales |

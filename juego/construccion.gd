@@ -1,7 +1,10 @@
 extends RefCounted
-## Construccion libre en el claro de los mapas RTS.
+## Construccion libre alrededor de la hoguera, en los mapas RTS. Hasta donde se puede construir lo calcula _medir_obra, en
+## nivel_oblicuo.gd.
 const PRECIO := 80
 const MEJORA := 150
+## Lo que se deja entre el centro de una choza y el borde de la zona, un arbol o una roca.
+const ORILLA := 30.0
 var juego
 var martillo: Button
 var pendiente: Variant = null
@@ -12,26 +15,24 @@ var _ultimo := -1
 func _init(nivel) -> void:
 	juego = nivel
 	var ui = juego.ui
-	martillo = Piezas.boton(ui, Rect2(14, 60, 52, 50), "", "ocre")
+	martillo = Piezas.boton(ui, Rect2(Vector2.ZERO, ui.CONSTRUIR), "", "ocre")
 	martillo.draw.connect(_dibujar_martillo)
 	martillo.pressed.connect(abrir)
 	ui.islas.append(martillo)
-	informe = Piezas.texto(ui, Rect2(78, 60, 388, 52), 15)
-	informe.add_theme_stylebox_override("normal", Piezas.estilo("piedra"))
+	ui.boton_construir = martillo
+	ui._recolocar()
+	informe = Piezas.texto(ui, Rect2(90, 58, 388, 52), 15)
+	informe.add_theme_stylebox_override("normal", Piezas.estilo("losa"))
 	informe.mouse_filter = Control.MOUSE_FILTER_STOP
 	ui.islas.append(informe)
 	informe.hide()
 
 
 func _dibujar_martillo() -> void:
-	# Mango de madera, cabeza de piedra y ataduras de cuero a dos puntos por pixel.
-	var colores := {"#": Piezas.TINTA, "p": Color("897569"), "l": Color("ded0b3"), "m": Color("ab6437"), "c": Color("f6c777")}
-	var filas := ["      ####", "     #llpp#", "    #llpppp#", "   #llpppppp#", "   #lpppcpppp#", "    #ppcccplpp#", "     #cccppppp#", "     #m#ppppp#", "    #mm##ppp#", "   #mm#  ###", "  #mm#", " #mm#", "#cm#", "#m#", "##"]
-	for y in filas.size():
-		for x in filas[y].length():
-			var c: String = filas[y][x]
-			if c in colores:
-				martillo.draw_rect(Rect2(10 + 2*x, 10 + 2*y, 2, 2), colores[c])
+	var ui = juego.ui
+	ui._pintar_icono(martillo, ui.ICONOS.construir, Rect2(22, 5, 44, 44))
+	ui._letra(martillo, "Construir", 0, 62, int(martillo.size.x), 14, ui.CREMA)
+	ui._letra(martillo, Controles.tecla("abrir_solar"), 12, 24, 20, 14, ui.ORO, HORIZONTAL_ALIGNMENT_LEFT)
 
 
 func abrir() -> void:
@@ -50,8 +51,8 @@ func abrir() -> void:
 
 func _categorias() -> Dictionary:
 	return {"titulo": "Construir", "filas": [
-		_fila("Militares", "Recluta escuadrones", "militares", juego.ui.ICONO_CAMPAMENTO, _lista.bind(false)),
-		_fila("Civiles", "Servicios del poblado", "civiles", juego.ui.ICONO_MADERA, _lista.bind(true))]}
+		_fila("Militares", "Recluta escuadrones", "militares", juego.ui.ICONOS.militares, _lista.bind(false)),
+		_fila("Civiles", "Servicios del poblado", "civiles", juego.ui.ICONOS.civiles, _lista.bind(true))]}
 
 
 func _fila(nombre: String, detalle: String, que: String, icono: int, accion: Callable) -> Dictionary:
@@ -69,12 +70,12 @@ func _opciones(civil: bool) -> Dictionary:
 			d.hacer = elegir.bind(d.que)
 			filas.append(d)
 	if civil and not explorador():
-		var fila := _fila("Explorador", "Revela las rutas", "explorador", juego.ui.ICONO_MADERA, elegir.bind("explorador"))
+		var fila := _fila("Explorador", "Revela las rutas", "explorador", juego.ui.ICONOS.explorador, elegir.bind("explorador"))
 		fila.sin_precio = false
 		fila.hueso = true
 		fila.precio = 0 if pagado else PRECIO
 		filas.append(fila)
-	filas.append(_fila("Volver", "Todas construidas" if filas.is_empty() else "Cambiar categoría", "volver", juego.ui.ICONO_CAMPAMENTO, abrir))
+	filas.append(_fila("Volver", "Todas construidas" if filas.is_empty() else "Cambiar categoría", "volver", juego.ui.ICONOS.volver, abrir))
 	return {"titulo": "Edificios civiles" if civil else "Edificios militares", "filas": filas}
 
 
@@ -82,7 +83,7 @@ func elegir(tipo: Variant) -> void:
 	juego._cerrar_menu()
 	pendiente = tipo
 	juego.get_node("Camara").ir_a(juego.claro)
-	juego.ui.actualizar("Coloca en el claro · Clic derecho cancela")
+	juego.ui.actualizar("Elige dónde · Clic derecho cancela")
 
 
 func entrada(evento: InputEvent) -> bool:
@@ -98,20 +99,40 @@ func entrada(evento: InputEvent) -> bool:
 	return false
 
 
+## Por que no se puede poner ahi una choza, o "" si se puede. Las tropas no estorban: se apartan.
 func obstaculo(p: Vector2) -> String:
-	var zona := PackedVector2Array(juego.zonas[0])
+	var zona: PackedVector2Array = juego.zona_obra
 	if not Geometry2D.is_point_in_polygon(p, zona):
-		return "Construye dentro del claro"
-	for i in range(1, zona.size()):
-		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, zona[i-1], zona[i])) < 28:
-			return "Deja la choza dentro del claro"
+		return "Construye dentro de la zona marcada"
+	for i in zona.size():
+		if p.distance_to(Geometry2D.get_closest_point_to_segment(p, zona[i-1], zona[i])) < ORILLA:
+			return "Construye dentro de la zona marcada"
+	for pie: Vector2 in juego.arboles:
+		if p.distance_to(pie) < ORILLA:
+			return "Ahí hay un árbol o una roca"
 	for e: Edificio in juego.edificios.get_children():
 		if e.vida > 0 and (e.position.distance_to(p) < e.datos.radio + 28 or juego._huella_de(e).intersects(juego._huella(p))):
 			return "Deja espacio entre los edificios"
-	for u: Unidad in juego._unidades.get_children():
-		if u.vida > 0 and u.position.distance_to(p) < u.datos.radio + 28:
-			return "Hay una unidad en ese lugar"
+	if juego.obras:
+		for t in juego.obras.trampas:
+			if juego.obras.hueco(t.sitio).intersects(juego._huella(p)):
+				return "Ahí hay una trampa"
 	return ""
+
+
+## Los escuadrones y los heroes que pisan una choza recien puesta se van al hueco libre mas cercano.
+func _hacer_sitio(p: Vector2) -> void:
+	if not juego.edificios.get_children().any(func(e: Edificio) -> bool: return e.vida > 0 and e.position == p):
+		return
+	for e: Escuadron in juego.ui.grupos():
+		if not e.desplegado():
+			continue
+		for u: Unidad in juego._unidades.get_children():
+			if u.vida > 0 and juego._grupo_de(u) == e and minf(u.puesto.distance_to(p), u.position.distance_to(p)) < u.datos.radio + 28:
+				var sitio: Vector2 = juego._sitio_cercano(e, e.puesto, 240.0)
+				if sitio.is_finite():
+					juego._mandar_grupo(e, sitio)
+				break
 
 
 func colocar(p: Vector2) -> void:
@@ -139,15 +160,17 @@ func colocar(p: Vector2) -> void:
 		juego.obras.levantar_choza(-1, p)
 	else:
 		juego.obras.levantar_servicio(-1, pendiente, p)
+	_hacer_sitio(p)
 
 
 func dibujar() -> void:
 	if pendiente == null:
 		return
 	var borde := PackedVector2Array()
-	for p: Vector2 in juego.zonas[0]:
+	for p: Vector2 in juego.zona_obra:
 		borde.append(juego._visto(p))
-	juego.suelo.draw_colored_polygon(borde, Color("efbd5622"))
+	juego.suelo.draw_colored_polygon(borde, Color("efbd561c"))
+	borde.append(borde[0])
 	juego.suelo.draw_polyline(borde, Piezas.ORO, 2.0)
 	if not juego._raton_en_mapa():
 		return
@@ -166,7 +189,7 @@ func explorador() -> Edificio:
 
 
 func opciones_explorador(e: Edificio) -> Dictionary:
-	var fila := _fila("Mejorar", "Identifica enemigos", "explorar", juego.ui.ICONO_MADERA, mejorar)
+	var fila := _fila("Mejorar", "Identifica enemigos", "explorar", juego.ui.ICONOS.explorar, mejorar)
 	fila.precio = MEJORA
 	fila.hueso = true
 	fila.sin_precio = false

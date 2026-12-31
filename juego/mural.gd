@@ -80,7 +80,7 @@ func _montar() -> void:
 		_ficha(Rect2(20 + i * 404, 452, 392, 158), partes[i])
 	var otra := Piezas.boton(_hoja, Rect2(MIDE.x / 2 - 254, 632, 246, 54), "Jugar otra vez", "ocre")
 	otra.pressed.connect(_juego.empezar)
-	var nivel := Piezas.boton(_hoja, Rect2(MIDE.x / 2 + 8, 632, 246, 54), "Elegir nivel", "cuero")
+	var nivel := Piezas.boton(_hoja, Rect2(MIDE.x / 2 + 8, 632, 246, 54), "Elegir nivel", "piedra")
 	nivel.pressed.connect(_juego._elegir_nivel)
 	for b: Button in [otra, nivel]:
 		b.add_theme_font_override("font", Piezas.TITULOS)
@@ -204,7 +204,7 @@ func _escribir(rect: Rect2, texto: String, tam: int, color: Color, letra: Font =
 
 ## parte: [retrato, titulo, texto]
 func _ficha(rect: Rect2, parte: Array) -> void:
-	Piezas.panel(_hoja, rect, "piel")
+	Piezas.panel(_hoja, rect, "losa")
 	var cara := Control.new()
 	cara.position = rect.position + Vector2(24, 24)
 	cara.size = Vector2(108, 108)

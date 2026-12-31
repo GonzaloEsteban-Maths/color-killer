@@ -33,6 +33,29 @@ func _defensa(juego) -> void:
 	jefe.queue_free()
 
 
+## Entre disparo y disparo saca otra flecha y tensa el arco. Es solo dibujo: el ritmo de ataque no cambia.
+func _tensa(arquero: Unidad, rival: Unidad, sitio: Vector2) -> void:
+	arquero.position = sitio
+	arquero.puesto = sitio
+	arquero.ordenar(Unidad.Orden.AUTOMATICA)
+	rival.position = sitio + Vector2(0, -150)
+	rival.vida = 99999
+	arquero.activa = true
+	var dibujos := {}
+	var tiros: Array[int] = []
+	for i in 60 * 7:
+		var antes := rival.vida
+		await physics_frame
+		if rival.vida < antes:
+			tiros.append(i)
+		var f: AnimatedSprite2D = arquero.get_meta("figura")
+		if f.animation.begins_with("tensar"):
+			dibujos[f.frame] = true
+	arquero.activa = false
+	_comprobar(dibujos.size() == 3, "Tensa el arco con rango %d: %s" % [arquero.rango, dibujos.keys()])
+	_comprobar(tiros.size() > 2 and absf((tiros[-1] - tiros[-2]) / 60.0 - arquero.datos.pausa) < 0.05, "Tensar no cambia el ritmo con rango %d: %s" % [arquero.rango, tiros])
+
+
 ## Cada meseta despejada tiene una rampa: la tribu sube y baja andando, y los dinosaurios no.
 func _rampas(juego, arquero: Unidad, rival: Unidad) -> void:
 	arquero.prisa = 1.0
@@ -138,6 +161,7 @@ func _probar() -> void:
 		vecino.position = Vector2(100, 160)
 		await _rampas(juego, arquero, rival)
 		arquero.activa = false
+		await _tensa(arquero, rival, grupo.puesto)
 		for xp in grupo.umbrales.slice(1):
 			var dibujos: SpriteFrames = arquero.get_meta("figura").sprite_frames
 			grupo.experiencia = xp
@@ -150,6 +174,7 @@ func _probar() -> void:
 			await process_frame
 			_comprobar(arquero.rango == grupo.rango(), "Ascenso de arquero")
 			_comprobar(arquero.get_meta("figura").sprite_frames != dibujos, "Cambio de aspecto al ascender")
+			await _tensa(arquero, rival, grupo.puesto)
 	juego.free()
 	await process_frame
 	if "solo_selva" in OS.get_cmdline_user_args():

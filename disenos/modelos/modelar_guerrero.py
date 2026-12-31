@@ -11,7 +11,8 @@ Con rango2 o rango3 detras (por ejemplo: -- lancero rango3) sale el aspecto inte
 El intermedio lleva hombreras de hueso y plumas; el avanzado, casco con cuernos, cresta y capa larga. El arma tambien crece.
 
 El lancero tiene el mismo cuerpo, con jabalina en vez de maza, dos de repuesto a la espalda y sus propias posturas.
-El arquero lleva un arco de madera y un carcaj a la espalda.
+El arquero lleva un arco de madera y un carcaj a la espalda. La cuerda, las palas y la flecha son huesos aparte: al tensar,
+la cuerda va con la mano y las palas se doblan. Entre dos disparos hace "tensar": coge otra flecha, la pone y empieza a tirar.
 El hechicero tiene tunica larga, pelo blanco, cuernos y un baston con un cristal que crece al lanzar el hechizo.
 
 Mide 1,8 m, pisa en (0, 0, 0) y mira hacia -Y, asi que su derecha es -X. La maza va en la mano derecha.
@@ -55,7 +56,14 @@ for l, s in LADOS.items():
 MANO_D = espejo(MUNECA, -1) + (espejo(MUNECA, -1) - espejo(CODO, -1)).normalized() * .09
 HUESOS['maza'] = (MANO_D, V((0, -1, 0)), ARRIBA, 1.0)
 if GUARDIAN: HUESOS['escudo'] = (MUNECA, FRENTE, ARRIBA, .25)
-if ARCO: HUESOS['flecha'] = HUESOS['maza']
+# El arco, desde la mano: donde empieza a doblarse cada pala, donde acaba y donde queda la cuerda en reposo.
+PALA, PUNTA, CUERDA = V((0, .20, -.01)), V((0, .84, -.32)), .32
+if ARCO:
+    HUESOS['flecha'] = HUESOS['maza']
+    en_arco = lambda d, z: MANO_D + V((0, -d, z))
+    for l, s in LADOS.items():
+        a, b, c = en_arco(s * PALA.y, PALA.z), en_arco(s * PUNTA.y, PUNTA.z), en_arco(0, -CUERDA)
+        HUESOS['pala_' + l] = (a, b - a, ARRIBA, (b - a).length); HUESOS['cuerda_' + l] = (b, c - b, ARRIBA, (c - b).length)
 if MAGO: HUESOS['cristal'] = (MANO_D + V((0, -1.02, 0)), V((0, -1, 0)), ARRIBA, .2)      # crece desde su centro
 
 
@@ -161,14 +169,15 @@ if LANCERO:
     for x in (-.05, .10): jabalina((x - .16, .30, .80), (x + .22, .34, 1.88), 'torso')
 elif ARCO:
     # El arco se sostiene por el centro. Los extremos de hueso se curvan hacia la cuerda.
-    for lado in (-1, 1):
+    for l, lado in LADOS.items():
         rama = [p(lado * d, 0, z) for d, z in [(0, 0), (.28, -.02), (.52, -.11), (.73, -.29), (.84, -.32)]]
         for j, material in enumerate(('madera', 'madera', 'cuero', 'hueso')):
-            tubo(rama[j], rama[j+1], .056 - .006*j, .052 - .006*j, material, 'maza')
-        tubo(rama[-1], p(0, 0, -.32), .014, .014, 'hueso', 'maza', 5)
+            tubo(rama[j], rama[j+1], .056 - .006*j, .052 - .006*j, material, 'pala_' + l if j else 'maza')
+        tubo(rama[-1], p(0, 0, -CUERDA), .024, .024, 'hueso', 'cuerda_' + l, 5)
         tubo(p(lado*.22), p(lado*.28), .065, .065, 'pintura', 'maza')
-    tubo(p(.09, 0, -.32), p(.09, 0, .45), .024, .024, 'madera', 'flecha')
-    pincho(p(.09, 0, .45), p(.09, 0, .64), .072, 'hueso', 'flecha')
+    tubo(p(.03, 0, -.32), p(.03, 0, .60), .026, .026, 'madera', 'flecha')
+    pincho(p(.03, 0, .60), p(.03, 0, .84), .075, 'hueso', 'flecha')
+    tubo(p(.03, 0, -.30), p(.03, 0, -.14), .05, .05, 'pintura', 'flecha', 6)
     tubo((-.10,.28,.84), (.32,.31,1.58), .13,.17,'cuero','torso')
     tubo((.28,.31,1.51), (.32,.31,1.58), .18,.18,'pintura','torso')
     for j in (-1, 0, 1):
@@ -292,9 +301,9 @@ def doblar(a, b, l1, l2, polo):
     lado = (polo - u * polo.dot(u)).normalized()
     return a + u * x + lado * alto, a + u * largo
 
-def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False, todo=Matrix(), lanzada=False, brillo=1):
-    """giro: de la cadera; inclina, vuelta y ladeo: del torso; cabeza: (vuelta, inclinacion); pies: {lado: (x, y, z, punta)}; lanzada: ya ha soltado la jabalina o la flecha; brillo: tamano del cristal."""
-    P = {}
+def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabeza=(0, 0), pies=None, manos=None, maza=(-.3, .3, 1), agarre=False, todo=Matrix(), lanzada=False, brillo=1, tensa=.32, tira=False):
+    """giro: de la cadera; inclina, vuelta y ladeo: del torso; cabeza: (vuelta, inclinacion); pies: {lado: (x, y, z, punta)}; lanzada: ya ha soltado la jabalina o la flecha; brillo: tamano del cristal; tensa: lo que queda la cuerda por detras de la mano del arco; tira: la otra mano va en la cuerda."""
+    P = {}; estira = {}
     c = V(cadera); Rc = Matrix.Rotation(giro, 3, 'Z')
     P['cadera'] = marco(c, ARRIBA, Rc @ FRENTE)
     Rt = Matrix.Rotation(vuelta, 3, 'Z') @ Matrix.Rotation(inclina, 3, 'X') @ Matrix.Rotation(ladeo, 3, 'Y')
@@ -312,15 +321,27 @@ def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabez
         h = En_torso @ espejo(HOMBRO, s); m = V(manos[l]) if manos.get(l) else V(manos['d']) + d_maza * -.17 + V((.05, 0, 0))
         if GUARDIAN and l == 'i':
             m = V((.47 + .35*max(0, inclina-.22), -.51+.05*math.sin(k*math.pi/4), c.z+.13))
-        cod, mun = doblar(h, m, (CODO - HOMBRO).length, (MUNECA - CODO).length, V((s * 1.0, .7, -.5)))
+        polo = V((s * 1.0, .7, -.5))
+        if tira and l == 'i':      # la mano, justo detras de la cuerda, y el codo en alto
+            m = marco(P['mano_d'] @ V((0, .09, 0)), d_maza, FRENTE) @ V((0, 0, -tensa - .07)); polo = V((s * .8, 1, .35))
+        cod, mun = doblar(h, m, (CODO - HOMBRO).length, (MUNECA - CODO).length, polo)
         P['brazo_' + l] = marco(h, cod - h, FRENTE); P['antebrazo_' + l] = marco(cod, mun - cod, FRENTE); P['mano_' + l] = marco(mun, mun - cod, FRENTE)
     if GUARDIAN:
         P['escudo'] = marco(P['mano_i'] @ V((0,.08,0)), V((.28+inclina*.35,-1,.27)), ARRIBA)
     en_mano = P['mano_d'] @ V((0, .09, 0))
     P['maza'] = marco(en_mano, d_maza, ARRIBA if abs(d_maza.z) < .95 else FRENTE)
     if ARCO:
-        P['maza'] = marco(en_mano, d_maza, FRENTE)
-        P['flecha'] = P['maza']
+        M = P['maza'] = marco(en_mano, d_maza, FRENTE); delante = M.to_3x3() @ V((0, 0, 1)); nudo = V((0, 0, -tensa))
+        P['flecha'] = M @ Matrix.Translation((0, 0, CUERDA - tensa))
+        # Las palas se doblan hasta que la cuerda, que no da de si, llega a la mano. Un poco mas, para que se note de lejos.
+        def punta(giro, s):
+            v = PUNTA - PALA; return V((0, s * (PALA.y + v.y * math.cos(giro) + v.z * math.sin(giro)), PALA.z + v.z * math.cos(giro) - v.y * math.sin(giro)))
+        giro_pala = 0
+        while giro_pala < 1 and (punta(giro_pala, 1) - nudo).length > PUNTA.y: giro_pala += .01
+        for l, s in LADOS.items():
+            q = punta(giro_pala * 1.5, s); raiz = V((0, s * PALA.y, PALA.z))
+            P['pala_' + l] = marco(M @ raiz, M @ q - M @ raiz, delante); P['cuerda_' + l] = marco(M @ q, M @ nudo - M @ q, delante)
+            estira['cuerda_' + l] = (nudo - q).length / PUNTA.y
     if MAGO: P['cristal'] = P['maza'] @ Matrix.Translation((0, 1.02, 0))
     bpy.context.scene.frame_set(k)
     for b in arm.data.bones:   # sin huesos padre, cada uno se coloca directamente
@@ -328,6 +349,7 @@ def postura(k, cadera=(0, 0, .76), giro=0, inclina=.16, vuelta=0, ladeo=0, cabez
         base = b.matrix_local.inverted() @ todo @ P[b.name]
         pb.location, pb.rotation_quaternion = base.to_translation(), base.to_quaternion()
         pb.keyframe_insert('location', frame=k); pb.keyframe_insert('rotation_quaternion', frame=k)
+        if b.name in estira: pb.scale = (1, estira[b.name], 1); pb.keyframe_insert('scale', frame=k)
     if VARA:
         pb = arm.pose.bones['flecha' if ARCO else 'cristal' if MAGO else 'maza']; pb.scale = (.001 if lanzada else brillo,) * 3; pb.keyframe_insert('scale', frame=k)
 
@@ -367,11 +389,21 @@ LANZAR = (
     dict(cadera=(0, -.32, .60), inclina=.72, vuelta=.72, manos={'d': (.16, -.94, .74), 'i': (.52, .30, 1.10)}, lanzada=True,
          pies={'d': (-.24, .30, .36, 1.2), 'i': (.24, -.50, .10, 0)}),
     dict(cadera=(0, -.08, .72), inclina=.20, vuelta=-.10, manos={'d': (-.44, .10, 1.52), 'i': (.52, -.28, .96)}, maza=(-.10, -.35, 1)))
-DISPARAR = tuple(
-    dict(inclina=.08, vuelta=.35, manos={'d': (-.22, -avance, alto), 'i': (-.10, -avance + tiro, alto + .07)},
-         maza=(.04, 0, 1), lanzada=k >= 3)
-    for k, (avance, alto, tiro) in enumerate(((.44,1.2,.23), (.63,1.4,.36), (.72,1.48,.55),
-                                             (.72,1.48,.61), (.61,1.36,.40), (.42,1.22,.25))))
+# De perfil, con el brazo del arco estirado: tira de la cuerda hasta la cara, aguanta un instante y la suelta en el fotograma 3.
+# El arco va casi vertical, para que se vea igual de bien hacia el este y hacia el oeste.
+TUMBADO = (.08, 0, 1)
+DISPARAR = (
+    dict(cadera=(0, .02, .75), giro=.30, inclina=.04, vuelta=.78, manos={'d': (-.17, -.82, 1.40)}, maza=TUMBADO, tensa=.62, tira=True),
+    dict(cadera=(0, .04, .75), giro=.36, inclina=0, vuelta=.90, manos={'d': (-.16, -.86, 1.44)}, maza=TUMBADO, tensa=.82, tira=True),
+    dict(cadera=(0, .08, .74), giro=.40, inclina=-.06, vuelta=1.0, cabeza=(.05, -.05), manos={'d': (-.16, -.88, 1.48)}, maza=TUMBADO, tensa=1.0, tira=True),
+    dict(cadera=(0, .02, .75), giro=.40, inclina=.02, vuelta=1.05, manos={'d': (-.16, -.94, 1.46), 'i': (.44, .46, 1.56)}, maza=TUMBADO, tensa=.24, lanzada=True),
+    dict(cadera=(0, 0, .75), giro=.34, inclina=.06, vuelta=.95, manos={'d': (-.17, -.90, 1.40), 'i': (.50, .38, 1.44)}, maza=(.08, -.40, 1), tensa=.36, lanzada=True),
+    dict(cadera=(0, 0, .75), giro=.20, inclina=.10, vuelta=.60, manos={'d': (-.26, -.68, 1.22), 'i': (.54, .10, 1.20)}, maza=(.10, -.25, 1), lanzada=True))
+# Entre dos disparos: la mano va al carcaj, pone la flecha en la cuerda y empieza a tirar.
+TENSAR = (
+    dict(cadera=(0, 0, .75), giro=.14, inclina=.12, vuelta=.40, cabeza=(0, .08), manos={'d': (-.32, -.56, 1.12), 'i': (.38, .16, 1.80)}, maza=(.10, -.10, 1), lanzada=True),
+    dict(cadera=(0, 0, .75), giro=.20, inclina=.12, vuelta=.55, cabeza=(0, .10), manos={'d': (-.22, -.68, 1.24)}, maza=TUMBADO, tensa=.33, tira=True),
+    dict(cadera=(0, .01, .75), giro=.26, inclina=.07, vuelta=.68, manos={'d': (-.18, -.78, 1.35)}, maza=TUMBADO, tensa=.46, tira=True))
 HECHIZO = (   # alza el baston mientras el cristal crece y lo adelanta: en el fotograma 3 sale el orbe
     dict(cadera=(0, .02, .75), inclina=.08, vuelta=-.10, manos={'d': (-.48, -.28, 1.36), 'i': (.48, -.35, 1.15)}, maza=(-.05, -.05, 1), brillo=1.15),
     dict(cadera=(0, .06, .76), inclina=-.08, vuelta=-.15, manos={'d': (-.38, -.12, 1.66), 'i': (.52, -.30, 1.45)}, maza=(-.05, .15, 1), brillo=1.6),
@@ -387,6 +419,9 @@ for k, q in enumerate(LANZAR if LANCERO else DISPARAR if ARCO else HECHIZO if MA
     dict(cadera=(0, -.16, .64), inclina=.60, vuelta=.22, manos={'d': (-.04, -.80, .80), 'i': None}, maza=(.08, -1, -.40)),
     dict(cadera=(0, -.05, .71), inclina=.30, vuelta=.05, manos={'d': (-.42, -.50, .95), 'i': (.50, -.25, .90)}, maza=(-.40, -.55, .75)))):
     postura(k, **{'pies': ANCHO, 'cabeza': (0, .05), **q})
+if ARCO:
+    accion('tensar')
+    for k, q in enumerate(TENSAR): postura(k, **{'pies': ANCHO, 'cabeza': (0, .05), **q})
 accion('dano')
 for k, a in enumerate((.6, 1, .4)):
     postura(k, (0, .10 * a, .75 - .03 * a), 0, .15 - .38 * a, .10 + .30 * a, cabeza=(.25 * a, -.25 * a), pies=QUIETOS,

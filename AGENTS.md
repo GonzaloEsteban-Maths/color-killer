@@ -19,7 +19,7 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 
 - Motor: **Godot 4.8 estable, versión normal (sin C#)**, en 2D. Todos deben usar la misma. El proyecto se abre con `project.godot`, en la carpeta principal.
 - El código va en `juego/` y los dibujos en `disenos/`. Los PNG de `disenos/` los crean los programas `generar_*.js`: cambia el programa, no el PNG.
-- **Interfaz:** los paneles, botones y textos se hacen con `juego/piezas.gd` (piedra, ocre, cuero, piel...). No uses `StyleBoxFlat` con esquinas redondeadas ni la letra de Godot. Solo hay dos letras: `Piezas.TITULOS` y `Piezas.LETRA`. El azul es solo de la tribu.
+- **Interfaz:** los paneles, botones y textos se hacen con `juego/piezas.gd` (`losa` para las ventanas, `fila` para las filas de un menú, `piedra` y `ocre` para los botones...). Detrás de un texto, nada de dibujo: ni costuras ni manchas. No uses `StyleBoxFlat` con esquinas redondeadas ni la letra de Godot. Solo hay dos letras: `Piezas.TITULOS` y `Piezas.LETRA`. El azul es solo de la tribu.
 - **Tamaño de los píxeles:** no estires un dibujo ni pongas un zoom que no sea entero. Lee «Escala, píxeles e interfaz».
 - Guarda también los archivos `.import` y `.uid` que crea Godot.
 - **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): sigue los pasos de «Cómo añadir un efecto visual». No se hace ninguno nuevo sin que la persona lo apruebe.
@@ -62,6 +62,7 @@ La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`,
 | Dibujo | Programa |
 |---|---|
 | Paneles y botones | `disenos/interfaz/generar_piezas.js` |
+| Iconos de tropas, chozas, obras, mejoras y recursos | `disenos/pinturas/generar_iconos.js` |
 | Pared y mural del final, y plaquetas de piedra y pinturas de las bendiciones | `disenos/pinturas/generar_pinturas.js` |
 | Menú de inicio y de niveles | `disenos/menu/generar_menu.js` |
 | Humo, pterosaurio, suelo de los campamentos, hojas y copos, luz del fuego y brochazos de los anuncios | `disenos/mapas/generar_vida.js` |
@@ -70,9 +71,15 @@ La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`,
 
 Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsalo para las nuevas.
 
+**Iconos.** Son pinturas rupestres, nunca pixel art: la persona lo pidió así. Están en `iconos_rupestres.png`, y su número, en `ICONOS` de `interfaz.gd`. Se ponen con `ui._pintar_icono`, que usa `juego/capa_pinturas.gd` para que salgan lisos: no los dibujes a mano en un `_draw`. Uno nuevo se añade al final de `generar_iconos.js`.
+
 **Huesos y carne.** Todo precio lleva al lado su dibujo: `ui._recurso(donde, esquina, true)` pinta el hueso; `false`, la carne, y `false, true`, la madera. Lo que explica un botón sale en el panel de información, abajo a la derecha, al señalarlo (`_que_ensenar` en `interfaz.gd`), no en un globo de Godot.
 
-**Interfaz de abajo.** Es solo para mandar a la tribu. No pongas ahí compras, pestañas ni una banda que tape el mapa: la persona lo pidió así. Todo lo del poblado sale en el menú del mapa (`juego/menu_mapa.gd`), al pulsar un «+» o una choza. Lo que flote sobre el mapa se apunta en `ui.islas`, para que los clics no lo atraviesen.
+**Interfaz de abajo.** Es solo para mandar a la tribu, salvo el botón «Construir», al lado del minimapa, que la persona pidió poner ahí. No pongas ahí compras, pestañas ni una banda que tape el mapa: la persona lo pidió así. Todo lo del poblado sale en el menú del mapa (`juego/menu_mapa.gd`), al pulsar «Construir» o una choza. Lo que flote sobre el mapa se apunta en `ui.islas`, para que los clics no lo atraviesen.
+
+**Zona para construir.** Es `zona_obra`, y la mide `_medir_obra` en `nivel_oblicuo.gd` al abrir el mapa: suelo llano hasta los árboles, los barrancos o las rampas, como mucho a `OBRA_LEJOS` de la hoguera. `zonas` es el claro antiguo y solo dice dónde no van murallas ni torretas. La tribu puede andar y quedarse por todo el poblado, menos encima de una choza (`_en_choza`); si se construye donde hay tropas, `_hacer_sitio`, en `construccion.gd`, las aparta. Los reclutas esperan delante del poblado (`_frente`). Si cambias algo, pasa `herramientas/prueba_construccion.gd`.
+
+**Arqueros.** El arco tiene sus huesos en `modelar_guerrero.py` (`pala_d`, `pala_i`, `cuerda_d`, `cuerda_i`): se dobla en `atacar` y en `tensar`, que `juego/figura.gd` pone entre disparo y disparo. Solo es dibujo: no cambia el ritmo de ataque.
 
 **Órdenes.** `juego/ordenes.gd` vale igual para la preparación y para el combate. Se elige y se manda a escuadrones enteros. No hagas controles distintos para cada fase ni plantillas para colocar: las tropas van andando a donde se pulsa.
 
