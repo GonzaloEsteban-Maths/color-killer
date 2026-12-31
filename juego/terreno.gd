@@ -44,6 +44,7 @@ func _init(imagen: Image) -> void:
 		for x in _reja.region.size.x:
 			if not _cabe(x, y):
 				_reja.set_point_solid(Vector2i(x, y))
+	_repartir_zonas()      # al abrir el mapa, para que no lo pague la primera orden
 
 
 ## La casilla y una franja alrededor. Junto a las obras hay dos huecos mas estrechos por los que tambien se pasa: el que
@@ -270,7 +271,7 @@ func alcanzable(desde: Vector2, hasta: Vector2) -> bool:
 		return true
 	var a := _casilla(desde)
 	var b := _casilla(hasta)
-	return not _reja.is_point_solid(a) and not _reja.is_point_solid(b) and not _reja.get_id_path(a, b).is_empty()
+	return not _reja.is_point_solid(a) and not _reja.is_point_solid(b) and _unidas(a, b)
 
 
 func _camino(quien: Node2D, destino: Vector2) -> Array:

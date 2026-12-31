@@ -1,6 +1,6 @@
 extends RefCounted
 ## Como se manda a la tribu. Es igual en la preparacion y en el combate: clic o recuadro para elegir, clic derecho para
-## mover, Ctrl + clic derecho para avanzar atacando y una tecla para girar y otra para cambiar de formacion (formaciones.gd). Siempre se manda a escuadrones enteros.
+## mover o para atacar al enemigo que se pulse, Ctrl + clic derecho para avanzar atacando y una tecla para girar y otra para cambiar de formacion (formaciones.gd). Siempre se manda a escuadrones enteros.
 
 ## Lo lejos del clic que se busca un hueco para un escuadron entre oleadas, y lo que se anade por cada uno mas.
 const CERCA := 90.0
@@ -17,6 +17,8 @@ var seleccion: Array[Escuadron] = []
 var inicio := Vector2.INF
 var lanza: ImageTexture
 var apuntando := false
+## Las ordenes recien dadas, para confirmarlas en el mapa: [donde, si es de ataque, cuando, a quien].
+var marcas := []
 
 
 func _init(nivel) -> void:
@@ -80,11 +82,12 @@ func _listo(e: Escuadron) -> bool:
 func elegir(cuales: Array, sumar := false) -> void:
 	if not sumar:
 		seleccion.clear()
+	var estaban := cuales.all(func(e: Escuadron) -> bool: return e in seleccion)
 	for e: Escuadron in cuales:
-		if e not in seleccion:
-			seleccion.append(e)
-		elif cuales.size() == 1:      # sumar a quien ya estaba es quitarlo
+		if estaban:      # sumar a quienes ya estaban es quitarlos
 			seleccion.erase(e)
+		elif e not in seleccion:
+			seleccion.append(e)
 	juego.ui.mirado = null
 	juego.ui.saludar()
 
@@ -126,8 +129,9 @@ func actualizar() -> void:
 		seleccion.assign(seleccion.filter(func(e: Escuadron) -> bool: return en_pie.has(e)))
 	else:
 		seleccion.assign(seleccion.filter(_listo))
-	_mostrar_lanza(juego.ui.activa and disponible() and not seleccion.is_empty() and Input.is_key_pressed(KEY_CTRL)
-		and juego._raton_en_mapa() and not juego.get_viewport().gui_get_hovered_control() is Button)
+	_mostrar_lanza(juego.ui.activa and disponible() and not seleccion.is_empty()
+		and juego._raton_en_mapa() and not juego.get_viewport().gui_get_hovered_control() is Button
+		and (Input.is_key_pressed(KEY_CTRL) or _enemigo_en(juego._punto_raton()) != null))
 
 
 # ---- Raton ----
@@ -165,10 +169,15 @@ func pulsar(evento: InputEvent) -> bool:
 	elif evento.button_index == MOUSE_BUTTON_RIGHT and not seleccion.is_empty():
 		inicio = Vector2.INF
 		juego._cerrar_menu()
-		if juego.ui.activa:
-			_marchar(juego._en_mapa(evento), evento.ctrl_pressed)
+		var p: Vector2 = juego._en_mapa(evento)
+		var rival := _enemigo_en(p) if juego.ui.activa else null
+		if rival:
+			_atacar(rival)
+		elif juego.ui.activa:
+			_marchar(p, evento.ctrl_pressed)
 		else:
-			_colocar(juego._en_mapa(evento))
+			_confirmar(p, false)
+			_colocar(p)
 	else:
 		return false
 	return true
@@ -178,18 +187,85 @@ func pulsar(evento: InputEvent) -> bool:
 
 ## Cada uno a su sitio de la formacion, con el centro en el punto del clic y de cara al enemigo mas cercano.
 func _marchar(p: Vector2, atacar: bool) -> void:
-	if not juego.dentro_del_mapa(p, 3.0):
-		juego.ui.avisar("Elige un punto transitable")
-		return
 	var suyas := tropas()
+	if suyas.is_empty():
+		return
+	if not juego.dentro_del_mapa(p, 3.0):
+		p = _suelo_cercano(p)
+		if not p.is_finite():
+			juego.ui.avisar("Elige un punto transitable")
+			return
+	_confirmar(p, atacar)
 	var sitios := _repartir(suyas, p, _de_cara(p))
+	var cogidos := []
+	var faltan := []
+	for i in suyas.size():
+		if juego._misma_altura(p, sitios[i]) and _se_llega(suyas[i], sitios[i]):
+			cogidos.append([sitios[i], suyas[i].datos.radio])
+		else:
+			faltan.append(i)
+	# A quien le toca una roca o el borde de una meseta se le busca otro sitio al lado: nadie se queda sin obedecer.
+	for i: int in faltan:
+		sitios[i] = _otro_sitio(suyas[i], sitios[i], p, cogidos)
+		cogidos.append([sitios[i], suyas[i].datos.radio])
 	var asignadas := 0
 	for i in suyas.size():
-		if _se_llega(suyas[i], sitios[i]):
+		if sitios[i].is_finite():
 			suyas[i].ordenar(Unidad.Orden.AVANZAR if atacar else Unidad.Orden.MOVER, sitios[i])
 			asignadas += 1
 	if asignadas != suyas.size():
 		juego.ui.avisar("Llegan %d de %d · Revisa el terreno" % [asignadas, suyas.size()])
+
+
+## Todos los elegidos a por ese enemigo, hasta que caiga o llegue otra orden.
+func _atacar(rival: Unidad) -> void:
+	_confirmar(rival.position, true, rival)
+	for u in tropas():
+		u.ordenar(Unidad.Orden.ATACAR, Vector2.INF, rival)
+
+
+## El enemigo que hay en un punto del mapa o casi: no hace falta acertarle justo. Si hay varios, el mas cercano al clic.
+func _enemigo_en(p: Vector2) -> Unidad:
+	var visto: Vector2 = juego._visto(p)
+	var margen: float = Mando.MARGEN_CLIC / juego.get_node("Camara").zoom.x
+	var mejor: Unidad = null
+	var cerca := INF
+	for u: Unidad in juego.get_tree().get_nodes_in_group("enemigos"):
+		if u.vida <= 0 or u.demora > 0 or absf(u.position.x - p.x) > 150 or absf(u.position.y - p.y) > 250:
+			continue
+		var cuerpo: Rect2 = juego._cuerpo(u)
+		var lejos := cuerpo.get_center().distance_to(visto)
+		if lejos < cerca and (cuerpo.grow(margen).has_point(visto) or u.position.distance_to(p) <= u.datos.radio + margen):
+			cerca = lejos
+			mejor = u
+	return mejor
+
+
+## Pulsar en una roca o en el agua vale por el suelo que haya al lado.
+func _suelo_cercano(p: Vector2) -> Vector2:
+	for radio in range(10, 201, 10):
+		for k in 16:
+			var otro := p + Vector2.from_angle(k * TAU / 16) * radio
+			if juego.dentro_del_mapa(otro, 3.0):
+				return otro
+	return Vector2.INF
+
+
+func _otro_sitio(u: Unidad, sitio: Vector2, p: Vector2, cogidos: Array) -> Vector2:
+	var radio := 10.0
+	while radio <= Mando.OTRO_SITIO:
+		for k in 12:
+			var otro := sitio + Vector2.from_angle(k * TAU / 12) * radio
+			if juego.dentro_del_mapa(otro, 3.0) and juego._misma_altura(p, otro) \
+					and cogidos.all(func(c: Array) -> bool: return not c[0].is_finite() or otro.distance_to(c[0]) >= c[1] + u.datos.radio) \
+					and _se_llega(u, otro):
+				return otro
+		radio += 10.0
+	if _se_llega(u, p):
+		return p
+	# No hay camino: hasta donde pueda acercarse.
+	var puntos: PackedVector2Array = u.terreno._camino(u, p)[2] if u.terreno else PackedVector2Array()
+	return puntos[-1] if not puntos.is_empty() and _se_llega(u, puntos[-1]) else Vector2.INF
 
 
 func _se_llega(u: Unidad, p: Vector2) -> bool:
@@ -292,12 +368,12 @@ func _recolocar(lado: int) -> void:
 		return
 	var metas: Array[Vector2] = []
 	for u in suyas:
-		metas.append(u.position if u.orden_marcha == Unidad.Orden.MANTENER else u.meta_marcha if u.meta_marcha.is_finite() else u.puesto)
+		metas.append(u.position if u.orden_marcha in [Unidad.Orden.MANTENER, Unidad.Orden.ATACAR] else u.meta_marcha if u.meta_marcha.is_finite() else u.puesto)
 	var giro := suyas[0].mira if is_finite(suyas[0].mira) else seleccion[0].giro
 	var sitios := _repartir(suyas, Formaciones.centro(metas), wrapf(giro + lado * PI / 4, -PI, PI))
 	for i in suyas.size():
 		var u := suyas[i]
-		if not _se_llega(u, sitios[i]):
+		if u.orden_marcha == Unidad.Orden.ATACAR or not _se_llega(u, sitios[i]):
 			continue
 		if not u._peleando:
 			u.ordenar(Unidad.Orden.AVANZAR if u.orden_marcha in [Unidad.Orden.AVANZAR, Unidad.Orden.MANTENER] else Unidad.Orden.MOVER, sitios[i])
@@ -463,7 +539,39 @@ func girar(lado: int) -> void:
 			juego.ui.actualizar("No cabe mirando hacia ahí")
 
 
+func _confirmar(p: Vector2, ataca: bool, a_quien: Unidad = null) -> void:
+	marcas = [[p, ataca, Time.get_ticks_msec(), a_quien]]      # solo la ultima, que es la que vale
+
+
+## Mover: cuatro esquinas ocres que se cierran sobre el sitio. Atacar: un aspa roja, que sigue al enemigo.
+func _dibujar_marcas(lienzo: Node2D) -> void:
+	marcas = marcas.filter(func(m: Array) -> bool: return Time.get_ticks_msec() - m[2] < Mando.CONFIRMA * 1000)
+	for m: Array in marcas:
+		var cuadro := mini(3, int((Time.get_ticks_msec() - m[2]) / (Mando.CONFIRMA * 250)))
+		var lejos: float = [14.0, 10.0, 6.0, 6.0][cuadro]
+		var centro: Vector2 = m[0]
+		if is_instance_valid(m[3]):
+			centro = m[3].position
+			lejos += m[3].datos.radio
+		centro = juego._visto(centro).round()
+		var color := Color("ff5a3c") if m[1] else Piezas.ORO
+		for x: int in [-1, 1]:
+			for y: int in [-1, 1]:
+				var esquina := (centro + Vector2(x * lejos, y * lejos * 0.7)).round()
+				var trazos: Array[Rect2] = []
+				if m[1]:
+					for k in 4:
+						trazos.append(Rect2(esquina + Vector2(x, y) * k * 2, Vector2(3, 3)))
+				else:
+					trazos = [Rect2(esquina, Vector2(-x * 7, y * 2)).abs(), Rect2(esquina, Vector2(x * 2, -y * 6)).abs()]
+				for t in trazos:
+					lienzo.draw_rect(t.grow(1), Piezas.TINTA)
+				for t in trazos:
+					lienzo.draw_rect(t, color)
+
+
 func dibujar(lienzo: Node2D) -> void:
+	_dibujar_marcas(lienzo)
 	if inicio.is_finite() and disponible():
 		var fin: Vector2 = juego.get_canvas_transform().affine_inverse() * juego._raton
 		var caja := Rect2(inicio, fin - inicio).abs()

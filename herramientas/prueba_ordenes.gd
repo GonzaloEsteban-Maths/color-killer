@@ -237,17 +237,19 @@ func _probar() -> void:
 			a.ordenar(Unidad.Orden.MANTENER)
 		var blanco: Unidad = juego._enemigo("triceratops", fijo + Vector2.LEFT * 45, [] as Array[Vector2])
 		clic(t * juego._visto(blanco.position), MOUSE_BUTTON_RIGHT)
-		comprobar(a.orden_marcha == Unidad.Orden.MOVER and ordenes.seleccion == [uno], "Clic sobre enemigo solo mueve")
+		comprobar(a.orden_marcha == Unidad.Orden.ATACAR and a.senalado in [blanco, cercano] and ordenes.seleccion == [uno], "Clic sobre enemigo ataca")
 		var vida_blanco := blanco.vida
 		var vida_cercano := cercano.vida
-		clic(t * juego._visto(p), MOUSE_BUTTON_RIGHT)
+		# En suelo despejado: encima o al lado del triceratops seria atacarlo.
+		var retiro := p + Vector2.LEFT * 45
+		clic(t * juego._visto(retiro), MOUSE_BUTTON_RIGHT)
 		for i in 45:
 			await physics_frame
 		comprobar(a.position.distance_to(fijo) > 10 and blanco.vida == vida_blanco and cercano.vida == vida_cercano, "Retirada sin combatir")
 		blanco.set_physics_process(false)
-		blanco.position = p + Vector2.LEFT * 60
+		blanco.position = retiro + Vector2.LEFT * 60
 		cercano.position = p + Vector2.RIGHT * 350
-		for i in 240:
+		for i in 420:
 			await physics_frame
 			if blanco.vida < vida_blanco:
 				break
@@ -255,7 +257,7 @@ func _probar() -> void:
 		blanco.position = p + Vector2.LEFT * 350
 		for i in 180:
 			await physics_frame
-		comprobar(a.position.distance_to(p) <= 8, "Vuelve al punto del clic sin perseguir al enemigo lejano")
+		comprobar(a.position.distance_to(retiro) <= 8, "Vuelve al punto del clic sin perseguir al enemigo lejano")
 		await control(true)
 		comprobar(ordenes.apuntando, "Lanza con un escuadron")
 		a.recibir_dano(500)

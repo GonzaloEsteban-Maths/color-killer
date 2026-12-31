@@ -81,7 +81,7 @@ Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsal
 
 **Arqueros.** El arco tiene sus huesos en `modelar_guerrero.py` (`pala_d`, `pala_i`, `cuerda_d`, `cuerda_i`): se dobla en `atacar` y en `tensar`, que `juego/figura.gd` pone entre disparo y disparo. Solo es dibujo: no cambia el ritmo de ataque.
 
-**Órdenes.** `juego/ordenes.gd` vale igual para la preparación y para el combate. Se elige y se manda a escuadrones enteros. No hagas controles distintos para cada fase ni plantillas para colocar: las tropas van andando a donde se pulsa.
+**Órdenes.** `juego/ordenes.gd` vale igual para la preparación y para el combate. Se elige y se manda a escuadrones enteros. No hagas controles distintos para cada fase ni plantillas para colocar: las tropas van andando a donde se pulsa. Los números de cómo obedece la tribu están en `juego/mando.gd`. Si las cambias, pasa `herramientas/prueba_mando.gd`.
 
 **Formaciones.** La forma de cada una y quién va en cada fila (`FILAS`) están en `juego/formaciones.gd`; cuándo se usan, en `ordenes.gd`. Una tropa o un héroe nuevos necesitan su línea en `FILAS`. Si las cambias, pasa `herramientas/prueba_formaciones.gd`.
 

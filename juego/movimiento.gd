@@ -28,7 +28,7 @@ const VELOCIDAD_ARREGLO := 60.0
 const SOLAPE_TOLERADO := 0.5
 ## Parte del radio que ocupa entre las suyas quien pasa por el hueco de una muralla.
 const APRETADA := 0.3
-## Cuantas velocidades maximas gana o pierde por segundo.
+## Cuantas velocidades maximas gana o pierde por segundo un dinosaurio. La de la tribu esta en mando.gd.
 const ACELERACION := 6.0
 ## Una unidad quieta o peleando cuesta mas de mover.
 const PESO_QUIETA := 4.0
@@ -138,7 +138,7 @@ func avanzar(rumbo: Vector2, delta: float, rival := Vector2.INF) -> void:
 		separacion -= fuera * maxf(0.0, separacion.dot(fuera))
 	if separacion.length() < maxima * ZONA_MUERTA:
 		separacion = Vector2.ZERO
-	velocidad = velocidad.move_toward((querida + separacion).limit_length(maxima), maxima * ACELERACION * delta)
+	velocidad = velocidad.move_toward((querida + separacion).limit_length(maxima), maxima * (Mando.ACELERACION if _u.datos.aliado else ACELERACION) * delta)
 	var antes := _u.position
 	_u._andar(velocidad * delta)
 	_deshacer_solapes(delta)
@@ -156,6 +156,9 @@ func orden_nueva(rumbo: Vector2) -> void:
 	_rodeo = 0.0
 	_llena = 0.0
 	mirada = rumbo
+	# La tribu conserva el paso que llevaba: si no, cada clic la frenaria en seco.
+	if _u.datos.aliado:
+		velocidad = rumbo.normalized() * velocidad.length()
 
 
 func parar() -> void:

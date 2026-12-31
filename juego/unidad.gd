@@ -124,9 +124,11 @@ func congelar(segundos: float) -> void:
 	modulate = Color("7cdfff")
 ## Sitio que defiende una tropa: vuelve a el cuando no ve enemigos.
 var puesto := Vector2.ZERO
-enum Orden { AUTOMATICA, AVANZAR, MANTENER, MOVER, DEFENDER }
+enum Orden { AUTOMATICA, AVANZAR, MANTENER, MOVER, DEFENDER, ATACAR }
 var orden_marcha := Orden.AUTOMATICA
 var meta_marcha := Vector2.INF
+## Con la orden ATACAR, el enemigo que ha elegido el jugador.
+var senalado: Unidad
 ## Hacia donde mira su formacion en combate, en radianes. INF: hacia donde estuviera.
 var mira := INF
 
@@ -264,7 +266,11 @@ func _physics_process(delta: float) -> void:
 	if rival:
 		alcance = maxf(datos.radio + rival.datos.radio + 2.0, datos.get("alcance",0) * CASILLA)
 	var frente := punto_de(rival) if rival else Vector2.INF
-	_peleando = rival != null and position.distance_to(frente) <= alcance + (MARGEN_PELEA if _peleando else 0.0)
+	var margen := MARGEN_PELEA if _peleando else -Mando.MARGEN_TIRO if orden_marcha == Orden.ATACAR and datos.has("alcance") else 0.0
+	_peleando = rival != null and position.distance_to(frente) <= alcance + margen
+	# Desde lo alto no se pega con la maza a quien pasa por debajo: antes hay que bajar.
+	if orden_marcha == Orden.ATACAR and rival and not datos.has("alcance") and en_meseta != rival.en_meseta:
+		_peleando = false
 	var desvio := Vector2.INF
 	if datos.get("variante", "") == "veloz":
 		desvio = _flanquear(rival, delta)
@@ -585,10 +591,21 @@ func _bajar_escudo() -> void:
 	sujetos.clear()
 
 
-func ordenar(tipo_orden: Orden, meta := Vector2.INF) -> void:
+## Una orden sustituye a la anterior y se obedece al momento, tambien a mitad de un golpe.
+func ordenar(tipo_orden: Orden, meta := Vector2.INF, contra: Unidad = null) -> void:
+	# Repetir el clic sobre el mismo enemigo no le hace empezar el golpe otra vez.
+	if tipo_orden == Orden.ATACAR and orden_marcha == Orden.ATACAR and is_same(contra, senalado):
+		return
 	_rival = null
 	_repaso = 0.0
-	if tipo_orden == Orden.MOVER:
+	senalado = contra
+	var corta := tipo_orden == Orden.MOVER
+	if tipo_orden == Orden.AVANZAR:      # si aun lo tiene a tiro, seguiria pegandole
+		corta = not _a_tiro(_objetivo)
+	elif tipo_orden == Orden.ATACAR:
+		corta = not is_same(_objetivo, contra)
+		mira = INF
+	if corta:
 		_peleando = false
 		if animation == "atacar":
 			stop()
@@ -599,11 +616,31 @@ func ordenar(tipo_orden: Orden, meta := Vector2.INF) -> void:
 	_presa = null
 	_repaso_camino = 0.0
 	_ultimo_destino = Vector2.INF
-	mov.parar()
+	if tipo_orden in [Orden.MANTENER, Orden.DEFENDER]:
+		mov.parar()
 	if meta.is_finite():
 		mov.orden_nueva(position.direction_to(meta))
 	elif animation == "caminar":
 		stop()
+
+
+func _a_tiro(rival: Variant) -> bool:      # puede haber desaparecido ya
+	if not is_instance_valid(rival) or rival.vida <= 0:
+		return false
+	var alcance: float = maxf(datos.radio + rival.datos.radio + 2.0, datos.get("alcance", 0) * CASILLA)
+	return position.distance_to(punto_de(rival)) <= alcance + MARGEN_PELEA
+
+
+## Hacia donde va quien persigue al enemigo que ha elegido el jugador.
+func _perseguir(rival: Unidad) -> Vector2:
+	if not is_instance_valid(senalado):
+		return Vector2.INF
+	if datos.has("sanador"):
+		return senalado.position if position.distance_to(senalado.position) > Mando.CURANDEROS else Vector2.INF
+	# A quien vuela no le llegan todos: los demas acompanan y pelean con lo que haya cerca.
+	if rival and not is_same(rival, senalado) and position.distance_to(rival.position) < VISTA_ALIADO and (not terreno or terreno.rodeo(self, rival.position) < VISTA_ALIADO * 2):
+		return rival.position
+	return senalado.position
 
 
 ## Los voladores atacan sin aterrizar.
@@ -658,6 +695,8 @@ func _marchar(rival: Unidad) -> Vector2:
 
 func _destino(rival: Unidad) -> Vector2:
 	if datos.aliado:
+		if orden_marcha == Orden.ATACAR:
+			return _perseguir(rival)
 		if orden_marcha != Orden.AUTOMATICA:
 			return _marchar(rival)
 		if tipo == GUARDIAN:
@@ -789,6 +828,12 @@ func _curar(u: Unidad) -> void:
 func _elegir_rival(delta: float) -> Unidad:
 	if orden_marcha == Orden.MOVER:
 		return null
+	if orden_marcha == Orden.ATACAR:
+		if not is_instance_valid(senalado) or senalado.vida <= 0:
+			ordenar(Orden.DEFENDER, position)      # ha caido: se queda aqui y sigue con los que haya cerca
+		elif not datos.has("sanador") and _llego_a(senalado):
+			_rival = senalado
+			return senalado
 	if datos.has("sanador"):
 		_repaso -= delta
 		if _repaso <= 0:

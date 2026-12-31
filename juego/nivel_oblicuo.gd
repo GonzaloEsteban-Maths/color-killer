@@ -896,7 +896,10 @@ func _dibujar_aros() -> void:
 		if u.vida > 0 and u.has_meta("id_heroe"):
 			_aros.draw_arc(_pies(u), u.datos.radio + 5, 0, TAU, 32, _color_heroe(u), 2)
 		if u.vida > 0 and _elegida(u):
-			_aros.draw_arc(_pies(u), u.datos.radio + 2, 0, TAU, 32, Color("9dff8a") if u.datos.aliado else Color("ff7a5c"), 1.5)
+			var color := Color("9dff8a") if u.datos.aliado else Color("ff7a5c")
+			_aros.draw_circle(_pies(u), u.datos.radio + 2, Color(color, 0.22))
+			_aros.draw_arc(_pies(u), u.datos.radio + 2, 0, TAU, 32, Piezas.TINTA, 5)
+			_aros.draw_arc(_pies(u), u.datos.radio + 2, 0, TAU, 32, color, 3)
 
 
 ## Como en prueba.gd, pero con la barra encima de la cabeza y sin los aros, que van bajo los pies.
