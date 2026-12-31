@@ -408,7 +408,7 @@ func _emitir(ficha: Dictionary, p: Array, n: int) -> int:
 			var justa := suya if puestas == 0 else quedan * suya / resto
 			cuantas = mini(floori(justa) + int(_azar.randf() < fposmod(justa, 1.0)), quedan)
 		resto -= suya
-		var salen := _emitir_parte(capa, parte, p, cuantas, ficha.get("recorre", false), ficha.get("sangre", false))
+		var salen := _emitir_parte(capa, parte, p, cuantas, ficha.get("recorre", false), ficha.get("sangre", false), ficha.get("arco", 0.0))
 		puestas += salen
 		if salen < cuantas:
 			break
@@ -416,7 +416,7 @@ func _emitir(ficha: Dictionary, p: Array, n: int) -> int:
 	return puestas
 
 
-func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: bool, es_sangre: bool) -> int:
+func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: bool, es_sangre: bool, arco: float) -> int:
 	var prioridad: int = p[0]
 	var dura: Array = parte.get("dura", [0.2, 0.4])
 	var tamano: Array = parte.get("tamano", [2, 1])
@@ -456,6 +456,9 @@ func _emitir_parte(capa: Capa, parte: Dictionary, p: Array, n: int, recorre: boo
 			var t := (k + _azar.randf()) / n
 			# El camino ya sabe a que altura va. Si no, a ras de suelo.
 			donde = p[2] + p[3] * t - Vector2(0, lerpf(p[8].x, p[8].y, t)) if p[8] != Vector2.ZERO else _visto.call(p[2] + p[3] * t) - alto
+			if arco != 0.0:
+				# Misma parabola que el proyectil, hasta que el hilo se desprende.
+				donde.y -= p[3].length() * arco * 4.0 * t * (1.0 - t)
 			nace = _tiempo + p[7] * t
 		var sale := donde + rumbo * desde
 		if reparte > 0:

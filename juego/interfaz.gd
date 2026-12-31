@@ -66,7 +66,7 @@ const FILA_MADERA := 33
 ## Filas de retratos.png. Las tropas empiezan en 0 y los campamentos tienen filas propias.
 const FILA_CAMPAMENTO := 25
 const FILA_HOGUERA := 10
-const FILA_ENEMIGO := {"velocirraptor": 11, "triceratops": 12}
+const FILA_ENEMIGO := {"dilofosaurio": 44, "velocirraptor": 11, "triceratops": 12}
 ## Los heroes, en el orden de sus retratos y sus iconos.
 const HEROES := ["ruk", "gorak", "zara", "uma", "bruk"]
 const FILA_HEROE := 13
@@ -537,6 +537,8 @@ func _informar_suelto(u: Unidad) -> void:
 	rango.text = u.get_meta("rango", "Invocado" if u.datos.aliado else "Enemigo")
 	_vida = Vector2(u.vida, u.datos.vida)
 	detalle.text = _numeros(u.datos)
+	if u.tipo == "dilofosaurio":
+		detalle.text += "\nEscupe veneno a distancia. Puede atacar\na las tropas de las mesetas."
 	if u.datos.has("variante"):
 		detalle.text += "\n" + str({"cazador": "Ataca en vuelo y prefiere a las tropas a distancia.\nEn el aire solo le dan los que disparan", "acorazado": "Va a por las torretas. Pega el triple a lo construido.\nResiste las flechas, pero no las lanzas",
 			"veloz": "Pasa de tus tropas y corre a la hoguera.\nGuerreros, mamuts y guardianes lo frenan", "demoledor": "Va a por las chozas y les pega el doble", "furia": "Ataca la hoguera más deprisa"}.get(u.datos.variante, ""))

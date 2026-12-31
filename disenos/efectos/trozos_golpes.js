@@ -3,7 +3,25 @@
 //   58 y 63 manchas de sangre medianas, 59 grande · 60 y 61 huesos que quedan en el suelo, de animal pequeno y grande · 62 piedra
 //   y dos que estaban libres: 14 y 15 zarpazo pequeno
 // La pluma, la astilla, la raya y el zarpazo miran a la derecha. Cada pixel de aqui es un pixel del juego: van con "tamano" 24.
-export default ({ pinta, filas, BLANCO, HUESO, HUESO_MEDIO, HUESO_SOMBRA, SANGRE, TIERRA, ROCA, MADERA, CARBON, OCRE, AZUL }) => {
+export default ({ rgb, pinta, filas, BLANCO, HUESO, HUESO_MEDIO, HUESO_SOMBRA, SANGRE, TIERRA, ROCA, MADERA, CARBON, OCRE, AZUL }) => {
+  // 118 a 121: gotas y filamentos que se parten en vuelo.
+  const baba = { v: rgb('71328f'), V: rgb('b465dd'), Y: rgb('ebbbff'), b: BLANCO };
+  filas(118, ['.vv.', 'vYVv', 'vVVv', '.vv.'], baba);
+  filas(119, ['..............YYV.', '....VYYYYVVVVVbYVV', 'VVVVVVvvvv..vVVVVv', '.............vvvv.'], baba);
+  filas(120, ['...........YYV.', 'VVV..VVVVVYbYVV', '..v.......VVVVv', '...........vvv.'], baba);
+  filas(121, ['......YV.', 'V....YbVV', '.....vVVv', '......vv.'], baba);
+  // 122 a 126: corona irregular de saliva que se abre en el impacto.
+  for (let f = 0; f < 5; f++) {
+    pinta(122 + f, (x, y) => {
+      const radio = Math.hypot(x, y);
+      const a = Math.atan2(y, x);
+      const pico = Math.max(0, Math.cos(7 * a + Math.sin(3 * a) * 1.7)) ** 3;
+      const borde = 5 + f * 2 + Math.sin(4 * a) * 1.6 + pico * (3 + f * 1.5);
+      if (radio > borde || radio < f * 4 - 2 + Math.sin(5 * a)) return null;
+      if (radio > borde - 1.3) return baba.v;
+      return radio > borde - 3 && y < 1 ? baba.Y : baba.V;
+    });
+  }
   // Un azar siempre igual para cada pixel.
   const az = (x, y, k = 0) => { const s = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453; return s - Math.floor(s); };
 

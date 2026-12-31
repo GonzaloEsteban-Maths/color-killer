@@ -72,6 +72,12 @@ def corona(arm):
 
 
 if __name__ == '__main__':
+    if 'dilofosaurio' in sys.argv:
+        cabeza = V((0, -.77, 1.94))
+        retrato = fiera('dilofosaurio', 46, cabeza + V((0, -.10, -.10)), 35,
+                        cabeza + V((.145, -.12, .07)), .04, SELVA)
+        R.guardar_png(os.path.join(AQUI, '..', 'interfaz', 'retrato_dilofosaurio.png'), retrato)
+        sys.exit(0)
     ojo = RAPTOR + V((.115, -.13, .075))
     filas = [hoguera(),
              fiera('velocirraptor', 64, RAPTOR + V((0, -.12, -.10)), 58, ojo, .036, SELVA),

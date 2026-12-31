@@ -3,7 +3,7 @@ render_mode skip_vertex_transform, unshaded;
 // Los proyectiles, en los mismos pixeles que las tropas aunque apunten a cualquier lado: ver efectos.gdshader.
 // INSTANCE_CUSTOM.x: la casilla de la hoja.
 
-uniform vec2 hoja = vec2(4.0, 7.0); // columnas y filas
+uniform vec2 hoja = vec2(4.0, 8.0); // columnas y filas
 
 const float PIXEL = 0.5;
 const vec2 CASILLA = vec2(56.0, 24.0);

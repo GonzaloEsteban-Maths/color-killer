@@ -25,6 +25,7 @@ const TIPOS := {
 	"hechicero_1": {"aliado": true, "vida": 50, "dano": 15, "pausa": 2.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7, "alcance": 5, "proyectil": "orbe", "sanador": true},
 	"guerrero_maza_1": {"aliado": true, "vida": 110, "dano": 15, "pausa": 1.0, "velocidad": 2.0, "radio": 9.0, "escala": 0.7},
 	"jinete_mamut_1": {"aliado": true, "vida": 600, "dano": 40, "pausa": 2.0, "velocidad": 1.5, "radio": 22.0},
+	"dilofosaurio": {"aliado": false, "vida": 55, "dano": 25, "pausa": 2.5, "velocidad": 2.0, "radio": 16.0, "escala": 0.75, "alcance": 16, "proyectil": "veneno"},
 	"velocirraptor": {"aliado": false, "vida": 70, "dano": 10, "pausa": 1.0, "velocidad": 2.5, "radio": 12.0, "escala": 0.75},
 	"triceratops": {"aliado": false, "vida": 400, "dano": 25, "pausa": 1.0, "velocidad": 1.2, "radio": 22.0, "embiste": true},
 }
@@ -516,7 +517,7 @@ func _golpear(rival: Unidad, cantidad: int) -> int:
 	var fuerza: int = FichasEfectos.FUERZA.get(quien, 0)
 	Efectos.avisar("golpe", quien, frente - hacia * rival.datos.radio * 0.6 - rival.alto_vuelo(), hacia, get_meta("tamano_efectos", 1.0))
 	# El dano se hace al soltar el proyectil, pero la sangre y la queja esperan a que llegue.
-	var tarda := position.distance_to(_objetivo.position) / VUELO if datos.has("proyectil") else 0.0
+	var tarda := _duracion_vuelo(_objetivo.position) if datos.has("proyectil") else 0.0
 	if rival is Edificio:
 		Efectos.avisar("mella", rival.tipo, frente, hacia, 1.0, tarda)
 	else:
@@ -545,14 +546,22 @@ func _acreditar(puntos: int) -> void:
 
 
 ## Solo es el dibujo volando: el dano ya se ha hecho al soltarlo.
+func _duracion_vuelo(hasta: Vector2) -> float:
+	return 0.45 if tipo == "dilofosaurio" else position.distance_to(hasta) / VUELO
+
+
 func _lanzar_proyectil(hasta: Vector2) -> void:
 	var desde: Vector2 = position + position.direction_to(hasta) * datos.radio
-	var tarda := position.distance_to(hasta) / VUELO
+	var tarda := _duracion_vuelo(hasta)
 	# De la mano al cuerpo del rival. En el mapa antiguo todo va a ras de suelo.
 	var altos := Vector2.ZERO
 	if figuras:
-		altos = Vector2(figuras[0].subida * Figura.ESCALA + FichasEfectos.VUELO[tipo].mano, _objetivo.alto_golpe())
-	Proyectiles.en(get_parent().get_parent()).lanzar(tipo, _quien(), SONIDO_ARMA[tipo], desde, hasta, altos, tarda, _objetivo.alto_cuerpo())
+		var vuelo: Dictionary = FichasEfectos.VUELO[tipo]
+		altos = Vector2(figuras[0].subida * Figura.ESCALA + vuelo.mano, _objetivo.alto_golpe())
+		if vuelo.has("hocico"):
+			# La vista oblicua acorta el hocico cuando mira hacia arriba o abajo.
+			desde = position + Vector2.from_angle((figuras[0].direccion + 2) * Movimiento.SECTOR) * vuelo.hocico
+	Proyectiles.en(get_parent().get_parent()).lanzar(tipo, _quien(), SONIDO_ARMA.get(tipo, ""), desde, hasta, altos, tarda, _objetivo.alto_cuerpo())
 	Efectos.avisar("disparo", _quien(), desde, hasta - desde, 1.0, tarda, altos)
 
 
@@ -955,7 +964,7 @@ func _cargar_dibujos() -> SpriteFrames:
 	if _dibujos_listos.has(nombre_hoja):
 		return _dibujos_listos[nombre_hoja]
 	var hoja: Texture2D
-	var oblicua := tipo in ["arquero_1", GUARDIAN, JINETE_RAPTOR]
+	var oblicua := tipo in ["arquero_1", GUARDIAN, JINETE_RAPTOR, "dilofosaurio"]
 	if not oblicua:
 		hoja = load("res://disenos/unidades/%s.png" % nombre_hoja)
 	var dibujos := SpriteFrames.new()
@@ -969,7 +978,7 @@ func _cargar_dibujos() -> SpriteFrames:
 			hoja = load("res://disenos/unidades/%s/%s.png" % [nombre_hoja, nombre])
 			fila = 6
 		var lado := hoja.get_height() / (8.0 if oblicua else 4.0)
-		var columnas: int = 8 if tipo == JINETE_RAPTOR and nombre == "caminar" else FILAS[nombre]
+		var columnas: int = 8 if tipo in [JINETE_RAPTOR, "dilofosaurio"] and nombre == "caminar" else FILAS[nombre]
 		var ancho := hoja.get_width() / float(columnas) if tipo == JINETE_RAPTOR else lado
 		for columna in columnas:
 			var trozo := AtlasTexture.new()

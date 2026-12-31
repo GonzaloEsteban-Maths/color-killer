@@ -45,7 +45,7 @@ func preparar(partida) -> void:
 	solo_en_calma.append_array(pasos)
 	_fila(6, [["Matar enemigos", matar_enemigos], ["Reiniciar", _reiniciar]])
 	_titulo(7, "Enemigos de prueba (no gastan oleada)", 12)
-	_fila(8, [["5 raptores", soltar.bind("velocirraptor", 5)], ["Pteros", soltar.bind("pterodactilo", 3)], ["Gallis", soltar.bind("gallimimus", 3)]])
+	_fila(8, [["Dilo", soltar.bind("dilofosaurio", 3)], ["Raptor", soltar.bind("velocirraptor", 5)], ["Pteros", soltar.bind("pterodactilo", 3)], ["Gallis", soltar.bind("gallimimus", 3)]])
 	_fila(9, [["Anquilo", soltar.bind("anquilosaurio", 1)], ["Paqui", soltar.bind("paquicefalosaurio", 1)], ["Trice", soltar.bind("triceratops", 1)], ["Matriarca", soltar.bind("matriarca", 1)]])
 	_titulo(10, "Cartas: clic para dar, recargar o quitar", 12)
 	_fila(11, [["Dar todas", _todas.bind(true)], ["Quitar todas", _todas.bind(false)]])

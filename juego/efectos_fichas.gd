@@ -18,6 +18,7 @@ const GOLPE := {
 const FUERZA := {"jinete_mamut_1": 1, "gorak": 1, "bruk": 1, "triceratops": 1, "anquilosaurio": 1, "paquicefalosaurio": 1, "cuerno_rojo": 2, "sarka": 2}
 ## Lo que vuela: su fila en proyectiles.png, a que altura sale (en unidades del mapa) y cuanto se curva por cada unidad de camino.
 const VUELO := {
+	"dilofosaurio": {"fila": 7, "mano": 24.0, "hocico": Vector2(27, 16), "arco": 0.06},
 	"torreta": {"fila": 0, "mano": 24.0}, "torreta_2": {"fila": 1, "mano": 26.0}, "torreta_3": {"fila": 2, "mano": 32.0},
 	"hoguera": {"fila": 3, "mano": 26.0},
 	"lancero_1": {"fila": 4, "mano": 14.0, "arco": 0.09}, "arquero_1": {"fila": 5, "mano": 12.0, "arco": 0.05}, "hechicero_1": {"fila": 6, "mano": 15.0, "arco": 0.0},
@@ -62,6 +63,20 @@ const TEMBLOR := {"meteorito": [3.0, 0.28], "gorak": [2.0, 0.22], "jefe_pega": [
 ## 24 si el dibujo llena la casilla pixel a pixel, 12 si cada pixel suyo ocupa 2, 8 si ocupa 3 y 4 si ocupa 6 (los de «grande»).
 ## Y el mismo al nacer que al morir: lo que crece o encoge se dibuja en varios fotogramas. Nada se estira.
 const FICHAS := {
+	"hilos_veneno": {"prioridad": BAJA, "grupo": "estela", "recorre": true, "arco": VUELO.dilofosaurio.arco, "partes": [
+		{"cantidad": 6, "dibujos": [119], "fotogramas": 3, "apunta": true, "tamano": [24, 24],
+			"dura": [0.14, 0.21], "velocidad": [32, 54], "abanico": 0.22, "gravedad": 150.0},
+		{"cantidad": 4, "dibujos": [118], "tamano": [24, 24], "dura": [0.16, 0.24],
+			"velocidad": [18, 38], "abanico": 1.6, "gravedad": 240.0},
+	]},
+	"salpica_veneno": {"prioridad": MEDIA, "grupo": "impacto", "agrupa": 16.0, "partes": [
+		{"cantidad": 1, "dibujos": [122], "fotogramas": 5, "dura": [0.21, 0.21], "tamano": [24, 24],
+			"alto": 10.0, "velocidad": [0, 0]},
+		{"cantidad": 6, "dibujos": [119], "apunta": true, "fotogramas": 3, "tamano": [24, 24],
+			"anillo": true, "alto": 10.0, "dura": [0.22, 0.34], "velocidad": [95, 155], "gravedad": 220.0},
+		{"cantidad": 8, "dibujos": [118], "dura": [0.18, 0.35], "tamano": [24, 24], "velocidad": [60, 125],
+			"alto": 10.0, "gravedad": 260.0, "abanico": 4.8},
+	]},
 	# ---- La tribu ----
 	# Maza: un reventon de hueso, y esquirlas que saltan hacia delante y caen.
 	"impacto_maza": {"prioridad": ALTA, "grupo": "impacto", "partes": [
@@ -343,11 +358,13 @@ const AVISOS := {
 		"anquilosaurio": ["impacto_coletazo"], "paquicefalosaurio": ["impacto_cabezazo"], "cuerno_rojo": ["impacto_cuerno_rojo"], "sarka": ["impacto_sarka"],
 	},
 	"disparo": {
+		"dilofosaurio": ["hilos_veneno"],
 		"lancero_1": ["estela_jabalina"], "arquero_1": ["estela_flecha"], "hechicero_1": ["estela_orbe"],
 		"torreta": ["estela_torreta", "boca_torreta"], "torreta_2": ["estela_torreta", "boca_torreta"], "torreta_3": ["estela_torreta", "boca_torreta"],
 		"hoguera": ["estela_ascuas", "boca_hoguera"],
 	},
 	"llegada": {
+		"dilofosaurio": ["salpica_veneno"],
 		"lancero_1": ["impacto_jabalina"], "arquero_1": ["impacto_flecha"], "hechicero_1": ["cura_hechicero", "cura_hechicero_suelo"],
 		"torreta": ["impacto_torreta"], "torreta_2": ["impacto_torreta_2"], "torreta_3": ["impacto_torreta_3"], "hoguera": ["impacto_ascuas"],
 	},

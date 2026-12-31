@@ -331,3 +331,7 @@ godot --path . --windowed --resolution 1440x810 --disable-vsync --fixed-fps 60 -
 ```
 
 Los casos y las opciones están explicados al principio de `herramientas/prueba_rendimiento.gd`.
+
+## Veneno del dilofosaurio (31 de diciembre de 2026)
+
+Al atacar, el dilofosaurio despliega la gola y escupe veneno morado. La fila 7 de `proyectiles.png` tiene cuatro dibujos del chorro. Durante los 0,45 s de vuelo, `hilos_veneno` sigue la curva del proyectil y desprende seis hilos y cuatro gotas. Al llegar, `salpica_veneno` abre una salpicadura de cinco fotogramas, con seis hilos y ocho gotas que caen en 0,35 s como máximo. Los dibujos ocupan las casillas 118 a 126. Los impactos se agrupan a 16 unidades y mantienen los topes de la partida. Se prueba con «Dilo» en el panel de desarrollo. Mediciones aplazadas a petición del jugador.

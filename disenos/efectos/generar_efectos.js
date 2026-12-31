@@ -7,11 +7,11 @@
 //   38 gota de sangre, que vuela hacia la derecha · 39 gota redonda · 40 a 42 manchas de sangre en el suelo
 //   43 raya de aire, a lo largo del vuelo · 44 a 47 chorro de sangre, hacia la derecha
 // A partir del 48, los dibujos estan en archivos aparte, uno por tema, y todos van al pixel del juego (ver "tamano" en juego/efectos_fichas.gd):
-//   48 a 63 trozos_golpes.js · 64 a 79 trozos_poderes.js · 80 a 95 trozos_obras.js · 96 a 111 trozos_momentos.js · 112 a 117 trozos_jefes.js
+//   48 a 63 trozos_golpes.js · 64 a 79 trozos_poderes.js · 80 a 95 trozos_obras.js · 96 a 111 trozos_momentos.js · 112 a 117 trozos_jefes.js · 118 a 126 veneno en trozos_golpes.js
 // Lo pequeno (chispas, esquirlas, polvo, piedras...) esta dibujado a lo grande (cada pixel suyo ocupa 6): en el juego se ven muy pequenas.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-const LADO = 48, COLUMNAS = 8, FILAS = 15;
+const LADO = 48, COLUMNAS = 8, FILAS = 16;
 const W = LADO * COLUMNAS, H = LADO * FILAS, d = Buffer.alloc(W * H * 4);
 const rgb = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
 // Los colores de hueso y fuego de disenos/modelos/paleta.json, y un blanco calido para el centro.

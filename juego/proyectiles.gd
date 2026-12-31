@@ -102,7 +102,8 @@ func _process(delta: float) -> void:
 		if v.lleva >= v.tarda:
 			_vuelan[i] = _vuelan[-1]
 			_vuelan.pop_back()
-			Sonidos.sonar(get_tree(), v.sonido)
+			if not v.sonido.is_empty():
+				Sonidos.sonar(get_tree(), v.sonido)
 			Efectos.avisar("llegada", v.quien, v.donde, v.hacia)
 			_libres.append(v)
 			continue

@@ -9,12 +9,13 @@
 import { writeFileSync } from 'node:fs';
 import zlib from 'node:zlib';
 
-const ANCHO = 56, ALTO = 24, FOTOGRAMAS = 4, FILAS = 7;
+const ANCHO = 56, ALTO = 24, FOTOGRAMAS = 4, FILAS = 8;
 const W = ANCHO * FOTOGRAMAS, H = ALTO * FILAS;
 const d = Buffer.alloc(W * H * 4);
 
 // Colores de disenos/modelos/paleta.json, por letras.
 const LETRAS = {
+	V: 'b465dd', k: '71328f', U: 'ebbbff', // veneno
 	W: 'a87648', w: '74492f', v: '3e2820',          // madera y cuero
 	H: 'f0e6c8', h: 'cdbd98', j: '8f7f62',          // hueso
 	R: 'a89783', r: '7d6e5e', q: '4b4036',          // silex
@@ -224,7 +225,28 @@ function orbe(f) {
 	}
 }
 
-const PINTORES = [[torreta1, CALIDO], [torreta2, CALIDO], [torreta3, CALIDO], [hoguera, BRASA], [jabalina, CALIDO], [flecha, CALIDO], [orbe, FRIO]];
+// Fila 7: gota de veneno, con reflejo lila y vientre morado.
+function veneno(f) {
+    // Dos chorros unidos por un cuello fino. El extremo se corta en perlas.
+    const fase = f * Math.PI / 2;
+    for (let x = -25; x <= 10; x++) {
+        const cola = Math.max(0, -x / 25);
+        const eje = cola * (2 * Math.sin(x * .33 + fase) + 1);
+        const ancho = Math.max(0, 1.8 - cola * 1.7 + .8 * Math.cos(x * .65 + fase),
+            6.1 - .074 * (x - 1) ** 2, 3.8 - .14 * (x + 8 + Math.sin(fase)) ** 2);
+        if (x > 9 || (x < -14 && ancho < .27)) continue;
+        for (let y = -8; y <= 8; y++) {
+            const h = y - eje;
+            if (Math.abs(h) > ancho) continue;
+            const brillo = h < -ancho * .32 && h > -ancho * .83;
+            pon(7, f, x, y, h > ancho * .34 ? LETRAS.k :
+                brillo && x > -3 && x < 3 ? LETRAS.L : brillo ? LETRAS.U : LETRAS.V);
+        }
+    }
+    sello(7, f, -20 + f, -6 + f, ['....UUUV', 'VVVVVVVk', '.....kk.']);
+    sello(7, f, -13 - f * 2, 4 + f, ['..UVV', 'VVVkk']);
+}
+const PINTORES = [[torreta1, CALIDO], [torreta2, CALIDO], [torreta3, CALIDO], [hoguera, BRASA], [jabalina, CALIDO], [flecha, CALIDO], [orbe, FRIO], [veneno, '321638']];
 PINTORES.forEach(([pintor, borde], fila) => {
 	for (let f = 0; f < FOTOGRAMAS; f++) { pintor(f); contorno(fila, f, borde); }
 });

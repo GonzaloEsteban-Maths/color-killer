@@ -12,6 +12,7 @@ const FIGURAS := {
 	"arquero_1": "res://disenos/unidades/arquero_1",
 	"hechicero_1": "res://disenos/unidades/hechicero_1",
 	"jinete_mamut_1": "res://disenos/unidades/jinete_mamut_1",
+	"dilofosaurio": "res://disenos/unidades/dilofosaurio",
 	"velocirraptor": "res://disenos/unidades/velocirraptor",
 	"sarka": "res://disenos/unidades/sarka",
 	"triceratops": "res://disenos/unidades/triceratops",
@@ -37,10 +38,10 @@ const CAMPAMENTOS := ["res://disenos/edificios/campamento_guerreros", "res://dis
 	"res://disenos/edificios/campamento_raptores"]
 const OBRAS := {"explorador": "res://disenos/edificios/choza_madera", "trueque": "res://disenos/edificios/choza_madera", "trampero": "res://disenos/edificios/choza_madera", "lena": "res://disenos/edificios/choza_madera", "muralla": "res://disenos/edificios/muralla", "puerta": "res://disenos/edificios/puerta", "torreta": "res://disenos/edificios/torreta"}
 ## Lo que levanta cada uno en pantalla, en unidades del mapa: para pulsar en el cuerpo y poner la barra de vida.
-const ALTOS := {"jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 76.0, "hoguera": 49.0, "campamento": 52.0, "trueque": 52.0, "explorador": 52.0, "trampero": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
+const ALTOS := {"dilofosaurio": 43.0, "jinete_raptor_1": 36.0, "guardian_hueso_1": 24.0, "guerrero_maza_1": 22.0, "lancero_1": 22.0, "arquero_1": 22.0, "hechicero_1": 24.0, "jinete_mamut_1": 38.0, "velocirraptor": 24.0, "triceratops": 46.0, "cuerno_rojo": 57.0, "pterodactilo": 26.0, "gallimimus": 34.0, "anquilosaurio": 32.0, "paquicefalosaurio": 38.0, "sarka": 76.0, "hoguera": 49.0, "campamento": 52.0, "trueque": 52.0, "explorador": 52.0, "trampero": 52.0, "lena": 52.0, "muralla": 22.0, "puerta": 34.0, "torreta": 52.0}
 ## Aqui los dinosaurios y los edificios son mucho mas grandes que las personas, y ocupan lo que se ve. 12 unidades son un metro:
 ## un raptor mide 4 m de largo, un triceratops 8 y Cuerno Rojo 10.
-const RADIOS := {"jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 56.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "trueque": 28.0, "explorador": 28.0, "trampero": 28.0, "lena": 28.0}
+const RADIOS := {"dilofosaurio": 16.0, "jinete_raptor_1": 14.0, "velocirraptor": 14.0, "triceratops": 30.0, "cuerno_rojo": 37.0, "anquilosaurio": 32.0, "paquicefalosaurio": 25.0, "sarka": 56.0, "bruk": 27.0, "hoguera": 48.0, "campamento": 28.0, "trueque": 28.0, "explorador": 28.0, "trampero": 28.0, "lena": 28.0}
 ## Donde van los campamentos, desde la hoguera. Son los mismos SITIOS que limpia modelar_mapa.py. El sexto solo esta en la selva; vale para cualquier choza.
 const SITIO_MADERA := Vector2(-132, -4)
 const SITIOS_GRANDES := [Vector2(-94, -72), Vector2(38, -102), Vector2(130, -20), Vector2(84, 86), Vector2(-104, 64)]
@@ -173,7 +174,7 @@ func _ready() -> void:
 	construccion = preload("res://juego/construccion.gd").new(self)
 	ui.actualizar("Pulsa el martillo para construir")
 	# Los dibujos de los dinosaurios son grandes. Se cargan al abrir el mapa, para que la primera oleada no de un tiron.
-	for fiera: String in ["velocirraptor", "triceratops", "guardian_hueso_1", "jinete_raptor_1"]:
+	for fiera: String in ["velocirraptor", "dilofosaurio", "triceratops", "guardian_hueso_1", "jinete_raptor_1"]:
 		Figura._preparar(FIGURAS[fiera])
 
 
@@ -197,6 +198,7 @@ func _process(delta: float) -> void:
 func _poner_retratos() -> void:
 	var tropas := load("res://disenos/interfaz/retratos_tropas.png")
 	var tiendas := load("res://disenos/interfaz/retratos_campamentos.png")
+	ui.retratos_propios[ui.FILA_ENEMIGO.dilofosaurio] = [load("res://disenos/interfaz/retrato_dilofosaurio.png"), 0, 8]
 	var fieras := load("res://disenos/interfaz/retratos_fieras.png")
 	for i in ui.TIPOS.size():
 		ui.retratos_propios[i] = [tropas, i, 8]

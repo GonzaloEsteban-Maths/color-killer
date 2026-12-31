@@ -371,6 +371,8 @@ Se compran con carne por campamento y valen para todos sus escuadrones. Cada mej
 
 #### Selva RTS
 
+**Dilofosaurio en pruebas (31 de diciembre de 2026).** En los mapas RTS, el botón «Dilo» del panel de desarrollo suelta tres ejemplares. Tiene el cuello alto, dos crestas rojas, una vela dorsal y una aleta en la cola. La gola se mantiene entreabierta y se despliega al escupir. Escupe un chorro morado que se estira y se rompe en hilos durante los 0,45 s de vuelo. Al impactar salpica durante 0,35 s. Para probar el modelo tiene 55 de vida base, 25 de daño directo, alcance de 16 casillas y una pausa de 2,5 s. Su incorporación a las oleadas y el daño prolongado quedan pendientes.
+
 Fuera de las avalanchas, los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. Los raptores se reparten en cinco columnas y los triceratops en dos, y se juntan al acercarse a la hoguera. Los pterodáctilos vuelan sobre el mismo sendero que la manada. **Ningún dinosaurio abandona una pelea:** si tiene una tropa a menos de 20 casillas y puede llegar a ella, deja el camino y va a por ella; cuando no queda ninguna cerca, sigue hacia la hoguera (30 de diciembre de 2026). Hacen otra cosa los gallimimus, que corren a la hoguera; los pterodáctilos, que buscan tiradores; los anquilosaurios y paquicefalosaurios, que prefieren lo construido, y Sarka cuando se enfurece.
 
 Los cinco héroes conservan el 60 % de la vida y el daño de su ficha en la selva y el 80 % en el valle. Las recargas avanzan al 64 % y al 80 % del ritmo base, respectivamente. Uma cura dos puntos por pulso y los lobos de Ruk tienen 90 de vida y 11 de daño.

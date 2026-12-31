@@ -18,6 +18,7 @@ const TOPES := {"mella": 0.9, "levantar": 0.7, "mejorar": 1.5, "vender": 0.7, "p
 const TOPES_PROPIOS := {"cura_hechicero": 1.4}
 ## Los que ha aprobado la persona. Uno nuevo se apunta aqui cuando lo apruebe.
 const APROBADOS := [
+	"hilos_veneno", "salpica_veneno",
 	# Golpes
 	"impacto_maza", "impacto_hueso", "impacto_jabalina", "impacto_flecha", "cura_hechicero", "cura_hechicero_suelo",
 	"impacto_mamut", "impacto_mordisco", "impacto_ruk", "impacto_gorak", "impacto_fuego", "impacto_espiritu",
@@ -286,6 +287,17 @@ func _respuesta() -> void:
 	camara.ir_a(p)
 	var lancero := Unidad.crear("lancero_1", p)
 	juego._unidades.add_child(lancero)
+	var dilo: Unidad = juego._enemigo("dilofosaurio", p + Vector2(90, 0), [] as Array[Vector2])
+	await process_frame
+	var antes := lancero.vida
+	dilo._atacar(lancero)
+	for paso in 22:
+		await process_frame
+	_ver("escupe una vez al abrir la gola", lancero.vida == antes - dilo.datos.dano and Proyectiles.actual.vivos() == 1)
+	for paso in 27:
+		await process_frame
+	_ver("el veneno llega sin repetir el dano", Proyectiles.actual.vivos() == 0 and lancero.vida == antes - dilo.datos.dano)
+	dilo.free()
 	var raptor: Unidad = juego._enemigo("velocirraptor", p + Vector2(90, 0), [] as Array[Vector2])
 	await process_frame
 	var figura: Figura = raptor.get_meta("figura")

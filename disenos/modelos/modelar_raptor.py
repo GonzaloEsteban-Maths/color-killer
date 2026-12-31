@@ -1,6 +1,7 @@
 ﻿"""Modela el velocirraptor y lo anima. Crea velocirraptor.blend.
 
     blender --background --factory-startup --python modelar_raptor.py
+    blender --background --factory-startup --python modelar_raptor.py -- dilofosaurio
     blender --background --factory-startup --python modelar_raptor.py -- sarka
     blender --background --factory-startup --python modelar_raptor.py -- jinete
 
@@ -12,18 +13,24 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import taller as T
 from taller import V, Matrix, FRENTE, ARRIBA, bola, tubo, manguera, cuerno, marco, doblar, accion, poner
 
+DILO = 'dilofosaurio' in sys.argv
 SARKA = 'sarka' in sys.argv
 MONTADO = 'jinete' in sys.argv
-nombre = 'jinete_raptor_1' if MONTADO else 'sarka' if SARKA else 'velocirraptor'
+nombre = 'dilofosaurio' if DILO else 'jinete_raptor_1' if MONTADO else 'sarka' if SARKA else 'velocirraptor'
 materiales = {'piel': ('rojo', .35, 11), 'lomo': ('lomo', .4, 9), 'raya': ('rojo', 0, 1, .15), 'garra': ('hueso', 0, 1), 'boca': ('pelo', 0, 1), 'ojo': ('fuego', 0, 1, .95)}
 if SARKA:
     materiales.update(raya=('pino', 0, 1), marfil=('hueso', .1, 6), oro=('rubio', .1, 6))
 if MONTADO:
     materiales.update(piel=('azul', .35, 11), lomo=('nieve', .4, 9), raya=('agua', 0, 1),
                       rostro=('piel', .25, 9), cuero=('cuero', .4, 9), azul=('azul', .3, 8), pelo=('pelo', .6, 14), hueso=('hueso', .15, 6))
+if DILO:
+    materiales.update(piel=('follaje', .35, 10), lomo=('hueso', .3, 8), raya=('carbon', 0, 1), saco=('malva', .25, 8),
+                      cresta=('rojo', .2, 8), borde=('lomo', .2, 8), gola=('fuego', .25, 7))
 T.empezar(materiales)
 C = V((0, .10, 1.02))                                       # cadera
 PECHO, CUELLO, CABEZA = V((0, -.42, 1.08)), V((0, -.62, 1.20)), V((0, -.80, 1.58))
+if DILO:
+    CABEZA = V((0, -.77, 1.94))
 COLA = [V((0, .38, 1.04)), V((0, .85, 1.02)), V((0, 1.28, 1.02))]
 INGLE, L1, L2, L3 = V((.17, .06, -.04)), .46, .46, .34        # muslo, pierna y pie largo de ave
 HOMBRO = V((.17, -.52, 1.00))
@@ -42,6 +49,8 @@ if MONTADO:
         proporcion = 1 / json.load(ficha)['escala']
     H['jcabeza'] = (asiento + ARRIBA * .84 * proporcion, FRENTE, ARRIBA)
     H['lanza'] = (asiento + V((-.42, -.24, .38)) * proporcion, FRENTE, ARRIBA)
+if DILO:
+    H['gola'] = H['cabeza']
 T.esqueleto(H)
 
 manguera([((0, .55, 1.05), .13), ((0, .35, 1.05), .22), ((0, .08, 1.04), .29), ((0, -.16, 1.05), .27)], 'piel', 'cadera', 14, .82)
@@ -65,7 +74,39 @@ manguera([(CABEZA + V((0, -.02, -.05)), .07), (CABEZA + V((0, -.42, -.06)), .035
 for s in (-1, 1):
     bola(CABEZA + V((.115 * s, -.13, .075)), (.035, .05, .035), 'ojo', 'cabeza', detalle=2)
     for k in range(4): cuerno([CABEZA + V((.07 * s, -.24 - k * .07, -.03)), CABEZA + V((.07 * s, -.25 - k * .07, -.11))], .022, 'garra', 'cabeza', 5)
-for k in range(5):
+if DILO:
+    # Vela festoneada: las placas se solapan y siguen el pecho y la cadera.
+    for i, alto in enumerate((.32, .5, .61, .57, .46, .33, .22, .15)):
+        y = -.45 + i * .125
+        hueso = 'pecho' if i < 3 else 'cadera'
+        base = V((0, y, 1.22 - .16 * max(y, 0)))
+        punta = base + V((0, .24, alto))
+        manguera([(base, .13), (base.lerp(punta, .65), .088), (punta, .018)],
+                 'cresta' if i % 2 else 'borde', hueso, 8)
+        bola(punta, (.038, .046, .05), 'garra', hueso, detalle=2)
+    # Aleta en forma de hoja al final de la cola.
+    bola((0, 1.49, 1.08), (.066, .31, .155), 'cresta', 'cola2', (.18, 0, 0))
+    for s in (-1, 1):
+        # Bolsas de veneno a los lados de la garganta.
+        bola(CUELLO + V((s * .14, -.16, .29)), (.155, .19, .23), 'saco', 'cuello')
+        bola(CUELLO + V((s * .235, -.25, .35)), (.058, .06, .07), 'garra', 'cuello', detalle=2)
+        # Dos laminas paralelas sobre el hocico y un borde encendido.
+        for mat, z, radio in [('cresta', .19, .145), ('borde', .285, .055)]:
+            bola(CABEZA + V((s * .095, -.135, z)), (.042, .30, radio), mat, 'cabeza', (.26, 0, 0))
+        bola(CABEZA + V((s * .145, -.12, .07)), (.04, .065, .04), 'ojo', 'cabeza')
+        # Abanico articulado con nervios radiales y puntas oscuras.
+        for i in range(11):
+            a = -.85 + i * .185
+            def punto(r):
+                return CABEZA + V((s * math.cos(a) * r, .06 + r * .43, math.sin(a) * r - .09))
+            largo = 1.01 - .14 * a**2
+            manguera([(punto(.08), .05), (punto(.65), .13), (punto(largo), .098)],
+                     'cresta' if i % 2 else 'borde', 'gola', 8)
+            tubo(punto(.28), punto(largo * .89), .025, .04, 'gola', 'gola', 6)
+            bola(punto(largo), (.10, .11, .10), 'raya', 'gola', detalle=2)
+            if i % 2 == 0:
+                cuerno([punto(largo), punto(largo + .15)], .07, 'garra', 'gola', 6)
+for k in range(0 if DILO else 5):
     a = V((0, .06 + k * .055, .13 - k * .035)); cuerno([CABEZA + a, CABEZA + a + V((0, .17, .13 - k * .02)), CABEZA + a + V((0, .33, .13 - k * .05))], .055, 'lomo', 'cabeza', 6)
 for l, s in (('d', -1), ('i', 1)):
     g = C + V((INGLE.x * s, INGLE.y, INGLE.z)); r, t, p = g - ARRIBA * L1, g - ARRIBA * (L1 + L2), g - ARRIBA * (L1 + L2 + L3)
@@ -74,7 +115,7 @@ for l, s in (('d', -1), ('i', 1)):
     tubo(t + ARRIBA * .02, p, .055, .05, 'piel', 'zanca_' + l, 8)
     bola(p + V((0, -.04, .02)), (.085, .12, .05), 'piel', 'pie_' + l, detalle=2)
     for x in (-.06, .06): manguera([(p + V((x * .5, -.06, .02)), .042), (p + V((x * 1.2, -.22, 0)), .035)], 'piel', 'pie_' + l, 7); cuerno([p + V((x * 1.2, -.21, .01)), p + V((x * 1.3, -.32, -.03))], .032, 'garra', 'pie_' + l, 6)
-    cuerno([p + V((-.075 * s, -.05, .04)), p + V((-.085 * s, -.15, .17)), p + V((-.085 * s, -.25, .10))], .045, 'garra', 'pie_' + l, 6)     # la garra curva
+    if not DILO: cuerno([p + V((-.075 * s, -.05, .04)), p + V((-.085 * s, -.15, .17)), p + V((-.085 * s, -.25, .10))], .045, 'garra', 'pie_' + l, 6)     # la garra curva
     h = V((HOMBRO.x * s, HOMBRO.y, HOMBRO.z)); codo, mano = h + V((.05 * s, .06, -.20)), h + V((.03 * s, -.17, -.27))
     tubo(h + V((0, 0, .03)), codo, .065, .045, 'piel', 'brazo_' + l, 8); tubo(codo, mano, .045, .035, 'piel', 'brazo_' + l, 8)
     for x in (-.03, .035): cuerno([mano + V((x, 0, 0)), mano + V((x * 1.4, -.10, -.02)), mano + V((x * 1.5, -.15, -.09))], .028, 'garra', 'brazo_' + l, 5)
@@ -148,7 +189,12 @@ def postura(k, cad=(0, .10, .98), cuerpo=0, cuello=0, cabeza=0, vira=0, boca=.05
         P['jcabeza'] = marco(lleva(H['jcabeza'][0]), B @ FRENTE, B @ ARRIBA)
         inclinacion = .47 - .68 * min(1, max(0, (.10 - c.y) / .4))
         P['lanza'] = marco(lleva(H['lanza'][0]), B @ Rx(inclinacion) @ FRENTE, B @ Rx(inclinacion) @ ARRIBA)
-    poner(k, P, todo)
+    escalas = {}
+    if DILO:
+        P['gola'] = P['cabeza']
+        abre = min(1, .61 + boca * .56)
+        escalas['gola'] = (abre, 1, .55 + abre * .45)
+    poner(k, P, todo, escalas)
 
 PLANTA = {'d': (.19, -.16, 0, 0), 'i': (.19, .12, 0, 0)}
 accion('reposo')
@@ -166,6 +212,9 @@ for k, q in enumerate((
     dict(cad=(0, -.30, .92), cuerpo=-.12, cuello=-.75, cabeza=-.25, boca=.10, cola=(.02, -.05), brazos=.3, pies={'d': (.19, -.66, 0, 0), 'i': (.19, .06, .02, .6)}),
     dict(cad=(0, -.28, .90), cuerpo=-.14, cuello=-.80, cabeza=-.30, vira=.28, boca=.02, cola=(.04, -.12), pies={'d': (.19, -.60, 0, 0), 'i': (.19, .06, 0, .4)}),
     dict(cad=(0, -.05, .95), cuerpo=0, cuello=-.15, cabeza=0, boca=.15, cola=(.03, .04)))):
+    if DILO:
+        q = dict(cuerpo=.08, cuello=(.1,.38,-.2,-.28,-.1,0)[k],
+                 cabeza=(.04,.18,.06,-.03,0,0)[k], boca=(.24,.64,.92,.78,.28,.09)[k])
     postura(k, **{'pies': PLANTA, **q})
 accion('dano')
 for k, (a, b) in enumerate(((.6, .7), (1, .9), (.4, .3))):
