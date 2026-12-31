@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#222931;color:#ffe7bd;font:16px system-ui;text-align:center}canvas{display:block;width:100%;height:88vh;cursor:crosshair}p{margin:1vh}b{color:white}</style>
 <canvas></canvas><p><b>El claro del sílex</b>　 Clic para caminar · Espacio para atacar · M para morir · R para levantarse · B para cambiar de bando · Rueda para acercar</p>
 <script>
-const {partes,tonos}=/*MODELO*/;
+const {escala,puestos,partes,tonos,huesos,reposo,andar,atacar}=/*MODELO*/;
 const lienzo=document.querySelector('canvas'),gl=lienzo.getContext('webgl');
 const programa=gl.createProgram();
 function shader(tipo,codigo){
@@ -10,80 +10,138 @@ function shader(tipo,codigo){
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
  gl.attachShader(programa,s);
 }
-shader(gl.VERTEX_SHADER,'attribute vec3 p,c; varying vec3 color; void main(){gl_Position=vec4(p,1.);color=c;}');
+shader(gl.VERTEX_SHADER,'uniform vec3 puesto; attribute vec3 p,c; varying vec3 color; void main(){gl_Position=vec4(p+puesto,1.);color=c;}');
 shader(gl.FRAGMENT_SHADER,'precision mediump float; varying vec3 color; void main(){gl_FragColor=vec4(color,1.);}');
 gl.linkProgram(programa);gl.useProgram(programa);
+const desplazamiento=gl.getUniformLocation(programa,"puesto");
 gl.enable(gl.DEPTH_TEST);gl.clearColor(.143,.17,.2,1);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
 for(const [i,n] of ['p','c'].entries()){
  const a=gl.getAttribLocation(programa,n);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,24,i*12);
 }
 const {sin,cos,min,max,hypot}=Math, rad=Math.PI/180,S=sin(50*rad),C=cos(50*rad);
-let x=0,z=0,X=0,Z=0,giro=-.5585,zoom=5.1,rojo=false,m=-10,g=-10,antes=0,reloj=0,ancho;
-function seguimiento(){return max(0,(5.1-zoom)/3.1)}
+let x=0,z=0,X=0,Z=0,giro=-.5585,zoom=3.45,rojo=false,m=-10,g=-10,antes=0,reloj=0,ancho;
+function seguimiento(){return max(0,min(1,(5.8-zoom)/2.35))}
+function centroX(){return (x-.6*min(1,(zoom-1.35)/2.1))*seguimiento()}
+function centroZ(){return (z+.94*min(1,(zoom-1.35)/2.1)+1.03*C/S)*seguimiento()}
 function tamano(){lienzo.width=lienzo.clientWidth;lienzo.height=lienzo.clientHeight;gl.viewport(0,0,lienzo.width,lienzo.height);ancho=zoom*lienzo.width/lienzo.height}
 onresize=tamano;tamano();
-lienzo.onwheel=e=>{zoom=min(7,max(2,zoom+e.deltaY*.004));tamano()};
-lienzo.onclick=e=>{if(m<0){X=max(-4,min(4,x*seguimiento()+(2*e.offsetX/lienzo.width-1)*ancho));Z=max(-2,min(2,z*seguimiento()+(1-2*e.offsetY/lienzo.height)*zoom/S))}};
+lienzo.onwheel=e=>{zoom=min(7,max(1.35,zoom+e.deltaY*.004));tamano()};
+lienzo.onclick=e=>{if(m<0){X=max(-4,min(4,centroX()+(2*e.offsetX/lienzo.width-1)*ancho));Z=max(-2,min(2,centroZ()+(1-2*e.offsetY/lienzo.height)*zoom/S))}};
 onkeydown=e=>{
  const t=performance.now()/1000;
- if(e.code=='Space'&&m<0&&t-g>.8)g=t;
+ if(e.code=='Space'&&m<0&&t-g>.86)g=t;
  if(e.code=='KeyM'&&m<0)m=t;
  if(e.code=='KeyR'){m=g=-10;X=x;Z=z}
  if(e.code=='KeyB')rojo=!rojo;
 };
 function suave(t){t=min(1,max(0,t));return t*t*(3-2*t)}
-const salida=new Float32Array(300000);
+const salida=new Float32Array(6*(partes.reduce((n,p)=>n+(p.indices?.length||p.datos.length/5),0)+108));
+let marcha=0;
+function matriz(rx,ry,rz){
+ const a=cos(rx),b=sin(rx),c=cos(ry),d=sin(ry),e=cos(rz),f=sin(rz);
+ return [c*e+d*b*f,-c*f+d*b*e,d*a,0,a*f,a*e,-b,0,-d*e+c*b*f,d*f+c*b*e,c*a,0];
+}
+function unir(a,b){
+ const r=[];
+ for(let i=0;i<12;i+=4)for(let j=0;j<4;j++)
+  r[i+j]=a[i]*b[j]+a[i+1]*b[4+j]+a[i+2]*b[8+j]+(j===3?a[i+3]:0);
+ return r;
+}
+function postura(a,caida){
+ const v=reposo.map((valor,j)=>{
+  function muestra(datos,t){
+   const f=Math.floor(t),i=f*reposo.length+j;
+   return datos[i]+(datos[i+reposo.length]-datos[i])*(t-f);
+  }
+  return (a<.86?muestra(atacar,max(0,min(85.9999,a*100))):valor)+marcha*(muestra(andar,min(63.9999,reloj*64))-valor);
+ });
+ const base=matriz(0,giro,caida*Math.PI/2);
+ base[3]=x;base[7]=caida*.33;base[11]=z;
+ const matrices=[];
+ huesos.forEach(({x,y,z,padre},i)=>{
+  const j=3+3*i,r=matriz(v[j]*rad,v[j+1]*rad,v[j+2]*rad);
+  for(let k=0;k<3;k++)r[k*4+3]=[x,y,z][k]+(i?0:v[k])-r[k*4]*x-r[k*4+1]*y-r[k*4+2]*z;
+  matrices.push(unir(matrices[padre]||base,r));
+ });
+ return matrices;
+}
+for(const p of partes){
+ const d=p.datos;
+ p.indices??=Array.from({length:d.length/5},(_,i)=>i);
+ p.vertices=new Float32Array(d.length/5*6);
+ p.normales=new Float32Array(d.length/5*3);
+ for(let i=0;i<p.indices.length;i+=3){
+  const a=p.indices[i]*5,b=p.indices[i+1]*5,c=p.indices[i+2]*5;
+  const u=d[b]-d[a],v=d[b+1]-d[a+1],w=d[b+2]-d[a+2],h=d[c]-d[a],j=d[c+1]-d[a+1],l=d[c+2]-d[a+2];
+  const normal=[v*l-w*j,w*h-u*l,u*j-v*h];
+  for(let k=i;k<i+3;k++)for(let q=0;q<3;q++)p.normales[3*p.indices[k]+q]+=normal[q];
+ }
+}
 function cuadro(ms){
- const tiempo=ms/1000,dt=min(.05,tiempo-antes),a=tiempo-g,dist=hypot(X-x,Z-z),anda=m<0&&dist>.001&&a>.8;
+ const tiempo=ms/1000,dt=min(.05,tiempo-antes),a=tiempo-g,dist=hypot(X-x,Z-z),anda=m<0&&dist>.001&&a>.86;
  antes=tiempo;
- if(anda){giro=Math.atan2(x-X,z-Z);const f=min(1,dt*3/dist);x+=(X-x)*f;z+=(Z-z)*f}
- reloj+=dt*(anda?11:3);
- const paso=anda?37*sin(reloj):0,caida=m<0?0:suave((tiempo-m)/.55),b=suave((a-.3)/.16),t=(b-suave((a-.46)/.34))*(1-caida);
- const brazo=paso+108*(suave(a/.3)-b)+35*t;
- const ang={PiernaI:paso,PiernaD:-paso,BrazoI:-paso-12*t,BrazoD:brazo,Hacha:brazo-155*t};
- const salto=.33*caida+(anda?.093*Math.abs(sin(reloj)):.025*sin(reloj))-.27*t;
+ let velocidad=0;
+ if(anda){
+  const ang=Math.atan2(x-X,z-Z)-giro;
+  giro+=Math.atan2(sin(ang),cos(ang))*(1-Math.exp(-16*dt));
+  velocidad=min(1,Math.sqrt(dist/.22))*max(0,cos(ang));
+ }
+ marcha+=max(-dt*9,min(dt*7,velocidad-marcha));
+ if(anda){
+  const avance=min(dist,dt*2.2*escala*marcha);
+  x+=(X-x)*avance/dist;z+=(Z-z)*avance/dist;
+  reloj=(reloj+avance/(1.364*escala))%1;
+ }
+ const caida=m<0?0:suave((tiempo-m)/.55),matrices=postura(a,caida);
+ const cx=centroX(),cz=centroZ();
  let n=0;
  function punto(u,v,w,r,h,l){
-  salida[n++]=(u-x*seguimiento())/ancho;salida[n++]=(v*C+(w-z*seguimiento())*S)/zoom;salida[n++]=(w*C-v*S)/16;
+  salida[n++]=(u-cx)/ancho;salida[n++]=(v*C+(w-cz)*S)/zoom;salida[n++]=(w*C-v*S)/16;
   salida[n++]=r;salida[n++]=h;salida[n++]=l;
  }
  for(const p of partes){
-  const d=p.datos,k=(ang[p.nombre]||0)*rad,arma=p.nombre=='Hacha',f=caida*90*rad;
-  for(let i=0;i<d.length;i+=15){
-   const inicio=n;
-   for(let j=i;j<i+15;j+=5){
-    let u=d[j],v=d[j+1],w=d[j+2];
-    if(p.nombre!='Claro'){
-     if(arma){v+=.73;w+=.374}
-     let y=v*cos(k)-w*sin(k)+p.y,zz=v*sin(k)+w*cos(k)+p.z;
-     if(arma){y+=-.73*cos(brazo*rad)+.374*sin(brazo*rad);zz+=-.73*sin(brazo*rad)-.374*cos(brazo*rad)}
-     u+=p.x;const xx=u*cos(f)-y*sin(f);
-     v=u*sin(f)+y*cos(f)+salto;u=x+xx*cos(giro)+zz*sin(giro);w=z-xx*sin(giro)+zz*cos(giro);
+  const d=p.datos,nor=p.normales,buf=p.vertices;
+  for(let i=0,j=0,k=0;i<d.length;i+=5,j+=3,k+=6){
+   let nx=nor[j],ny=nor[j+1],nz=nor[j+2];
+   if(p.mezcla){
+    const A=matrices[p.mezcla[j]],B=matrices[p.mezcla[j+1]],t=p.mezcla[j+2];
+    for(let q=0;q<12;q+=4){
+     const u=A[q]*(1-t)+B[q]*t,v=A[q+1]*(1-t)+B[q+1]*t,w=A[q+2]*(1-t)+B[q+2]*t;
+     buf[k+q/4]=u*d[i]+v*d[i+1]+w*d[i+2]+A[q+3]*(1-t)+B[q+3]*t;
+     const normal=u*nor[j]+v*nor[j+1]+w*nor[j+2];
+     if(!q)nx=normal;else if(q===4)ny=normal;else nz=normal;
     }
-    const c=Math.floor(d[j+3]*16),[r,h,l]=tonos[rojo&&c==10?14:c],q=d[j+4],luz=.56+.57*q;
-    punto(u,v,w,(r*luz+22*q)/255,(h*luz+15*q)/255,(l*luz+31*(1-q))/255);
-   }
-   const A=salida[inicio],B=salida[inicio+1],D=salida[inicio+2];
-   const u=(salida[inicio+6]-A)*ancho,v=(salida[inicio+7]-B)*zoom,w=(salida[inicio+8]-D)*16;
-   const h=(salida[inicio+12]-A)*ancho,j=(salida[inicio+13]-B)*zoom,l=(salida[inicio+14]-D)*16;
-   const nx=v*l-w*j,ny=w*h-u*l,nz=u*j-v*h;
-   const luz=.68+.41*max(0,(-.5*nx+.35*ny-.79*nz)/(hypot(nx,ny,nz)||1));
-   for(let r=inicio;r<n;r+=6)for(let q=3;q<6;q++)salida[r+q]*=luz;
+   }else{buf[k]=d[i];buf[k+1]=d[i+1];buf[k+2]=d[i+2]}
+   const c=Math.floor(d[i+3]*16),[r,h,l]=tonos[rojo&&c==10?14:c],q=d[i+4],luz=.62+.52*q;
+   const sol=.62+.62*max(0,(-.46*nx+.78*ny-.43*nz)/(hypot(nx,ny,nz)||1));
+   buf[k+3]=(r*luz+22*q)*sol/255;buf[k+4]=(h*luz+15*q)*sol/255;buf[k+5]=(l*luz+31*(1-q))*sol/255;
+  }
+  for(const indice of p.indices){
+   const k=indice*6;
+   if(p.mezcla)punto(x+(buf[k]-x)*escala,buf[k+1]*escala,z+(buf[k+2]-z)*escala,buf[k+3],buf[k+4],buf[k+5]);
+   else punto(buf[k],buf[k+1],buf[k+2],buf[k+3],buf[k+4],buf[k+5]);
   }
  }
  for(let i=0;i<24;i++){
-  const sombra=k=>punto(x+.76*cos(k),.035,z+.43*sin(k),.23,.19,.23);
+  const sombra=k=>punto(x+.76*escala*cos(k),.035,z+.43*escala*sin(k),.23,.19,.23);
   punto(x,.035,z,.23,.19,.23);sombra(i*Math.PI/12);sombra((i+1)*Math.PI/12)
  }
  const edad=a-.46;
  if(edad>=0&&edad<.4&&m<0)for(let i=0;i<12;i++){
-  const s=(i-5.5)/5.5,u=.465+4*s*edad,w=-1.28-i%3*edad,v=.17+(4-2*s*s)*edad-7.85*edad*edad;
+  const s=(i-5.5)/5.5,u=.18*escala+4*s*edad,w=-1.84*escala-i%3*edad,v=.04+(4-2*s*s)*edad-7.85*edad*edad;
   const px=x+u*cos(giro)+w*sin(giro),pz=z-u*sin(giro)+w*cos(giro),r=.067*(1-edad*2);
   punto(px-r,v,pz,1,.49,.11);punto(px+r,v,pz,1,.55,.09);punto(px+r*s,v+3*r,pz,1,1,.68)
  }
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.bufferData(gl.ARRAY_BUFFER,salida.subarray(0,n),gl.DYNAMIC_DRAW);
- gl.drawArrays(gl.TRIANGLES,0,n/6);requestAnimationFrame(cuadro);
+ const suelo=partes[0].indices.length;
+ gl.uniform3f(desplazamiento,0,0,0);
+ gl.drawArrays(gl.TRIANGLES,0,suelo);
+ for(const p of puestos){
+  gl.uniform3f(desplazamiento,p.x/ancho,p.z*S/zoom,p.z*C/16);
+  gl.drawArrays(gl.TRIANGLES,suelo,n/6-suelo);
+ }
+ requestAnimationFrame(cuadro);
 }
 requestAnimationFrame(cuadro);
 </script>

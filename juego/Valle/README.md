@@ -1,22 +1,16 @@
-﻿# prueba guerrero unity
+﻿# Prueba guerrero Unity
 
-![Guerrero de cerca en Unity](Detalle.png)
+Cuatro guerreros caminan y golpean juntos. Hemos reducido el tama?o de la cabeza y mantenido los hombros y el hacha grandes para distinguirlos desde lejos.
 
-## Cómo probarlo
+![Cuatro guerreros en Unity](Claro.png)
 
-Abre [Probar.html](Probar.html) en el navegador desde tu copia del proyecto. Si estás en GitHub, descarga ese archivo y ábrelo con Chrome. Funciona sin instalar Unity. La iluminación y las chispas son una aproximación.
+Descarga [Probar.html](Probar.html) y ?brelo en Chrome. No necesitas instalar Unity. Haz clic en el suelo para caminar y pulsa Espacio para golpear. Usa la rueda para acercar la cámara.
 
-Para ver el modelo con las sombras y los materiales originales, abre la carpeta juego/Valle con Unity 2022.3.62f3 y pulsa Play. El mapa se crea al iniciar la partida.
+Para verlo con la luz y las sombras originales, abre juego/Valle en Unity 2022.3.62f3 y pulsa Play.
 
-| Control | Acción |
-| --- | --- |
-| Clic en el suelo | Caminar |
-| Rueda del ratón | Acercar o alejar |
-| Espacio | Atacar |
-| M | Caer |
-| R | Levantarse |
-| B | Cambiar de bando |
+![Proporciones de cerca](Detalle.png)
 
-![Guerrero en el claro a distancia de juego](Claro.png)
+![Caminata](Paso.png)
+![Golpe](Golpe.png)
 
-El guerrero tiene 2.498 triángulos. Esta prueba es independiente del juego de Godot.
+Cada guerrero tiene 26.650 triángulos y 14 huesos. La vista web y Unity usan las mismas poses. Esta prueba es independiente del juego de Godot.

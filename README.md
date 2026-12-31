@@ -2,6 +2,8 @@
 
 Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con Godot. Las decisiones están en [Spec.md](Spec.md).
 
+Tambi?n puedes ver la [prueba guerrero unity](juego/Valle/README.md) con cuatro guerreros, capturas y una versi?n para el navegador.
+
 ## Preparar tu ordenador (una sola vez)
 
 1. Instala [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org) (versión LTS). Todo "siguiente".
