@@ -1,4 +1,0 @@
-interface:
-  display_name: "Crear unidades de Primal Defense"
-  short_description: "Modela, anima y prueba unidades en los mapas RTS"
-  default_prompt: "Usa $crear-unidad-primal-defense para crear una unidad de Primal Defense y mostrarme cómo se ve en combate."

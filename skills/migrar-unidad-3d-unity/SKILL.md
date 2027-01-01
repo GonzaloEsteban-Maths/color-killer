@@ -1,11 +1,11 @@
 ---
 name: migrar-unidad-3d-unity
-description: Pasa una unidad de Primal Defense (tropa, héroe, dinosaurio, jefe o edificio) de sus modelos de Blender a 3D en Unity 6.7, fase a fase y comparándola con el sprite original. Úsala al migrar unidades a Unity o al trabajar en su modelo 3D, esqueleto, animación, horneado de mapas, control de silueta o importación en Unity. No sirve para crear unidades del juego actual en Godot.
+description: Pasa una unidad de Primal Defense (tropa, héroe, dinosaurio, jefe o edificio) de sus modelos de Blender a 3D en Unity 6.7, fase a fase y comparándola con el sprite original. Úsala al migrar unidades a Unity o al trabajar en su modelo 3D, esqueleto, animación, horneado de mapas, control de silueta o importación en Unity.
 ---
 
 # Migración a 3D en Unity 6.7: proceso por unidad
 
-**Estado: propuesta.** Hoy el juego sigue en Godot y en 2D, como dicen `Spec.md` y `AGENTS.md`. Esto no cambia esas normas hasta que lo decida el equipo.
+**Estado: en marcha.** El 1 de enero de 2027 se decidió pasar todo el juego a 3D en Unity. Cómo va está en `docs/estado-migracion.md`. El código de Godot está en `referencia_godot/`, solo para consultar.
 
 **En una frase:** se parte de los modelos de Blender de `disenos/modelos/`, se mejoran hasta que aguanten verse de cerca y se llevan a Unity, comparándolos en cada paso con el sprite original.
 
@@ -72,7 +72,7 @@ Medido con las cuatro poses de reposo en 8 direcciones. Cuánto coincide la silu
 
 ### 4. Animación con los tiempos originales
 
-El golpe sale de `juego/unidad.gd`: ataque de 6 fotogramas a 10 por segundo, con el daño en el fotograma 3 (`FOTOGRAMA_GOLPE`).
+El golpe sale de `referencia_godot/juego/unidad.gd`: ataque de 6 fotogramas a 10 por segundo, con el daño en el fotograma 3 (`FOTOGRAMA_GOLPE`).
 
 | Momento | Tiempo | Paso de la pelea (60 por segundo) |
 |---|---|---|
@@ -84,9 +84,13 @@ El golpe sale de `juego/unidad.gd`: ataque de 6 fotogramas a 10 por segundo, con
 2. En caminar, reposo, daño y caída también se añaden poses, sin cambiar la duración.
 3. **El daño lo decide la pelea, no la animación.** En Unity se aplica en el paso 18, aunque el dibujo vaya lento o la unidad esté lejos.
 4. Se mantienen los 0,60 s del ataque aparte de la `pausa` entre golpes, que es distinta en cada unidad.
-5. La hoguera y las torretas tienen sus propios tiempos, en `edificio.gd`. Hay que mirarlos al llegar a ellas.
+5. **Un cuerpo creíble manda sobre el sprite.** En pequeño no se nota un codo doblado al revés, pero en 3D sí. Si una pose original pide algo que un cuerpo no puede hacer, se corrige aunque la silueta se parezca menos:
+   - Codos y rodillas doblan solo hacia su lado y no pasan de unos 140°. Una parte del cuerpo no atraviesa otra, ni el arma el cuerpo: se admiten roces de hasta 4 cm donde algo se apoya o se aprieta y de 1,5 cm en la cara, y se apuntan en la ficha.
+   - Se cambia solo lo que falla, y se conservan los tiempos, los pies y los rasgos de la ficha.
+   - Se mide en todos los pasos, no solo en las poses clave, y se mira en vídeo a cámara lenta: el control de silueta no ve estos fallos.
+6. La hoguera y las torretas tienen sus propios tiempos, en `referencia_godot/juego/edificio.gd`. Hay que mirarlos al llegar a ellas.
 
-**Se aprueba** si el arma toca al rival a los 0,30 s, las poses clave pasan el control de silueta y los pies no patinan.
+**Se aprueba** si el arma toca al rival a los 0,30 s, las poses clave pasan el control de silueta (o su excepción, en la fase 6), los pies no patinan y ninguna articulación se dobla de forma imposible.
 
 ### 5. Color y mapas
 
@@ -120,6 +124,14 @@ Es lo que impide alejarse del original sin darse cuenta. Después de cada fase:
 | 95 % o más | Pasa |
 | Entre 88 % y 95 % | Pasa solo si una persona aprueba el cambio |
 | Menos de 88 % | Se devuelve |
+
+**Excepción: poses corregidas a propósito.** Si la silueta baja del 88 % solo porque se ha corregido una postura imposible (fase 4), no se devuelve. Pasa si:
+
+1. Una persona ve el vídeo y aprueba la postura nueva.
+2. La ficha apunta qué animación cambia, por qué y cuánto coincide ahora.
+3. Las demás animaciones siguen cumpliendo la tabla.
+
+Desde entonces, esa animación se compara también con la versión aprobada, para notar si vuelve a cambiar sin querer. En el guerrero de maza 1 pasó con los brazos de andar y de reposo: su peor pose se queda en el 62 % y el 66 %.
 
 Estos límites son **provisionales** y se ajustan con el piloto. Como referencia, un solo grado de cámara ya baja la coincidencia al 96-97 %.
 

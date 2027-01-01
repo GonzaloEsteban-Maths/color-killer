@@ -1,0 +1,88 @@
+{
+ "modelo": "guerrero_maza_1_esq.blend",
+ "poses": 216,
+ "resumen": {
+  "reposo": {
+   "peor": 93.07,
+   "media": 94.4
+  },
+  "caminar": {
+   "peor": 92.07,
+   "media": 94.38
+  },
+  "atacar": {
+   "peor": 90.77,
+   "media": 93.51
+  },
+  "dano": {
+   "peor": 92.13,
+   "media": 93.64
+  },
+  "morir": {
+   "peor": 91.42,
+   "media": 93.64
+  }
+ },
+ "peores": [
+  [
+   90.77,
+   "atacar",
+   "noroeste",
+   2
+  ],
+  [
+   90.92,
+   "atacar",
+   "noreste",
+   1
+  ],
+  [
+   91.42,
+   "morir",
+   "oeste",
+   5
+  ],
+  [
+   91.67,
+   "atacar",
+   "noroeste",
+   1
+  ],
+  [
+   91.79,
+   "atacar",
+   "oeste",
+   1
+  ],
+  [
+   91.93,
+   "atacar",
+   "oeste",
+   3
+  ],
+  [
+   92.0,
+   "atacar",
+   "norte",
+   1
+  ],
+  [
+   92.03,
+   "morir",
+   "norte",
+   4
+  ],
+  [
+   92.07,
+   "caminar",
+   "noreste",
+   1
+  ],
+  [
+   92.13,
+   "dano",
+   "sur",
+   0
+  ]
+ ]
+}

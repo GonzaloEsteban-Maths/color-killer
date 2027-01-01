@@ -36,7 +36,7 @@ rio = lambda y: 530 + np.sin(y / 78 + .6) * 48 + np.sin(y / 27) * 7
 dist_rio = lambda x, y: np.abs(x - rio(y)) + (ruido(x, y, 9, 40) - .5) * 5
 vado = lambda x, y: np.min([np.abs(y - v) for v in (92, 264, 428)], 0)
 claro = lambda x, y: np.hypot((x - 155) / 1.25, y - 406) + (nube(x, y, 40, 50) - .5) * 50 - 99
-texto = open(os.path.join(AQUI, '../../juego/claros.gd'), encoding='utf8').read().split('"rutas"')[1].split('],\n\t},')[0]
+texto = open(os.path.join(AQUI, '../../referencia_godot/juego/claros.gd'), encoding='utf8').read().split('"rutas"')[1].split('],\n\t},')[0]
 RUTAS = [np.array(re.findall(r'Vector2\((-?\d+), (-?\d+)\)', l), float) for l in texto.splitlines() if 'Vector2' in l]
 def dist_senda(x, y):
     d = np.full(x.shape, 1e9)

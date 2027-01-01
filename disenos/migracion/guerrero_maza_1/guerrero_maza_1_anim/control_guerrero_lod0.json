@@ -1,0 +1,88 @@
+{
+ "modelo": "guerrero_maza_1_anim.blend",
+ "poses": 216,
+ "resumen": {
+  "reposo": {
+   "peor": 66.34,
+   "media": 78.25
+  },
+  "caminar": {
+   "peor": 62.7,
+   "media": 74.25
+  },
+  "atacar": {
+   "peor": 88.99,
+   "media": 92.27
+  },
+  "dano": {
+   "peor": 88.53,
+   "media": 91.63
+  },
+  "morir": {
+   "peor": 89.33,
+   "media": 93.24
+  }
+ },
+ "peores": [
+  [
+   62.7,
+   "caminar",
+   "suroeste",
+   0
+  ],
+  [
+   63.86,
+   "caminar",
+   "suroeste",
+   7
+  ],
+  [
+   63.93,
+   "caminar",
+   "suroeste",
+   1
+  ],
+  [
+   64.54,
+   "caminar",
+   "oeste",
+   6
+  ],
+  [
+   65.62,
+   "caminar",
+   "oeste",
+   5
+  ],
+  [
+   65.79,
+   "caminar",
+   "oeste",
+   7
+  ],
+  [
+   65.95,
+   "caminar",
+   "suroeste",
+   4
+  ],
+  [
+   66.33,
+   "caminar",
+   "oeste",
+   3
+  ],
+  [
+   66.34,
+   "reposo",
+   "oeste",
+   2
+  ],
+  [
+   66.38,
+   "caminar",
+   "oeste",
+   2
+  ]
+ ]
+}

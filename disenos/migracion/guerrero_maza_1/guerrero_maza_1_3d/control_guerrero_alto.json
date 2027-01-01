@@ -1,0 +1,88 @@
+{
+ "modelo": "guerrero_maza_1_3d.blend",
+ "poses": 216,
+ "resumen": {
+  "reposo": {
+   "peor": 92.82,
+   "media": 93.84
+  },
+  "caminar": {
+   "peor": 92.15,
+   "media": 94.37
+  },
+  "atacar": {
+   "peor": 92.27,
+   "media": 94.42
+  },
+  "dano": {
+   "peor": 92.16,
+   "media": 93.39
+  },
+  "morir": {
+   "peor": 91.97,
+   "media": 93.6
+  }
+ },
+ "peores": [
+  [
+   91.97,
+   "morir",
+   "oeste",
+   5
+  ],
+  [
+   92.15,
+   "caminar",
+   "noreste",
+   1
+  ],
+  [
+   92.16,
+   "dano",
+   "sur",
+   0
+  ],
+  [
+   92.24,
+   "dano",
+   "noreste",
+   0
+  ],
+  [
+   92.27,
+   "atacar",
+   "noreste",
+   5
+  ],
+  [
+   92.45,
+   "morir",
+   "oeste",
+   4
+  ],
+  [
+   92.61,
+   "atacar",
+   "noreste",
+   0
+  ],
+  [
+   92.66,
+   "dano",
+   "noreste",
+   1
+  ],
+  [
+   92.73,
+   "morir",
+   "norte",
+   4
+  ],
+  [
+   92.78,
+   "dano",
+   "sur",
+   1
+  ]
+ ]
+}

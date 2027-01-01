@@ -2,6 +2,8 @@
 
 Este documento recoge las reglas y el aspecto del juego. «Decidido» y «Tropas, enemigos y niveles» describen lo acordado por el equipo; «Pendiente», lo que aún debe decidirse y no se puede dar por hecho.
 
+El juego se está pasando de Godot, en 2D, a Unity, en 3D. Las reglas son las mismas. Los detalles que solo estaban en el código, en [`docs/valores-del-juego.md`](docs/valores-del-juego.md).
+
 ## Resumen
 
 Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra animales prehistóricos que se comportan cada uno a su manera.
@@ -13,26 +15,26 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 - El juego se llama **Primal Defense**.
 - Al abrirlo sale un menú de inicio de estilo rupestre: Jugar, Música y Salir. El ratón ilumina la pared como una antorcha y una mano pintada señala la opción elegida.
 - **Ajustes:** se abren con Esc o con el botón Menú y dejan la partida en pausa. Si se está colocando una tropa, un héroe o un poder, Esc primero lo cancela. En **Controles** se cambian las teclas, con dos por acción. En **Sonido** hay volumen general, música, ambiente, combate, animales y avisos. Todo se guarda en el ordenador del jugador.
-- Cada mapa tiene su sonido ambiente: la selva, el viento de la nieve o el volcán.
-- Al pulsar Jugar se camina por la cueva hasta otra pared, donde se elige el nivel. Hay cuatro, cada uno con su mapa: **la selva**, **selva 2** (cuadrada, con el poblado rodeado de paredones), **el valle nevado** (río helado, los dinosaurios tienen 1,4 veces su vida) y **el volcán** (río de lava, 1,9 veces). Por ahora están todos abiertos; el desbloqueo se añadirá más adelante. **El mapa del volcán es del modo antiguo y está abandonado:** se abre, pero no se mejora ni se prueba.
-- Juego de ordenador en 2D, hecho con Godot 4.8 (versión normal, sin C#).
-- Píxel art con **vista oblicua**, en diagonal. Los detalles están en "Identidad visual".
+- Cada mapa tiene su sonido ambiente: la selva o el viento de la nieve.
+- Al pulsar Jugar se camina por la cueva hasta otra pared, donde se elige el nivel. Hay tres, cada uno con su mapa: **la selva**, **selva 2** (cuadrada, con el poblado rodeado de paredones) y **el valle nevado** (río helado, los dinosaurios tienen 1,4 veces su vida). Por ahora están todos abiertos; el desbloqueo se añadirá más adelante.
+- Juego de ordenador **en 3D, hecho con Unity 6.7**: unidades, edificios y mapas (1 de enero de 2027; antes, 2D con Godot).
+- **Vista en diagonal**, desde arriba. Los detalles están en "Identidad visual".
 - Sin fecha límite: se avanza por versiones pequeñas que se puedan jugar.
 
 ### Identidad visual
 
 Este apartado manda sobre el aspecto del juego.
 
-**Estilo objetivo:** píxel art marcado en vista oblicua, como *StarCraft*. Los dibujos se sacan de modelos 3D, pero el juego sigue siendo 2D y nunca carga esos modelos.
+**Estilo objetivo:** modelos 3D que parten de los de Blender de `disenos/modelos/`, mejorados para que aguanten verse de cerca, y que se sigan reconociendo como los de la versión 2D. Cómo se pasa cada unidad está en `skills/migrar-unidad-3d-unity/SKILL.md`. El acabado final está en «Pendiente».
 
-**El modo actual es el RTS:** vista en diagonal y mapa grande. Lo usan la selva, selva 2 y el valle nevado. El modo antiguo, visto completamente desde arriba, está abandonado: solo lo usa el volcán, que está abandonado con él. No se mezclan los dos ángulos en una misma partida.
+**Es un RTS:** vista en diagonal y mapa grande, en la selva, selva 2 y el valle nevado.
 
 #### Dirección de arte: la cueva cuenta la partida
 
 La batalla es el relato que alguien pinta en la pared de una cueva.
 
 - **Paleta de la interfaz:** ocre, rojo óxido, carbón y blanco hueso. **El azul es solo de la tribu.**
-- **Interfaz:** losas de piedra oscura y lisa, con el borde mellado, y franjas de roca, dibujadas en píxel. **Detrás de un texto no hay dibujo**, y los apartados se separan con un brochazo de ocre. Sin cajas redondeadas, madera ni pergaminos. Las barras de vida, los precios y los números siguen siendo claros y rápidos de leer.
+- **Interfaz:** losas de piedra oscura y lisa, con el borde mellado, y franjas de roca. **Detrás de un texto no hay dibujo**, y los apartados se separan con un brochazo de ocre. Sin cajas redondeadas, madera ni pergaminos. Las barras de vida, los precios y los números siguen siendo claros y rápidos de leer.
 - **Letras, solo dos:** *Finger Paint* para los títulos y los nombres, y *Averia Sans Libre* en negrita para todo lo demás.
 - **Bendiciones:** tres tablillas grandes de piedra paleolíticas, con su pintura y su texto, que aparecen encima del mapa. **No se cambia de escena:** el poblado se sigue viendo detrás.
 - **Final de la partida:** al ganar o perder se ve un mural con una escena por oleada: quién luchó, qué dinosaurios vinieron y las bajas, en rayas rojas. Debajo, tres fichas dicen por dónde entraron, quién peleó más y qué faltó o qué costó.
@@ -41,34 +43,31 @@ La batalla es el relato que alguien pinta en la pared de una cueva.
 
 #### Cámara y escala
 
-- **Vista:** ortográfica, sin perspectiva, inclinada **45°** y siempre desde el mismo lado. No gira. Las casillas siguen siendo cuadradas: no es una vista isométrica de rombos.
-- **Escala:** una casilla mide 1 metro y ocupa **24 píxeles** de dibujo. Son 2 píxeles de dibujo por cada unidad del juego.
-- **Tamaño del mapa:** la selva mide 2400 × 1350 unidades, es decir, 200 × 112 casillas y 4800 × 2700 píxeles, para tener sitio donde construir con madera. El valle nevado mide 1920 × 1080. En pantalla se ve solo una parte.
-- **Zoom:** se empieza en 1×. La rueda permite alejar hasta 0,5× sin salir del mapa o acercar a 2×, 3×, 4×, 5× y 6×. La cámara se mueve por píxeles enteros.
-- **Pantalla:** panorámica, de 1280 × 720 puntos como base. Si la ventana es más ancha o más alta, se ve más mapa: no hay franjas negras.
-- **Tamaños de píxel:** dos como mucho, el del mundo y el de la interfaz. Un dibujo nunca se estira para hacer otro más grande: se vuelve a sacar de Blender.
+- **Vista:** inclinada **45°** y siempre desde el mismo lado. No gira. Las casillas son cuadradas: no es una vista isométrica de rombos.
+- **Escala:** una casilla mide 1 metro, que son 12 unidades de la versión de Godot.
+- **Tamaño del mapa:** la selva mide 200 × 112 casillas, para tener sitio donde construir con madera; selva 2, 200 × 200, y el valle nevado, 160 × 90. En pantalla se ve solo una parte.
+- **Zoom:** con la rueda. Se empezaba en 1× y se podía alejar hasta 0,5×, sin salir del mapa, y acercar hasta 6×. En 1× una persona medía unos 44 píxeles de alto.
+- **Pantalla:** panorámica. Si la ventana es más ancha o más alta, se ve más mapa: no hay franjas negras.
 - **Movimiento:** como en un juego de estrategia, llevando el ratón al borde de la pantalla. También con WASD, las flechas (se pueden cambiar en Ajustes) o arrastrando.
 - **Minimapa:** en la esquina de abajo a la izquierda, con la bolita de las bendiciones encima. Muestra las tropas y los edificios en azul, los enemigos en rojo y un recuadro con lo que se ve. Al pulsar en él, la cámara va a ese sitio.
-- **Profundidad:** lo que está más abajo en la pantalla queda delante y tapa lo que tiene detrás.
-- **Direcciones:** las tropas y los animales tienen dibujos propios para **8 direcciones**, sin espejos. Los edificios tienen una sola.
 
-| Elemento | Tamaño real | Celda del dibujo, en píxeles |
-|---|---|---|
-| Persona | 1,8 m de alto, unos 44 píxeles | 128 × 128 |
-| Velocirraptor | Unos 4 m de largo | 160 × 144 |
-| Mamut con jinete | Unos 5 m de largo | 208 × 192 |
-| Sarka, la Matriarca | Unos 12,4 m de largo | 480 × 400 |
-| Triceratops | Unos 8 m de largo | 296 × 256 |
-| Cuerno Rojo | Unos 10 m de largo | 360 × 320 |
-| Campamento | Ocupa 6,5 × 5 m | De 168 × 168 a 232 × 168 |
-| Gran hoguera | 8 m de ancho | 280 × 200 |
-| Árbol | 4-6 m de alto | 176 × 176 |
+| Elemento | Tamaño real |
+|---|---|
+| Persona | 1,8 m de alto |
+| Velocirraptor | Unos 4 m de largo |
+| Mamut con jinete | Unos 5 m de largo |
+| Sarka, la Matriarca | Unos 12,4 m de largo |
+| Triceratops | Unos 8 m de largo |
+| Cuerno Rojo | Unos 10 m de largo |
+| Campamento | Ocupa 6,5 × 5 m |
+| Gran hoguera | 8 m de ancho |
+| Árbol | 4-6 m de alto |
 
-**Los dinosaurios y los edificios son mucho mayores que las personas.** La gente cabe por la puerta de las tiendas y un triceratops ocupa medio sendero. En la selva y el valle nevado, el sitio que ocupa cada uno al chocar es el que se ve. Los alcances, la vida y el daño no cambian, salvo la vida y el alcance de la gran hoguera.
+**Los dinosaurios y los edificios son mucho mayores que las personas.** La gente cabe por la puerta de las tiendas y un triceratops ocupa medio sendero. En la selva y el valle nevado, el sitio que ocupa cada uno al chocar es el que se ve.
 
 #### Colores
 
-La paleta es común a unidades, edificios y terreno. Cada material tiene tres tonos, sin degradados. Los valores están también en `disenos/modelos/paleta.json`.
+La paleta es común a unidades, edificios y terreno. Cada material parte de tres tonos. Los valores están también en `disenos/modelos/paleta.json`.
 
 | Uso | Sombra | Medio | Luz |
 |---|---|---|---|
@@ -88,62 +87,58 @@ La paleta es común a unidades, edificios y terreno. Cada material tiene tres to
 | Fuego | `#D9481F` | `#FF942E` | `#FFE27A` |
 | Magia | `#2C8C7C` | `#49C9AE` | `#A6FFDC` |
 
-- **Contorno:** 1 píxel alrededor de cada figura, oscuro y teñido: `#2A1A18` para colores cálidos, `#1C2413` para vegetación y `#16233F` para azul, malva y agua. Nunca negro puro. El suelo no lleva contorno.
-- **Límite:** 24 colores por unidad y 32 por edificio o terreno.
 - **Bandos:** el azul claro es solo de la tribu, en mantos, telas y pintura de guerra. Los raptores de la tribu son azules. Los enemigos llevan el lomo naranja y el triceratops tiene la cresta roja.
-- **Contraste:** el terreno tiene su propia paleta, más oscura y apagada que la de las tropas: seis tonos por suelo, en el apartado `suelo` de `paleta.json`. Las tropas y los animales se aclaran un 20 % en el juego.
+- **Contraste:** el terreno tiene su propia paleta, más oscura y apagada que la de las tropas: seis tonos por suelo, en el apartado `suelo` de `paleta.json`. Las tropas y los animales tienen que destacar sobre el suelo.
 
 #### Formas y superficies
 
 - **Siluetas gruesas:** se exageran armas, hombros, cuernos, garras y colmillos, pero no la cabeza de las personas. Cada figura se reconoce por su forma a la distancia normal de juego. Un detalle menor de 4 cm no se ve.
-- **Superficies:** cada zona es de un solo material de la paleta. El volumen lo dan los tres tonos y un relieve suave, sin texturas dibujadas aparte.
+- **Superficies:** cada zona es de un solo material de la paleta. En el color no se pintan luces ni sombras: las pone Unity.
 - **Edificios:** son claramente más grandes que las personas, con paredes y tejado. Se hacen con pieles, troncos atados, piedra, hueso y colmillos. La gran hoguera es lo que más destaca del poblado.
 - **Terreno con textura, pero despejado:** hierba, tierra, senderos, agua y roca llevan matas, piedras, grietas, huellas y manchas de poco contraste. Los árboles y las plantas nunca tapan un sendero ni el claro.
 - **Elevaciones, como en *StarCraft*:** mesetas planas de altura fija, 3 metros por nivel, con pared vertical de bloques de roca, borde claro y hierba que cuelga. En la selva se pueden desplegar escuadrones enteros sobre las cuatro mesetas despejadas entre caminos. Cada una tiene **una rampa** de tierra pisada que mira al poblado: la tribu sube y baja andando, también en combate. Los dinosaurios que van a pie no suben, y quien está en la rampa queda fuera de su alcance (provisional). Las tropas a distancia disparan desde arriba y no bajan si no se les manda. Las paredes impiden el paso y el combate cuerpo a cuerpo entre alturas. En el valle se mantiene el acceso al poblado por las rampas.
 - **Senderos, río y mesetas en 8 direcciones:** sus tramos van en horizontal, en vertical o en diagonal de 45°, como miran las tropas. Los senderos miden unas 11 casillas en la selva y unas 8 en el valle nevado. Las esquinas se redondean un poco y los bordes son irregulares: no se nota la cuadrícula.
-- **Panel e iconos:** no hay una banda que tape la parte de abajo del mapa. La interfaz son piezas sueltas de piedra: el minimapa, el botón de construir, los botones de los escuadrones y el panel de información. **Los iconos son pinturas rupestres, no pixel art**: figuras de carbón, óxido y hueso sobre una mancha de ocre, con trazo liso. Los retratos siguen en píxel. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos rupestres de tropas, campamentos, obras y mejoras. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos. El menú de inicio rupestre usa el mismo tamaño de píxel que el resto de la interfaz.
+- **Panel e iconos:** no hay una banda que tape la parte de abajo del mapa. La interfaz son piezas sueltas de piedra: el minimapa, el botón de construir, los botones de los escuadrones y el panel de información. **Los iconos son pinturas rupestres, no pixel art**: figuras de carbón, óxido y hueso sobre una mancha de ocre, con trazo liso. Los retratos y los iconos se rehacen a partir de los modelos nuevos, para que coincidan con lo que se ve en el mapa. Ya están los retratos de tropas, campamentos, gran hoguera, velocirraptor, triceratops y Matriarca, y los iconos rupestres de tropas, campamentos, obras y mejoras. Los cinco héroes (Bruk, Gorak, Ruk, Uma y Zara) y los lobos de Ruk ya tienen modelo y retrato nuevos.
 - **Qué evitar:** suelos lisos y vacíos, caminos rectos de baldosas, filas de copias idénticas y edificios o tropas de estilo industrial o medieval.
 
 #### Luz
 
 - Un solo sol, siempre **arriba a la izquierda**. Al girar una figura, la luz no gira con ella.
-- Las sombras caen hacia abajo a la derecha y son más largas cuanto más alto es el objeto. Son un dibujo aparte, oscuro al 42 %. Las del mapa y las de las tropas se unen: donde se juntan no se oscurece dos veces.
+- Las sombras caen hacia abajo a la derecha y son más largas cuanto más alto es el objeto.
 - El fuego brilla por sí mismo: no le afecta el sol.
 
-#### Archivos y animaciones
+#### Animaciones
 
-Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para su sombra y un `datos.json`. Las columnas son fotogramas y las filas, direcciones: sur, suroeste, oeste, noroeste, norte, noreste, este y sureste. Los pies caen siempre en el mismo punto de la celda.
+Duran lo mismo que en la versión 2D:
 
-| Animación | Fotogramas | Velocidad |
-|---|---:|---:|
-| Reposo | 4 | 4 por segundo |
-| Caminar | 8 | 10 por segundo |
-| Atacar | 6, con el golpe en el cuarto dibujo | 10 por segundo |
-| Tensar (solo los arqueros) | 3 | según lo que falte para el siguiente disparo |
-| Daño | 3 | 10 por segundo |
-| Morir | 6 | 5 por segundo |
+| Animación | Duración |
+|---|---:|
+| Reposo | 1,00 s |
+| Caminar | 0,80 s |
+| Atacar | 0,60 s, con el golpe a los **0,30 s** |
+| Tensar (solo los arqueros) | Lo que falte para el siguiente disparo |
+| Daño | 0,30 s |
+| Morir | 1,20 s |
 
-- **Polígonos:** no hay límite, porque el juego solo carga imágenes. Como referencia, el guerrero aprobado tiene 10.540 caras.
-- **Creación:** el modelo se hace en Blender y un programa lo convierte en imágenes, siempre con la misma cámara, luz y paleta. Los programas están en `disenos/modelos/`. No se retocan los PNG a mano: se cambia el programa.
-- **Meshy:** no se usa por ahora. Su plan gratis no permite descargar los modelos.
+- **Creación:** se parte del modelo de Blender y se sigue el proceso por fases de `skills/migrar-unidad-3d-unity/SKILL.md`. Los modelos originales no se cambian.
 
 *Warcraft* y *StarCraft* son solo una referencia. Todos los dibujos del juego son propios o tienen licencia libre.
 
 ### Efectos visuales y fluidez
 
-- Los combates tienen efectos propios: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** Están hechos:
+- Los combates tienen efectos propios: impactos, polvo, sangre, estelas, magia y muertes. **Cada tipo de efecto se aprueba por separado antes de hacerlo.** La versión de Godot tenía estos, que hay que rehacer en Unity:
   1. Los proyectiles salen de la mano o de la boca del arma, y quien los recibe reacciona cuando llegan.
   2. Los golpes pesan: destello, retroceso y una pausa mínima en los fuertes.
   3. Los muertos caen, levantan polvo, se quedan un momento y se deshacen.
-  4. Los golpes normales son pequeños y al mismo píxel que las tropas.
+  4. Los golpes normales son pequeños.
   5. La torreta, la hoguera y los Arqueros tienen su propio disparo, estela e impacto.
   6. Los edificios se notan al construirlos, mejorarlos, venderlos, recibir golpes y caer.
-  7. Los poderes y las habilidades de los héroes son píxel art, sin morado.
+  7. Los poderes y las habilidades de los héroes no llevan morado.
   8. Cuerno Rojo y Sarka tienen golpe, pisada, llegada y caída propios, cada uno a su tamaño, y los proyectiles les dan en el cuerpo.
   9. Se anuncian el inicio de la oleada, la oleada superada, los jefes y la victoria; al perder, la hoguera se apaga.
   10. Ambiente: caen hojas o copos, el fuego da luz y los animales grandes levantan polvo al andar.
-- También están hechos la **cura del hechicero** (cruz, motas verdes y círculo a los pies) y el **polvo del jinete de raptor al galope**.
-- **Estilo de los efectos:** píxel art del mismo tamaño que las tropas, pocos colores y pocos fotogramas. Nada de morado, neón ni círculos difuminados. Lo normal es discreto; lo especial, llamativo; los jefes y las explosiones, espectaculares. Unidades, barras de vida y proyectiles se distinguen siempre.
+- También tenía la **cura del hechicero** (cruz, motas verdes y círculo a los pies) y el **polvo del jinete de raptor al galope**.
+- **Estilo de los efectos:** pocos colores y formas claras. Nada de morado, neón ni círculos difuminados. Lo normal es discreto; lo especial, llamativo; los jefes y las explosiones, espectaculares. Unidades, barras de vida y proyectiles se distinguen siempre.
 - La fluidez y que se entienda la pelea van antes que lo espectacular. El objetivo son 60 imágenes por segundo.
 - Los efectos solo son dibujo: si se quitan o se reducen, el daño, los disparos y las muertes son los mismos.
 - La cantidad de efectos tiene un tope, haya las unidades que haya. Si el juego va lento, se reducen solos, primero los menos importantes.
@@ -153,7 +148,7 @@ Cada figura tiene su carpeta en `disenos/`, con un PNG por animación, otro para
 - El decorado que se mueve (agua y humo) no es un efecto de combate: no pasa por el gestor de efectos y no cambia la pelea.
 - La oleada más grande, la décima de la selva, lleva 216 enemigos. Cuántas debe aguantar el juego está por decidir.
 
-Las medidas y la propuesta técnica están en [`docs/efectos-visuales.md`](docs/efectos-visuales.md).
+Lo aprobado y lo que se aprendió está en [`docs/efectos-visuales.md`](docs/efectos-visuales.md).
 
 ### Cómo es una partida
 
@@ -199,8 +194,8 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo y en el va
   - El centro es grande, gris y sin árboles, para mover bien el ejército. La tribu sube a los cuatro paredones por sus rampas; los dinosaurios, no.
   - Tiene las mismas reglas, oleadas, madera y dificultad que la selva. La entrada de Sarka se sortea.
   - Los dinosaurios corren a 100 unidades por segundo (134 en la selva) porque el camino es más corto: así tardan lo mismo en llegar, de 16 a 18 segundos.
-- Con los dibujos nuevos, el mapa es mucho más grande que la pantalla: el jugador lo recorre con la cámara y puede acercarla más. Los enemigos llegan en manada, repartidos a lo ancho del sendero, y no en fila. En el volcán, el mapa se ve entero. Puede haber ataques de 50 o 60 dinosaurios a la vez.
-- El edificio central es una gran hoguera. Tiene 1.800 de vida en la selva y el valle nevado. Se va apagando según la pierde: fuerte, débil y apagada. El retrato del panel también cambia. Los dibujos están en `disenos/edificios/hoguera/`.
+- El mapa es mucho más grande que la pantalla: el jugador lo recorre con la cámara y puede acercarla más. Los enemigos llegan en manada, repartidos a lo ancho del sendero, y no en fila. La oleada más grande lleva 216.
+- El edificio central es una gran hoguera. Tiene 1.800 de vida en la selva y el valle nevado. Se va apagando según la pierde: fuerte, débil y apagada. El retrato del panel también cambia.
 - Una tropa sale a por los enemigos que se acercan a menos de 12 casillas y los persigue hasta que mueren, aunque se alejen. Solo cambia de objetivo si se le acerca otro. Cuando no queda ninguno cerca, vuelve a su puesto.
 - Durante las oleadas, la hoguera dispara flechas de asta fina, punta de sílex y plumas de ocre al enemigo más cercano como última defensa. Dispara una vez por segundo y causa 20 de daño por impacto. En la selva y el valle nevado alcanza 17 casillas para cubrir incluso a los jefes que atacan los campamentos desde el lado exterior.
 - Alrededor de la hoguera se puede colocar libremente una choza de cada tipo. La zona llega hasta donde empiezan los árboles, los barrancos o las rampas, y se ve entera al ir a construir. Hay que dejar espacio entre edificios. Las murallas, puertas y torretas se pueden repetir.
@@ -210,7 +205,7 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo y en el va
 ### Poblado y escuadrones
 
 - La interfaz de abajo es solo para mandar a la tribu, al estilo de *StarCraft*. En el centro hay un botón por escuadrón y por héroe, con su vida. Sale en blanco y negro, sin texto, si el escuadrón ha caído o no está en el mapa. A la derecha salen el retrato animado y la información de lo elegido o señalado; si no hay nada, no se ve. Ese panel mide 396 × 200 puntos: cada cifra va en su columna, con su nombre debajo.
-- Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. No son los dibujos del mapa, aunque los nuevos salen de los mismos modelos, vistos de cerca. Están en `disenos/interfaz/`.
+- Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. Salen de los mismos modelos, vistos de cerca. Están en `disenos/interfaz/`.
 - Durante la oleada se puede pulsar cualquier tropa, edificio o enemigo para ver su información.
 
 **El poblado se maneja entero pulsando en el mapa,** con un menú que sale al lado de lo que se pulsa. No hay otro sitio donde comprar:
@@ -282,8 +277,6 @@ Solo en la selva. Todas las cantidades son provisionales.
 
 Comprobado con el robot que juega solo en la selva (8 partidas de cada; es orientativo, porque las bendiciones cambian): sin madera gana 2, y con la choza de madera y solo torretas, 4. Si en vez de poner más torretas mejora las tres primeras antes de seguir, gana 3, pero llega a la última oleada en 7 de 8, frente a 5 de 8: las dos formas de gastar valen parecido. No se ha probado con murallas.
 
-Fluidez: con 100 y 500 unidades y sin murallas, cada fotograma tarda 12 y 60 ms. Con 300 dinosaurios contra un poblado cerrado del todo, unos 43 ms de media, frente a 34 sin murallas (`casos=abierto,muros` en `prueba_rendimiento.gd`).
-
 ### Experiencia de las tropas
 
 - La experiencia se comparte entre los miembros de cada escuadrón. Si sobrevive al menos uno, en la siguiente oleada vuelve el grupo completo con su experiencia. Si caen todos, el escuadrón pierde la experiencia y al reponerlo vuelve al rango básico.
@@ -314,7 +307,7 @@ Hay tres elecciones por partida, obligatorias. En cada una salen **tres cartas**
 No hay elección inicial. Lo elegido se pierde al reiniciar. Las tropas y los poderes conseguidos se guardan en una bolita de piedra con una estrella, encima del minimapa. Al pulsarla abre un desplegable con todos. Los poderes se usan desde ahí.
 
 - **Tropas.** Esas cuatro empiezan bloqueadas: salen apagadas al final del menú militar. La carta permite construir la choza de la elegida, que se sigue pagando con huesos. Las demás no se pueden conseguir en esa partida y dejan de salir en el menú.
-- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. **No se compran:** el elegido sale gratis de ella y va al punto de reunión. Entre oleadas se mueve y se gira igual que los escuadrones. Conserva su puesto y experiencia y recupera su vida entre rondas. Si muere no puede volver ni ser resucitado.
+- **Héroes.** Ruk invoca lobos, Gorak aturde, Zara incendia, Uma cura y recupera tropas, y Bruk embiste. **No se compran:** el elegido sale gratis de la hoguera y va al punto de reunión. Entre oleadas se mueve y se gira igual que los escuadrones. Conserva su puesto y experiencia y recupera su vida entre rondas. Si muere no puede volver ni ser resucitado.
 - **Poderes.** Se usan **una vez por oleada** y se recargan al acabarla. Si se adelanta una oleada, no se recargan hasta despejar el mapa. Cada meteorito causa 70 de daño, el rayo causa 300 y salta dos veces por 125, la estampida causa 225, la lluvia cura un 30 % y el invierno congela durante 2,5 segundos. Lluvia de meteoritos se dirige a una zona, Ira del cielo a un enemigo y Estampida espiritual a un camino. Esc o clic derecho cancelan la selección sin gastar el poder. Lluvia de vida e Invierno eterno se activan al pulsar y afectan a todas las tropas o a todos los enemigos, respectivamente.
 - **Mejoras de tribu: deshabilitadas.** Sangre de mamut, Furia primitiva, Sabiduría de los ancianos, Cazadores expertos y Espíritu indomable no se ofrecen.
 
@@ -369,7 +362,7 @@ Los demás enemigos y los jefes se describen en «Oleadas» y en «Niveles y jef
 
 #### Selva RTS
 
-**Dilofosaurio, en pruebas.** En los mapas RTS, el botón «Dilo» del panel de desarrollo suelta tres ejemplares. Tiene el cuello alto, dos crestas rojas, una vela dorsal y una aleta en la cola. La gola se mantiene entreabierta y se despliega al escupir. Escupe un chorro morado que se estira y se rompe en hilos durante los 0,45 s de vuelo. Al impactar salpica durante 0,35 s. Para probar el modelo tiene 55 de vida base, 25 de daño directo, alcance de 16 casillas y una pausa de 2,5 s. Su incorporación a las oleadas y el daño prolongado quedan pendientes.
+**Dilofosaurio, en pruebas.** En los mapas RTS, el botón «Dilo» del panel de desarrollo soltaba tres ejemplares. Tiene el cuello alto, dos crestas rojas, una vela dorsal y una aleta en la cola. La gola se mantiene entreabierta y se despliega al escupir. Escupe un chorro morado que se estira y se rompe en hilos durante los 0,45 s de vuelo. Al impactar salpica durante 0,35 s. Para probar el modelo tiene 55 de vida base, 25 de daño directo, alcance de 16 casillas y una pausa de 2,5 s. Su incorporación a las oleadas y el daño prolongado quedan pendientes.
 
 Fuera de las avalanchas, los raptores salen de uno en uno cada 0,24 s y los triceratops cada 0,52 s. Los raptores se reparten en cinco columnas y los triceratops en dos, y se juntan al acercarse a la hoguera. Los pterodáctilos vuelan sobre el mismo sendero que la manada. **Ningún dinosaurio abandona una pelea:** si tiene una tropa a menos de 20 casillas y puede llegar a ella, deja el camino y va a por ella; cuando no queda ninguna cerca, sigue hacia la hoguera. Hacen otra cosa los gallimimus, que corren a la hoguera; los pterodáctilos, que buscan tiradores; los anquilosaurios y paquicefalosaurios, que prefieren lo construido, y Sarka cuando se enfurece.
 
@@ -408,8 +401,6 @@ En la selva RTS hay 10 oleadas de dificultad creciente. En la quinta aparece **C
 
 Después de la décima oleada llega **Sarka, la Matriarca**. Tiene 8.000 de vida, velocidad 1,2 y daño 60. En la selva y en el valle llega sola. A los 6 segundos y después cada 12 segundos mientras esté viva, entran 10 raptores por cada uno de los otros dos senderos, 20 por tanda. En la selva, al 35 % de vida prioriza la hoguera y reduce un 30 % la pausa entre golpes. Hay que derrotarla y eliminar a los refuerzos. Las cifras de ambos jefes son provisionales.
 
-En el volcán, que dura 15 rondas, la Matriarca conserva sus 2.000 de vida y llama a 3 velocirraptores cada 10 segundos.
-
 ## Pendiente
 
 ### Reglas y contenido
@@ -433,7 +424,12 @@ En el volcán, que dura 15 rondas, la Matriarca conserva sus 2.000 de vida y lla
 | Guerreros y arqueros, selva | Gana 2 de 3; la otra cae ante la jefa |
 | Solo guerreros, selva | Pierde en las oleadas 9 y 10 |
 
-### Vista en diagonal
+### Aspecto en 3D
+
+- [ ] Qué acabado tiene: realista, pintado a mano, con contorno... La versión 2D era píxel art.
+- [ ] Si la cámara es ortográfica, como hasta ahora, o con algo de perspectiva. Se decide una vez para todo el juego.
+- [ ] Cuánto se puede acercar y alejar.
+- [ ] Si los paneles y los retratos siguen en píxel. Los iconos no cambian: pinturas rupestres de trazo liso.
 
 - [ ] Cómo se ve una tropa que queda detrás de un árbol o de un edificio.
 
