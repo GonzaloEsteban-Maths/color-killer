@@ -1,19 +1,19 @@
 # Tower defense del Paleolítico: instrucciones para la IA
 
-Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con **Godot**, hecho en una jam familiar. Lo decidido y lo pendiente está en `Spec.md`: no des por hecho lo pendiente; pregúntalo.
+Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con **Godot**. Lo decidido y lo pendiente está en `Spec.md`: no des por hecho lo pendiente; pregúntalo.
 
 **El modo de juego actual es el RTS:** vista en diagonal y mapa grande, en `juego/nivel_oblicuo.tscn` (la selva), `juego/nivel_selva2.tscn` (selva 2) y `juego/nivel_nevado.tscn` (el valle nevado). Todo lo nuevo se hace, se prueba y se mide ahí. El modo antiguo, visto desde arriba (`juego/prueba.tscn`), está **abandonado**: no lo mejores ni lo uses de referencia. Pero no borres `juego/prueba.gd`: el RTS está construido encima de él. El **volcán** es del modo antiguo y está abandonado con él: sigue en el menú, pero no lo mejores, no lo pruebes ni lo midas.
 
-Quien te habla probablemente **no sabe programar ni usar git**. Habla en español sencillo, explica qué va a notar en el juego y encárgate tú de los comandos.
+Comunícate en español claro, **sin dar por supuestos conocimientos de programación ni de git**. Explica qué se notará en el juego y encárgate de los comandos.
 
 ## Cómo trabajar
 
 1. Al empezar: `node tareas actualizar`.
 2. Haz un cambio pequeño y que se pueda probar.
-3. Pide a la persona que lo pruebe en Godot y arregla lo que falle.
+3. Pide al usuario que lo pruebe en Godot y arregla lo que falle.
 4. Cuando le guste o diga "guarda": `node tareas guardar "qué se ha hecho"`. Esto lo comparte con todos. No comprueba si el juego funciona, así que pruébalo antes.
 
-No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflicto, no intentes resolverlo: di a la persona que avise al arquitecto. Nunca uses `push --force`, `reset --hard` ni borres trabajo.
+No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflicto, no intentes resolverlo: pide al usuario que avise al arquitecto. Nunca uses `push --force`, `reset --hard` ni borres trabajo.
 
 ## Reglas técnicas
 
@@ -22,7 +22,7 @@ No uses otros comandos de git. Si `guardar` o `actualizar` fallan por un conflic
 - **Interfaz:** los paneles, botones y textos se hacen con `juego/piezas.gd` (`losa` para las ventanas, `fila` para las filas de un menú, `piedra` y `ocre` para los botones...). Detrás de un texto, nada de dibujo: ni costuras ni manchas. No uses `StyleBoxFlat` con esquinas redondeadas ni la letra de Godot. Solo hay dos letras: `Piezas.TITULOS` y `Piezas.LETRA`. El azul es solo de la tribu.
 - **Tamaño de los píxeles:** no estires un dibujo ni pongas un zoom que no sea entero. Lee «Escala, píxeles e interfaz».
 - Guarda también los archivos `.import` y `.uid` que crea Godot.
-- **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): sigue los pasos de «Cómo añadir un efecto visual». No se hace ninguno nuevo sin que la persona lo apruebe.
+- **Efectos visuales** (sangre, polvo, chispas, estelas, destellos...): sigue los pasos de «Cómo añadir un efecto visual». No se hace ninguno nuevo sin la aprobación del usuario.
 - Si cambias la partida, pasa las pruebas de `herramientas/`: `prueba_ordenes.gd`, `prueba_oleadas.gd`, `prueba_recursos.gd`, `prueba_arqueros.gd`, `prueba_madera.gd`, `prueba_selva2.gd` y `prueba_formaciones.gd`. Se lanzan igual que `prueba_efectos.gd` y tienen que acabar en `FALLOS: 0`.
 - Para medir si el juego va fluido con muchas unidades: `herramientas/prueba_rendimiento.gd`. Hazlo con el cargador puesto y de una en una.
 - Imágenes y sonidos solo propios o con licencia libre: el proyecto es público.
@@ -71,11 +71,11 @@ La dirección de arte es **«la cueva cuenta la partida»**: está en `Spec.md`,
 
 Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsalo para las nuevas.
 
-**Iconos.** Son pinturas rupestres, nunca pixel art: la persona lo pidió así. Están en `iconos_rupestres.png`, y su número, en `ICONOS` de `interfaz.gd`. Se ponen con `ui._pintar_icono`, que usa `juego/capa_pinturas.gd` para que salgan lisos: no los dibujes a mano en un `_draw`. Uno nuevo se añade al final de `generar_iconos.js`.
+**Iconos.** Son pinturas rupestres, nunca pixel art. Están en `iconos_rupestres.png`, y su número, en `ICONOS` de `interfaz.gd`. Se ponen con `ui._pintar_icono`, que usa `juego/capa_pinturas.gd` para que salgan lisos: no los dibujes a mano en un `_draw`. Uno nuevo se añade al final de `generar_iconos.js`.
 
 **Huesos y carne.** Todo precio lleva al lado su dibujo: `ui._recurso(donde, esquina, true)` pinta el hueso; `false`, la carne, y `false, true`, la madera. Lo que explica un botón sale en el panel de información, abajo a la derecha, al señalarlo (`_que_ensenar` en `interfaz.gd`), no en un globo de Godot.
 
-**Interfaz de abajo.** Es solo para mandar a la tribu, salvo el botón «Construir», al lado del minimapa, que la persona pidió poner ahí. No pongas ahí compras, pestañas ni una banda que tape el mapa: la persona lo pidió así. Todo lo del poblado sale en el menú del mapa (`juego/menu_mapa.gd`), al pulsar «Construir» o una choza. Lo que flote sobre el mapa se apunta en `ui.islas`, para que los clics no lo atraviesen.
+**Interfaz de abajo.** Es solo para mandar a la tribu, salvo el botón «Construir», al lado del minimapa, que va ahí por decisión del equipo. No pongas ahí compras, pestañas ni una banda que tape el mapa. Todo lo del poblado sale en el menú del mapa (`juego/menu_mapa.gd`), al pulsar «Construir» o una choza. Lo que flote sobre el mapa se apunta en `ui.islas`, para que los clics no lo atraviesen.
 
 **Zona para construir.** Es `zona_obra`, y la mide `_medir_obra` en `nivel_oblicuo.gd` al abrir el mapa: suelo llano hasta los árboles, los barrancos o las rampas, como mucho a `OBRA_LEJOS` de la hoguera. `zonas` es el claro antiguo y solo dice dónde no van murallas ni torretas. La tribu puede andar y quedarse por todo el poblado, menos encima de una choza (`_en_choza`); si se construye donde hay tropas, `_hacer_sitio`, en `construccion.gd`, las aparta. Los reclutas esperan delante del poblado (`_frente`). Si cambias algo, pasa `herramientas/prueba_construccion.gd`.
 
@@ -87,7 +87,7 @@ Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsal
 
 **Teclas.** Están en `juego/controles.gd`, y las de construir, en `CONSTRUIR`. Las de construir se atienden en `_atajo` de `prueba.gd` y en `atajo` de `obras.gd`. Si una fila de `menu_mapa.gd` tiene tecla propia, ponle `"atajo"` para que se vea.
 
-**Bendiciones.** Qué se ofrece y cuándo está en `RONDAS`, en `bendiciones.gd`: tropa en la 3, héroe en la 6 y poder en la 9. Las de tribu están deshabilitadas. Las tropas bloqueadas las dice `bloqueada`; en las pruebas, `desbloquear(i)`. Los héroes solo llegan por su carta: no los pongas a la venta. Salen tres (`CUANTAS`), sorteadas entre las de su clase, en tablillas grandes de piedra (`_tablilla`), sobre el mapa. No abras otra escena ni tapes el poblado: la persona lo pidió así. Las conseguidas están en la bolita de encima del minimapa, que abre un desplegable.
+**Bendiciones.** Qué se ofrece y cuándo está en `RONDAS`, en `bendiciones.gd`: tropa en la 3, héroe en la 6 y poder en la 9. Las de tribu están deshabilitadas. Las tropas bloqueadas las dice `bloqueada`; en las pruebas, `desbloquear(i)`. Los héroes solo llegan por su carta: no los pongas a la venta. Salen tres (`CUANTAS`), sorteadas entre las de su clase, en tablillas grandes de piedra (`_tablilla`), sobre el mapa. No abras otra escena ni tapes el poblado. Las conseguidas están en la bolita de encima del minimapa, que abre un desplegable.
 
 **Tirones.** Las hojas de los dinosaurios grandes tardan en cargar. `nivel_oblicuo.gd` las carga al abrir el mapa, y las de cada jefe, en segundo plano al acabar la oleada anterior (`Figura.adelantar`). Si añades un animal, haz lo mismo.
 
@@ -97,7 +97,7 @@ Las pinturas rupestres comparten el lápiz de `disenos/pinturas/lapiz.js`: úsal
 
 Antes de crear o cambiar un efecto, lee entera la guía [`docs/como-anadir-efectos.md`](docs/como-anadir-efectos.md) y sigue sus pasos. Siempre:
 
-- **Propón la ficha y espera.** Sin un sí de la persona no se escribe código: el silencio no es un sí. Haz solo lo aprobado.
+- **Propón la ficha y espera.** Sin un sí del usuario no se escribe código: el silencio no es un sí. Haz solo lo aprobado.
 - No crees nodos, partículas de Godot, luces ni `Tween` en cada unidad: todo pasa por `juego/efectos.gd` y `juego/efectos_fichas.gd`.
 - La pelea no puede depender del efecto, y no se suben los topes para que quepa.
 - Pruébalo, mídelo y apúntalo en `docs/efectos-visuales.md`.

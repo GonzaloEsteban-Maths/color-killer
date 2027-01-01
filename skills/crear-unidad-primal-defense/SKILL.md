@@ -5,7 +5,7 @@ description: Diseña, modela en Blender, anima e integra tropas, héroes y enemi
 
 # Crear unidades de Primal Defense
 
-Trabaja desde la raíz de color-killer. Lee AGENTS.md y las secciones pertinentes de Spec.md, incluida «Identidad visual». Sigue el flujo de la jam con `node tareas actualizar`. Si hay un conflicto, avisa al arquitecto a través del usuario y no intentes resolverlo. No compartas cambios pendientes para desbloquear la actualización.
+Trabaja desde la raíz de color-killer. Lee AGENTS.md y las secciones pertinentes de Spec.md, incluida «Identidad visual». Sigue el flujo del proyecto con `node tareas actualizar`. Si hay un conflicto, avisa al arquitecto a través del usuario y no intentes resolverlo. No compartas cambios pendientes para desbloquear la actualización.
 
 ## Del concepto al prototipo
 
@@ -42,4 +42,4 @@ Comprueba el resultado de cada comando antes del siguiente. El comprobador lee l
 
 Prueba en los mapas RTS pertinentes. Para una captura coloca dos rivales en un tramo transitable lejos de la hoguera, orientados entre sí. Verifica quién recibe el golpe, la vida antes y después, el intervalo entre dos ataques y la ausencia de daño duplicado al impactar. Comprueba el zoom normal y usa un acercamiento entero para detalles. Si se pide imagen, entrega una captura real de Godot.
 
-Pasa las pruebas exigidas por AGENTS.md y añade una comprobación de la mecánica nueva cuando proceda. Distingue los fallos comprobados de los supuestos. Explica en español sencillo qué se ve, dónde probarlo y qué decisiones faltan. Pide al jugador que lo pruebe antes de compartir. Usa solo el comando de guardado de la jam cuando corresponda y comprueba su resultado.
+Pasa las pruebas exigidas por AGENTS.md y añade una comprobación de la mecánica nueva cuando proceda. Distingue los fallos comprobados de los supuestos. Explica en español sencillo qué se ve, dónde probarlo y qué decisiones faltan. Pide al jugador que lo pruebe antes de compartir. Usa solo el comando de guardado del proyecto cuando corresponda y comprueba su resultado.

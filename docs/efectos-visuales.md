@@ -1,34 +1,34 @@
-# Efectos visuales: medidas y propuesta
+# Efectos visuales: funcionamiento y medidas
 
-Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de partida, el gestor de efectos, los efectos aprobados (primero los impactos, la sangre y las estelas; el 30 de diciembre, las **diez mejoras del combate**), el decorado que se mueve y el arreglo de los tirones.
+Describe el gestor de efectos, los efectos aprobados, el decorado animado y su coste medido. Las medidas son de diciembre de 2026 y cada tabla indica sus condiciones.
 
-## En pocas palabras
+## Resumen
 
-- La oleada normal más grande del juego junta unas **100 unidades** y va fluida. Hay margen para efectos.
-- Con 500 unidades el juego ya no llega a 60 imágenes por segundo, **sin ningún efecto**. Lo que pesa es el cálculo de la pelea, no la tarjeta gráfica.
-- Los efectos se pueden hacer casi gratis si se dibujan todos juntos. Pero ningún sistema de efectos hará fluida una batalla de 2.000 unidades mientras la pelea cueste lo que cuesta.
+- La oleada 10 que se midió juntaba unas **100 unidades** e iba fluida. Es anterior a las avalanchas, que en la selva llegan a 216 enemigos: **pendiente de medir**.
+- Con 500 unidades no se llega a 60 imágenes por segundo, ni siquiera sin efectos: limita el cálculo de la pelea, no la tarjeta gráfica.
+- Los efectos se dibujan todos juntos, por lo que su coste es bajo.
 
 ## Normas
 
 Los pasos para añadir un efecto están en [`como-anadir-efectos.md`](como-anadir-efectos.md).
 
-1. Cada tipo de efecto se propone con una ficha. No se hace hasta que se aprueba. El silencio no es un sí.
+1. Cada tipo de efecto se propone con una ficha. No se hace hasta que se aprueba de forma explícita.
 2. Los efectos no cambian la pelea: el daño, los disparos, las muertes y los tiempos son los mismos con ellos y sin ellos.
 3. Después de cada efecto se mide contra una oleada grande, antes de proponer el siguiente.
-4. **Ya no hay un máximo de coste** (se quitó el 28 de diciembre de 2026; antes era un 5 % más por fotograma y un 10 % en el 1 % más lento). Se sigue midiendo y contando lo que cuesta cada efecto, y no puede haber fugas de memoria. Los topes de partículas y la calidad automática siguen puestos.
+4. **No hay un máximo de coste,** pero se mide y se documenta lo que cuesta cada efecto, y no puede haber fugas de memoria. Los topes de partículas y la calidad automática siguen puestos.
 
 ## Cómo está hecho el juego
 
-- Godot 4.8, GDScript, 2D, con el modo de dibujo «Compatibility». El modo actual es el RTS: la selva y el valle nevado.
+- Godot 4.8, GDScript, 2D, con el modo de dibujo «Compatibility». El modo actual es el RTS: la selva, selva 2 y el valle nevado.
 - Cada unidad busca rival, anda y pega con su propio código (`unidad.gd` y `movimiento.gd`). Su dibujo y su sombra van aparte (`figura.gd`).
-- **El daño ya no depende del dibujo.** Jabalinas, piedras y orbes son solo un dibujo que vuela: el daño se hace al soltarlos. La excepción es la flecha de la hoguera, que hace daño al llegar.
+- **El daño no depende del dibujo.** Jabalinas, flechas y orbes de las tropas son solo un dibujo que vuela: el daño se hace al soltarlos. La excepción es la flecha de la hoguera, que hace daño al llegar.
 - Al morir, la unidad se cae, se queda un momento en el suelo y se deshace. El dibujo del cuerpo sigue aunque la unidad ya no exista.
 - Los proyectiles los pinta todos un solo nodo (`juego/proyectiles.gd`) y se reutilizan.
-- **Se puede aprovechar:** las sombras ya se pintan en una sola capa, y los sonidos ya tienen un máximo a la vez, que es la misma idea que hace falta para los efectos.
+- Las sombras se pintan en una sola capa y los sonidos tienen un máximo a la vez.
 
 ## Medidas de partida
 
-Son de antes del arreglo de los tirones y del gestor.
+Anteriores al arreglo de los tirones y al gestor de efectos.
 
 Todo **medido**, en la selva RTS, sin efectos nuevos y con la versión `8d6d596` del juego. Equipo: Intel Core Ultra 7 255H, gráfica integrada Intel Arc 140T, 16 GB, ventana de 1920 × 1094, cámara fija con la vista más alejada, con cargador y sin sonido. Media de 3 repeticiones con la misma semilla.
 
@@ -49,14 +49,14 @@ Todo **medido**, en la selva RTS, sin efectos nuevos y con la versión `8d6d596`
 - **Valle nevado:** cuesta lo mismo que la selva, dentro de lo que varían las medidas (una sola repetición).
 - **Con sonido**, 100 unidades: el fotograma medio sube menos de 1 ms, pero el 1 % más lento baja de unos 56 a 43 FPS (medido en la velocidad lenta).
 
-### Cuidado al leerlas
+### Condiciones y límites
 
-- **El portátil cambia solo de velocidad.** En la lenta todo tarda casi el doble: 100 unidades, 88 FPS; 250, 45; 500, 22; 1.000, 10; 2.000, 4; la oleada real, unos 100. No se ha averiguado la causa. Por eso la herramienta apunta el «ritmo» del ordenador (6 es rápido, 12-16 es lento). El antes y el después se miden seguidos, alternando y con el mismo ritmo.
+- **El equipo de medida alterna entre dos velocidades.** En la lenta todo tarda casi el doble: 100 unidades, 88 FPS; 250, 45; 500, 22; 1.000, 10; 2.000, 4; la oleada real, unos 100. La causa se desconoce. Por eso la herramienta apunta el «ritmo» del ordenador (6 es rápido, 12-16 es lento). El antes y el después se miden seguidos, alternando y con el mismo ritmo.
 - **Cada fotograma calcula un solo paso de pelea.** En una partida, cuando el juego no llega a 60, tiene que calcular varios y va aún peor. A tiempo real y en la velocidad lenta, 500 unidades se quedaron en **5,6 FPS**.
 - Las batallas de prueba son peores que las reales: todas pelean desde el principio y nadie muere. Salvo la oleada real, cada caso son 90 o 180 fotogramas, así que el 0,1 % más lento no dice nada.
-- **No se ha podido medir:** cuánta memoria se pide en cada momento. Las pausas del recolector de basura no existen aquí, porque GDScript no tiene. Tampoco hay aún partículas, reservas ni efectos descartados que contar.
+- **No se ha podido medir:** cuánta memoria se pide en cada momento. GDScript no tiene recolector de basura, así que no hay pausas por ese motivo.
 
-### Lo que frena el juego hoy
+### Qué limita el rendimiento
 
 1. **Buscar rival.** Cada unidad mira a todas las del otro bando: con el doble de unidades cuesta casi cuatro veces más. Con 2.000 es cerca de la mitad del fotograma.
 2. **Tirones (arreglado, ver más abajo).** Todas buscaban rival en el mismo fotograma, uno de cada nueve. El código intentaba repartirlas al azar, pero el reparto se perdía en la primera búsqueda. Con 500 unidades, ese fotograma dedicaba 84 ms a la pelea y los demás, unos 15 (en la velocidad lenta). Repartiéndolas, sin cambiar nada más, el 1 % más lento pasó de unos 12 a unos 23 FPS (en la rápida). La media no cambia.
@@ -81,26 +81,26 @@ La calidad máxima, la sangre y la vibración con los destellos se eligen en Aju
 
 **Para comprobarlo:** `godot --headless --fixed-fps 60 --path . -s res://herramientas/prueba_efectos.gd`. Usa cuadrados blancos inventados que el juego no tiene.
 
-### Lo que cuesta
+### Coste del gestor
 
-Medido alternando, con el portátil en la velocidad lenta. Media de 3 repeticiones, salvo donde se indica. «A tope» son cuadrados de prueba en cada golpe, disparo y muerte, con la calidad fija al máximo.
+Medido alternando, con el equipo en la velocidad lenta. Media de 3 repeticiones, salvo donde se indica. «Carga máxima» son cuadrados de prueba en cada golpe, disparo y muerte, con la calidad fija al máximo.
 
-| Fotograma medio | Sin gestor | Gestor vacío | A tope |
+| Fotograma medio | Sin gestor | Gestor vacío | Carga máxima |
 |---|---:|---:|---:|
 | 100 unidades | 11,4 ms | 11,1 ms | 12,0 ms (+5 %, 2 repeticiones) |
 | 500 unidades | 44,6 ms | 43,4 ms | 44,8 ms (+0,5 %) |
 | 500 muertes a la vez | 33,9 ms | — | 34,5 ms (+2 %, 2 repeticiones) |
 | Oleada 10 real, 1 repetición | 10,5 ms | 10,4 ms | — |
 
-Vacío no se nota: esas diferencias son lo que varía una medida. A tope suma una sola llamada de dibujo.
+El gestor vacío no tiene un coste apreciable: las diferencias están dentro de la variación de la medida. La carga máxima suma una sola llamada de dibujo.
 
-**Ojo con las batallas enormes.** Si la propia pelea ya va lenta, la calidad automática baja hasta Emergencia y casi no se ven efectos, aunque cuesten poco. En esta velocidad pasa con 500 unidades.
+**Batallas muy grandes.** Si la propia pelea va lenta, la calidad automática baja hasta Emergencia y casi no se ven efectos, aunque cuesten poco. En esta velocidad pasa con 500 unidades.
 
 ## Efectos aprobados
 
 ### Las diez mejoras del combate (30 de diciembre de 2026)
 
-La persona pidió que el combate dejara de verse plano, aprobó las diez juntas («Hazlos todos») y pidió no tocar los mapas antiguos. **Sustituyen el aspecto de los impactos, la sangre y las estelas de más abajo**, que se quedan como historia y como medida de aquel día.
+Diez mejoras aprobadas en conjunto, solo para los mapas RTS. **Sustituyen el aspecto de los impactos, la sangre y las estelas que se describen más abajo**, que se conservan como referencia de medida.
 
 | | Qué se ve | Partículas |
 |---|---|---:|
@@ -119,11 +119,11 @@ La persona pidió que el combate dejara de verse plano, aprobó las diez juntas 
 - **Con muchos enemigos** se quitan primero las estelas, el polvo de las pisadas y los cuerpos.
 - **Ajustes:** «Vibración de la cámara y destellos» tiene normales, reducidos y no.
 - **La pelea es la misma.** Con la versión `66aac23` y con esta se jugó la misma batalla, con los cuatro héroes y los cinco poderes, en la selva y en el valle: vida y sitio de todas las unidades y edificios, apuntados cada medio segundo durante 40, salen iguales.
-- **En los mapas antiguos** no se ha trabajado ni probado nada. Como comparten código, allí también cambian los dibujos de los proyectiles.
+- **Mapa antiguo (volcán):** sin probar. Comparte código, así que también cambian allí los dibujos de los proyectiles.
 
-#### Lo que cuestan
+#### Coste
 
-Medidas del 30 de diciembre contra la versión `66aac23`, alternadas, en la selva, con la calidad al máximo y **con batería, sin cargador**. El portátil cambiaba tanto de velocidad (la misma batalla tardaba hasta cinco veces más) que solo valen las hechas con el `ritmo` entre 9 y 12:
+Medidas del 30 de diciembre contra la versión `66aac23`, alternadas, en la selva, con la calidad al máximo y **con batería, sin cargador**. La velocidad del equipo variaba hasta cinco veces, así que solo se incluyen las medidas con el `ritmo` entre 9 y 12:
 
 | | Antes | Ahora | | Repeticiones válidas |
 |---|---:|---:|---:|---:|
@@ -134,22 +134,22 @@ Medidas del 30 de diciembre contra la versión `66aac23`, alternadas, en la selv
 
 Salen menos partículas que antes (con 100 unidades, 757 a la vez en vez de 897) y unos 5 MB más de RAM.
 
-**Falta por medir:** la persona pidió parar la medida. No están la oleada 10 real, el valle nevado ni las tres repeticiones de 500 unidades, y con una sola no se sabe cuánto de ese 7 % es lo que varía el portátil. `con_cargador` sale siempre `true` en el resultado, aunque no esté enchufado: no te fíes de ese dato.
+**Pendiente de medir:** la oleada 10 real, el valle nevado y las tres repeticiones de 500 unidades. Con una sola repetición, el 7 % puede deberse a la variación del equipo. Limitación conocida: `con_cargador` aparece como `true` aunque el equipo no esté enchufado.
 
 ### Cura del hechicero y galope del jinete de raptor (30 de diciembre de 2026, calidad espectacular)
 
-Los hechiceros han pasado a curar y su estallido parecía un golpe: esta cura lo sustituye (`impacto_orbe` ya no existe). Sin dibujos nuevos.
+La cura sustituye al antiguo impacto del orbe (`impacto_orbe`). Sin dibujos nuevos.
 
 | | Qué se ve | Partículas | Duración |
 |---|---|---:|---:|
 | Cura (`cura_hechicero` y `cura_hechicero_suelo`) | Al llegar el orbe, la luz se recoge en el herido, sube una cruz con motas verdes y queda un círculo pintado a sus pies | 15 y 5 en el suelo | hasta 1,3 s |
 | Galope (`paso_galope`) | Una nube grande y dos pequeñas que se quedan atrás, y dos terrones que saltan hacia atrás. Dos veces en cada vuelta del paso | 5 | hasta 0,55 s |
 
-Las curas muy juntas se unen en una. El galope es de lo primero que se quita. La cruz de la lluvia que cura se ha bajado al pecho, porque salía detrás de la barra de vida. **Sin medir:** la persona pidió no medir más el rendimiento ese día.
+Las curas muy juntas se unen en una. El galope es de lo primero que se quita. La cruz de la lluvia que cura sale a la altura del pecho, para que no la tape la barra de vida. **Pendiente de medir.**
 
 ### Los jefes, a su tamaño (30 de diciembre de 2026)
 
-Sarka se agrandó desde Blender y sus efectos se le quedaron pequeños. Cada jefe tiene ahora los suyos, medidos sobre su dibujo: los de Sarka acaban en `_sarka` y los de Cuerno Rojo son los `_jefe` e `impacto_cuerno_rojo`. No se estira nada: salen más y más separados. Lo único dibujado de nuevo son sus huesos (`trozos_jefes.js`, casillas 112 a 117). Partículas, antes y ahora:
+Cada jefe tiene efectos propios, medidos sobre su dibujo: los de Sarka acaban en `_sarka` y los de Cuerno Rojo son los `_jefe` e `impacto_cuerno_rojo`. No se estira nada: salen más y más separados. Lo único dibujado de nuevo son sus huesos (`trozos_jefes.js`, casillas 112 a 117). Partículas, antes y ahora:
 
 | | Qué cambia | Antes, los dos | Cuerno Rojo | Sarka |
 |---|---|---:|---:|---:|
@@ -162,7 +162,7 @@ Las flechas, lanzas, orbes y tizones les dan en el cuerpo y no en los tobillos (
 
 El esqueleto mira siempre a la derecha, aunque el jefe caiga hacia el otro lado.
 
-**La pelea es la misma:** la batalla de prueba, con los dos jefes, los cuatro héroes y los cinco poderes, sale igual antes y después en la selva y en el valle. **Sin medir** lo que cuestan: la persona pidió no medir más el rendimiento ese día.
+**La pelea es la misma:** la batalla de prueba, con los dos jefes, los cuatro héroes y los cinco poderes, sale igual antes y después en la selva y en el valle. **Pendiente de medir** su coste.
 
 ### Impactos (28 de diciembre de 2026, calidad espectacular)
 
@@ -172,7 +172,6 @@ Salen cuando el golpe alcanza. Los de quien lanza algo salen cuando llega el pro
 |---|---|---:|
 | Guerrero, Ruk | Destello, chispas y esquirlas de hueso | 13 |
 | Lancero | Pinchazo, chispas y astillas | 10 |
-| Lanzapiedras | Onda en el suelo, piedras y polvo | 13 |
 | Hechicero | Estallido de magia, chispas y motas que suben | 13 |
 | Jinete de mamut, Gorak | Onda grande, destello, polvo y piedras | 16 |
 | Velocirraptor, lobos de Ruk | Zarpazo y chispas | 7 |
@@ -182,7 +181,7 @@ Salen cuando el golpe alcanza. Los de quien lanza algo salen cuando llega el pro
 
 Sarka usa el zarpazo y la sangre de los velocirraptores, 2,5 veces más grandes, como ella (`tamano_efectos`). La flecha de la hoguera y los poderes de las bendiciones no tienen impacto nuevo: no son unidades. Los dibujos salen de `disenos/efectos/generar_efectos.js`.
 
-**Lo que cuestan.** Medidas alternadas con y sin efectos, con la calidad fija al máximo y el portátil en la velocidad rápida. 3 repeticiones; 2 en las muertes. La oleada real, 1 repetición y con calidad automática, que se quedó en Ultra.
+**Coste.** Medidas alternadas con y sin efectos, con la calidad fija al máximo y el equipo en la velocidad rápida. 3 repeticiones; 2 en las muertes. La oleada real, 1 repetición y con calidad automática, que se quedó en Ultra.
 
 | | Fotograma medio | 1 % más lento | Más partículas a la vez |
 |---|---:|---:|---:|
@@ -207,11 +206,11 @@ Medidas alternadas con y sin sangre (`sangre=no`), con los impactos puestos y en
 | 500 muertes a la vez, 1 % más lento | 23,9 FPS | 24,9 FPS |
 | Oleada 10 real, fotograma medio (1 repetición) | 5,82 ms | 5,80 ms |
 
-La sangre no acelera el juego: esa diferencia es lo que varía el portátil de una medida a otra. Lo que se puede decir es que su coste no llega a notarse.
+La diferencia está dentro de la variación de la medida: su coste no es apreciable.
 
 ### Estela de proyectiles (28 de diciembre de 2026, calidad propuesta)
 
-Jabalina: raya de aire claro. Piedra: polvo. Orbe: brillos verde azulados. Son 5 partículas por disparo, de 0,15 a 0,3 segundos, repartidas por el camino: se apuntan todas al disparar y cada una aparece cuando pasa el proyectil, así que no hay trabajo en cada fotograma. Como mucho hay 100 estelas a la vez y son lo primero que se quita.
+Jabalina: raya de aire claro. Orbe: brillos verde azulados. Son 5 partículas por disparo, de 0,15 a 0,3 segundos, repartidas por el camino: se apuntan todas al disparar y cada una aparece cuando pasa el proyectil, así que no hay trabajo en cada fotograma. Como mucho hay 100 estelas a la vez y son lo primero que se quita.
 
 Medidas alternadas con y sin estelas (`quita=disparo`), con los demás efectos puestos:
 
@@ -237,7 +236,7 @@ Estas medidas son de antes de la sangre al recibir golpes.
 
 ### Sangre al recibir golpes (28 de diciembre de 2026)
 
-Un chorro corto y 5 gotas (6 en mamut, triceratops y Bruk) hacia donde empuja el golpe, de 0,24 a 0,45 segundos. El mismo día se hizo más fina, porque se veía exagerada: hilos y gotas más delgados, el chorro un tercio más pequeño y las gotas saltan menos. También son más finas las gotas al morir. Salen las mismas partículas; las medidas de abajo son de antes de afinarla. Con un proyectil, sale cuando llega. Los edificios no sangran. Como mucho hay 100 a la vez, y se quita con la opción Sangre de Ajustes.
+Un chorro corto y 5 gotas (6 en mamut, triceratops y Bruk) hacia donde empuja el golpe, de 0,24 a 0,45 segundos. Después se redujo su tamaño sin cambiar el número de partículas; las medidas de abajo son anteriores a ese ajuste. Con un proyectil, sale cuando llega. Los edificios no sangran. Como mucho hay 100 a la vez, y se quita con la opción Sangre de Ajustes.
 
 Medidas alternadas, en la velocidad lenta y con la calidad al máximo. 3 repeticiones; 1 en la oleada real:
 
@@ -247,7 +246,7 @@ Medidas alternadas, en la velocidad lenta y con la calidad al máximo. 3 repetic
 | 500 unidades | 45,1 ms | 45,7 ms | 45,7 ms |
 | Oleada 10 real | 10,63 ms | 10,77 ms | 10,94 ms |
 
-Con 100 unidades, el 1 % más lento pasa de 56,7 a 54,5 FPS con esta sangre; sin ningún efecto es 58,0. Todos los efectos juntos salen aquí un 2,2 % más caros que ninguno; en la tanda anterior, un 4,6 %. Esa diferencia es lo que varía el portátil: el coste real está en ese margen.
+Con 100 unidades, el 1 % más lento pasa de 56,7 a 54,5 FPS con esta sangre; sin ningún efecto es 58,0. Todos los efectos juntos salen aquí un 2,2 % más caros que ninguno; en la tanda anterior, un 4,6 %. La diferencia se debe a la variación del equipo: el coste real está en ese margen.
 
 ### Golpe del jinete de raptor (30 de diciembre de 2026)
 
@@ -262,22 +261,22 @@ Medidas alternadas con y sin este efecto (`quita=golpe/jinete_raptor_1`), con to
 | 500 muertes a la vez | 35,8 ms | 33,0 ms | 9,7 → 8,8 FPS |
 | Oleada 10 real, con 6 jinetes | 15,0 ms | 13,7 ms | 27,1 → 29,7 FPS |
 
-El efecto no acelera el juego: esas diferencias son lo que varía el portátil. Su coste no llega a notarse. En la oleada real suma un 2 % de partículas (5.095 → 5.214). Con 100 unidades o más que golpean a la vez ya se llega al tope de 200 partículas nuevas por fotograma, así que ocupa el sitio de otras. Estos números no se pueden comparar con los de las tablas anteriores: son otras tropas.
+Las diferencias están dentro de la variación de la medida: su coste no es apreciable. En la oleada real suma un 2 % de partículas (5.095 → 5.214). Con 100 unidades o más que golpean a la vez ya se llega al tope de 200 partículas nuevas por fotograma, así que ocupa el sitio de otras. Estos números no se pueden comparar con los de las tablas anteriores: son otras tropas.
 
 ## El decorado que se mueve (29 de diciembre de 2026)
 
-No son efectos de combate: no pasan por el gestor, no los pone ninguna unidad y no cambian la pelea. Las hojas, los copos y la luz del fuego (30 de diciembre) van igual; están en «Las diez mejoras del combate». La persona pidió arreglar la identidad visual y delegó las decisiones; aquí están sus fichas.
+No son efectos de combate: no pasan por el gestor, no los pone ninguna unidad y no cambian la pelea. Las hojas, los copos y la luz del fuego (30 de diciembre) van igual; están en «Las diez mejoras del combate».
 
-| | Agua | Humo | Pterosaurio |
-|---|---|---|---|
-| **Qué se ve** | Destellos de 3 a 7 píxeles que bajan con la corriente. En la nieve, brillos quietos sobre el hielo | Bocanadas que suben de la gran hoguera y del fuego de los campamentos. Si la hoguera se apaga, el humo es negro | Cruza el mapa muy alto, aleteando y planeando, con su sombra en el suelo |
-| **Cuándo** | Siempre | Siempre | Cada 18 a 34 segundos |
-| **Cantidad** | Uno como mucho por cada trozo de 26 × 11 píxeles (15 × 7 en el vado) | 7 bocanadas en la hoguera y 3 por campamento: 19 como mucho | Uno |
-| **Técnica** | `juego/agua.gdshader`, sobre el dibujo del suelo | `juego/vida_mapa.gd`, un solo nodo a 12 dibujos por segundo | El mismo nodo |
-| **En una oleada masiva** | Igual | Igual | Igual |
-| **Más barato** | Menos pasos por segundo | Solo la gran hoguera | Quitar la sombra |
+| | Agua | Humo |
+|---|---|---|
+| **Qué se ve** | Destellos de 3 a 7 píxeles que bajan con la corriente. En la nieve, brillos quietos sobre el hielo | Bocanadas que suben de la gran hoguera y del fuego de los campamentos. Si la hoguera se apaga, el humo es negro |
+| **Cuándo** | Siempre | Siempre |
+| **Cantidad** | Uno como mucho por cada trozo de 26 × 11 píxeles (15 × 7 en el vado) | 7 bocanadas en la hoguera y 3 por campamento: 19 como mucho |
+| **Técnica** | `juego/agua.gdshader`, sobre el dibujo del suelo | `juego/vida_mapa.gd`, un solo nodo a 12 dibujos por segundo |
+| **En una oleada masiva** | Igual | Igual |
+| **Más barato** | Menos pasos por segundo | Solo la gran hoguera |
 
-**Lo que cuestan.** Los tres juntos, contra apagarlos (`sin=agua,humo`), en la selva, con el cargador puesto y en la velocidad lenta. Mediana de 3 repeticiones alternadas:
+**Coste.** El agua, el humo y un pterosaurio decorativo ya retirado, contra apagarlos (`sin=agua,humo`), en la selva, con el cargador puesto y en la velocidad lenta. Mediana de 3 repeticiones alternadas:
 
 | Fotograma medio | Sin ellos | Con ellos |
 |---|---:|---:|
@@ -285,9 +284,9 @@ No son efectos de combate: no pasan por el gestor, no los pone ninguna unidad y 
 | 100 unidades | 10,86 ms | 10,83 ms |
 | 500 unidades | 47,1 ms | 47,5 ms |
 
-En la de 100 unidades se compara una sola repetición, porque en las otras dos el portátil cambió de velocidad.
+En la de 100 unidades se compara una sola repetición, porque en las otras dos el equipo cambió de velocidad.
 
-### Lo que cuesta toda la identidad visual nueva
+### Coste de la identidad visual completa
 
 Medido antes de juntarla con la economía de huesos y carne, las órdenes y la carrera de los dinosaurios.
 
@@ -305,7 +304,7 @@ Incluye los dinosaurios y edificios grandes, la interfaz, la pantalla panorámic
 
 Con 500 unidades cuesta más la pelea, no el dibujo: cada dinosaurio ocupa más sitio y tiene más vecinos que mirar. La memoria sube porque sus dibujos son mayores.
 
-Mediana de 3 repeticiones en la velocidad lenta; con 100 unidades, solo una del «después», porque en las otras el portátil cambió de velocidad. La vista más alejada ya no es la misma: antes cabía más mapa, y eso explica parte de la mejora.
+Mediana de 3 repeticiones en la velocidad lenta; con 100 unidades, solo una del «después», porque en las otras el equipo cambió de velocidad. La vista más alejada ya no es la misma: antes cabía más mapa, y eso explica parte de la mejora.
 
 **Tirón al acabar la oleada 10.** Los dibujos nuevos de Sarka se cargaban de golpe y el juego se paraba entre 0,40 y 0,54 segundos. Ahora se cargan en segundo plano (`Figura.adelantar`) y el peor fotograma de ese momento se queda en unos 90 ms (2 repeticiones). Los raptores y los triceratops se cargan al abrir el mapa.
 
@@ -334,4 +333,4 @@ Los casos y las opciones están explicados al principio de `herramientas/prueba_
 
 ## Veneno del dilofosaurio (31 de diciembre de 2026)
 
-Al atacar, el dilofosaurio despliega la gola y escupe veneno morado. La fila 7 de `proyectiles.png` tiene cuatro dibujos del chorro. Durante los 0,45 s de vuelo, `hilos_veneno` sigue la curva del proyectil y desprende seis hilos y cuatro gotas. Al llegar, `salpica_veneno` abre una salpicadura de cinco fotogramas, con seis hilos y ocho gotas que caen en 0,35 s como máximo. Los dibujos ocupan las casillas 118 a 126. Los impactos se agrupan a 16 unidades y mantienen los topes de la partida. Se prueba con «Dilo» en el panel de desarrollo. Mediciones aplazadas a petición del jugador.
+Al atacar, el dilofosaurio despliega la gola y escupe veneno morado. La fila 7 de `proyectiles.png` tiene cuatro dibujos del chorro. Durante los 0,45 s de vuelo, `hilos_veneno` sigue la curva del proyectil y desprende seis hilos y cuatro gotas. Al llegar, `salpica_veneno` abre una salpicadura de cinco fotogramas, con seis hilos y ocho gotas que caen en 0,35 s como máximo. Los dibujos ocupan las casillas 118 a 126. Los impactos se agrupan a 16 unidades y mantienen los topes de la partida. Se prueba con «Dilo» en el panel de desarrollo. **Pendiente de medir.**

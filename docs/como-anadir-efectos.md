@@ -50,8 +50,8 @@ Es solo un ejemplo: no está aprobado ni puesto en el juego. Ten en cuenta:
    `godot --headless --fixed-fps 60 --path . -s res://herramientas/prueba_efectos.gd`
 2. Míralo en el juego, en la selva y en el valle nevado, con el zoom normal. Tiene que entenderse la pelea.
 3. Mide con `herramientas/prueba_rendimiento.gd`, con y sin efectos (`efectos=no` quita todos; `quita=golpe`, `herida`, `disparo`, `llegada`, `muerte`..., solo los de ese aviso; `quita=golpe/lancero_1`, solo los de esa unidad). Si la unidad no sale en esos casos, ponla con `tropas=`. Prueba 100 unidades (`casos=basica`), 500 (`grande`), 500 muertes a la vez (`muertes`) y la oleada real (`real`). Repite 3 veces, alternando, y compara solo medidas con un `ritmo` parecido.
-4. **No hay un máximo de coste:** la persona lo quitó. Pero mide siempre y cuéntale lo que cuesta. Si el juego se nota peor, dilo y ofrece una versión más barata.
+4. **No hay un máximo de coste,** pero mide siempre e informa del resultado. Si la fluidez empeora, indícalo y ofrece una versión más barata.
 
-## 5. Cuéntalo
+## 5. Documéntalo
 
-Apunta el efecto y sus medidas en `docs/efectos-visuales.md`, y en `Spec.md` que está hecho. Enseña a la persona el antes y el después con números medidos, **nunca inventados**, y pídele que lo pruebe. Solo entonces propón el siguiente.
+Apunta el efecto y sus medidas en `docs/efectos-visuales.md`, y en `Spec.md` que está hecho. Muestra al usuario el antes y el después **solo con datos medidos** y pídele que lo pruebe. Solo entonces propón el siguiente.

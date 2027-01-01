@@ -1,15 +1,46 @@
-# Tower defense del Paleolítico
+# Primal Defense
 
-Juego de ordenador en 2D, de tipo tower defense, ambientado en el Paleolítico y creado con Godot. Las decisiones están en [Spec.md](Spec.md).
+Juego de estrategia y defensa en 2D, ambientado en el Paleolítico y creado con Godot. Levantas un poblado alrededor de la gran hoguera, diriges a tu tribu y resistes oleadas de dinosaurios, cada uno con su propio comportamiento.
 
-Tambi?n puedes ver la [prueba guerrero unity](juego/Valle/README.md) con cuatro guerreros, capturas y una versi?n para el navegador.
+![Una oleada de velocirraptores llega al poblado de la selva](docs/captura.png)
 
-## Preparar tu ordenador (una sola vez)
+- **Cuatro mapas:** la selva, selva 2, el valle nevado y el volcán, este último de una versión anterior y sin mantenimiento.
+- **Siete tipos de tropa,** formaciones y mando directo de los escuadrones durante el combate.
+- **Murallas, puertas, torretas y trampas** en los mapas de selva.
+- **Bendiciones:** tras las oleadas 3, 6 y 9 se elige una tropa, un héroe o un poder.
+- **Diez oleadas y un combate final** contra Sarka, la Matriarca, en la selva, selva 2 y el valle nevado.
 
-1. Instala [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org) (versión LTS). Todo "siguiente".
-   Instala también [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/), la versión normal (sin .NET).
-2. Crea una cuenta en [GitHub](https://github.com), dile tu usuario al arquitecto y acepta la invitación que te llegará por correo.
-3. Abre una terminal y ejecuta, con tu nombre y tu usuario de GitHub:
+El proyecto está en desarrollo. Las reglas completas están en [Spec.md](Spec.md).
+
+## Jugar
+
+1. Instala [Godot 4.8](https://godotengine.org/download/archive/4.8-stable/), la versión estándar (sin .NET).
+2. Descarga este repositorio.
+3. En Godot, pulsa **Importar**, elige `project.godot` y ejecuta el juego con F5.
+
+### Controles
+
+| Acción | Control |
+|---|---|
+| Elegir un escuadrón | Clic izquierdo, o arrastrar un recuadro para elegir varios |
+| Mover o atacar a un enemigo | Clic derecho |
+| Avanzar atacando | Ctrl + clic derecho |
+| Girar / cambiar de formación | R / F |
+| Abrir el menú de construcción | B |
+| Muralla / puertas / torreta (selva) | Q / E / T |
+| Mover la cámara | WASD, flechas o el ratón en el borde de la pantalla |
+| Acercar o alejar | Rueda del ratón |
+| Ajustes y pausa | Esc |
+
+Las teclas se pueden cambiar en **Ajustes → Controles**. Al ejecutar el juego desde Godot, F1 abre un panel de desarrollo para probar tropas, oleadas y enemigos.
+
+## Colaborar
+
+### Preparación
+
+1. Instala [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org) 20 o posterior.
+2. Pide acceso al repositorio al responsable del proyecto y acepta la invitación de [GitHub](https://github.com).
+3. Configura Git y descarga el proyecto:
 
    ```
    git config --global user.name "Tu nombre"
@@ -17,29 +48,32 @@ Tambi?n puedes ver la [prueba guerrero unity](juego/Valle/README.md) con cuatro 
    git clone https://github.com/GonzaloEsteban-Maths/color-killer.git
    ```
 
-4. Abre la carpeta `color-killer` con tu IA. Ella lee sola las normas del proyecto (`AGENTS.md`).
+La primera vez que compartas un cambio, el navegador pedirá iniciar sesión en GitHub.
 
-Para probar el juego, abre Godot, pulsa "Importar", elige el archivo `project.godot` de la carpeta y dale a F5.
+### Flujo de trabajo
 
-**Modo desarrollador:** con el juego abierto, pulsa F1 para probar tropas, cartas, oleadas y enemigos sin jugar la partida entera. Solo sale al jugar desde Godot.
+| Comando | Qué hace |
+|---|---|
+| `node tareas actualizar` | Trae los cambios del equipo |
+| `node tareas guardar "qué se ha hecho"` | Comparte tus cambios con el equipo |
 
-La primera vez que compartas algo se abrirá el navegador para entrar en GitHub.
+- Actualiza antes de empezar y comparte cambios pequeños que ya hayas probado.
+- No modifiques los archivos de otra persona sin avisar.
+- Al proponer un cambio o informar de un error, describe qué ocurre en el juego y copia completo el mensaje de error.
 
-## El día a día
+Si trabajas con un asistente de IA, las normas que debe seguir están en [AGENTS.md](AGENTS.md).
 
-Puedes pedírselo a tu IA con estas palabras o escribirlo tú en la terminal:
+### Documentación
 
-| Dile a tu IA | Comando | Qué hace |
-|---|---|---|
-| "actualiza" | `node tareas actualizar` | Trae lo que han hecho los demás |
-| "guarda" | `node tareas guardar "enemigo nuevo"` | Lo comparte con todos |
+| Documento | Contenido |
+|---|---|
+| [Spec.md](Spec.md) | Reglas, identidad visual y decisiones pendientes |
+| [docs/efectos-visuales.md](docs/efectos-visuales.md) | Gestor de efectos y medidas de rendimiento |
+| [docs/como-anadir-efectos.md](docs/como-anadir-efectos.md) | Guía para añadir un efecto |
+| [juego/Valle](juego/Valle/README.md) | Prueba independiente de un guerrero en Unity, con versión para el navegador |
 
-**Tres normas:** actualiza antes de empezar, guarda cada vez que algo funcione y no toques los archivos de otra persona sin avisar.
+## Créditos
 
-## Cómo pedir las cosas
-
-Una idea cada vez, diciendo qué se ve y qué se siente:
-
-> Quiero un enemigo nuevo que sea lento pero aguante muchos golpes. Enséñame cómo queda.
-
-Si algo no te gusta, cuéntale lo que ves ("va demasiado rápido", "no da tiempo a reaccionar") en vez de cómo arreglarlo. Si sale un error, cópiaselo entero.
+- **Música de las partidas:** «Green Forests» y «The Great Oasis», de [Tribal Music](https://opengameart.org/node/126120), por Alexandr Zhelanov, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
+- **Resto de sonidos:** autores y licencias en [sonidos/LICENCIAS.md](sonidos/LICENCIAS.md).
+- **Tipografías:** Finger Paint y Averia Sans Libre, con licencia SIL Open Font License.
