@@ -1,6 +1,6 @@
 # Modelos hechos con Meshy
 
-Bajados de la cuenta de Meshy el 1 de enero de 2027. Cada carpeta lleva el modelo en FBX, que Unity abre directamente, y su textura en PNG.
+Bajados de la cuenta de Meshy el 1 de enero de 2027. Cada carpeta lleva el modelo en FBX, su textura en PNG, su material y un prefab. **En las escenas se usa siempre el prefab**, que ya tiene el tamaño real, los pies en el suelo y mira hacia +Z.
 
 | Carpeta | Qué es | Triángulos | Nombre en Meshy |
 |---|---|---:|---|
@@ -11,13 +11,10 @@ Bajados de la cuenta de Meshy el 1 de enero de 2027. Cada carpeta lleva el model
 | `gallimimus` | Gallimimus naranja de cuello largo | 6.146 | A Majestic Raptor Stance |
 | `triceratops` | Triceratops azul con dibujos morados | 6.424 | Neon-Runed Armored Rhino Beast |
 
-## Antes de usarlos en Unity
+## Qué les falta
 
 - **No tienen esqueleto ni animaciones.**
 - **El guerrero y el lancero van con las manos vacías.** La maza está aparte y la lanza no está hecha.
-- **El tamaño no es el del juego:** todos miden 1 m en su lado más largo. Hay que ajustarlos a las medidas de `Spec.md`.
-- **El punto de apoyo está en el centro**, no en los pies.
-- **No todos miran hacia el mismo lado:** `raptor` está girado 90° respecto a los demás.
 
 ## Qué no se ha traído
 
@@ -32,3 +29,7 @@ Siguen en la cuenta de Meshy.
 ## Licencia
 
 Hechos con un plan de pago de Meshy. Según el apartado 3.2 de sus [condiciones](https://www.meshy.ai/terms-of-use), consultadas el 1 de enero de 2027, son de quien los crea y no hace falta citar a Meshy. Las imágenes de partida tienen que ser propias o con permiso. No se pueden usar para entrenar una IA que compita con Meshy.
+
+## Tamaño y orientación
+
+Están en la lista `Figuras` de `Assets/Editor/EscenaPrueba.cs`. Tras cambiarlos, pulsa en Unity el menú **Primal Defense > Rehacer escena de prueba**, que rehace los prefabs y la escena. Son provisionales el largo del gallimimus (5,5 m) y el alto de la maza (1,1 m), que no están en `Spec.md`.

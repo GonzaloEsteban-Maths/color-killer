@@ -19,7 +19,7 @@ Juego de estrategia y defensa ambientado en el Paleolítico. Levantas un poblado
 1. Instala [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org) 20 o posterior.
 2. Instala [Unity Hub](https://unity.com/download) y, desde él, **Unity 6000.7.1f1**. Todos tenemos que usar la misma versión.
 
-El proyecto de Unity todavía no está creado.
+El proyecto de Unity está en la carpeta `unity/`. Añádela en Unity Hub (**Add > Add project from disk**) y abre la escena `Assets/Escenas/Prueba.unity`. De momento solo enseña los modelos, quietos.
 
 Para compartir cambios hace falta acceso al repositorio. `node tareas actualizar` trae lo de los demás y `node tareas guardar "qué se ha hecho"` comparte lo tuyo.
 

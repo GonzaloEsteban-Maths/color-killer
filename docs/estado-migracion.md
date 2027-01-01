@@ -23,9 +23,9 @@ Actualízalo cada vez que se termine algo. Última revisión: 1 de enero de 2027
 
 | Parte | Estado |
 |---|---|
-| Guerreros | En marcha con Meshy. El guerrero y su maza, por separado, están en `modelos/`, sin esqueleto ni animaciones |
-| Resto de unidades y edificios | El lancero (sin lanza), un velocirraptor, un gallimimus y un triceratops de Meshy en `modelos/`, sin esqueleto ni animaciones. Lo demás, sin empezar |
-| Proyecto de Unity | Sin crear |
+| Guerreros | En marcha con Meshy. El guerrero y su maza, por separado, están en `unity/Assets/Modelos/`, sin esqueleto ni animaciones |
+| Resto de unidades y edificios | El lancero (sin lanza), un velocirraptor, un gallimimus y un triceratops de Meshy en `unity/Assets/Modelos/`, sin esqueleto ni animaciones. Lo demás, sin empezar |
+| Proyecto de Unity | Creado en `unity/`, con URP y sin conectar a la nube de Unity. Escena de prueba `Assets/Escenas/Prueba.unity`: suelo, sol, cámara a 45° y los seis modelos a tamaño real, quietos |
 | Reglas, mapas, interfaz, sonido y efectos | Sin empezar |
 
 ## Orden propuesto
@@ -51,6 +51,6 @@ Además de lo pendiente de `Spec.md`:
 
 - [ ] Si se corrige el color del triceratops de Meshy: es azul, que es solo de la tribu, y `Spec.md` lo pide malva con la cresta roja.
 - [ ] Cómo se trabaja con Meshy: si crea las unidades enteras o solo las anima, y cómo se comprueba que se siguen reconociendo.
-- [ ] En qué carpeta va el proyecto de Unity y qué archivos se comparten.
+- [ ] Cuánto mide el gallimimus. Ahora 5,5 m de largo, provisional.
 - [ ] Cómo se guardan los archivos grandes, porque GitHub no admite los de más de 100 MB.
 - [ ] Si vale el premio por adelantar oleadas de `Spec.md` o el del código. Ver «Diferencias sin resolver» en `docs/valores-del-juego.md`.
