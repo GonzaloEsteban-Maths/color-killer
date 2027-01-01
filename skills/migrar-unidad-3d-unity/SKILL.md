@@ -155,8 +155,6 @@ Las IA que crean un modelo desde una imagen quedan para ideas o piezas sueltas. 
 6. Héroes y jefes, con más trabajo a mano.
 7. Edificios.
 
-`juego/Valle` no sirve como punto de partida de las unidades: usa Unity 2022.3 y su guerrero se hizo desde cero, sin el modelo original.
-
 ## Qué está comprobado y qué no
 
 - **Comprobado:** los 50 `.blend` abren en Blender 5.3.1 y tienen esqueleto y animaciones. El guerrero de maza 1 y el triceratops pasan a GLB y dan los mismos sprites de reposo que el `.blend`.

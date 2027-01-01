@@ -70,7 +70,6 @@ Si trabajas con un asistente de IA, las normas que debe seguir están en [AGENTS
 | [Spec.md](Spec.md) | Reglas, identidad visual y decisiones pendientes |
 | [docs/efectos-visuales.md](docs/efectos-visuales.md) | Gestor de efectos y medidas de rendimiento |
 | [docs/como-anadir-efectos.md](docs/como-anadir-efectos.md) | Guía para añadir un efecto |
-| [juego/Valle](juego/Valle/README.md) | Prueba independiente de un guerrero en Unity, con versión para el navegador |
 
 ## Créditos
 
