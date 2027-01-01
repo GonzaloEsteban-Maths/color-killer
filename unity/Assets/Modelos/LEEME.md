@@ -23,7 +23,7 @@ Bajados de la cuenta de Meshy el 1 de enero de 2027. Cada carpeta lleva el model
 | `raptor/raptor_meshy.fbx` | El de Meshy, más mandíbula | 63 | 5,0 |
 | `gallimimus/gallimimus_meshy.fbx` | El de Meshy, más mandíbula | 49 | 5,7 |
 
-Los dos llevan los clips Idle (2 s, bucle), Run (0,6 s, bucle, sin avanzar), Attack (0,8 s; muerde a los 0,43 s) y Death (1,2 s). Ya tienen el tamaño real, los pies en el suelo y miran hacia +Z. Usan el material de su carpeta. El prefab del raptor ya usa el suyo, con `raptor.controller`: un estado por animación, y empieza en Idle. El del gallimimus sigue con el modelo sin esqueleto.
+Los dos llevan los clips Idle (2 s, bucle), Run (0,6 s, bucle, sin avanzar), Attack (0,8 s; muerde a los 0,43 s) y Death (1,2 s). Ya tienen el tamaño real, los pies en el suelo y miran hacia +Z. Usan el material de su carpeta. Los prefabs del raptor y del gallimimus los usan, cada uno con su `.controller`: un estado por animación, y empieza en Idle.
 
 Los genera `.claude/skills/animar-esqueletos/scripts/animar_dinosaurios.py` con Blender 5.3. El método completo está en `.claude/skills/animar-esqueletos/SKILL.md`. Los esqueletos de Meshy se descargan de su web, del modelo que lleva el icono de animación.
 

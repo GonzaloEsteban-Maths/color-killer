@@ -24,9 +24,9 @@ Actualízalo cada vez que se termine algo. Última revisión: 1 de enero de 2027
 | Parte | Estado |
 |---|---|
 | Guerreros | En marcha con Meshy. El guerrero y su maza, por separado, están en `unity/Assets/Modelos/`, sin esqueleto ni animaciones |
-| Velocirraptor y gallimimus | **Con esqueleto y cuatro animaciones** (Idle, Run, Attack y Death). El raptor se queda con el esqueleto de Meshy más mandíbula, decidido por la persona el 2 de enero de 2027, y **su prefab ya lo usa**; falta el del gallimimus. Se ven en `Assets/Escenas/CompararEsqueletos.unity` (menú **Primal Defense > Comparar esqueletos**). El método está en `.claude/skills/animar-esqueletos/` |
+| Velocirraptor y gallimimus | **Con esqueleto y cuatro animaciones** (Idle, Run, Attack y Death). El raptor se queda con el esqueleto de Meshy más mandíbula, decidido por la persona el 2 de enero de 2027. **Los prefabs de los dos ya las usan**. Se ven en `Assets/Escenas/CompararEsqueletos.unity` (menú **Primal Defense > Comparar esqueletos**). El método está en `.claude/skills/animar-esqueletos/` |
 | Resto de unidades y edificios | El lancero (sin lanza) y un triceratops de Meshy en `unity/Assets/Modelos/`, sin esqueleto ni animaciones. Lo demás, sin empezar |
-| Proyecto de Unity | Creado en `unity/`, con URP y sin conectar a la nube de Unity. Escena de prueba `Assets/Escenas/Prueba.unity`: suelo, sol, cámara a 45° y los seis modelos a tamaño real. El raptor respira; los demás están quietos |
+| Proyecto de Unity | Creado en `unity/`, con URP y sin conectar a la nube de Unity. Escena de prueba `Assets/Escenas/Prueba.unity`: suelo, sol, cámara a 45° y los seis modelos a tamaño real. El raptor y el gallimimus respiran; los demás están quietos |
 | Reglas, mapas, interfaz, sonido y efectos | Sin empezar |
 
 ## Orden propuesto

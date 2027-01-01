@@ -30,7 +30,7 @@ public static class EscenaPrueba
         new Figura { nombre = "maza_a",        medida = Medida.Alto,  metros = 1.1f, giro = 0f, sitio = new Vector3(-1.4f, 0f, -3.5f) },
         new Figura { nombre = "lancero",       medida = Medida.Alto,  metros = 1.8f, giro = 0f, sitio = new Vector3(0.2f, 0f, -3.5f) },
         new Figura { nombre = "raptor",        animado = "raptor_meshy", medida = Medida.Largo, metros = 4f,   giro = -90f, sitio = new Vector3(-7f, 0f, 2f) },
-        new Figura { nombre = "gallimimus",    medida = Medida.Largo, metros = 5.5f, giro = 0f, sitio = new Vector3(-1.5f, 0f, 2f) },
+        new Figura { nombre = "gallimimus",    animado = "gallimimus_meshy", medida = Medida.Largo, metros = 5.5f, giro = 0f, sitio = new Vector3(-1.5f, 0f, 2f) },
         new Figura { nombre = "triceratops",   medida = Medida.Largo, metros = 8f,   giro = 0f, sitio = new Vector3(5f, 0f, 2f) },
     };
 
