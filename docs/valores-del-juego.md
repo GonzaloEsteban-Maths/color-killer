@@ -111,7 +111,7 @@ Costó mucho ajustarlo. Lo que tiene que conservarse:
 | `paso.png` (valle) | Por dónde se puede andar |
 | `agua.png` (Selva 2) | El río, que nadie cruza |
 
-- El trazado sale de `disenos/modelos/modelar_mapa.py`.
+- El trazado lo hacía `disenos/modelos/modelar_mapa.py`, que está en el zip del juego de Godot, en `copia_godot/`.
 
 ## Economía
 

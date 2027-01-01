@@ -9,7 +9,7 @@ Lee antes de empezar:
 | `docs/estado-migracion.md` | Qué está hecho, qué falta y qué hay que saber antes de compartir. **Léelo siempre y mantenlo al día** |
 | `Spec.md` | Las reglas y el aspecto. Lo pendiente no se da por hecho: se pregunta |
 | `docs/valores-del-juego.md` | Los números y comportamientos que solo estaban en el código |
-| `skills/migrar-unidad-3d-unity/SKILL.md` | Cómo se pasa una unidad a 3D |
+| `skills/migrar-unidad-3d-unity/SKILL.md` | El método antiguo, a mano. **Retirado:** está pendiente de reescribirse para Meshy |
 | `docs/como-anadir-efectos.md` | Antes de hacer cualquier efecto visual |
 
 Quien te habla probablemente **no sabe programar ni usar git**. Habla en español sencillo, explica qué va a notar en el juego y encárgate tú de los comandos.
@@ -45,7 +45,7 @@ La persona ya las tomó:
 - **Órdenes:** los mismos controles en la preparación y en el combate, siempre a escuadrones enteros. Sin plantillas que enseñen dónde quedarán: van andando a donde se pulsa.
 - **Bendiciones:** tres tablillas de piedra sobre el mapa, sin abrir otra escena ni tapar el poblado. Los héroes solo llegan por su carta: no se venden. Las mejoras de tribu están deshabilitadas.
 - **Iconos:** pinturas rupestres de trazo liso, nunca pixel art.
-- **Textos:** sin nada dibujado detrás. Solo dos letras, Finger Paint y Averia Sans Libre, que están en `disenos/letras` y `disenos/menu/letra`.
+- **Textos:** sin nada dibujado detrás. Solo dos letras, Finger Paint y Averia Sans Libre, que están en el zip del juego de Godot.
 - **El azul es solo de la tribu.**
 - **Todo precio lleva al lado el dibujo** de su recurso: hueso, carne o madera.
 - **Efectos visuales:** ninguno sin una ficha aprobada. El silencio no es un sí.
@@ -54,13 +54,8 @@ La persona ya las tomó:
 
 | Carpeta | Qué hay |
 |---|---|
-| `disenos/modelos/` | Modelos de Blender, los programas que los crean y `paleta.json`, con los colores. **Los originales no se tocan:** son la referencia |
-| `disenos/migracion/` | Las versiones nuevas en 3D y sus programas |
-| `disenos/unidades/`, `disenos/edificios/` | Sprites de Godot. **No los borres:** el control de silueta compara con ellos |
-| `disenos/interfaz/`, `pinturas/`, `menu/`, `letras/` | Iconos, retratos, paneles, menú y letras. Los PNG los crean los programas `generar_*.js`: cambia el programa, no el PNG |
-| `disenos/efectos/` | Dibujos de los efectos de Godot, como referencia |
 | `sonidos/` | Música y sonidos, con sus licencias |
-| `copia_godot/` | El juego de Godot completo, en un zip, para jugarlo o recuperar algo |
+| `copia_godot/` | Los zips de lo antiguo: el juego de Godot completo, con todos sus diseños (modelos, sprites, iconos, menú, letras y paleta), y el piloto del guerrero hecho a mano. Solo para consultar |
 | `referencia_godot/` | Código, mapas y documentos de antes. Empieza por su `LEEME.md` |
 
-Las pinturas rupestres nuevas usan el lápiz de `disenos/pinturas/lapiz.js`.
+No queda ningún diseño antiguo fuera de `copia_godot/`, por decisión de la persona: quiere el proyecto limpio. Si necesitas uno, descomprime el zip fuera de la carpeta y trae a Unity solo lo que se vaya a usar. Están en su carpeta `disenos/`.

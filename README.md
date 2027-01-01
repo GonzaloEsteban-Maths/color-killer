@@ -18,7 +18,6 @@ Juego de estrategia y defensa ambientado en el Paleolítico. Levantas un poblado
 
 1. Instala [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org) 20 o posterior.
 2. Instala [Unity Hub](https://unity.com/download) y, desde él, **Unity 6000.7.1f1**. Todos tenemos que usar la misma versión.
-3. Para tocar los modelos, instala [Blender](https://www.blender.org/download/) 5.3.
 
 El proyecto de Unity todavía no está creado.
 

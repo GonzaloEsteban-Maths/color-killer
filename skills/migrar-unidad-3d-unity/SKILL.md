@@ -1,11 +1,11 @@
 ---
 name: migrar-unidad-3d-unity
-description: Pasa una unidad de Primal Defense (tropa, héroe, dinosaurio, jefe o edificio) de sus modelos de Blender a 3D en Unity 6.7, fase a fase y comparándola con el sprite original. Úsala al migrar unidades a Unity o al trabajar en su modelo 3D, esqueleto, animación, horneado de mapas, control de silueta o importación en Unity.
+description: Método antiguo para pasar unidades de Primal Defense de Blender a Unity a mano. Retirado el 1 de enero de 2027, porque ahora se usa Meshy; pendiente de reescribir. Consúltalo solo para los tiempos de las animaciones, los límites de las articulaciones y los mapas.
 ---
 
 # Migración a 3D en Unity 6.7: proceso por unidad
 
-**Estado: en marcha.** El 1 de enero de 2027 se decidió pasar todo el juego a 3D en Unity. Cómo va está en `docs/estado-migracion.md`. El código de Godot está en `referencia_godot/`, solo para consultar.
+**Estado: retirado, pendiente de reescribir para Meshy.** No sigas estas fases. Siguen valiendo los tiempos (el golpe, a los 0,30 s), la cámara a 45°, que los codos y las rodillas doblen bien y que la unidad se siga reconociendo. Los modelos, sprites y programas que menciona están en los zips de `copia_godot/`.
 
 **En una frase:** se parte de los modelos de Blender de `disenos/modelos/`, se mejoran hasta que aguanten verse de cerca y se llevan a Unity, comparándolos en cada paso con el sprite original.
 

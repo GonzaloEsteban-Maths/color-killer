@@ -25,7 +25,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 Este apartado manda sobre el aspecto del juego.
 
-**Estilo objetivo:** modelos 3D que parten de los de Blender de `disenos/modelos/`, mejorados para que aguanten verse de cerca, y que se sigan reconociendo como los de la versión 2D. Cómo se pasa cada unidad está en `skills/migrar-unidad-3d-unity/SKILL.md`. El acabado final está en «Pendiente».
+**Estilo objetivo:** modelos 3D que aguanten verse de cerca y que se sigan reconociendo como los de la versión 2D. Los guerreros se hacen con Meshy. Los modelos y sprites de antes están en `copia_godot/`, como referencia. El acabado final está en «Pendiente».
 
 **Es un RTS:** vista en diagonal y mapa grande, en la selva, selva 2 y el valle nevado.
 
@@ -67,7 +67,7 @@ La batalla es el relato que alguien pinta en la pared de una cueva.
 
 #### Colores
 
-La paleta es común a unidades, edificios y terreno. Cada material parte de tres tonos. Los valores están también en `disenos/modelos/paleta.json`.
+La paleta es común a unidades, edificios y terreno. Cada material parte de tres tonos. La paleta completa está en `disenos/modelos/paleta.json`, dentro del zip del juego de Godot.
 
 | Uso | Sombra | Medio | Luz |
 |---|---|---|---|
@@ -120,7 +120,6 @@ Duran lo mismo que en la versión 2D:
 | Daño | 0,30 s |
 | Morir | 1,20 s |
 
-- **Creación:** se parte del modelo de Blender y se sigue el proceso por fases de `skills/migrar-unidad-3d-unity/SKILL.md`. Los modelos originales no se cambian.
 
 *Warcraft* y *StarCraft* son solo una referencia. Todos los dibujos del juego son propios o tienen licencia libre.
 
@@ -205,7 +204,7 @@ En la selva los dinosaurios corren a 134 unidades de mapa por segundo y en el va
 ### Poblado y escuadrones
 
 - La interfaz de abajo es solo para mandar a la tribu, al estilo de *StarCraft*. En el centro hay un botón por escuadrón y por héroe, con su vida. Sale en blanco y negro, sin texto, si el escuadrón ha caído o no está en el mapa. A la derecha salen el retrato animado y la información de lo elegido o señalado; si no hay nada, no se ve. Ese panel mide 396 × 200 puntos: cada cifra va en su columna, con su nombre debajo.
-- Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. Salen de los mismos modelos, vistos de cerca. Están en `disenos/interfaz/`.
+- Cada tropa, héroe, edificio y enemigo tiene su propio retrato, y cada tropa, campamento, héroe, poder y bendición, su icono. Salen de los mismos modelos, vistos de cerca.
 - Durante la oleada se puede pulsar cualquier tropa, edificio o enemigo para ver su información.
 
 **El poblado se maneja entero pulsando en el mapa,** con un menú que sale al lado de lo que se pulsa. No hay otro sitio donde comprar:
@@ -391,7 +390,7 @@ Cada partida sortea las entradas de cada oleada. La choza del explorador cuesta 
 | 7 | 60 / 60 / 0 | 36 / 36 / 0 |
 | 10 | 108 / 81 / 27 | 60 / 45 / 15 |
 
-Desde la cuarta oleada hasta la décima, salvo la séptima, aparecen **pterodáctilos** en la selva y en el valle. Siguen su sendero hasta encontrar tropas a 20 casillas o menos. Entonces dan la misma prioridad a arqueros, hechiceros y lanceros, eligiendo por cercanía. Si no hay tiradores, atacan a las demás tropas cercanas. Al despejarse la zona retoman el sendero. Pueden sobrevolar paredes y tropas, llegar a las mesetas y nadie los bloquea. Atacan en vuelo. Solo les dan los que disparan y la hoguera. Tienen 100 de vida, 15 de daño y velocidad 2,8. Cuentan dentro de los raptores de la tabla. Fuera de las avalanchas, en la selva sale uno de cada tres por cada camino, redondeando hacia arriba. En el valle se reparten por columnas y tienen 140 de vida. Desde la sexta pueden aparecer **gallimimus**. Corren a 180 en los tramos sin defensas (los demás, a 134) y a 4,5 cerca de ellas. Siguen el sendero hacia la hoguera. Al encontrar a una tropa cercana intentan rodearla y morderla por la espalda. Si no tienen espacio o tardan demasiado, atacan directamente. Solo los sujetan los guerreros y los mamuts. Nadie los persigue lejos de su puesto. Tienen 45 de vida y 10 de daño, y fuera de las avalanchas son uno de cada cuatro raptores en los caminos donde salen. También puede aparecer un **anquilosaurio** por camino. Tiene 400 de vida y las flechas de los arqueros le hacen la mitad de daño; las lanzas, un 75 % más, como a los triceratops. Su **coletazo** hace 20 de daño cada 1,4 segundos a su rival y a todas las tropas que tenga alrededor, menos a las que están en una meseta. No embiste y es algo más lento que un triceratops (1,0). **Va a por las torretas** desde 40 casillas, aunque tenga tropas más cerca; si no hay ninguna a su alcance, a por las chozas que tenga al lado. Hace el triple de daño (60) a torretas, murallas, puertas y chozas, pero no a la hoguera. Desde la novena sale un **paquicefalosaurio** por el segundo camino. Va a por los edificios cercanos y sus cabezazos hacen el doble de daño a las chozas (50), pero no a la hoguera ni a las tropas (25). Tiene 400 de vida, embiste como un triceratops y las lanzas también le hacen un 75 % más. Los pterodáctilos, los gallimimus, los anquilosaurios y los paquicefalosaurios tienen modelo propio (`modelar_pterodactilo.py`, `modelar_gallimimus.py`, `modelar_anquilosaurio.py` y `modelar_paquicefalosaurio.py`, en `disenos/modelos/`).
+Desde la cuarta oleada hasta la décima, salvo la séptima, aparecen **pterodáctilos** en la selva y en el valle. Siguen su sendero hasta encontrar tropas a 20 casillas o menos. Entonces dan la misma prioridad a arqueros, hechiceros y lanceros, eligiendo por cercanía. Si no hay tiradores, atacan a las demás tropas cercanas. Al despejarse la zona retoman el sendero. Pueden sobrevolar paredes y tropas, llegar a las mesetas y nadie los bloquea. Atacan en vuelo. Solo les dan los que disparan y la hoguera. Tienen 100 de vida, 15 de daño y velocidad 2,8. Cuentan dentro de los raptores de la tabla. Fuera de las avalanchas, en la selva sale uno de cada tres por cada camino, redondeando hacia arriba. En el valle se reparten por columnas y tienen 140 de vida. Desde la sexta pueden aparecer **gallimimus**. Corren a 180 en los tramos sin defensas (los demás, a 134) y a 4,5 cerca de ellas. Siguen el sendero hacia la hoguera. Al encontrar a una tropa cercana intentan rodearla y morderla por la espalda. Si no tienen espacio o tardan demasiado, atacan directamente. Solo los sujetan los guerreros y los mamuts. Nadie los persigue lejos de su puesto. Tienen 45 de vida y 10 de daño, y fuera de las avalanchas son uno de cada cuatro raptores en los caminos donde salen. También puede aparecer un **anquilosaurio** por camino. Tiene 400 de vida y las flechas de los arqueros le hacen la mitad de daño; las lanzas, un 75 % más, como a los triceratops. Su **coletazo** hace 20 de daño cada 1,4 segundos a su rival y a todas las tropas que tenga alrededor, menos a las que están en una meseta. No embiste y es algo más lento que un triceratops (1,0). **Va a por las torretas** desde 40 casillas, aunque tenga tropas más cerca; si no hay ninguna a su alcance, a por las chozas que tenga al lado. Hace el triple de daño (60) a torretas, murallas, puertas y chozas, pero no a la hoguera. Desde la novena sale un **paquicefalosaurio** por el segundo camino. Va a por los edificios cercanos y sus cabezazos hacen el doble de daño a las chozas (50), pero no a la hoguera ni a las tropas (25). Tiene 400 de vida, embiste como un triceratops y las lanzas también le hacen un 75 % más. Los pterodáctilos, los gallimimus, los anquilosaurios y los paquicefalosaurios tienen aspecto propio.
 
 ### Niveles y jefes
 
