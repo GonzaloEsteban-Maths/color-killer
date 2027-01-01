@@ -13,9 +13,8 @@ public static class EscenaComparar
 
     static readonly (string ruta, string material, string titulo, Vector3 sitio)[] Figuras =
     {
-        ("Assets/Modelos/raptor/raptor_propio.fbx", "Assets/Modelos/raptor/raptor.mat", "Raptor: hecho de cero", new Vector3(0f, 0f, 5.2f)),
-        ("Assets/Modelos/raptor/raptor_meshy.fbx", "Assets/Modelos/raptor/raptor.mat", "Raptor: Meshy + mandíbula", new Vector3(0f, 0f, 0f)),
-        ("Assets/Modelos/gallimimus/gallimimus_meshy.fbx", "Assets/Modelos/gallimimus/gallimimus.mat", "Naranja: Meshy + mandíbula", new Vector3(0f, 0f, -5.8f)),
+        ("Assets/Modelos/raptor/raptor_meshy.fbx", "Assets/Modelos/raptor/raptor.mat", "Raptor", new Vector3(0f, 0f, 2.8f)),
+        ("Assets/Modelos/gallimimus/gallimimus_meshy.fbx", "Assets/Modelos/gallimimus/gallimimus.mat", "Gallimimus", new Vector3(0f, 0f, -2.8f)),
     };
 
     [MenuItem("Primal Defense/Comparar esqueletos")]
@@ -57,7 +56,7 @@ public static class EscenaComparar
         EditorSceneManager.SaveScene(escena, Escena);
     }
 
-    static AnimationClip[] Clips(string ruta) =>
+    internal static AnimationClip[] Clips(string ruta) =>
         AssetDatabase.LoadAllAssetsAtPath(ruta).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__")).ToArray();
 
     static void Importar(string ruta)

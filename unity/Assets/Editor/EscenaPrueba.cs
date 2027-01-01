@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -16,6 +17,7 @@ public static class EscenaPrueba
     struct Figura
     {
         public string nombre;
+        public string animado;  // FBX con esqueleto y animaciones, ya a tamano real; vacio si aun no tiene
         public Medida medida;
         public float metros;
         public float giro;      // grados para que el modelo mire hacia +Z
@@ -27,7 +29,7 @@ public static class EscenaPrueba
         new Figura { nombre = "guerrero_maza", medida = Medida.Alto,  metros = 1.8f, giro = 0f, sitio = new Vector3(-3f, 0f, -3.5f) },
         new Figura { nombre = "maza_a",        medida = Medida.Alto,  metros = 1.1f, giro = 0f, sitio = new Vector3(-1.4f, 0f, -3.5f) },
         new Figura { nombre = "lancero",       medida = Medida.Alto,  metros = 1.8f, giro = 0f, sitio = new Vector3(0.2f, 0f, -3.5f) },
-        new Figura { nombre = "raptor",        medida = Medida.Largo, metros = 4f,   giro = -90f, sitio = new Vector3(-7f, 0f, 2f) },
+        new Figura { nombre = "raptor",        animado = "raptor_meshy", medida = Medida.Largo, metros = 4f,   giro = -90f, sitio = new Vector3(-7f, 0f, 2f) },
         new Figura { nombre = "gallimimus",    medida = Medida.Largo, metros = 5.5f, giro = 0f, sitio = new Vector3(-1.5f, 0f, 2f) },
         new Figura { nombre = "triceratops",   medida = Medida.Largo, metros = 8f,   giro = 0f, sitio = new Vector3(5f, 0f, 2f) },
     };
@@ -55,7 +57,8 @@ public static class EscenaPrueba
     static GameObject CrearPrefab(Figura f)
     {
         string carpeta = Modelos + f.nombre + "/";
-        string rutaModelo = carpeta + f.nombre + ".fbx";
+        bool animado = !string.IsNullOrEmpty(f.animado);
+        string rutaModelo = carpeta + (animado ? f.animado : f.nombre) + ".fbx";
         var importador = (ModelImporter)AssetImporter.GetAtPath(rutaModelo);
         if (importador.materialImportMode != ModelImporterMaterialImportMode.None)
         {
@@ -66,10 +69,21 @@ public static class EscenaPrueba
         var raiz = new GameObject(f.nombre);
         var modelo = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(rutaModelo), raiz.transform);
         modelo.name = "modelo";
-        modelo.transform.localRotation = Quaternion.Euler(0f, f.giro, 0f) * modelo.transform.localRotation;
+        if (!animado) modelo.transform.localRotation = Quaternion.Euler(0f, f.giro, 0f) * modelo.transform.localRotation;
 
         var material = CrearMaterial(carpeta + f.nombre);
         foreach (var r in modelo.GetComponentsInChildren<Renderer>()) r.sharedMaterial = material;
+
+        if (animado)
+        {
+            var animador = modelo.GetComponent<Animator>();
+            animador.runtimeAnimatorController = CrearControlador(carpeta + f.nombre, rutaModelo);
+            animador.applyRootMotion = false; // a las unidades las mueve el juego
+            Debug.Log($"FIGURA {f.nombre}: animada con {f.animado}");
+            var hecho = PrefabUtility.SaveAsPrefabAsset(raiz, carpeta + f.nombre + ".prefab");
+            Object.DestroyImmediate(raiz);
+            return hecho;
+        }
 
         Bounds caja = Caja(modelo);
         float actual = f.medida == Medida.Alto ? caja.size.y : caja.size.z;
@@ -82,6 +96,24 @@ public static class EscenaPrueba
         var prefab = PrefabUtility.SaveAsPrefabAsset(raiz, carpeta + f.nombre + ".prefab");
         Object.DestroyImmediate(raiz);
         return prefab;
+    }
+
+    // Un estado por animacion, sin reglas entre ellos: el juego pide la que toca. Empieza en Idle.
+    static AnimatorController CrearControlador(string ruta, string rutaModelo)
+    {
+        var controlador = AssetDatabase.LoadAssetAtPath<AnimatorController>(ruta + ".controller");
+        if (controlador == null) controlador = AnimatorController.CreateAnimatorControllerAtPath(ruta + ".controller");
+        var maquina = controlador.layers[0].stateMachine;
+        foreach (var clip in ComparadorEsqueletos.Ordenar(EscenaComparar.Clips(rutaModelo)))
+        {
+            AnimatorState estado = null;
+            foreach (var e in maquina.states) if (e.state.name == clip.name) estado = e.state;
+            if (estado == null) estado = maquina.AddState(clip.name);
+            estado.motion = clip;
+            if (clip.name == "Idle") maquina.defaultState = estado;
+        }
+        EditorUtility.SetDirty(controlador);
+        return controlador;
     }
 
     static Bounds Caja(GameObject objeto)

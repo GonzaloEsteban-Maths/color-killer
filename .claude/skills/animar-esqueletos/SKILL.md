@@ -91,6 +91,8 @@ Deben salir los cuatro clips de cada animal a 30 fps, con bucle solo en Idle y R
 4. Rehacer la escena cambia su archivo aunque no haya animales nuevos; es normal.
 5. Ábrelo con el menú **Primal Defense > Comparar esqueletos** y míralo en marcha. Déjalo sin pausa para la persona.
 
+Para ponerlo en el juego, escribe `animado = "ANIMAL_meshy"` en su línea de `Figuras`, en `EscenaPrueba.cs`, y rehaz la escena de prueba: crea el controlador y cambia el prefab, como en el raptor.
+
 ## 7. Enseñarlo y apuntarlo
 
 Di en español sencillo qué va a ver y qué teclas usar (1 a 4, E para los huesos, espacio para parar), y cuenta lo que no haya quedado perfecto. Apunta en `unity/Assets/Modelos/LEEME.md` los huesos y la velocidad natural de Run, y en `docs/estado-migracion.md` lo terminado. Se guarda cuando le guste.
