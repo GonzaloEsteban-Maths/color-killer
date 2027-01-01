@@ -14,9 +14,36 @@ Lee antes de empezar:
 
 Quien te habla probablemente **no sabe programar ni usar git**. Habla en español sencillo, explica qué va a notar en el juego y encárgate tú de los comandos.
 
+## Al iniciar cada sesión: comprobar las herramientas
+
+**NonoDevHacker trabaja con Codex y Gonzalo con Claude Code.** Haz siempre estas comprobaciones antes de la primera tarea, lanzándolas a la vez. Solo consultan, no cambian nada.
+
+| Quién | Comando | Qué debe salir |
+|---|---|---|
+| Los dos | `unity --version` | Una versión (1.4.0 o posterior) |
+| Los dos | `unity editors --installed --non-interactive` | `6000.7.1f1` |
+| Los dos | `unity auth status` | Sesión iniciada |
+| Los dos | `unity license status --non-interactive` | Una licencia de Unity |
+| Los dos | `git --version` y `node --version` | Una versión de cada uno |
+| Solo Claude Code | `claude plugin list` | `unity@unity-agent-plugin` y `csharp-lsp@claude-plugins-official`, habilitados |
+| Solo Claude Code | `dotnet --list-sdks` y `csharp-ls --version` | SDK 11 o posterior y una versión de `csharp-ls` |
+| Solo Codex | `unity skill install --list` | Las skills de Unity instaladas para `codex` |
+
+- Si todo está bien, dilo en una línea y sigue.
+- Si falta algo, di qué es y para qué sirve, y **pide permiso antes de instalarlo**. Si un comando no aparece, mira primero si basta con abrir otra terminal.
+- Cada IA toca solo su propia configuración: Claude Code no cambia la de Codex, ni al revés.
+- Si falta la sesión de Unity, la persona ejecuta `unity auth login`. Nunca pidas ni escribas contraseñas.
+
+Para instalar lo que falte en Windows, con permiso:
+
+- Unity CLI: `winget install Unity.CLI`
+- Plugin de Unity (Claude Code): `claude plugin marketplace add Unity-Technologies/unity-agent-plugin` y `claude plugin install unity@unity-agent-plugin`
+- C# (Claude Code): `winget install --id Microsoft.DotNet.SDK.11 --exact`, `dotnet tool install --global csharp-ls --source https://api.nuget.org/v3/index.json` y `claude plugin install csharp-lsp@claude-plugins-official`
+- Skills de Unity (Codex): `unity skill install codex`
+
 ## Cómo trabajar
 
-1. Al empezar: `node tareas actualizar`.
+1. Al empezar, tras comprobar las herramientas: `node tareas actualizar`.
 2. Haz un cambio pequeño y que se pueda probar.
 3. Pruébalo tú, pide a la persona que lo pruebe en Unity y arregla lo que falle.
 4. Apunta en `docs/estado-migracion.md` lo que se termine.

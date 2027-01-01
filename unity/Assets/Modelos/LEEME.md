@@ -13,8 +13,20 @@ Bajados de la cuenta de Meshy el 1 de enero de 2027. Cada carpeta lleva el model
 
 ## Qué les falta
 
-- **No tienen esqueleto ni animaciones.**
+- **No tienen esqueleto ni animaciones,** salvo el raptor y el gallimimus (ver abajo).
 - **El guerrero y el lancero van con las manos vacías.** La maza está aparte y la lanza no está hecha.
+
+## Modelos animados
+
+| Archivo | Esqueleto | Huesos | Metros por segundo a los que Run no patina |
+|---|---|---:|---:|
+| `raptor/raptor_propio.fbx` | Hecho de cero en Blender | 27 | 4,5 |
+| `raptor/raptor_meshy.fbx` | El de Meshy, más mandíbula | 63 | 5,0 |
+| `gallimimus/gallimimus_meshy.fbx` | El de Meshy, más mandíbula | 49 | 5,7 |
+
+Los tres llevan los clips Idle (2 s, bucle), Run (0,6 s, bucle, sin avanzar), Attack (0,8 s; muerde a los 0,43 s) y Death (1,2 s). Ya tienen el tamaño real, los pies en el suelo y miran hacia +Z. Usan el material de su carpeta.
+
+Los genera `herramientas/animar_dinosaurios.py` con Blender 5.3; cómo usarlo está al principio del archivo. Los esqueletos de Meshy se descargan de su web, del modelo que lleva el icono de animación.
 
 ## Qué no se ha traído
 

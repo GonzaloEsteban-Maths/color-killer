@@ -109,7 +109,7 @@ public static class EscenaPrueba
         return material;
     }
 
-    static void PonerSuelo()
+    internal static void PonerSuelo()
     {
         const string ruta = "Assets/Escenas/suelo_prueba.mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(ruta);
@@ -129,7 +129,7 @@ public static class EscenaPrueba
         suelo.GetComponent<Renderer>().sharedMaterial = material;
     }
 
-    static void PonerLuz()
+    internal static void PonerLuz()
     {
         // Sol arriba a la izquierda: las sombras caen hacia abajo a la derecha de la pantalla.
         var sol = new GameObject("Sol").AddComponent<Light>();
