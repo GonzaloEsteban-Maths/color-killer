@@ -26,7 +26,16 @@ Bajados de la cuenta de Meshy el 1 de enero de 2027. Cada carpeta lleva el model
 
 Los tres llevan los clips Idle (2 s, bucle), Run (0,6 s, bucle, sin avanzar), Attack (0,8 s; muerde a los 0,43 s) y Death (1,2 s). Ya tienen el tamaño real, los pies en el suelo y miran hacia +Z. Usan el material de su carpeta.
 
-Los genera `herramientas/animar_dinosaurios.py` con Blender 5.3; cómo usarlo está al principio del archivo. Los esqueletos de Meshy se descargan de su web, del modelo que lleva el icono de animación.
+Los genera `.claude/skills/animar-esqueletos/scripts/animar_dinosaurios.py` con Blender 5.3. El método completo está en `.claude/skills/animar-esqueletos/SKILL.md`. Los esqueletos de Meshy se descargan de su web, del modelo que lleva el icono de animación.
+
+## Normas para modelos y animaciones
+
+- **La unidad se tiene que seguir reconociendo.** Antes de cambiarla, apunta de tres a cinco rasgos que no se tocan. En el guerrero de maza: maza enorme con piedras, piel azul al hombro, moño con hueso y espalda encorvada.
+- **El golpe cae a los 0,30 s y el ataque dura 0,60 s.** El daño lo decide la pelea, no la animación. La hoguera y las torretas tienen sus propios tiempos. Los ataques del raptor y del gallimimus (muerden a los 0,43 s de 0,8 s) todavía no lo cumplen.
+- **Cuerpos creíbles:** codos y rodillas doblan solo hacia su lado y no pasan de unos 140°. Los pies no patinan.
+- **Nada atraviesa nada:** se admiten roces de hasta 4 cm donde algo se apoya y de 1,5 cm en la cara. Mídelo en toda la animación y míralo a cámara lenta.
+- **Niveles 2 y 3:** mismo cuerpo y esqueleto, con piezas añadidas.
+- **Un solo material por unidad**, sin luces ni sombras pintadas en el color: la luz la pone Unity. Nada metálico.
 
 ## Qué no se ha traído
 

@@ -1,13 +1,14 @@
 """Anima dinosaurios de dos patas de Meshy: Idle, Run, Attack y Death.
 
 Se usa con Blender 5.3, sin abrir su ventana:
-  blender -b --factory-startup -P herramientas/animar_dinosaurios.py -- CUAL carpeta_de_salida [modelo.glb] [fotos]
+  blender -b --factory-startup -P .claude/skills/animar-esqueletos/scripts/animar_dinosaurios.py -- CUAL carpeta_de_salida [modelo.glb] [fotos]
 
-CUAL es uno de estos:
+CUAL es ANIMAL_meshy, con el animal en FICHAS, o raptor_propio:
   raptor_propio      el raptor rojo con un esqueleto hecho aqui desde cero
   raptor_meshy       el raptor rojo con el esqueleto de Meshy, mas mandibula (pide su .glb)
   gallimimus_meshy   el gallimimus con el esqueleto de Meshy, mas mandibula (pide su .glb)
 El .glb se descarga de Meshy, del modelo que lleva el icono de animacion.
+Para anadir un dinosaurio de dos patas basta con escribir su ficha en FICHAS.
 
 Deja CUAL.fbx y CUAL.blend. Con "fotos" dibuja ademas fotogramas de perfil, de frente y desde
 arriba. El animal mira hacia -Y en Blender, que es +Z en Unity. Las animaciones son las mismas
@@ -23,7 +24,7 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-MODELOS = os.path.join(AQUI, "..", "unity", "Assets", "Modelos")
+MODELOS = os.path.join(AQUI, "..", "..", "..", "..", "unity", "Assets", "Modelos")
 FPS = 30
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 CUAL = ARGS[0]
@@ -31,10 +32,65 @@ SALIDA = os.path.abspath(ARGS[1])
 GLB = next((a for a in ARGS if a.endswith(".glb")), None)
 FOTOS = "fotos" in ARGS
 ANIMAL = CUAL.split("_")[0]
-LARGO = {"raptor": 4.0, "gallimimus": 5.5}[ANIMAL]   # metros, como en EscenaPrueba.cs
 MODELO = os.path.join(MODELOS, ANIMAL)
 V = Vector
 LADOS = ("L", "R")   # L es la izquierda del animal: +X
+
+
+# ---------------------------------------------------------------- fichas
+# Todo lo propio de cada animal. Los datos se sacan con inspeccionar_modelo.py.
+#   largo    metros de la nariz a la cola, los mismos que en EscenaPrueba.cs
+#   huesos   numero del hueso de Meshy (Bone_005 es 5) y como se llama aqui
+#   boca     labios: puntos (y, z) de la linea de la boca, del morro a la comisura, en metros y ya a escala
+#            atras / delante: y donde la mandibula empieza a moverse y donde se mueve del todo
+#            piso: por debajo de esta z no es cabeza (evita enganchar las garras de las manos)
+#            cerrada: el modelo no tiene boca por dentro y hay que cortarla
+#            abre / cierra: cuanto sigue la mandibula a la animacion, de 0 a 1
+def p(px, py, x=0.0):
+    """Punto medido sobre la foto de perfil de 1500x1125 (0,0007 unidades por pixel)."""
+    return V((x, (px - 750) * .0007 * 4, ((562 - py) * .0007 + .3694) * 4))
+
+
+def _mano(l, *n): return dict(zip(n, [f"{x}.{l}" for x in (
+    "clavicula", "brazo", "antebrazo", "mano", "dedo_a1", "dedo_a2", "dedo_b1", "dedo_b2", "dedo_c1", "dedo_c2",
+    "dedo_d1", "dedo_d2")]))
+def _pie(l, *n): return dict(zip(n, [f"{x}.{l}" for x in (
+    "muslo", "espinilla", "metatarso", "pie", "dedos", "dedo_pie_a1", "dedo_pie_a2", "dedo_pie_b1", "dedo_pie_b2",
+    "espolon_1", "espolon_2", "talon_1", "talon_2")]))
+
+
+def _g(v): return v * 5.5 / 2.702     # medidas tomadas sobre el .glb del gallimimus
+
+
+FICHAS = {
+    "raptor": dict(
+        largo=4.0,
+        boca=dict(labios=[p(50, 285), p(180, 240), p(285, 218)], atras=p(300, 0).y, delante=p(235, 0).y,
+                  piso=p(0, 360).z, cerrada=False, abre=1, cierra=1),
+        huesos={0: "cadera", 2: "columna_1", 1: "pecho", 28: "cuello_1", 27: "cuello_2", 26: "cuello_3",
+               25: "cuello_4", 24: "cabeza", 23: "hocico",
+               **{14 - i: f"cola_{i + 1}" for i in range(6)},
+               **_mano("R", 18, 17, 16, 15, 38, 37, 40, 39, 42, 41),
+               **_mano("L", 22, 21, 20, 19, 44, 43, 46, 45, 48, 47),
+               **_pie("R", 5, 4, 3, 30, 29, 50, 49, 52, 51, 54, 53, 32, 31),
+               **_pie("L", 8, 7, 6, 34, 33, 56, 55, 58, 57, 60, 59, 36, 35)}),
+    "gallimimus": dict(
+        largo=5.5,
+        boca=dict(labios=[V((0, _g(y), _g(z))) for y, z in (
+            (-1.35, 1.616), (-1.26, 1.630), (-1.20, 1.655), (-1.16, 1.6775), (-1.095, 1.680), (-1.045, 1.691))],
+            atras=_g(-1.03), delante=_g(-1.10), piso=_g(1.5), cerrada=True, abre=.45, cierra=0),
+        huesos={0: "cadera", 3: "columna_1", 2: "columna_2", 1: "pecho", 32: "cuello_1", 31: "cuello_2",
+                   30: "cuello_3", 29: "cuello_4", 28: "cabeza",
+                   **{9 - i: f"cola_{i + 1}" for i in range(6)},
+                   **_mano("L", 23, 22, 21, 20, 34, 33, 36, 35, 38, 37, 40, 39),
+                   **_mano("R", 27, 26, 25, 24, 42, 41, 44, 43, 46, 45),
+                   14: "muslo.L", 13: "espinilla.L", 12: "metatarso.L", 11: "dedos.L", 10: "puntas.L",
+                   19: "muslo.R", 18: "espinilla.R", 17: "metatarso.R", 16: "dedos.R", 15: "puntas.R"}),
+}
+if ANIMAL not in FICHAS:
+    sys.exit(f"No hay ficha de «{ANIMAL}». Hay: {', '.join(FICHAS)}")
+FICHA = FICHAS[ANIMAL]
+LARGO, BOCA = FICHA["largo"], FICHA["boca"]
 
 
 # ---------------------------------------------------------------- modelo
@@ -74,11 +130,6 @@ def pintar(malla):
 
 
 # ---------------------------------------------------------------- esqueleto
-def p(px, py, x=0.0):
-    """Punto medido sobre la foto de perfil de 1500x1125 (0,0007 unidades por pixel)."""
-    return V((x, (px - 750) * .0007 * 4, ((562 - py) * .0007 + .3694) * 4))
-
-
 CENTRO = [  # nombre, padre, cabeza, punta
     ("cadera", "raiz", p(745, 520), p(660, 500)),
     ("columna", "cadera", p(660, 500), p(540, 465)),
@@ -198,18 +249,8 @@ def repartir_pesos(malla, esq):
     return (*guardar_pesos(malla, nombres, w), co)
 
 
-BOCA = {  # linea de los labios, de delante atras, y donde empieza a contar la bisagra (y, z en m)
-    "raptor": dict(labios=[p(50, 285), p(180, 240), p(285, 218)], atras=p(300, 0).y, delante=p(235, 0).y,
-                   piso=p(0, 360).z),
-    "gallimimus": dict(labios=[V((0, y * 5.5 / 2.702, z * 5.5 / 2.702)) for y, z in (
-        (-1.35, 1.616), (-1.26, 1.630), (-1.20, 1.655), (-1.16, 1.6775), (-1.095, 1.680), (-1.045, 1.691))],
-        atras=-1.03 * 5.5 / 2.702, delante=-1.10 * 5.5 / 2.702,
-        piso=1.5 * 5.5 / 2.702),
-}
-
-
 def separar_mandibula(w, man, co):
-    b = BOCA[ANIMAL]
+    b = BOCA
     linea = np.interp(co[:, 1], [q.y for q in b["labios"]], [q.z for q in b["labios"]])
     baja = (co[:, 2] < linea) * (co[:, 2] > b["piso"]) * rampa(-co[:, 1], -b["atras"], -b["delante"])
     w *= (1 - baja)[:, None]
@@ -221,8 +262,8 @@ def cortar_boca(malla):
 
     Entre los dos cortes queda una tira finisima: cerrada no se ve y al abrir hace de boca.
     """
-    me, labios = malla.data, BOCA[ANIMAL]["labios"]
-    piso, e = BOCA[ANIMAL]["piso"], .002
+    me, labios = malla.data, BOCA["labios"]
+    piso, e = BOCA["piso"], .002
     bm = bmesh.new()
     bm.from_mesh(me)
 
@@ -314,32 +355,6 @@ def guardar_pesos(malla, nombres, w):
 
 
 # ---------------------------------------------------------------- esqueleto de Meshy
-def _mano(l, *n): return dict(zip(n, [f"{x}.{l}" for x in (
-    "clavicula", "brazo", "antebrazo", "mano", "dedo_a1", "dedo_a2", "dedo_b1", "dedo_b2", "dedo_c1", "dedo_c2",
-    "dedo_d1", "dedo_d2")]))
-def _pie(l, *n): return dict(zip(n, [f"{x}.{l}" for x in (
-    "muslo", "espinilla", "metatarso", "pie", "dedos", "dedo_pie_a1", "dedo_pie_a2", "dedo_pie_b1", "dedo_pie_b2",
-    "espolon_1", "espolon_2", "talon_1", "talon_2")]))
-
-
-NOMBRES = {
-    "raptor": {0: "cadera", 2: "columna_1", 1: "pecho", 28: "cuello_1", 27: "cuello_2", 26: "cuello_3",
-               25: "cuello_4", 24: "cabeza", 23: "hocico",
-               **{14 - i: f"cola_{i + 1}" for i in range(6)},
-               **_mano("R", 18, 17, 16, 15, 38, 37, 40, 39, 42, 41),
-               **_mano("L", 22, 21, 20, 19, 44, 43, 46, 45, 48, 47),
-               **_pie("R", 5, 4, 3, 30, 29, 50, 49, 52, 51, 54, 53, 32, 31),
-               **_pie("L", 8, 7, 6, 34, 33, 56, 55, 58, 57, 60, 59, 36, 35)},
-    "gallimimus": {0: "cadera", 3: "columna_1", 2: "columna_2", 1: "pecho", 32: "cuello_1", 31: "cuello_2",
-                   30: "cuello_3", 29: "cuello_4", 28: "cabeza",
-                   **{9 - i: f"cola_{i + 1}" for i in range(6)},
-                   **_mano("L", 23, 22, 21, 20, 34, 33, 36, 35, 38, 37, 40, 39),
-                   **_mano("R", 27, 26, 25, 24, 42, 41, 44, 43, 46, 45),
-                   14: "muslo.L", 13: "espinilla.L", 12: "metatarso.L", 11: "dedos.L", 10: "puntas.L",
-                   19: "muslo.R", 18: "espinilla.R", 17: "metatarso.R", 16: "dedos.R", 15: "puntas.R"},
-}
-
-
 def cargar_meshy():
     """Trae modelo, esqueleto y pesos de Meshy, pone nombres, y anade raiz y mandibula."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -362,8 +377,14 @@ def cargar_meshy():
     esq.data.transform(m)
     malla.name = malla.data.name = ANIMAL
     esq.name, esq.data.name = ANIMAL + "_esqueleto", "esqueleto"
+    faltan = {int(b.name.split("_")[1]) for b in esq.data.bones} ^ set(FICHA["huesos"])
+    base = ["cadera", "columna_1", "pecho", "cuello_1", "cuello_2", "cabeza", "cola_1"] + [
+        f"{n}.{s}" for s in LADOS for n in ("muslo", "espinilla", "metatarso", "dedos")]
+    sin = [n for n in base if n not in FICHA["huesos"].values()]
+    if faltan or sin:
+        sys.exit(f"Ficha incompleta. Numeros que no casan con el modelo: {sorted(faltan)}. Huesos sin asignar: {sin}")
     for b in esq.data.bones:
-        b.name = NOMBRES[ANIMAL][int(b.name.split("_")[1])]
+        b.name = FICHA["huesos"][int(b.name.split("_")[1])]
     bpy.context.view_layer.objects.active = esq
     bpy.ops.object.mode_set(mode="EDIT")
     eb = esq.data.edit_bones
@@ -372,7 +393,7 @@ def cargar_meshy():
     raiz.use_deform = False
     eb["cadera"].use_connect = False
     eb["cadera"].parent = raiz
-    b = BOCA[ANIMAL]
+    b = BOCA
     man = eb.new("mandibula")
     labio = b["labios"]
     man.head = V((0, b["atras"], labio[-1].z))
@@ -397,7 +418,7 @@ def cargar_meshy():
     md.object = esq
     pintar(malla)
 
-    if ANIMAL == "gallimimus":
+    if BOCA["cerrada"]:
         cortar_boca(malla)
     me = malla.data
     nombres = [x.name for x in esq.data.bones]
@@ -423,9 +444,6 @@ def rx(g): return Matrix.Rotation(math.radians(g), 3, "X")   # + = morro abajo
 def ry(g): return Matrix.Rotation(math.radians(g), 3, "Y")   # + = cae a su izquierda
 def rz(g): return Matrix.Rotation(math.radians(g), 3, "Z")   # + = mira a su izquierda
 def giro(x=0, y=0, z=0): return rz(z) @ ry(y) @ rx(x)
-
-
-APERTURA = {"raptor": (1, 1), "gallimimus": (.45, 0)}[ANIMAL]   # el gallimimus ya esta con la boca cerrada
 
 
 class Poses:
@@ -475,8 +493,8 @@ class Poses:
     def repartir(self, fk):
         """Pasa los giros de la animacion a los huesos que tenga este esqueleto."""
         out = dict(fk)
-        out["mandibula"] = (fk["mandibula"][0] * APERTURA[0] if fk["mandibula"][0] > 0
-                            else fk["mandibula"][0] * APERTURA[1], 0, 0)
+        out["mandibula"] = (fk["mandibula"][0] * BOCA["abre"] if fk["mandibula"][0] > 0
+                            else fk["mandibula"][0] * BOCA["cierra"], 0, 0)
         col = self.reparto["columna"]
         for n in col:
             out[n] = tuple(x / len(col) for x in fk["columna"])
