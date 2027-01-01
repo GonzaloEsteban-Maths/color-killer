@@ -124,12 +124,6 @@ const maza = (p, x1, y1, x2, y2) => { p.tubo(x1, y1, 1.1, x2, y2, 1.4, MADERA); 
 const roca = (p, x, y, r) => p.tubo(x - r * .2, y, r, x + r * .2, y, r * .92, PIEDRA);
 // Colmillo curvo que pasa por tres puntos
 function colmillo(p, a, b, c, g) { for (let t = 0; t < 1; t += .1) { const q = u => [0, 1].map(k => (1 - u) ** 2 * a[k] + 2 * u * (1 - u) * b[k] + u * u * c[k]); const [x1, y1] = q(t), [x2, y2] = q(t + .1); p.tubo(x1, y1, g * (1 - t * .7), x2, y2, g * (1 - (t + .1) * .7), MARFIL); } }
-function craneoMamut(p, x, y, e = 1) { // mira a la derecha
-  for (const s of [-1, 1]) colmillo(p, [x + 3 * e, y + s * 3 * e], [x + 11 * e, y + s * 10 * e], [x + 15 * e, y + s * 2.5 * e], 1.9 * e);
-  p.tubo(x - 2 * e, y, 5 * e, x + 4 * e, y, 3.2 * e, MARFIL);
-  for (const s of [-1, 1]) p.tubo(x + 1.5 * e, y + s * 2.4 * e, 1.1 * e, x + 2.4 * e, y + s * 2.2 * e, 1 * e, HUECO);
-}
-
 const EDIFICIOS = {
   campamento_guerreros: [64, z => {
     z.suelo(27);
@@ -215,18 +209,6 @@ const EDIFICIOS = {
       z.todo((u, v, x, y) => { if (Math.hypot(x - X, y - Y) > R || t > .45 && (u + v & 1) || t > .8 && (u & 1)) return; const b = z.lee(u, v), h = LOBO[y - Y + x - X < -R * .1 ? 3 : 2]; if (b[3]) z.pon(u, v, [0, 1, 2].map(q => Math.round(b[q] * .3 + h[q] * .7))); });
     }
   }],
-  central_choza: [88, z => {
-    z.suelo(39);
-    choza(z, -3, 0, 27, MAMUT, { gajos: 10, palos: 8, puerta: false, pinta: (a, t) => { const o = .7 + .05 * Math.sin(a * 10); return t > o && t < o + .07 ? ROJO[Math.cos(a) * .6 + Math.sin(a) * .8 < .1 ? 2 : 1] : 0; } });
-    // pared baja de huesos
-    for (let i = 0; i < 20; i++) { const a = .3 + i * (TAU - .6) / 19, x = -3 + Math.cos(a) * 30, y = Math.sin(a) * 30; z.pieza(p => { const u = -Math.sin(a) * 2.6, v = Math.cos(a) * 2.6; p.tubo(x - u, y - v, 2.7, x + u, y + v, 2.2, MARFIL); }, 0); }
-    // colmillos que sujetan las pieles
-    for (let i = 0; i < 8; i++) { const a = (i + .5) * TAU / 8; if (Math.abs(Math.sin(a)) < .5 && Math.cos(a) > 0) continue; const q = (r, g) => [-3 + Math.cos(a + g) * r, Math.sin(a + g) * r]; z.pieza(p => colmillo(p, q(29, 0), q(21, .22), q(11, 0), 2.3), 1); }
-    // entrada con craneo de mamut
-    z.pieza(p => { p.tubo(14, 0, 4, 25, 0, 6.5, HUECO); for (const s of [-1, 1]) p.tubo(12, s * 3, 1.5, 27, s * 8, 2.2, OSO); }, 1);
-    z.pieza(p => craneoMamut(p, 15, 0, 1.15), 2);
-    for (const s of [-1, 1]) hoguera(z, 32, s * 17, 3.8);
-  }],
 };
 
 // ---- Archivos ----
@@ -237,44 +219,7 @@ function guarda(nombre, z) {
   const cab = Buffer.alloc(13); cab.writeUInt32BE(z.w); cab.writeUInt32BE(z.h, 4); cab[8] = 8; cab[9] = 6;
   fs.writeFileSync(new URL(nombre, import.meta.url), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', zlib.deflateSync(d, { level: 9 })), trozo('IEND', Buffer.alloc(0))]));
 }
-// Lee un PNG de los que crean nuestros programas (sin filtros)
-function abre(ruta) {
-  const m = fs.readFileSync(new URL(ruta, import.meta.url)), w = m.readUInt32BE(16), h = m.readUInt32BE(20), n = m[25] === 6 ? 4 : 3, idat = [];
-  for (let q = 8; q < m.length;) { const l = m.readUInt32BE(q); if (m.toString('latin1', q + 4, q + 8) === 'IDAT') idat.push(m.subarray(q + 8, q + 8 + l)); q += l + 12; }
-  const c = zlib.inflateSync(Buffer.concat(idat)), z = new Lienzo(w, h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = y * (w * n + 1) + 1 + x * n; z.pon(x, y, [c[p], c[p + 1], c[p + 2]], n === 4 ? c[p + 3] : 255); }
-  return z;
-}
-const DIB = {};
-for (const [nombre, [tam, dibuja]] of Object.entries(EDIFICIOS)) { const z = new Lienzo(tam); dibuja(z); DIB[nombre] = z; guarda(nombre + '.png', z); }
-
-function lamina(archivo, nombres, lado, e) {
-  const lam = new Lienzo(lado * nombres.length, lado);
-  nombres.forEach((n, i) => {
-    for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) lam.pon(i * lado + x, y, x < 3 || y < 3 || x > lado - 4 || y > lado - 4 ? BORDE : rgb('b08a57'));
-    const z = DIB[n]; lam.pega(z, i * lado + (lado - z.w * e >> 1), lado - z.h * e >> 1, e);
-  });
-  guarda(archivo, lam);
-}
-lamina('lamina_campamentos.png', ['campamento_guerreros', 'campamento_lanceros', 'campamento_lanzapiedras', 'campamento_hechiceros', 'campamento_jinetes'], 400, 6);
-lamina('lamina_central.png', ['central_hoguera', 'central_choza'], 640, 7);
-
-// Poblado de ejemplo sobre el mapa, a tamano real y ampliado x4
-const mapa = abre('../mapas/mapa_01.png');
-function escena(archivo, central) {
-  const v = new Lienzo(480, 270), X0 = 190, Y0 = 141;
-  for (let y = 0; y < 270; y++) for (let x = 0; x < 480; x++) v.pon(x, y, mapa.lee(x + X0, y + Y0).slice(0, 3));
-  for (const [n, x, y] of [[central, 430, 276], ['campamento_guerreros', 482, 238], ['campamento_lanceros', 420, 215], ['campamento_hechiceros', 362, 248], ['campamento_lanzapiedras', 488, 306], ['campamento_jinetes', 376, 316]]) v.pega(DIB[n], x - X0 - DIB[n].w / 2, y - Y0 - DIB[n].h / 2);
-  for (const [n, t, x, y] of [['guerrero_maza_1', 64, 545, 240], ['guerrero_maza_1', 64, 545, 272], ['jinete_mamut_1', 80, 560, 312]]) {
-    const hoja = abre(`../unidades/${n}.png`), u = new Lienzo(t);
-    for (let j = 0; j < t; j++) for (let i = 0; i < t; i++) { const c = hoja.lee(i, j); if (c[3]) u.pon(i, j, c.slice(0, 3)); }
-    const X = x - X0 - t / 2, Y = y - Y0 - t / 2;
-    u.todo((i, j) => { if (u.lee(i, j)[3]) { const c = v.lee(X + i + 2, Y + j + 3); v.pon(X + i + 2, Y + j + 3, [c[0] * .62, c[1] * .66, c[2] * .76].map(Math.round)); } });
-    v.pega(u, X, Y);
-  }
-  const g = new Lienzo(1920, 1080); g.pega(v, 0, 0, 4); guarda(archivo, g);
-}
-escena('escena_hoguera.png', 'central_hoguera'); escena('escena_choza.png', 'central_choza');
+for (const [nombre, [tam, dibuja]] of Object.entries(EDIFICIOS)) { const z = new Lienzo(tam); dibuja(z); if (nombre !== 'central_hoguera') guarda(nombre + '.png', z); }
 
 // ---- Hoguera animada ----
 const FASES = [0, 1, 2, 3, 4, 5].map(i => i * TAU / 6);
@@ -282,34 +227,3 @@ const FUEGO = [0, 1, 2].map(estado => FASES.map(fase => { const z = new Lienzo(8
 const hojaFuego = new Lienzo(88 * 6, 88 * 3);
 FUEGO.forEach((fotos, y) => fotos.forEach((z, x) => hojaFuego.pega(z, x * 88, y * 88)));
 guarda('central_hoguera_fuego.png', hojaFuego);
-
-// GIF en bucle, para ver la animacion. pausa: centesimas de segundo por fotograma
-function gif(archivo, fotos, e, pausa) {
-  const W = fotos[0].w * e, H = fotos[0].h * e, colores = [], indice = new Map(), bloques = [];
-  const color = c => { const k = c[0] << 16 | c[1] << 8 | c[2]; if (!indice.has(k)) { if (colores.length < 256) { indice.set(k, colores.length); colores.push(c); } else { let m = 0, md = 1e9; colores.forEach((o, i) => { const d = (o[0] - c[0]) ** 2 + (o[1] - c[1]) ** 2 + (o[2] - c[2]) ** 2; if (d < md) { md = d; m = i; } }); indice.set(k, m); } } return indice.get(k); };
-  for (const z of fotos) {
-    const px = new Uint8Array(W * H);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) px[y * W + x] = color(z.lee(x / e | 0, y / e | 0).slice(0, 3));
-    const sale = []; let bits = 0, nb = 0, tam = 9, sig = 258, tabla = new Map(), pre = px[0]; // compresion LZW
-    const emite = c => { bits |= c << nb; nb += tam; while (nb >= 8) { sale.push(bits & 255); bits >>>= 8; nb -= 8; } };
-    emite(256);
-    for (let i = 1; i < px.length; i++) {
-      const clave = pre << 8 | px[i], ya = tabla.get(clave);
-      if (ya !== undefined) { pre = ya; continue; }
-      emite(pre);
-      if (sig < 4096) { if (sig === 1 << tam) tam++; tabla.set(clave, sig++); } else { emite(256); tabla = new Map(); tam = 9; sig = 258; }
-      pre = px[i];
-    }
-    emite(pre); if (sig === 1 << tam && tam < 12) tam++; emite(257); if (nb) sale.push(bits & 255);
-    bloques.push(Buffer.from([0x21, 0xF9, 4, 4, pausa, 0, 0, 0, 0x2C, 0, 0, 0, 0, W & 255, W >> 8, H & 255, H >> 8, 0, 8]));
-    for (let i = 0; i < sale.length; i += 255) { const t = sale.slice(i, i + 255); bloques.push(Buffer.from([t.length, ...t])); }
-    bloques.push(Buffer.from([0]));
-  }
-  const paleta = Buffer.alloc(768); colores.forEach((c, i) => paleta.set(c, i * 3));
-  fs.writeFileSync(new URL(archivo, import.meta.url), Buffer.concat([Buffer.from('GIF89a'), Buffer.from([W & 255, W >> 8, H & 255, H >> 8, 0xF7, 0, 0]), paleta, Buffer.from([0x21, 0xFF, 11]), Buffer.from('NETSCAPE2.0'), Buffer.from([3, 1, 0, 0, 0]), ...bloques, Buffer.from([0x3B])]));
-}
-// Los tres estados, uno al lado del otro
-gif('animacion_hoguera.gif', FASES.map((_, k) => {
-  const z = new Lienzo(88 * 3, 88); z.todo((i, j) => z.pon(i, j, rgb('b08a57')));
-  FUEGO.forEach((fotos, i) => z.pega(fotos[k], i * 88, 0)); return z;
-}), 5, 12);

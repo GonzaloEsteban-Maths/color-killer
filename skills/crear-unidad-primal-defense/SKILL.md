@@ -11,7 +11,7 @@ Trabaja desde la raíz de color-killer. Lee AGENTS.md y las secciones pertinente
 
 - Distingue una petición de ideas, un modelo para revisar y una incorporación a las oleadas o al sistema de compras. Implementa el alcance pedido. Pregunta por decisiones pendientes que lo condicionen. Para un ensayo identifica las cifras provisionales y deja intacta la progresión.
 - Define qué hará distinto en combate, cómo podrá responder el jugador y qué gesto anticipará el ataque. Diseña una silueta legible al zoom normal, también en reposo y de perfil. El dilofosaurio comparte esqueleto con el raptor, pero el cuello, la gola, la vela dorsal y la cola permiten reconocerlo antes de disparar.
-- Para efectos nuevos presenta la ficha y las opciones de AGENTS.md antes de programarlos. Espera aprobación explícita. Avanza en el modelo mientras tanto. Las decisiones del dilofosaurio sobre color, daño o pruebas de rendimiento son específicas de esa unidad.
+- Para efectos nuevos presenta la ficha y las opciones de docs/como-anadir-efectos.md antes de programarlos. Espera aprobación explícita. Avanza en el modelo mientras tanto. Las decisiones del dilofosaurio sobre color, daño o pruebas de rendimiento son específicas de esa unidad.
 
 ## Modelo, dibujos y retrato
 

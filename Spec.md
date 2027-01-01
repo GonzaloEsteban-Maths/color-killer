@@ -21,7 +21,7 @@ Construyes y defiendes un poblado del Paleolítico, en un mapa abierto, contra a
 
 ### Identidad visual
 
-Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las tareas están en [`docs/migracion-visual.md`](docs/migracion-visual.md), y las referencias, en `ejemplos/NOTAS.md`.
+Este apartado manda sobre el aspecto del juego.
 
 **Estilo objetivo:** píxel art marcado en vista oblicua, como *StarCraft*. Los dibujos se sacan de modelos 3D, pero el juego sigue siendo 2D y nunca carga esos modelos.
 
@@ -29,7 +29,7 @@ Este apartado manda sobre el aspecto del juego. El análisis, el proceso y las t
 
 #### Dirección de arte: la cueva cuenta la partida
 
-La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió el 29 de diciembre de 2026, a partir de la auditoría (`audit/informe.md`).
+La batalla es el relato que alguien pinta en la pared de una cueva. Se decidió el 29 de diciembre de 2026.
 
 - **Paleta de la interfaz:** ocre, rojo óxido, carbón y blanco hueso. **El azul es solo de la tribu.**
 - **Interfaz:** losas de piedra oscura y lisa, con el borde mellado, y franjas de roca, dibujadas en píxel. Las ventanas ya no son de cuero cosido (31 de diciembre de 2026): las costuras chocaban con las letras. **Detrás de un texto no hay dibujo**, y los apartados se separan con un brochazo de ocre. Sin cajas redondeadas, madera ni pergaminos. Las barras de vida, los precios y los números siguen siendo claros y rápidos de leer.
@@ -290,8 +290,6 @@ Fluidez: con 100 y 500 unidades y sin murallas, cada fotograma tarda lo mismo qu
 - Los tres rangos son básico, intermedio y avanzado. Al ascender, las tropas cambian de aspecto y mejoran su vida y daño. Un destello dorado, con un rombo por rango, marca el momento.
 - Valores de prueba. Cada punto de vida que se quita a un enemigo da un punto de experiencia. En la selva, los escuadrones y héroes necesitan 600 y 1.800 puntos para llegar a intermedio y avanzado. En el resto se mantienen 200 y 600. Los rangos mejoran la vida y el daño un 20 % y un 40 % en total, respectivamente.
 - Es independiente de las mejoras que se compran para el campamento.
-
-Los bocetos del guerrero con maza y del jinete de mamut están en `disenos/unidades/lamina_experiencia.png`.
 
 ### Enemigos
 

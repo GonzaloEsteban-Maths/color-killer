@@ -1,8 +1,0 @@
-nada , frente nivel_oblicuo 1 0
-equilibrado 0,1,2,3,4 frente nivel_oblicuo 1 0
-equilibrado 0,1,2,3,4 frente nivel_oblicuo 2 0
-equilibrado 0,1,2,3,4 meseta nivel_oblicuo 1 0
-arqueros 2 meseta nivel_oblicuo 1 0
-arqueros 2 frente nivel_oblicuo 1 0
-arq+lanc 1,2 meseta nivel_oblicuo 1 0
-equilibrado 0,1,2,3,4 detras nivel_oblicuo 1 0

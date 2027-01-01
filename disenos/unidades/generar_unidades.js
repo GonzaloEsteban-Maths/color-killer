@@ -127,7 +127,6 @@ const lancero = n => [64, (z, p, q) => {
   if (n === 2) z.tubo(-13, -3, .8, -13, 3, .8, ROJO);
 }];
 // Lanzapiedras: ancho y con los brazos al aire, con una honda y una bolsa llena de piedras
-const PIEL_PIEDRAS = [TEJON, TEJON, MAMUT];
 const raya = (x, y) => Math.abs(Math.abs(y) - 3.4) < .9 ? 3 : Math.abs(y) > 5.6 ? -1 : 0;
 function honda(z, n, x, y, ang, cargada) {
   const l = cargada ? 9 : 10, X = x + Math.cos(ang) * l, Y = y + Math.sin(ang) * l, a = Math.sin(ang), b = -Math.cos(ang);
@@ -136,32 +135,6 @@ function honda(z, n, x, y, ang, cargada) {
   if (cargada) z.tubo(X, Y, 2.3 + n * .35, X + .5, Y, 2.3 + n * .35, PIEDRA);
   if (cargada && n === 3) z.tubo(X - 1, Y, .8, X + 1.5, Y, .8, ROJO);
 }
-const cuerno = (z, s) => { z.tubo(1, s * 3.2, 1.7, 5, s * 5.6, 1.4, MARFIL); z.tubo(5, s * 5.6, 1.3, 10.5, s * 4, .7, MARFIL); };
-const lanzapiedras = n => [64, (z, p, q) => {
-  const capa = PIEL_PIEDRAS[n - 1], m = -p * 1.2, mano = [q.suelta ? 8 : 4, 8.6 + m * .5];
-  for (const s of LADOS) z.tubo(-1, s * 3.6, 2.2, 2.5 + p * s * 4.5, s * 3.6, 2.1, CLARA);
-  z.tubo(0, -8, 3, 5.5, -7 - m, 2.4, CLARA);
-  z.tubo(-.5, -7, 4.2, -.5, 7, 4.2, CLARA);                          // hombros
-  z.tubo(-3, -4.4, 4.2, -3, 4.4, 4.2, capa, n === 2 ? raya : pelaje); // piel
-  if (n === 3) for (const s of LADOS) z.tubo(-2.5, s * 7.5, 3, -1.5, s * 8.5, 2.6, MAMUT, pelaje);
-  z.tubo(-7.5, -5.5, 3.6, -7, -4.5, 3.6, CUERO);                      // bolsa
-  for (const [x, y] of [[-8.6, -6.8], [-6, -6.4], [-7.6, -4], [-5, -4]].slice(0, n + 1)) z.tubo(x, y, 1.5, x + .4, y, 1.5, PIEDRA);
-  if (n > 1) for (const s of LADOS) for (const x of [1, 3]) z.tubo(x, s * 8, .7, x, s * 10.5, .7, n === 2 ? ROJO : MARFIL); // pintura
-  z.tubo(-.5, 8, 3, ...mano, 2.4, CLARA);                            // brazo de la honda
-  z.tubo(.4, 0, 4.6, .8, 0, 4.6, CASTANO.map(() => CASTANO[0]));
-  z.tubo(3, 0, 2.6, 4.4, 0, 1.9, CLARA);                             // cara
-  z.tubo(0, 0, 4, .6, 0, 3.8, CASTANO);                              // pelo
-  if (n === 2) { z.tubo(-3.4, 0, 1.6, 1, 0, 1.2, MARFIL); }          // cresta de tejon
-  if (n === 3) for (const s of LADOS) cuerno(z, s);                  // cuernos de bisonte
-  z.tubo(1.8, -3, .9, 1.8, 3, .9, [TEJON, ROJO, MARFIL][n - 1]);     // cinta
-  honda(z, n, ...mano, q.honda ?? .15 + p * .15, !q.suelta);
-}, z => {
-  honda(z, n, 4, 16, .3, true);
-  tumbado(z, 1, false, PIEL_PIEDRAS[n - 1]);
-  if (n === 3) z.con({ dx: -11 }, () => LADOS.forEach(s => cuerno(z, s)));
-  if (n === 2) z.tubo(-13, -3, .8, -13, 3, .8, ROJO);
-}];
-// Hechicero: capa redonda y larga, pelo blanco y un baston con un cristal que brilla al atacar
 const estrellas = (x, y) => (Math.round(x) * 3 + Math.round(y) * 5) % 17 === 0 ? 3 : 0;
 function baston(z, n, x, y, brillo) {
   z.tubo(x - 17, y, 1, x, y, 1.1, n === 3 ? MARFIL : MADERA);
@@ -248,7 +221,6 @@ const jinete = n => [80, (z, p, q) => {
 const UNIDADES = {
   guerrero_maza_1: guerrero(1), guerrero_maza_2: guerrero(2), guerrero_maza_3: guerrero(3),
   lancero_1: lancero(1), lancero_2: lancero(2), lancero_3: lancero(3),
-  lanzapiedras_1: lanzapiedras(1), lanzapiedras_2: lanzapiedras(2), lanzapiedras_3: lanzapiedras(3),
   hechicero_1: hechicero(1), hechicero_2: hechicero(2), hechicero_3: hechicero(3),
   jinete_mamut_1: jinete(1), jinete_mamut_2: jinete(2), jinete_mamut_3: jinete(3),
   velocirraptor: [72, (z, p, q) => {
@@ -310,7 +282,6 @@ const LUCHA = {
   // Apunta, echa el brazo atras, suelta la jabalina en el cuarto fotograma y coge otra
   lancero: [[0, -1, 0, 0, 0], [-.3, -5, 0, -1, .12], [-.6, -8, 0, -3, .24], [.7, 0, 1, 3, -.22], [1, 0, 1, 4, -.28], [.3, -6, 0, 1, -.05]].map(([p, lanza, suelta, dx, ang]) => ({ p, q: { lanza, suelta }, T: { dx, ang } })),
   // Da una vuelta a la honda y suelta la piedra en el cuarto fotograma
-  lanzapiedras: [[0, 1.2, 0, 0, 0], [-.3, 2.7, 0, -1, .1], [-.6, 4.4, 0, -2, .2], [.7, -.1, 1, 3, -.2], [1, .7, 1, 4, -.26], [.3, .4, 0, 1, -.05]].map(([p, honda, suelta, dx, ang]) => ({ p, q: { honda, suelta }, T: { dx, ang } })),
   // El cristal se carga y dispara en el cuarto fotograma (brillo -1: apagado)
   hechicero: [[0, 0, .4, 0], [-.2, -3, 1.2, -1], [-.3, -5, 2, -2], [.5, 4, 2.4, 2], [.6, 4, -1, 2], [.2, 1, -.4, 0]].map(([p, lanza, brillo, dx]) => ({ p, q: { lanza, brillo }, T: { dx } })),
   jinete: [[0, 0, 0, 0, 0], [-.4, -2, .12, -1, -3], [-.8, -4, .25, -2, -5], [.6, 3, -.05, 2, 4], [1, 5, -.3, 2, 6], [.4, 2, -.12, 0, 2]].map(([p, dx, cab, emb, lanza]) => ({ p, q: { cab, emb, lanza }, T: { dx } })),
@@ -332,94 +303,18 @@ function guarda(nombre, z) {
   const cab = Buffer.alloc(13); cab.writeUInt32BE(z.w); cab.writeUInt32BE(z.h, 4); cab[8] = 8; cab[9] = 6;
   fs.writeFileSync(new URL(nombre, import.meta.url), Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo('IHDR', cab), trozo('IDAT', zlib.deflateSync(d, { level: 9 })), trozo('IEND', Buffer.alloc(0))]));
 }
-// Flecha con punta de hueso y dos plumas. El juego la orienta hacia el blanco.
-const flecha = new Lienzo(32, 32);
-flecha.tubo(-12, 0, .8, 8, 0, .8, MADERA);
-flecha.tubo(7, 0, 2.2, 14, 0, .35, MARFIL);
-for (const lado of LADOS) flecha.tubo(-6, 0, 1, -12, lado * 2.5, .8, MARFIL);
-flecha.contorno();
-guarda('flecha.png', flecha);
-if (process.argv.includes('--solo-flecha')) process.exit(0);
-const FOT = {}, ANIM = {};
 for (const [nombre, [tam, dibuja, caido]] of Object.entries(UNIDADES)) {
-  const hoja = new Lienzo(tam * 6, tam * 4); ANIM[nombre] = {};
+  const hoja = new Lienzo(tam * 6, tam * 4);
   Object.entries(animaciones(nombre)).forEach(([anim, fotos], fila) => {
-    ANIM[nombre][anim] = fotos.map((k, i) => {
-      const z = new Lienzo(tam, tam), gira = k.caido && !/^(guerrero|lancero|lanzapiedras|hechicero)/.test(nombre); z.volteado = gira; const q = { g: 0, cab: 0, emb: 0, lanza: 0, garras: 0, ...k.q };
+    fotos.forEach((k, i) => {
+      const z = new Lienzo(tam, tam), gira = k.caido && !/^(guerrero|lancero|hechicero)/.test(nombre); z.volteado = gira; const q = { g: 0, cab: 0, emb: 0, lanza: 0, garras: 0, ...k.q };
       z.con(gira ? { ang: -.22, dy: -2 } : k.T ?? {}, () => k.caido ? caido(z) : dibuja(z, k.p, q));
       if (k.tinte) z.tinte(...k.tinte);
       z.contorno();
       if (k.estela) z.con(k.T, () => { const [a, b] = k.estela; for (let u = 0; u <= 1; u += .012) for (let r = 21 - u * 3; r <= 22.5; r += .5) z.punto(Math.cos(a + (b - a) * u) * r, 8.6 + Math.sin(a + (b - a) * u) * r, u > .5 ? BLANCO : MARFIL[1]); });
       if (k.trama) z.trama();
-      hoja.pega(z, i * tam, fila * tam); return z;
+      hoja.pega(z, i * tam, fila * tam);
     });
   });
-  FOT[nombre] = ANIM[nombre].caminar;
   guarda(nombre + '.png', hoja);
 }
-// Lo que vuela por el aire: el juego lo mueve desde la tropa hasta el enemigo
-const vuela = new Lienzo(40, 40); jabalina(vuela, 1, -17, 17, 0); vuela.contorno(); guarda('jabalina.png', vuela);
-const canto = new Lienzo(16, 16); canto.tubo(0, 0, 3.4, .8, 0, 3.2, PIEDRA); canto.contorno(); guarda('piedra.png', canto);
-const orbe = new Lienzo(28, 28); orbe.tubo(-10, 0, .8, 3, 0, 3.4, MAGIA); orbe.tubo(3, 0, 4, 3.6, 0, 4, MAGIA.slice(1).concat([BLANCO])); orbe.contorno(); guarda('orbe.png', orbe);
-// Laminas: cada unidad en grande y sus fotogramas
-function lamina(archivo, filas) {
-  const col = filas[0].length, lam = new Lienzo(600 * col, 500 * filas.length);
-  filas.forEach((fila, j) => fila.forEach((n, i) => {
-    const f = FOT[n], X = i * 600, Y = j * 500, t = f[0].w, fondo = /raptor|trice/.test(n) ? rgb('b08a57') : rgb('83994c');
-    for (let y = 0; y < 500; y++) for (let x = 0; x < 600; x++) lam.pon(X + x, Y + y, x < 4 || y < 4 || x > 595 || y > 495 ? BORDE : fondo);
-    const e = Math.floor(400 / t); lam.pega(f[0], X + (600 - t * e >> 1), Y + 5, e);
-    f.slice(0, 4).forEach((z, k) => lam.pega(z, X + 20 + k * 140 + (140 - t * 2 >> 1), Y + 425 - t, 2));
-  }));
-  guarda(archivo, lam);
-}
-lamina('lamina_unidades.png', [['guerrero_maza_1', 'jinete_mamut_1'], ['velocirraptor', 'triceratops']]);
-lamina('lamina_experiencia.png', [['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], ['lancero_1', 'lancero_2', 'lancero_3'], ['lanzapiedras_1', 'lanzapiedras_2', 'lanzapiedras_3'], ['hechicero_1', 'hechicero_2', 'hechicero_3'], ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3']]);
-// Escena: las unidades a su tamano real sobre la parte central del mapa, ampliada x4
-const m = fs.readFileSync(new URL('../mapas/mapa_01.png', import.meta.url));
-let q = 8; const idat = []; while (q < m.length) { const l = m.readUInt32BE(q); if (m.toString('latin1', q + 4, q + 8) === 'IDAT') idat.push(m.subarray(q + 8, q + 8 + l)); q += l + 12; }
-const cr = zlib.inflateSync(Buffer.concat(idat)), mapa = new Lienzo(480, 270);
-for (let y = 0; y < 270; y++) for (let x = 0; x < 480; x++) { const p = (y + 138) * (960 * 3 + 1) + 1 + (x + 215) * 3; mapa.pon(x, y, [cr[p], cr[p + 1], cr[p + 2]]); }
-[['guerrero_maza_1', 250, 96, 0], ['guerrero_maza_2', 258, 126, 1], ['guerrero_maza_3', 250, 158, 3], ['jinete_mamut_1', 200, 95, 0], ['jinete_mamut_2', 196, 130, 1], ['jinete_mamut_3', 200, 165, 3],
- ['velocirraptor', 300, 100, 1, 1], ['velocirraptor', 318, 118, 3, 1], ['velocirraptor', 302, 136, 0, 1], ['triceratops', 304, 168, 1, 1]]
-  .forEach(([n, x, y, f, esp]) => { const z = FOT[n][f]; mapa.sombra(z, x - z.w / 2, y - z.h / 2, esp); mapa.pega(z, x - z.w / 2, y - z.h / 2, 1, esp); });
-const esc = new Lienzo(1920, 1080); esc.pega(mapa, 0, 0, 4); guarda('escena_prueba.png', esc);
-
-// GIF para ver las animaciones. Una fila por unidad; columnas: caminar, atacar, recibir dano y morir.
-function gif(archivo, nombres, e) {
-  const lado = Math.max(...nombres.map(n => UNIDADES[n][0])), W = lado * 4 * e, H = lado * nombres.length * e, colores = [], indice = new Map();
-  const color = c => { const k = c[0] << 16 | c[1] << 8 | c[2]; if (!indice.has(k)) { if (colores.length < 256) { indice.set(k, colores.length); colores.push(c); } else { let m = 0, md = 1e9; colores.forEach((o, i) => { const d = (o[0] - c[0]) ** 2 + (o[1] - c[1]) ** 2 + (o[2] - c[2]) ** 2; if (d < md) { md = d; m = i; } }); indice.set(k, m); } } return indice.get(k); };
-  const bloques = [], MORIR = [-1, -1, 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, -2, -2, -2, -2, -1, -1];
-  for (let k = 0; k < 24; k++) {
-    const z = new Lienzo(lado * 4, lado * nombres.length);
-    nombres.forEach((n, j) => { for (let i = 0; i < 4; i++) {
-      const A = ANIM[n], quieto = A.caminar[0], h = k % 12, fondo = rgb(i + j & 1 ? '7c9449' : '83994c'), t = quieto.w;
-      for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) z.pon(i * lado + x, j * lado + y, fondo);
-      const foto = [A.caminar[k % 6], A.atacar[h - 3] ?? quieto, A.dano[h - 4] ?? quieto, MORIR[k] === -1 ? quieto : A.morir[MORIR[k]]][i];
-      if (foto) z.pega(foto, i * lado + (lado - t >> 1), j * lado + (lado - t >> 1));
-    } });
-    const px = new Uint8Array(W * H);
-    for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) { const c = color(z.lee(x, y).slice(0, 3)); for (let v = 0; v < e; v++) px.fill(c, (y * e + v) * W + x * e, (y * e + v) * W + x * e + e); }
-    // Compresion LZW del formato GIF
-    const sale = []; let bits = 0, nb = 0, tam = 9, sig = 258, tabla = new Map(), pre = px[0];
-    const emite = c => { bits |= c << nb; nb += tam; while (nb >= 8) { sale.push(bits & 255); bits >>>= 8; nb -= 8; } };
-    emite(256);
-    for (let i = 1; i < px.length; i++) {
-      const clave = pre << 8 | px[i], ya = tabla.get(clave);
-      if (ya !== undefined) { pre = ya; continue; }
-      emite(pre);
-      if (sig < 4096) { if (sig === 1 << tam) tam++; tabla.set(clave, sig++); } else { emite(256); tabla = new Map(); tam = 9; sig = 258; }
-      pre = px[i];
-    }
-    emite(pre); if (sig === 1 << tam && tam < 12) tam++; emite(257); if (nb) sale.push(bits & 255);
-    const cab = Buffer.from([0x21, 0xF9, 4, 4, 11, 0, 0, 0, 0x2C, 0, 0, 0, 0, W & 255, W >> 8, H & 255, H >> 8, 0, 8]);
-    bloques.push(cab); for (let i = 0; i < sale.length; i += 255) { const s = sale.slice(i, i + 255); bloques.push(Buffer.from([s.length, ...s])); } bloques.push(Buffer.from([0]));
-  }
-  const paleta = Buffer.alloc(768); colores.forEach((c, i) => paleta.set(c, i * 3));
-  fs.writeFileSync(new URL(archivo, import.meta.url), Buffer.concat([Buffer.from('GIF89a'), Buffer.from([W & 255, W >> 8, H & 255, H >> 8, 0xF7, 0, 0]), paleta, Buffer.from([0x21, 0xFF, 11]), Buffer.from('NETSCAPE2.0'), Buffer.from([3, 1, 0, 0, 0]), ...bloques, Buffer.from([0x3B])]));
-}
-gif('animaciones_guerrero.gif', ['guerrero_maza_1', 'guerrero_maza_2', 'guerrero_maza_3'], 4);
-gif('animaciones_lancero.gif', ['lancero_1', 'lancero_2', 'lancero_3'], 4);
-gif('animaciones_lanzapiedras.gif', ['lanzapiedras_1', 'lanzapiedras_2', 'lanzapiedras_3'], 4);
-gif('animaciones_hechicero.gif', ['hechicero_1', 'hechicero_2', 'hechicero_3'], 4);
-gif('animaciones_jinete.gif', ['jinete_mamut_1', 'jinete_mamut_2', 'jinete_mamut_3'], 4);
-gif('animaciones_enemigos.gif', ['velocirraptor', 'triceratops'], 4);

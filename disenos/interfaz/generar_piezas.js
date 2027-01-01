@@ -1,7 +1,7 @@
 // Las piezas de la interfaz: piedra, ocre, losa y fila. Uso: node disenos/interfaz/generar_piezas.js
 // Cada pixel ocupa 2 puntos de la pantalla de 1280x720 y ya se guarda agrandado, para que Godot no lo suavice.
 // piezas/<material>.png: cinco cuadros seguidos (normal, senalado, pulsado, apagado y elegido). Las esquinas no se estiran y el
-// centro se repite: los margenes estan en juego/piezas.gd. friso.png y zocalo.png son las franjas de arriba y de abajo;
+// centro se repite: los margenes estan en juego/piezas.gd. friso.png es la franja de arriba;
 // bola.png es el boton redondo de las bendiciones y trazo.png, el brochazo de ocre que separa los titulos.
 // losa es la de las ventanas y fila, la de cada linea de un menu: lisas a proposito, para que se lea bien lo que va encima.
 import { fileURLToPath } from 'node:url';
@@ -75,15 +75,7 @@ const franja = (nombre, alto, abajo) => {
     let l = roca(x / 1.2 + 90, (y + (abajo ? 200 : 40)) / 1.2, 1.5); if (abajo ? h < 3 : h < 2.4) l = abajo ? Math.min(5, l + 2) : Math.max(0, l - 1); if (abajo && h > 3 && h < 5) l = Math.max(0, l - 1);
     if (h > 1 && h < 2 && !abajo) return [...mezcla(ROCA[l], ORO, .48), 255];
     return [...mezcla(ROCA[l], CONTORNO, .28), 255]; }, 2); };
-franja('friso', 28, false); franja('zocalo', 84, true);
-
-// ---- Los tres recursos: huesos, carne y madera, de 11 x 11 ----
-const TINTAS = { K: CONTORNO, H: hx('fff2ce'), h: hx('c9b68c'), R: hx('d34829'), P: hx('ffb674'), r: hx('7c2a1f'), M: hx('bf8349'), m: hx('74492f'), C: hx('ffd28d') };
-const RECURSOS = [[
-  '.......KK..', '......KHHK.', '......KHHHK', '.....KHHHhK', '....KHhKKK.', '...KHhK....', '.KKKhK.....', 'KHHHhK.....', 'KhHHK......', '.KhhK......', '..KK.......'], [
-  '.....KKKK..', '...KKRRRRK.', '..KRPPRRRRK', '..KRPRRRRRK', '.KRRRRRRRrK', '.KRRRRRRrrK', '.KRRRRRrrK.', '.KKRRrrrK..', 'KHHKKKKK...', 'KHHHK......', '.KhhK......'], [
-  '...........', '...KKKKKK..', '..KCCKMMMK.', '.KCmCCKmmmK', '.KCCmCKmmmK', '..KCCKKKKKK', '.KKKKCCKMMK', 'KMMMKCmCCKK', 'KmmmKCCmCK.', 'KmmmmKCCK..', '.KKKKKKK...']];
-png(D + 'recursos.png', 33, 11, (x, y) => { const c = TINTAS[RECURSOS[x / 11 | 0][y][x % 11]]; return c ? [...c, 255] : [0, 0, 0, 0]; }, 2);
+franja('friso', 28, false);
 
 // El volumen se marca con una punta de hueso sobre una ranura de carbon.
 for (const activo of [false, true]) {

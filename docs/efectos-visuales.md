@@ -10,7 +10,7 @@ Informe del 28 de diciembre de 2026. Aquí están el análisis, las medidas de p
 
 ## Normas
 
-Los pasos para añadir un efecto están en `AGENTS.md`, en «Cómo añadir un efecto visual».
+Los pasos para añadir un efecto están en [`como-anadir-efectos.md`](como-anadir-efectos.md).
 
 1. Cada tipo de efecto se propone con una ficha. No se hace hasta que se aprueba. El silencio no es un sí.
 2. Los efectos no cambian la pelea: el daño, los disparos, las muertes y los tiempos son los mismos con ellos y sin ellos.

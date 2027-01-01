@@ -14,7 +14,6 @@ const LOBO := 14
 const FUEGO := 9
 const CENIZAS := 10
 const MANO := 11
-const CAIDO := 12
 const SOL := 15
 const PTERODACTILO := 16
 const GALLIMIMUS := 17

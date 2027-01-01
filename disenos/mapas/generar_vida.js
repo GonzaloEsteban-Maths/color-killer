@@ -1,6 +1,5 @@
 // Lo que da vida al mapa RTS. Uso: node disenos/mapas/generar_vida.js
 // humo.png: 6 bocanadas de 32x32, de la mas nueva a la mas gastada; la fila de abajo es el humo negro de la hoguera apagada.
-// pterosaurio.png: 6 posturas de 176x112, volando hacia la izquierda; la fila de abajo es su sombra.
 // poblado.png: lo que cada campamento deja en el suelo, en casillas de 256x176 y en el orden de las tarjetas. La sexta casilla
 // son cuatro trozos de senda pisada (64x44). La fila de arriba es la selva y la de abajo, el valle nevado.
 // Los colores salen de disenos/modelos/paleta.json, para que sean los mismos que los del suelo.
@@ -32,18 +31,6 @@ const guardar = (nombre, h) => png(D + nombre, h.w, h.h, (x, y) => { const c = h
     for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const u = x - 15.5, v = y - 15.5, a = Math.atan2(v, u), d = Math.hypot(u, v * 1.1) / (r * (.82 + ns(a * 2.1 + 9 + k * 5, f * 7) * .4)); if (d > 1 || by(x, y) > queda * (1.25 - d * .5)) continue;
       h.c[(f * 32 + y) * h.w + k * 32 + x] = [...T[f][u * .5 + v < -r * .35 ? 0 : u * .4 + v < r * .3 ? 1 : 2], f ? 235 : 215]; } }
   guardar('humo.png', h); }
-
-// ---- Pterosaurio, visto desde arriba y un poco de lado ----
-{ const W = 176, H = 112, h = new Hoja(W * 6, H * 2), OCRE = ['5a2c1c', '8a4726', 'b8681f', 'd69340'].map(hx), PIEL = ['3c211c', '5d3222', '7d4729'].map(hx), HUESO = hx('e6d4a8');
-  const giro = [1, .82, .5, .28, .52, .84];      // lo abiertas que se ven las alas en cada postura
-  for (let k = 0; k < 6; k++) { const g = giro[k], sube = [0, 5, 9, 6, -3, -5][k], v = new Hoja(W, H); v.x = 78; v.y = 56;
-    for (const s of [-1, 1]) { const Y = q => s * q * g + (s < 0 ? -sube : sube * .4), punta = [34, Y(52)], codo = [-12, Y(23)], muneca = [-10, Y(33)];
-      v.poli([[-10, Y(3)], codo, muneca, punta, [18, Y(29)], [15, Y(15)], [20, Y(3)]], (x, y) => (Math.abs(((x + 60) * .45 + Math.abs(y) * .9) % 9) < 1.1 ? PIEL[0] : PIEL[by(x, y) < .5 + s * .3 ? 1 : 2]));
-      v.linea(-6, Y(2), ...codo, 2.4, OCRE[s < 0 ? 3 : 1]); v.linea(...codo, ...muneca, 2, OCRE[s < 0 ? 3 : 2]); v.linea(...muneca, ...punta, 1.3, OCRE[s < 0 ? 2 : 1]); }
-    v.linea(16, 4, 34, 9, 1, OCRE[0]); v.linea(16, -3, 34, -5, 1, OCRE[1]); v.bola(4, 0, 17, 5.6, OCRE); v.linea(-10, 0, -25, -1, 2.6, OCRE[2]);
-    v.bola(-31, -1, 7, 3.6, OCRE); v.poli([[-35, -3], [-66, 0], [-35, 2]], HUESO); v.linea(-35, 1, -60, 1, .5, OCRE[0]); v.poli([[-30, -3], [-8, -11], [-24, 1]], hx('a3341f')); v.punto(-34, -2, CARBON);
-    const f = new Hoja(W, H); f.objeto(o => { o.c = v.c; }); f.c.forEach((c, i) => { if (!c) return; const x = i % W, y = i / W | 0; h.c[y * h.w + k * W + x] = c; h.c[(H + y) * h.w + k * W + x] = [14, 11, 24, 255]; }); }
-  guardar('pterosaurio.png', h); }
 
 // ---- El suelo de cada campamento ----
 const CW = 256, CH = 176, MADERA = ['3b2418', '5e3b24', '835835', 'a87a4a'].map(hx), HUESO = ['8d8064', 'bcab84', 'e3d3a8'].map(hx), PIEDRA = ['3f3a38', '5f5751', '837970', 'a89c8d'].map(hx), PAJA = ['6d5426', '96772f', 'c19f47', 'dcc06b'].map(hx), OCRE = hx('b8681f'), ROJO = hx('8c2a1c'), BLANCO = hx('e6d9b8'), AZUL = hx('2f6aa8');
