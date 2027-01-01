@@ -7,6 +7,7 @@ Actualízalo cada vez que se termine algo. Última revisión: 1 de enero de 2027
 - El juego pasa de Godot a **Unity 6.7** (instalada: 6000.7.1f1). Todos deben usar la misma versión.
 - **Todo en 3D:** unidades, edificios y mapas. La cámara sigue inclinada 45°.
 - **Los guerreros se hacen con Meshy** (1 de enero de 2027). El piloto hecho a mano en Blender se ha retirado.
+- **Los modelos de Meshy se pueden publicar aquí:** con un plan de pago son de quien los crea (condiciones del 1 de enero de 2027). Con el plan gratis habría que citar a Meshy.
 - **Todos los diseños antiguos están solo en `copia_godot/`**, también la interfaz, las pinturas, el menú, las letras y la paleta. El estilo que describe `Spec.md` no cambia: se traen del zip cuando haga falta.
 - Las reglas no cambian: son las de `Spec.md` y `docs/valores-del-juego.md`.
 - Se abandonan el modo visto desde arriba y el mapa del volcán, que era suyo.
@@ -22,8 +23,8 @@ Actualízalo cada vez que se termine algo. Última revisión: 1 de enero de 2027
 
 | Parte | Estado |
 |---|---|
-| Guerreros | En marcha con Meshy. Aquí todavía no hay ningún archivo |
-| Resto de unidades y edificios | Sin empezar |
+| Guerreros | En marcha con Meshy. El guerrero y su maza, por separado, están en `modelos/`, sin esqueleto ni animaciones |
+| Resto de unidades y edificios | El lancero (sin lanza), un velocirraptor, un gallimimus y un triceratops de Meshy en `modelos/`, sin esqueleto ni animaciones. Lo demás, sin empezar |
 | Proyecto de Unity | Sin crear |
 | Reglas, mapas, interfaz, sonido y efectos | Sin empezar |
 
@@ -48,8 +49,8 @@ Los modelos avanzan a la vez: guerreros, resto de tropas, dinosaurios y lobo, ji
 
 Además de lo pendiente de `Spec.md`:
 
+- [ ] Si se corrige el color del triceratops de Meshy: es azul, que es solo de la tribu, y `Spec.md` lo pide malva con la cresta roja.
 - [ ] Cómo se trabaja con Meshy: si crea las unidades enteras o solo las anima, y cómo se comprueba que se siguen reconociendo.
-- [ ] Si la licencia del plan de Meshy permite publicar los modelos en un repositorio público.
 - [ ] En qué carpeta va el proyecto de Unity y qué archivos se comparten.
 - [ ] Cómo se guardan los archivos grandes, porque GitHub no admite los de más de 100 MB.
 - [ ] Si vale el premio por adelantar oleadas de `Spec.md` o el del código. Ver «Diferencias sin resolver» en `docs/valores-del-juego.md`.

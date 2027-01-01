@@ -54,6 +54,7 @@ La persona ya las tomó:
 
 | Carpeta | Qué hay |
 |---|---|
+| `modelos/` | Modelos 3D hechos con Meshy. Empieza por su `LEEME.md` |
 | `sonidos/` | Música y sonidos, con sus licencias |
 | `copia_godot/` | Los zips de lo antiguo: el juego de Godot completo, con todos sus diseños (modelos, sprites, iconos, menú, letras y paleta), y el piloto del guerrero hecho a mano. Solo para consultar |
 | `referencia_godot/` | Código, mapas y documentos de antes. Empieza por su `LEEME.md` |
