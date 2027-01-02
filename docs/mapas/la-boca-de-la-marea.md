@@ -1,7 +1,7 @@
 # La Boca de la Marea — Diseño del mapa principal
 
 > **Estado:** propuesta de diseño (Fase 2). Todavía **no** hay código, escenas ni cambios en `Spec.md`.
-> **Plano cenital:** [la-boca-de-la-marea.svg](file:///C:/Users/Gonzalo/Desktop/Collor%20killer/docs/mapas/la-boca-de-la-marea.svg)
+> **Plano cenital:** [la-boca-de-la-marea.svg](la-boca-de-la-marea.svg)
 > **Tono confirmado:** Paleolítico puro (fiel a `Spec.md`). **Azul claro solo para la tribu.** Sin morado en efectos.
 > **Relación con las reglas actuales:** este mapa añade **recursos y objetivos en el mapa** (arrecifes, nidos y faro/atalayas), aprobados para este diseño como ampliación de `Spec.md`.
 
@@ -21,7 +21,7 @@
 
 ## 2. Dimensiones medidas en anchos de escuadrón
 
-Según [formaciones.gd](file:///C:/Users/Gonzalo/Desktop/Collor%20killer/referencia_godot/juego/formaciones.gd) y [valores-del-juego.md](file:///C:/Users/Gonzalo/Desktop/Collor%20killer/docs/valores-del-juego.md) (`12 u Godot = 1 casilla = 1 m`):
+Según [formaciones.gd](../../referencia_godot/juego/formaciones.gd) y [valores-del-juego.md](../valores-del-juego.md) (`12 u Godot = 1 casilla = 1 m`):
 
 - **Unidad de diseño `1 E` = `9 m`** (ancho de 5 guerreros con maza en **Línea**: `5 × 1,50 m + 4 × 0,33 m` de holgura = `8,83 m`).
 
@@ -62,7 +62,7 @@ Según [formaciones.gd](file:///C:/Users/Gonzalo/Desktop/Collor%20killer/referen
 
 ## 3. Zonas del mapa y decisiones que plantean
 
-Origen `(0, 0)` en la esquina **Noroeste** (igual que [la-boca-de-la-marea.svg](file:///C:/Users/Gonzalo/Desktop/Collor%20killer/docs/mapas/la-boca-de-la-marea.svg)).
+Origen `(0, 0)` en la esquina **Noroeste** (igual que [la-boca-de-la-marea.svg](la-boca-de-la-marea.svg)).
 
 ### A. Peñón del Cráneo (`z = +3 m`, siempre seco) — Centro `(36, 72)`
 - **Qué es:** el claro del poblado. Aquí van la **Gran Hoguera** (`8 m`, 1.800 vida, alcance `17 m`) y la zona libre para las chozas (`x = 10..62, y = 46..98`, es decir, `52 × 52 m`). Tiene 3 salidas (N, E, S) y una plaza de reunión en `(66–74, 65–79)`.
@@ -200,7 +200,7 @@ Al empezar cada partida se sortea la **Variante A** (tabla inferior) o la **Vari
 | Adorno | `palmera_costera` / `arbusto_salino` (2 var.) | Solo en `+6 m` y `+9 m`, nunca tapan rutas | 80–160 |
 | Adorno | `roca_baja_musgo` (3 var.) y `conchas_plano` | Orillas y transición del poblado | 12–48 |
 
-*(Efectos nuevos como la espuma al pisar agua somera, el oleaje de empuje, la destrucción de nidos o la recogida de arrecifes requerirán antes su ficha aprobada según [como-anadir-efectos.md](file:///C:/Users/Gonzalo/Desktop/Collor%20killer/docs/como-anadir-efectos.md).)*
+*(Efectos nuevos como la espuma al pisar agua somera, el oleaje de empuje, la destrucción de nidos o la recogida de arrecifes requerirán antes su ficha aprobada según [como-anadir-efectos.md](../como-anadir-efectos.md).)*
 
 ---
 

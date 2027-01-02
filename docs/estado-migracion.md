@@ -29,7 +29,8 @@ Actualízalo cada vez que se termine algo. Última revisión: 2 de enero de 2027
 | Velocirraptor, gallimimus y triceratops | **Con esqueleto y cuatro animaciones** (Idle, Run, Attack y Death). El raptor se queda con el esqueleto de Meshy más mandíbula, decidido por la persona el 2 de enero de 2027. **Los prefabs de los tres ya las usan**. El triceratops anda con la animación de cuatro patas de Meshy, con el apoyo de los pies corregido. Se ven en `Assets/Escenas/CompararEsqueletos.unity` (menú **Primal Defense > Comparar esqueletos**). El método está en `.claude/skills/animar-esqueletos/` |
 | Resto de unidades y edificios | El lancero de Meshy (sin lanza) en `unity/Assets/Modelos/`, sin esqueleto ni animaciones. Lo demás, sin empezar |
 | Proyecto de Unity | Creado en `unity/`, con URP y sin conectar a la nube de Unity. Escena de prueba `Assets/Escenas/Prueba.unity`: suelo, sol, cámara a 45° y los seis modelos a tamaño real. Los tres dinosaurios y el guerrero respiran; el lancero está quieto |
-| Resto de reglas, mapas, interfaz, sonido y efectos | Sin empezar |
+| Mapa principal | **Dos candidatos, ninguno elegido:** Los Siete Tocones y La Boca de la Marea. Cada uno tiene su diseño en `docs/mapas/` y su versión en bloques grises, hecha con Blender, en `arte/mapas/`. Sus reglas nuevas no están aprobadas ni en `Spec.md`. **Falta** que la persona los revise, traerlos a Unity y probar si divierten |
+| Resto de reglas, los mapas de Godot, interfaz, sonido y efectos | Sin empezar |
 
 **Fluidez de la escena de combate** (2 de enero de 2027, 1920×1080, Intel Arc 140T, **con batería**): 100 unidades, unas 200 imágenes por segundo; 500 unidades, de 75 a 86. Con el editor de Unity trabajando a la vez, 500 bajaban a 55. Falta repetirla con el cargador.
 
@@ -73,6 +74,7 @@ Son los que se siguieron con el raptor y el guerrero. Después del segundo enemi
 
 Además de lo pendiente de `Spec.md`:
 
+- [ ] Qué mapa principal se hace, Los Siete Tocones o La Boca de la Marea, o si se hacen los dos. Y si va antes que la selva del «Orden propuesto». Las demás dudas están en el documento de cada mapa.
 - [ ] Si se corrige el color del triceratops de Meshy: es azul, que es solo de la tribu, y `Spec.md` lo pide malva con la cresta roja.
 - [ ] Cómo se trabaja con Meshy: si crea las unidades enteras o solo las anima, y cómo se comprueba que se siguen reconociendo.
 - [ ] Cuánto mide el gallimimus. Ahora 5,5 m de largo, provisional.
