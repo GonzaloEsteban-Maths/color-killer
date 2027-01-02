@@ -1,0 +1,1193 @@
+{
+  "mapa": "la-boca-de-la-marea",
+  "unidades": "1 unidad = 1 metro",
+  "convencion_coordenadas": {
+    "svg_m": "origen Noroeste (0,0), +X Este, +Y Sur",
+    "blender_m": "origen Suroeste (0,0), +X Este, +Y Norte, +Z arriba",
+    "fbx_unity": "exportado con axis_forward='-Z', axis_up='Y' (igual que animar_*.py)"
+  },
+  "dimensiones": {
+    "ancho_m": 216.0,
+    "alto_m": 144.0,
+    "ancho_escuadron_E_m": 9.0,
+    "en_E": [
+      24.0,
+      16.0
+    ],
+    "tamano_trozo_m": 36.0,
+    "trozos_terreno": 24,
+    "tamano_triangulo_m": 18.0
+  },
+  "alturas_m": {
+    "mar_profundo": -2.0,
+    "arena_baja": 0.0,
+    "agua_pleamar_ref": 1.5,
+    "islotes_nido": 1.8,
+    "basalto_seco": 3.0,
+    "atalayas": 6.0,
+    "acantilados_fondo": 9.0
+  },
+  "malla_resumen": {
+    "triangulos_totales": 1581,
+    "por_coleccion": {
+      "LBM_01_Terreno_Trozos": 965,
+      "LBM_02_Rampas": 84,
+      "LBM_03_Bases_Recursos_Hitos": 496,
+      "LBM_04_Referencias_Escala": 36
+    }
+  },
+  "bases": {
+    "gran_hoguera": {
+      "svg_m": [
+        36.0,
+        72.0
+      ],
+      "blender_m": [
+        36.0,
+        72.0,
+        3.0
+      ],
+      "diametro_m": 8.0,
+      "alcance_m": 17.0,
+      "vida": 1800
+    },
+    "punto_reunion": {
+      "svg_m": [
+        69.6,
+        72.0
+      ],
+      "blender_m": [
+        69.6,
+        72.0,
+        3.0
+      ]
+    },
+    "penon_poligono_blender_m": [
+      [
+        6.0,
+        96.0
+      ],
+      [
+        22.0,
+        110.0
+      ],
+      [
+        42.0,
+        108.0
+      ],
+      [
+        58.0,
+        102.0
+      ],
+      [
+        65.0,
+        100.0
+      ],
+      [
+        66.0,
+        90.0
+      ],
+      [
+        72.0,
+        82.0
+      ],
+      [
+        72.0,
+        62.0
+      ],
+      [
+        66.0,
+        54.0
+      ],
+      [
+        64.0,
+        42.0
+      ],
+      [
+        48.0,
+        36.0
+      ],
+      [
+        22.0,
+        34.0
+      ],
+      [
+        8.0,
+        46.0
+      ],
+      [
+        4.0,
+        68.0
+      ]
+    ]
+  },
+  "zonas_construibles": {
+    "chozas_poblado": {
+      "svg_rect_m": [
+        10.0,
+        46.0,
+        62.0,
+        98.0
+      ],
+      "blender_rect_m": [
+        10.0,
+        46.0,
+        62.0,
+        98.0
+      ],
+      "z_m": 3.0,
+      "siempre_seco": true
+    },
+    "permanentes_muros_y_torretas": {
+      "z_m": [
+        3.0,
+        6.0
+      ],
+      "zonas": [
+        "Penon_Craneo",
+        "Dique_Norte",
+        "Espolon_Oeste",
+        "Islote_Muelle",
+        "Boca_Este",
+        "Dique_Sur",
+        "Atalaya_Norte",
+        "Atalaya_Central",
+        "Atalaya_Sur"
+      ]
+    },
+    "arriesgadas_inundables": [
+      {
+        "id": "Garganta_Central",
+        "svg_rect_m": [
+          98.4,
+          63.6,
+          123.2,
+          80.4
+        ],
+        "blender_rect_m": [
+          98.4,
+          63.599999999999994,
+          123.2,
+          80.4
+        ],
+        "z_m": 0.0,
+        "se_inunda_pleamar": true
+      },
+      {
+        "id": "Cuenca_Norte_Obra",
+        "svg_rect_m": [
+          87.0,
+          36.0,
+          130.0,
+          54.0
+        ],
+        "blender_rect_m": [
+          87.0,
+          90.0,
+          130.0,
+          108.0
+        ],
+        "z_m": 0.0,
+        "se_inunda_pleamar": true
+      },
+      {
+        "id": "Cuenca_Sur_Obra",
+        "svg_rect_m": [
+          89.0,
+          84.0,
+          134.0,
+          102.0
+        ],
+        "blender_rect_m": [
+          89.0,
+          42.0,
+          134.0,
+          60.0
+        ],
+        "z_m": 0.0,
+        "se_inunda_pleamar": true
+      },
+      {
+        "id": "Banco_Inundable_Este",
+        "svg_rect_m": [
+          152.0,
+          65.6,
+          182.0,
+          78.4
+        ],
+        "blender_rect_m": [
+          152.0,
+          65.6,
+          182.0,
+          78.4
+        ],
+        "z_m": 0.0,
+        "se_inunda_pleamar": true
+      }
+    ]
+  },
+  "entradas_enemigas": [
+    {
+      "id": "N",
+      "nombre": "Arco Norte",
+      "svg_m": [
+        212.0,
+        29.0
+      ],
+      "blender_m": [
+        212.0,
+        115.0,
+        3.0
+      ]
+    },
+    {
+      "id": "E",
+      "nombre": "Boca Arrecife",
+      "svg_m": [
+        212.0,
+        72.0
+      ],
+      "blender_m": [
+        212.0,
+        72.0,
+        3.0
+      ]
+    },
+    {
+      "id": "S",
+      "nombre": "Pilotes Rotos",
+      "svg_m": [
+        212.0,
+        115.0
+      ],
+      "blender_m": [
+        212.0,
+        29.0,
+        3.0
+      ]
+    }
+  ],
+  "rutas_enemigas": {
+    "principales_siempre_secas": {
+      "norte": {
+        "svg_m": [
+          [
+            212.0,
+            29.0
+          ],
+          [
+            186.0,
+            31.0
+          ],
+          [
+            164.0,
+            28.0
+          ],
+          [
+            132.0,
+            28.0
+          ],
+          [
+            84.0,
+            28.0
+          ],
+          [
+            63.0,
+            46.4
+          ],
+          [
+            36.0,
+            72.0
+          ]
+        ],
+        "blender_m": [
+          [
+            212.0,
+            115.0
+          ],
+          [
+            186.0,
+            113.0
+          ],
+          [
+            164.0,
+            116.0
+          ],
+          [
+            132.0,
+            116.0
+          ],
+          [
+            84.0,
+            116.0
+          ],
+          [
+            63.0,
+            97.6
+          ],
+          [
+            36.0,
+            72.0
+          ]
+        ],
+        "longitud_m": 193.41,
+        "tiempo_carrera_s_11_17": 17.32,
+        "tiempo_gallimimus_s_15": 12.89
+      },
+      "este": {
+        "svg_m": [
+          [
+            212.0,
+            72.0
+          ],
+          [
+            184.0,
+            72.0
+          ],
+          [
+            152.0,
+            72.0
+          ],
+          [
+            124.0,
+            72.0
+          ],
+          [
+            98.0,
+            72.0
+          ],
+          [
+            65.0,
+            72.0
+          ],
+          [
+            36.0,
+            72.0
+          ]
+        ],
+        "blender_m": [
+          [
+            212.0,
+            72.0
+          ],
+          [
+            184.0,
+            72.0
+          ],
+          [
+            152.0,
+            72.0
+          ],
+          [
+            124.0,
+            72.0
+          ],
+          [
+            98.0,
+            72.0
+          ],
+          [
+            65.0,
+            72.0
+          ],
+          [
+            36.0,
+            72.0
+          ]
+        ],
+        "longitud_m": 176.0,
+        "tiempo_carrera_s_11_17": 15.76,
+        "tiempo_gallimimus_s_15": 11.73
+      },
+      "sur": {
+        "svg_m": [
+          [
+            212.0,
+            115.0
+          ],
+          [
+            186.0,
+            114.8
+          ],
+          [
+            156.0,
+            110.4
+          ],
+          [
+            132.0,
+            114.0
+          ],
+          [
+            76.0,
+            114.0
+          ],
+          [
+            60.4,
+            99.2
+          ],
+          [
+            36.0,
+            72.0
+          ]
+        ],
+        "blender_m": [
+          [
+            212.0,
+            29.0
+          ],
+          [
+            186.0,
+            29.2
+          ],
+          [
+            156.0,
+            33.6
+          ],
+          [
+            132.0,
+            30.0
+          ],
+          [
+            76.0,
+            30.0
+          ],
+          [
+            60.4,
+            44.8
+          ],
+          [
+            36.0,
+            72.0
+          ]
+        ],
+        "longitud_m": 194.63,
+        "tiempo_carrera_s_11_17": 17.43,
+        "tiempo_gallimimus_s_15": 12.98
+      }
+    },
+    "desvios_solo_bajamar": {
+      "cuenca_norte": {
+        "svg_m": [
+          [
+            184.0,
+            33.0
+          ],
+          [
+            169.0,
+            49.0
+          ],
+          [
+            146.0,
+            49.0
+          ],
+          [
+            116.0,
+            49.0
+          ],
+          [
+            96.0,
+            65.6
+          ]
+        ],
+        "blender_m": [
+          [
+            184.0,
+            111.0
+          ],
+          [
+            169.0,
+            95.0
+          ],
+          [
+            146.0,
+            95.0
+          ],
+          [
+            116.0,
+            95.0
+          ],
+          [
+            96.0,
+            78.4
+          ]
+        ],
+        "longitud_m": 100.92,
+        "tiempo_carrera_s_11_17": 9.04,
+        "tiempo_gallimimus_s_15": 6.73
+      },
+      "cuenca_sur": {
+        "svg_m": [
+          [
+            184.0,
+            111.0
+          ],
+          [
+            168.0,
+            94.0
+          ],
+          [
+            146.0,
+            94.0
+          ],
+          [
+            118.0,
+            94.0
+          ],
+          [
+            96.0,
+            78.4
+          ]
+        ],
+        "blender_m": [
+          [
+            184.0,
+            33.0
+          ],
+          [
+            168.0,
+            50.0
+          ],
+          [
+            146.0,
+            50.0
+          ],
+          [
+            118.0,
+            50.0
+          ],
+          [
+            96.0,
+            65.6
+          ]
+        ],
+        "longitud_m": 100.31,
+        "tiempo_carrera_s_11_17": 8.98,
+        "tiempo_gallimimus_s_15": 6.69
+      },
+      "muelle_norte": {
+        "svg_m": [
+          [
+            151.0,
+            62.4
+          ],
+          [
+            132.0,
+            55.6
+          ],
+          [
+            117.0,
+            63.0
+          ]
+        ],
+        "blender_m": [
+          [
+            151.0,
+            81.6
+          ],
+          [
+            132.0,
+            88.4
+          ],
+          [
+            117.0,
+            81.0
+          ]
+        ],
+        "longitud_m": 36.91,
+        "tiempo_carrera_s_11_17": 3.31,
+        "tiempo_gallimimus_s_15": 2.46
+      },
+      "muelle_sur": {
+        "svg_m": [
+          [
+            151.0,
+            81.6
+          ],
+          [
+            132.0,
+            88.4
+          ],
+          [
+            117.0,
+            81.0
+          ]
+        ],
+        "blender_m": [
+          [
+            151.0,
+            62.4
+          ],
+          [
+            132.0,
+            55.6
+          ],
+          [
+            117.0,
+            63.0
+          ]
+        ],
+        "longitud_m": 36.91,
+        "tiempo_carrera_s_11_17": 3.31,
+        "tiempo_gallimimus_s_15": 2.46
+      }
+    }
+  },
+  "recursos_arrecifes": [
+    {
+      "id": "A1",
+      "nombre": "Vertebra Oeste",
+      "svg_m": [
+        104.0,
+        46.0
+      ],
+      "tam": [
+        5.2,
+        5.2,
+        1.8
+      ],
+      "botin": "+30 madera o +25 huesos",
+      "blender_m": [
+        104.0,
+        98.0,
+        0.0
+      ]
+    },
+    {
+      "id": "A2",
+      "nombre": "Balsa Varada Norte",
+      "svg_m": [
+        128.0,
+        53.0
+      ],
+      "tam": [
+        7.0,
+        4.0,
+        1.6
+      ],
+      "botin": "+50 madera",
+      "blender_m": [
+        128.0,
+        91.0,
+        0.0
+      ]
+    },
+    {
+      "id": "A3",
+      "nombre": "Esqueleto Bajo Sur",
+      "svg_m": [
+        116.0,
+        92.0
+      ],
+      "tam": [
+        5.6,
+        5.6,
+        1.8
+      ],
+      "botin": "+45 huesos",
+      "blender_m": [
+        116.0,
+        52.0,
+        0.0
+      ]
+    },
+    {
+      "id": "A4",
+      "nombre": "Costillar del Este",
+      "svg_m": [
+        168.0,
+        92.0
+      ],
+      "tam": [
+        8.0,
+        5.5,
+        2.2
+      ],
+      "botin": "+60 huesos, +70 carne",
+      "blender_m": [
+        168.0,
+        52.0,
+        0.0
+      ]
+    }
+  ],
+  "objetivos": {
+    "nidos": [
+      {
+        "id": "N1",
+        "nombre": "La Costilla",
+        "svg_m": [
+          148.0,
+          49.0
+        ],
+        "rx": 7.0,
+        "ry": 6.0,
+        "vida": 250,
+        "efecto": "+6 raptores/oleada desde oleada 2",
+        "recompensa": "+50 huesos, +60 carne",
+        "blender_m": [
+          148.0,
+          95.0,
+          1.8
+        ]
+      },
+      {
+        "id": "N2",
+        "nombre": "El Espinazo",
+        "svg_m": [
+          168.0,
+          72.0
+        ],
+        "rx": 7.0,
+        "ry": 6.0,
+        "vida": 400,
+        "efecto": "+1 triceratops/oleada desde oleada 4",
+        "recompensa": "+70 huesos, +60 carne, +40 madera",
+        "blender_m": [
+          168.0,
+          72.0,
+          1.8
+        ]
+      },
+      {
+        "id": "N3",
+        "nombre": "Bajo Sur",
+        "svg_m": [
+          146.0,
+          94.0
+        ],
+        "rx": 8.0,
+        "ry": 6.0,
+        "vida": 300,
+        "efecto": "+6 raptores y +2 gallimimus/oleada desde oleada 3",
+        "recompensa": "+40 huesos, +80 carne",
+        "blender_m": [
+          146.0,
+          50.0,
+          1.8
+        ]
+      }
+    ],
+    "faro_del_muelle": {
+      "svg_m": [
+        138.0,
+        72.0
+      ],
+      "blender_m": [
+        138.0,
+        72.0,
+        3.0
+      ]
+    },
+    "monolitos_marea": [
+      {
+        "id": "M1",
+        "nombre": "Monolito de la Proa",
+        "svg_m": [
+          78.0,
+          72.0
+        ],
+        "z_base": 3.0,
+        "blender_m": [
+          78.0,
+          72.0,
+          3.0
+        ]
+      },
+      {
+        "id": "M2",
+        "nombre": "Monolito Norte",
+        "svg_m": [
+          118.0,
+          39.0
+        ],
+        "z_base": 0.0,
+        "blender_m": [
+          118.0,
+          105.0,
+          0.0
+        ]
+      },
+      {
+        "id": "M3",
+        "nombre": "Monolito Sur",
+        "svg_m": [
+          122.0,
+          101.0
+        ],
+        "z_base": 0.0,
+        "blender_m": [
+          122.0,
+          43.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "rampas": {
+    "anchas_todos": [
+      {
+        "nombre": "Rampa_DiqueNorte_O",
+        "svg_m": [
+          83.0,
+          34.0
+        ],
+        "dir_bajada_svg": [
+          0.0,
+          1.0
+        ],
+        "ancho_m": 12.0,
+        "largo_m": 8.0,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_DiqueNorte_E",
+        "svg_m": [
+          137.0,
+          34.0
+        ],
+        "dir_bajada_svg": [
+          0.0,
+          1.0
+        ],
+        "ancho_m": 11.5,
+        "largo_m": 7.2,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_Espolon_S",
+        "svg_m": [
+          79.5,
+          81.0
+        ],
+        "dir_bajada_svg": [
+          0.0,
+          1.0
+        ],
+        "ancho_m": 10.8,
+        "largo_m": 7.5,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_Espolon_E",
+        "svg_m": [
+          98.0,
+          72.0
+        ],
+        "dir_bajada_svg": [
+          1.0,
+          0.0
+        ],
+        "ancho_m": 12.0,
+        "largo_m": 8.0,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_Muelle_O",
+        "svg_m": [
+          124.0,
+          72.0
+        ],
+        "dir_bajada_svg": [
+          -1.0,
+          0.0
+        ],
+        "ancho_m": 12.0,
+        "largo_m": 8.0,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_Muelle_N",
+        "svg_m": [
+          138.0,
+          62.0
+        ],
+        "dir_bajada_svg": [
+          0.0,
+          -1.0
+        ],
+        "ancho_m": 10.0,
+        "largo_m": 7.5,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_Muelle_S",
+        "svg_m": [
+          132.5,
+          82.0
+        ],
+        "dir_bajada_svg": [
+          0.0,
+          1.0
+        ],
+        "ancho_m": 10.0,
+        "largo_m": 6.5,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_Muelle_E",
+        "svg_m": [
+          152.0,
+          72.0
+        ],
+        "dir_bajada_svg": [
+          1.0,
+          0.0
+        ],
+        "ancho_m": 10.0,
+        "largo_m": 8.0,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_BocaEste_O",
+        "svg_m": [
+          182.0,
+          72.0
+        ],
+        "dir_bajada_svg": [
+          -1.0,
+          0.0
+        ],
+        "ancho_m": 12.0,
+        "largo_m": 6.5,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_DiqueSur_O",
+        "svg_m": [
+          109.5,
+          106.0
+        ],
+        "dir_bajada_svg": [
+          0.0,
+          -1.0
+        ],
+        "ancho_m": 10.0,
+        "largo_m": 7.5,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      },
+      {
+        "nombre": "Rampa_DiqueSur_E",
+        "svg_m": [
+          162.0,
+          103.2
+        ],
+        "dir_bajada_svg": [
+          0.0,
+          -1.0
+        ],
+        "ancho_m": 10.5,
+        "largo_m": 7.2,
+        "z_baja": 0.0,
+        "z_alta": 3.0
+      }
+    ],
+    "atalayas_solo_tribu": [
+      {
+        "nombre": "Rampa_Atalaya_N",
+        "svg_m": [
+          96.0,
+          18.0
+        ],
+        "dir_bajada_svg": [
+          -0.707,
+          0.707
+        ],
+        "ancho_m": 5.5,
+        "largo_m": 8.0,
+        "z_baja": 3.0,
+        "z_alta": 6.0
+      },
+      {
+        "nombre": "Rampa_Atalaya_C",
+        "svg_m": [
+          78.0,
+          56.8
+        ],
+        "dir_bajada_svg": [
+          -0.65,
+          0.76
+        ],
+        "ancho_m": 5.5,
+        "largo_m": 8.0,
+        "z_baja": 3.0,
+        "z_alta": 6.0
+      },
+      {
+        "nombre": "Rampa_Atalaya_S",
+        "svg_m": [
+          88.0,
+          101.6
+        ],
+        "dir_bajada_svg": [
+          -0.707,
+          0.707
+        ],
+        "ancho_m": 5.5,
+        "largo_m": 7.2,
+        "z_baja": 3.0,
+        "z_alta": 6.0
+      }
+    ]
+  },
+  "referencias_escala": {
+    "guerrero_m": {
+      "alto": 1.8,
+      "ancho": 0.7
+    },
+    "sarka_m": {
+      "largo": 12.4,
+      "ancho_choque": 9.33,
+      "alto": 6.33
+    }
+  },
+  "comprobacion_pasos_sarka": [
+    {
+      "tramo": "Dique Norte — boca entrada (x=214)",
+      "ancho_m": 10.93,
+      "margen_sobre_sarka_m": 1.6,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Norte — cuello oeste (x=91)",
+      "ancho_m": 12.0,
+      "margen_sobre_sarka_m": 2.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Norte — cabeza (x=116)",
+      "ancho_m": 16.0,
+      "margen_sobre_sarka_m": 6.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Norte — cuello este (x=148)",
+      "ancho_m": 12.0,
+      "margen_sobre_sarka_m": 2.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Norte — giro diagonal hacia Penon",
+      "ancho_m": 11.66,
+      "margen_sobre_sarka_m": 2.33,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Central — Espolon Oeste (y=63..81)",
+      "ancho_m": 18.0,
+      "margen_sobre_sarka_m": 8.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Central — Garganta inundable (bajamar)",
+      "ancho_m": 26.0,
+      "margen_sobre_sarka_m": 16.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Central — Boca Este (y=65..79)",
+      "ancho_m": 14.0,
+      "margen_sobre_sarka_m": 4.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Sur — boca entrada (x=214)",
+      "ancho_m": 13.0,
+      "margen_sobre_sarka_m": 3.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Sur — cuerpo oeste (x=96)",
+      "ancho_m": 16.0,
+      "margen_sobre_sarka_m": 6.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Sur — Vado de los Pilotes (x=125)",
+      "ancho_m": 20.0,
+      "margen_sobre_sarka_m": 10.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Dique Sur — giro diagonal hacia Penon",
+      "ancho_m": 16.12,
+      "margen_sobre_sarka_m": 6.79,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_DiqueNorte_O",
+      "ancho_m": 12.0,
+      "margen_sobre_sarka_m": 2.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_DiqueNorte_E",
+      "ancho_m": 11.5,
+      "margen_sobre_sarka_m": 2.17,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_Espolon_S",
+      "ancho_m": 10.8,
+      "margen_sobre_sarka_m": 1.47,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_Espolon_E",
+      "ancho_m": 12.0,
+      "margen_sobre_sarka_m": 2.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_Muelle_O",
+      "ancho_m": 12.0,
+      "margen_sobre_sarka_m": 2.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_Muelle_N",
+      "ancho_m": 10.0,
+      "margen_sobre_sarka_m": 0.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_Muelle_S",
+      "ancho_m": 10.0,
+      "margen_sobre_sarka_m": 0.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_Muelle_E",
+      "ancho_m": 10.0,
+      "margen_sobre_sarka_m": 0.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_BocaEste_O",
+      "ancho_m": 12.0,
+      "margen_sobre_sarka_m": 2.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_DiqueSur_O",
+      "ancho_m": 10.0,
+      "margen_sobre_sarka_m": 0.67,
+      "cabe_sarka": true
+    },
+    {
+      "tramo": "Rampa_DiqueSur_E",
+      "ancho_m": 10.5,
+      "margen_sobre_sarka_m": 1.17,
+      "cabe_sarka": true
+    }
+  ]
+}
