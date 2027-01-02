@@ -18,6 +18,7 @@ public static class EscenaPrueba
     {
         public string nombre;
         public string animado;  // FBX con esqueleto y animaciones, ya a tamano real; vacio si aun no tiene
+        public string mano;     // lo que lleva en la mano, si va en la misma malla: el modelo de donde sale su color
         public Medida medida;
         public float metros;
         public float giro;      // grados para que el modelo mire hacia +Z
@@ -26,12 +27,12 @@ public static class EscenaPrueba
 
     static readonly Figura[] Figuras =
     {
-        new Figura { nombre = "guerrero_maza", medida = Medida.Alto,  metros = 1.8f, giro = 0f, sitio = new Vector3(-3f, 0f, -3.5f) },
+        new Figura { nombre = "guerrero_maza", animado = "guerrero_maza_meshy", mano = "maza_a", medida = Medida.Alto,  metros = 1.8f, giro = 0f, sitio = new Vector3(-3f, 0f, -3.5f) },
         new Figura { nombre = "maza_a",        medida = Medida.Alto,  metros = 1.1f, giro = 0f, sitio = new Vector3(-1.4f, 0f, -3.5f) },
         new Figura { nombre = "lancero",       medida = Medida.Alto,  metros = 1.8f, giro = 0f, sitio = new Vector3(0.2f, 0f, -3.5f) },
         new Figura { nombre = "raptor",        animado = "raptor_meshy", medida = Medida.Largo, metros = 4f,   giro = -90f, sitio = new Vector3(-7f, 0f, 2f) },
         new Figura { nombre = "gallimimus",    animado = "gallimimus_meshy", medida = Medida.Largo, metros = 5.5f, giro = 0f, sitio = new Vector3(-1.5f, 0f, 2f) },
-        new Figura { nombre = "triceratops",   medida = Medida.Largo, metros = 8f,   giro = 0f, sitio = new Vector3(5f, 0f, 2f) },
+        new Figura { nombre = "triceratops",   animado = "triceratops_meshy", medida = Medida.Largo, metros = 8f,   giro = 0f, sitio = new Vector3(5f, 0f, 2f) },
     };
 
     [MenuItem("Primal Defense/Rehacer escena de prueba")]
@@ -50,7 +51,8 @@ public static class EscenaPrueba
             figura.transform.SetPositionAndRotation(f.sitio, Quaternion.Euler(0f, 145f, 0f));
         }
         EditorSceneManager.SaveScene(escena, Escena);
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Escena, true) };
+        if (!System.Array.Exists(EditorBuildSettings.scenes, s => s.path == Escena))
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Escena, true) };
         AssetDatabase.SaveAssets();
     }
 
@@ -72,7 +74,8 @@ public static class EscenaPrueba
         if (!animado) modelo.transform.localRotation = Quaternion.Euler(0f, f.giro, 0f) * modelo.transform.localRotation;
 
         var material = CrearMaterial(carpeta + f.nombre);
-        foreach (var r in modelo.GetComponentsInChildren<Renderer>()) r.sharedMaterial = material;
+        var materiales = string.IsNullOrEmpty(f.mano) ? new[] { material } : new[] { material, CrearMaterial(Modelos + f.mano + "/" + f.mano) };
+        foreach (var r in modelo.GetComponentsInChildren<Renderer>()) r.sharedMaterials = materiales;
 
         if (animado)
         {

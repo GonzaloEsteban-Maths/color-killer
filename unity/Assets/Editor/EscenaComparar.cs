@@ -5,16 +5,18 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Prepara los dinosaurios animados y la escena que compara sus esqueletos.
+// Prepara los modelos animados y la escena que compara sus esqueletos.
 // Menu: Primal Defense > Comparar esqueletos.
 public static class EscenaComparar
 {
     const string Escena = "Assets/Escenas/CompararEsqueletos.unity";
 
-    static readonly (string ruta, string material, string titulo, Vector3 sitio)[] Figuras =
+    static readonly (string ruta, string[] materiales, string titulo, Vector3 sitio)[] Figuras =
     {
-        ("Assets/Modelos/raptor/raptor_meshy.fbx", "Assets/Modelos/raptor/raptor.mat", "Raptor", new Vector3(0f, 0f, 2.8f)),
-        ("Assets/Modelos/gallimimus/gallimimus_meshy.fbx", "Assets/Modelos/gallimimus/gallimimus.mat", "Gallimimus", new Vector3(0f, 0f, -2.8f)),
+        ("Assets/Modelos/raptor/raptor_meshy.fbx", new[] { "Assets/Modelos/raptor/raptor.mat" }, "Raptor", new Vector3(0f, 0f, 7f)),
+        ("Assets/Modelos/gallimimus/gallimimus_meshy.fbx", new[] { "Assets/Modelos/gallimimus/gallimimus.mat" }, "Gallimimus", new Vector3(0f, 0f, 1.5f)),
+        ("Assets/Modelos/triceratops/triceratops_meshy.fbx", new[] { "Assets/Modelos/triceratops/triceratops.mat" }, "Triceratops", new Vector3(0f, 0f, -6f)),
+        ("Assets/Modelos/guerrero_maza/guerrero_maza_meshy.fbx", new[] { "Assets/Modelos/guerrero_maza/guerrero_maza.mat", "Assets/Modelos/maza_a/maza_a.mat" }, "Guerrero con maza", new Vector3(0f, 0f, 11f)),
     };
 
     [MenuItem("Primal Defense/Comparar esqueletos")]
@@ -45,7 +47,7 @@ public static class EscenaComparar
         {
             var animal = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(f.ruta));
             animal.transform.position = f.sitio;
-            animal.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(f.material);
+            animal.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterials = f.materiales.Select(AssetDatabase.LoadAssetAtPath<Material>).ToArray();
             return new ComparadorEsqueletos.Animal
             {
                 titulo = f.titulo,

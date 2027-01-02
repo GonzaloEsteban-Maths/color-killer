@@ -13,7 +13,8 @@ Los movimientos se escriben en Python y el programa mide cada fotograma. Así el
 |---|---|
 | Dinosaurio de dos patas con esqueleto de Meshy | Escribir su ficha en `scripts/animar_dinosaurios.py`. Las animaciones ya valen: se adaptan al largo de sus patas y a sus huesos |
 | Retocar una animación que ya existe | Cambiar los números de `idle`, `run`, `attack` o `death`. Afecta a **todos** los animales: regenéralos y míralos todos |
-| Persona o animal de cuatro patas | El programa no sirve tal cual. Lee `references/otros-cuerpos.md` |
+| Animal de cuatro patas | `scripts/animar_cuadrupedos.py`, hecho con el triceratops. Lee antes `references/otros-cuerpos.md` |
+| Persona con arma a dos manos | `scripts/animar_personas.py`, hecho con el guerrero de maza. Lee antes `references/otros-cuerpos.md` |
 | Modelo sin esqueleto | Ponérselo en Meshy, que dobla la piel algo mejor que uno hecho de cero. Gasta créditos: di cuántos y pide permiso |
 
 Lee antes las normas de `unity/Assets/Modelos/LEEME.md`. Si algo sale mal, `references/problemas.md` dice la causa y el arreglo de cada fallo que ya apareció.
@@ -63,6 +64,8 @@ Lanza varios animales a la vez con `&` y `wait`. Quita `fotos` mientras ajustes 
 | Piel estirada, el 1 % peor | Idle 4 %, Run 42 %, Attack 28 %, Death 33 % o menos | Raptor y gallimimus |
 | Avisos de pata | «Encogida» se admite en Death y en Run; «estirada», solo en Death | De 0,38 a 0,40 al encogerse |
 
+Si la piel estirada pasa de la referencia, deciden las fotos: el triceratops llega al 46 % y el guerrero al 79 %, y no se nota.
+
 ## 5. Mirar las fotos
 
 Las medidas no ven si queda feo. Mira todas las hojas, perfil **y** frente, de los cuatro clips:
@@ -70,15 +73,15 @@ Las medidas no ven si queda feo. Mira todas las hojas, perfil **y** frente, de l
 - **Idle:** respira sin que los pies se muevan; la cola va con retraso de la base a la punta.
 - **Run:** patas alternas, cabeza estable, cola compensando a la cadera. No avanza: lo mueve el juego.
 - **Attack:** se agacha, salta con la boca abierta, la cierra al morder y vuelve al sitio.
-- **Death:** cae de lado de una vez, sin flotar ni rebotar, y se queda quieto.
+- **Death:** cae de lado de una vez, sin flotar ni rebotar, y se queda quieto. **El cuello y la cola se vencen hacia el lado al que cae** y llegan al suelo un poco después que el cuerpo. Si acaban rectos, parece un muñeco tieso: es lo que la persona corrigió en el triceratops.
 
 Arregla y repite los pasos 4 y 5. Tras el último cambio, vuelve a mirar: un arreglo suele mover otra cosa.
 
 ## 6. Llevarlo a Unity
 
 1. Copia el FBX a `unity/Assets/Modelos/ANIMAL/`. Si ya había uno, **conserva su `.meta`**, que guarda la importación y los enlaces de las escenas.
-2. Añádelo a `Figuras` en `unity/Assets/Editor/EscenaComparar.cs`, separado unos 5 m de los demás.
-3. Con el editor cerrado, comprueba y rehaz la escena:
+2. Añádelo a `Figuras` en `unity/Assets/Editor/EscenaComparar.cs`, separado unos 5 m de los demás. Lleva una lista de materiales, en el mismo orden que las partes de la malla.
+3. Comprueba y rehaz la escena. Con el editor abierto este comando no sirve: no lo cierres sin preguntar; recompila y lanza `EscenaComparar.Montar` con `unity command`. Con el editor cerrado:
 
 ```bash
 "/c/Program Files/Unity/Hub/Editor/6000.7.1f1/Editor/Unity.exe" -batchmode -quit -projectPath unity \
@@ -99,7 +102,7 @@ Di en español sencillo qué va a ver y qué teclas usar (1 a 4, E para los hues
 
 ## Lo que hay que tener presente
 
-- **El golpe:** la norma del juego es golpe a los 0,30 s y ataque de 0,60 s. El ataque actual muerde a los 0,43 s y dura 0,80 s. Para una unidad nueva, pregunta cuál quiere. Para pasarlo a la norma basta con cambiar en `CLIPS` `attack` por `lambda f, N: attack(c(f, (0, 0), (9, 13), (18, 24)), 24)` y 24 por 18.
+- **El golpe:** la norma del juego es golpe a los 0,30 s y ataque de 0,60 s. El ataque actual muerde a los 0,43 s y dura 0,80 s. Una unidad nueva va siempre con la norma: `Pelea.cs` da el golpe a los 0,30 s a todas. Para pasar a la norma este ataque basta con cambiar en `CLIPS` `attack` por `lambda f, N: attack(c(f, (0, 0), (9, 13), (18, 24)), 24)` y 24 por 18.
   Está probado en el gallimimus. En `fotos`, las del final saldrán repetidas.
 - **Los pies patinan** si la velocidad del juego no es la natural de Run. En Unity se ajusta el ritmo del clip: velocidad real entre velocidad natural.
 - **Ejes:** en Blender el animal mira hacia −Y, que es +Z en Unity.

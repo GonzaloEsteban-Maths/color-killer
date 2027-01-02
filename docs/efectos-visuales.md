@@ -1,6 +1,6 @@
 # Efectos visuales
 
-Qué efectos están aprobados, qué normas siguen y qué se aprendió midiéndolos en Godot. En Unity no hay ninguno hecho todavía.
+Qué efectos están aprobados, qué normas siguen y qué se aprendió midiéndolos en Godot. En Unity están hechos los tres primeros.
 
 Las fichas, los tiempos exactos y las medidas antiguas están en `referencia_godot/docs/efectos-visuales-godot.md` y en `referencia_godot/juego/efectos_fichas.gd`.
 
@@ -11,6 +11,37 @@ Las fichas, los tiempos exactos y las medidas antiguas están en `referencia_god
 3. No hay un máximo de coste, pero cada uno se mide y se cuenta.
 4. Hay topes, haya las unidades que haya, y no se suben para que quepa un efecto.
 5. La sangre se puede quitar del todo en Ajustes. La vibración y los destellos pueden ser normales, reducidos o ninguno.
+
+## Estilo en 3D
+
+1. Piezas sólidas de pocas caras, como los modelos. Solo el polvo es translúcido y de borde suave.
+2. Colores apagados de hueso, piedra, tierra y sangre oscura. Nada de neón, y el azul es solo de la tribu.
+3. Cada arma se reconoce por su forma: la maza suelta piedra y una onda; el mordisco, tres arañazos y hueso.
+4. Breves y pegados al golpe: de 0,2 a 0,6 s. Solo quedan un rato las manchas, los huesos y los cuerpos, y luego se borran.
+5. El destello tiñe sin tapar la figura, y se tiene que entender quién pega a quién a la distancia normal de juego.
+
+## Hechos en Unity
+
+Aprobados por la persona el 2 de enero de 2027, los tres en su versión «más espectacular». Falta que los vea en marcha.
+
+| Efecto | Qué se ve |
+|---|---|
+| Golpe de maza | Destello color hueso de 0,06 s, retroceso, pausa de 0,05 s en los dos dibujos, 12 esquirlas de piedra, polvo y una onda de polvo en el suelo |
+| Mordisco del raptor | Destello, retroceso pequeño, tres arañazos y 8 lascas de hueso |
+| Sangre | 10 gotas y una mancha pequeña en cada golpe; al morir, 16 gotas y una mancha grande. Las manchas se borran en 3 a 10 s. Se quita con la tecla B |
+| Muerte | 26 piezas de polvo y 4 huesos que quedan en el suelo unos 3 s. El cuerpo se queda 1,6 s y se deshace en 0,7 s |
+
+- **Dónde:** las cantidades y colores, en `unity/Assets/Codigo/Efectos/FichasEfectos.cs`; el gestor, que es el único que crea efectos, en `GestorEfectos.cs`.
+- **Topes:** los de «Lo que se aprendió». Si baja de unas 45 imágenes por segundo pone la mitad de piezas, y de 30, la cuarta parte.
+- **No cambian la pelea:** la misma batalla, a los 600 pasos, da el mismo resultado exacto con ellos y sin ellos, con 100 y con 500 unidades.
+- **Coste** (con batería, 1920×1080, cuatro veces cada una): con 100 unidades, 4,61 ms por imagen sin efectos y 4,56 con ellos; con 500, 12,55 y 12,57. La diferencia no se distingue del ruido. Calcularlos cuesta unos 0,4 ms.
+
+### Lo que se aprendió midiendo en Unity
+
+- **El juego suelto, no el editor:** `EscenaDeCombate.Compilar(ruta)` lo crea y `combate.exe -medir C:/ruta/resultado.txt` mide solo, en poco más de un minuto. El editor abierto y trabajando quita hasta un tercio de la fluidez: déjalo en reposo.
+- **No alternes «sin, con, sin, con»:** al reutilizar las unidades, Unity las dibuja en orden inverso una partida sí y otra no, y eso cambia el tiempo más que los efectos. La primera medida les achacó 10 ms que no eran suyos. `-medir` usa un reparto que lo compensa.
+- **Con 500 unidades limita la gráfica.** Por eso están apagados el sombreado de rincones (SSAO) y las sombras en cuatro tandas. Las reglas cuestan menos de 1 ms por paso.
+- **Compilar cambia ajustes del proyecto** en `Assets/Settings` y `ProjectSettings`. No los compartas.
 
 ## Aprobados en Godot
 

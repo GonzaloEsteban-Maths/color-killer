@@ -1,6 +1,6 @@
 # Estado de la migración a Unity
 
-Actualízalo cada vez que se termine algo. Última revisión: 1 de enero de 2027.
+Actualízalo cada vez que se termine algo. Última revisión: 2 de enero de 2027.
 
 ## Decidido
 
@@ -23,19 +23,23 @@ Actualízalo cada vez que se termine algo. Última revisión: 1 de enero de 2027
 
 | Parte | Estado |
 |---|---|
-| Guerreros | En marcha con Meshy. El guerrero y su maza, por separado, están en `unity/Assets/Modelos/`, sin esqueleto ni animaciones |
-| Velocirraptor y gallimimus | **Con esqueleto y cuatro animaciones** (Idle, Run, Attack y Death). El raptor se queda con el esqueleto de Meshy más mandíbula, decidido por la persona el 2 de enero de 2027. **Los prefabs de los dos ya las usan**. Se ven en `Assets/Escenas/CompararEsqueletos.unity` (menú **Primal Defense > Comparar esqueletos**). El método está en `.claude/skills/animar-esqueletos/` |
-| Resto de unidades y edificios | El lancero (sin lanza) y un triceratops de Meshy en `unity/Assets/Modelos/`, sin esqueleto ni animaciones. Lo demás, sin empezar |
-| Proyecto de Unity | Creado en `unity/`, con URP y sin conectar a la nube de Unity. Escena de prueba `Assets/Escenas/Prueba.unity`: suelo, sol, cámara a 45° y los seis modelos a tamaño real. El raptor y el gallimimus respiran; los demás están quietos |
-| Reglas, mapas, interfaz, sonido y efectos | Sin empezar |
+| Guerrero con maza | **Con esqueleto de Meshy y cuatro animaciones**, y la maza en las dos manos. Su prefab ya las usa. Falta que la persona lo apruebe. Se ve también en el comparador |
+| Primera escena de combate | `Assets/Escenas/Combate.unity`, menú **Primal Defense > Combate**. Guerreros contra velocirraptores: 10 contra 15, 40 contra 60 y 200 contra 300. Las reglas están en `Codigo/Pelea/Pelea.cs`, a 60 pasos por segundo y separadas del dibujo. **Sin** hoguera, órdenes, economía, sonido ni mapa: el suelo es provisional. Falta que la persona la apruebe |
+| Primeros efectos | Golpes, sangre y muerte de estas dos unidades, con el gestor único. Ver `docs/efectos-visuales.md` |
+| Velocirraptor, gallimimus y triceratops | **Con esqueleto y cuatro animaciones** (Idle, Run, Attack y Death). El raptor se queda con el esqueleto de Meshy más mandíbula, decidido por la persona el 2 de enero de 2027. **Los prefabs de los tres ya las usan**. El triceratops anda con la animación de cuatro patas de Meshy, con el apoyo de los pies corregido. Se ven en `Assets/Escenas/CompararEsqueletos.unity` (menú **Primal Defense > Comparar esqueletos**). El método está en `.claude/skills/animar-esqueletos/` |
+| Resto de unidades y edificios | El lancero de Meshy (sin lanza) en `unity/Assets/Modelos/`, sin esqueleto ni animaciones. Lo demás, sin empezar |
+| Proyecto de Unity | Creado en `unity/`, con URP y sin conectar a la nube de Unity. Escena de prueba `Assets/Escenas/Prueba.unity`: suelo, sol, cámara a 45° y los seis modelos a tamaño real. Los tres dinosaurios y el guerrero respiran; el lancero está quieto |
+| Resto de reglas, mapas, interfaz, sonido y efectos | Sin empezar |
+
+**Fluidez de la escena de combate** (2 de enero de 2027, 1920×1080, Intel Arc 140T, **con batería**): 100 unidades, unas 200 imágenes por segundo; 500 unidades, de 75 a 86. Con el editor de Unity trabajando a la vez, 500 bajaban a 55. Falta repetirla con el cargador.
 
 ## Orden propuesto
 
 Es una propuesta: confírmala antes de empezar.
 
-1. Dar esqueleto y animaciones al guerrero de maza 1 y verlo andando en la escena de prueba.
-2. Comprobar cuanto antes la fluidez con 100, 250 y 500 unidades. En Godot, con 500 el límite era calcular la pelea, no dibujarla.
-3. Pelea mínima: guerreros contra velocirraptores y la hoguera, con figuras provisionales donde falte el modelo.
+1. ~~Dar esqueleto y animaciones al guerrero de maza 1.~~ Hecho.
+2. ~~Comprobar la fluidez con 100 y 500 unidades.~~ Hecho con batería; falta con el cargador.
+3. Pelea mínima: guerreros contra velocirraptores, hecha. Falta la hoguera.
 4. El mapa de la selva, con sus mesetas y rampas.
 5. Economía, chozas, órdenes y formaciones.
 6. Las diez oleadas, los jefes y las bendiciones.
@@ -44,6 +48,26 @@ Es una propuesta: confírmala antes de empezar.
 9. Selva 2 y el valle nevado.
 
 Los modelos avanzan a la vez: guerreros, resto de tropas, dinosaurios y lobo, jinetes, héroes y jefes, y edificios.
+
+## Pasos para el siguiente enemigo
+
+Son los que se siguieron con el raptor y el guerrero. Después del segundo enemigo se decide si se hace una skill, sobre todo con los pasos 5 a 12.
+
+| Paso | ¿Se repetirá? |
+|---|---|
+| 1. Leer sus reglas en `Spec.md`, los valores y Godot | Sí |
+| 2. Aprobar las fichas de efectos y el gasto de Meshy | Sí |
+| 3. Conseguir esqueleto y animaciones | En parte: raptor, gallimimus y triceratops ya los tienen |
+| 4. Animar, medir y mirar las fotos | En parte: igual que el anterior |
+| 5. Importar, crear el prefab y revisarlo en el comparador | Sí |
+| 6. Escribir su ficha de números en `Pelea.cs` | Sí |
+| 7. Programar lo propio de su especie. Antes, leer el final de `combate-enemigos.md` | Sí, pero distinto cada vez |
+| 8. Ajustar el ritmo del ataque, la carrera, la caída y la barra | Sí |
+| 9. Añadir su golpe a las fichas de efectos | Sí |
+| 10. Simular peleas sin dibujo: quién gana, atascos y resultado repetible | Sí |
+| 11. Mirar fotos de cerca y a distancia normal, y retocar | Sí |
+| 12. Medir con 100 y 500, con y sin efectos | Sí |
+| 13. Apuntarlo, que la persona lo pruebe y guardar | Sí |
 
 ## Por decidir
 

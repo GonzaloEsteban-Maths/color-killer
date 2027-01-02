@@ -30,7 +30,7 @@ public class ComparadorEsqueletos : MonoBehaviour
     AnimationMixerPlayable[] mezclas;
     Material lineas;
     int actual;
-    float reloj, ritmo = 1f, giro = 90f, altura = 12f, distancia = 13f;
+    float reloj, ritmo = 1f, giro = 90f, altura = 12f, distancia = 19f;
     bool huesos, pausado;
 
     void OnEnable()

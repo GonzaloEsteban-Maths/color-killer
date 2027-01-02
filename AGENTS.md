@@ -16,6 +16,7 @@ Lo demás, **solo cuando la tarea lo pida**:
 |---|---|
 | Reglas o aspecto | El apartado que haga falta de `Spec.md`. Lo pendiente no se da por hecho: se pregunta |
 | Números o comportamiento de la pelea | `docs/valores-del-juego.md` |
+| Cómo eligen, persiguen y atacan los enemigos | `docs/combate-enemigos.md` |
 | Modelos o animaciones | `unity/Assets/Modelos/LEEME.md`. Para animar, también `.claude/skills/animar-esqueletos/SKILL.md` |
 | Efectos visuales | `docs/como-anadir-efectos.md`, siempre antes de empezar |
 | Algo que ya hacía Godot | `referencia_godot/LEEME.md` |
